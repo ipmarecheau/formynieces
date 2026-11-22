@@ -180,6 +180,50 @@
                             <img class="ut-qr" src="{{ $qr }}" alt="QR code to install the app">
                             <a class="ut-btn ghost" href="{{ $apkUrl }}" target="_blank" rel="noopener" style="margin-top:12px;">Or tap to download the app</a>
                         </div>
+
+                        {{-- Fallback: can't sideload the native app? Install the web app (PWA) instead. --}}
+                        @isset($pwaUrl)
+                            <div class="ut-pwa" x-data="{ open: false }">
+                                <button type="button" class="ut-pwa-toggle" @click="open = !open" :aria-expanded="open">
+                                    <span>Can’t install the app? Use the web version instead</span>
+                                    <span class="ut-pwa-caret" :class="{ 'open': open }">▾</span>
+                                </button>
+                                <div class="ut-pwa-body" x-show="open" x-cloak>
+                                    <p class="ut-note-hint">
+                                        The web app is the same experience with nothing to download — handy on an
+                                        iPhone, or any phone where the app won’t install. Open it in your phone’s
+                                        browser, then add it to your home screen so it opens like a real app.
+                                    </p>
+                                    <a class="ut-btn" href="{{ $pwaUrl }}" target="_blank" rel="noopener">Open the web app</a>
+
+                                    <div class="ut-pwa-os">
+                                        <div class="ut-pwa-os-head">📱 iPhone / iPad (Safari)</div>
+                                        <ol class="ut-steps">
+                                            <li>Open the link above in <b>Safari</b> (not Chrome).</li>
+                                            <li>Tap the <b>Share</b> button (the square with an up-arrow).</li>
+                                            <li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+                                            <li>Launch <b>SmoothSeas</b> from your home screen like any app.</li>
+                                        </ol>
+                                    </div>
+
+                                    <div class="ut-pwa-os">
+                                        <div class="ut-pwa-os-head">🤖 Android (Chrome)</div>
+                                        <ol class="ut-steps">
+                                            <li>Open the link above in <b>Chrome</b>.</li>
+                                            <li>Tap the <b>⋮</b> menu (top-right).</li>
+                                            <li>Tap <b>Install app</b> (or <b>Add to Home screen</b>), then confirm.</li>
+                                            <li>Launch <b>SmoothSeas</b> from your home screen.</li>
+                                        </ol>
+                                    </div>
+
+                                    <p class="ut-note-hint" style="margin-top:8px;">
+                                        One limit: the web app can’t show phone notifications the way the installed
+                                        app does, so for a <b>notification</b> check the native app is best — but
+                                        everything else works exactly the same.
+                                    </p>
+                                </div>
+                            </div>
+                        @endisset
                     </div>
 
                     {{-- Step 2 — permissions --}}

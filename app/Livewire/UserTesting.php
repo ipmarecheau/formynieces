@@ -313,6 +313,10 @@ class UserTesting extends Component
         $isDevice = $activeFeature !== null && TestingCatalog::isDevice($activeFeature);
         $apkUrl = $isDevice ? config('user_testing.apps.'.$activeFeature['device']['app']) : null;
 
+        // Web (PWA) fallback for testers who can't sideload the native app — the same app,
+        // installed from the phone's browser via "Add to Home Screen".
+        $pwaUrl = $isDevice ? config('user_testing.app_web.'.$activeFeature['device']['app']) : null;
+
         // A physical device can't be auto-logged-in like the embedded web preview, so show the
         // tester a real is_test login to type into the installed app. Gated the same way as the
         // auto-login: only surfaced where impersonation is enabled (i.e. not bare production).
@@ -344,6 +348,7 @@ class UserTesting extends Component
             'isDevice' => $isDevice,
             'isDelayed' => $isDelayed,
             'apkUrl' => $apkUrl,
+            'pwaUrl' => $pwaUrl,
             'deviceLogin' => $deviceLogin,
             'qr' => $apkUrl ? $this->qrDataUri($apkUrl) : null,
             'waiting' => $waiting,

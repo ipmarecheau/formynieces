@@ -40,4 +40,22 @@ return [
         'kids' => env('USER_TESTING_APK_KIDS', 'https://dev.smoothseas.org/apps/smoothseas-kids-dev.apk'),
         'parent' => env('USER_TESTING_APK_PARENT', 'https://dev.smoothseas.org/apps/smoothseas-parent-dev.apk'),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Web (PWA) fallback entry points
+    |--------------------------------------------------------------------------
+    |
+    | If a tester can't sideload the native app (e.g. an iPhone with no dev
+    | account), they can still run the same experience as a Progressive Web App:
+    | open this URL in the phone's browser and "Add to Home Screen". These mirror
+    | each native app's server.url, so the installed PWA opens to the same place.
+    | The only gap is OS-level notifications, which the device scenarios test.
+    |
+    */
+
+    'app_web' => [
+        'kids' => env('USER_TESTING_PWA_KIDS', 'https://smoothseas.org/go'),
+        'parent' => env('USER_TESTING_PWA_PARENT', 'https://smoothseas.org/login'),
+    ],
 ];

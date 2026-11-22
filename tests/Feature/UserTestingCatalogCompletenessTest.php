@@ -116,6 +116,8 @@ it('provides a working install URL and test login for every device scenario', fu
         $app = $feature['device']['app'] ?? '';
         expect($app)->not->toBe('', "{$code}: device.app missing");
         expect(config("user_testing.apps.{$app}"))->not->toBeEmpty("{$code}: no install URL configured for '{$app}'");
+        // A tester who can't sideload the native app must still have the PWA fallback URL.
+        expect(config("user_testing.app_web.{$app}"))->not->toBeEmpty("{$code}: no PWA fallback URL for '{$app}'");
         expect($feature['device']['intro'] ?? '')->not->toBe('', "{$code}: missing install intro");
         expect($feature['device']['permissions'] ?? [])->not->toBeEmpty("{$code}: no permissions walkthrough");
 

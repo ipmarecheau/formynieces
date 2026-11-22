@@ -191,6 +191,19 @@
         .ut-setup-step { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
         .ut-setup-step:first-of-type { margin-top: 14px; }
         .ut-setup-head { display: flex; align-items: center; gap: 9px; font-weight: 800; margin-bottom: 8px; }
+        /* PWA fallback — collapsible "use the web version" block under the install step */
+        .ut-pwa { margin-top: 14px; border: 1px dashed var(--teal); border-radius: 12px; background: #f0fbfa; }
+        .ut-pwa-toggle {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+            padding: 11px 14px; background: none; border: 0; cursor: pointer;
+            font: inherit; font-weight: 800; color: var(--teal-d); text-align: left;
+        }
+        .ut-pwa-caret { transition: transform 0.15s ease; }
+        .ut-pwa-caret.open { transform: rotate(180deg); }
+        .ut-pwa-body { padding: 0 14px 14px; }
+        .ut-pwa-body .ut-btn { width: 100%; margin: 4px 0 12px; }
+        .ut-pwa-os { margin-top: 10px; }
+        .ut-pwa-os-head { font-weight: 800; margin-bottom: 4px; }
         .ut-setup-num {
             display: inline-flex; align-items: center; justify-content: center;
             width: 24px; height: 24px; flex: 0 0 auto; border-radius: 50%;

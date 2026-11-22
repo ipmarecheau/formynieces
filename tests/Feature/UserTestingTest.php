@@ -223,6 +223,15 @@ it('shows a QR install code and permissions for a device feature', function () {
         ->assertSeeHtml('data:image/svg+xml;base64,'); // the rendered QR
 });
 
+it('offers a PWA install fallback with the web-app URL on device scenarios', function () {
+    Livewire::test(UserTesting::class, ['feature' => 'lr'])
+        ->set('testerEmail', 'maria@example.com')
+        ->set('testerName', 'Maria')
+        ->assertSee('Use the web version')       // the collapsible fallback
+        ->assertSee('Add to Home Screen')         // iOS instructions
+        ->assertSee(config('user_testing.app_web.kids')); // links to the PWA entry point
+})->group('scenario:UT-05');
+
 it('records a verdict on a device scenario', function () {
     Livewire::test(UserTesting::class, ['feature' => 'lr'])
         ->set('testerEmail', 'maria@example.com')
