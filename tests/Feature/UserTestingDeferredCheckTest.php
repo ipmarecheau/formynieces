@@ -135,3 +135,29 @@ it('ignores checks that already have a real verdict', function () {
 
     Mail::assertNothingSent();
 });
+
+it('isolates a failed send so one bad recipient cannot abort the whole sweep', function () {
+    // One recipient's transport rejects the address (as Resend does for example.com); the
+    // other is deliverable. The rejected send must not stop the deliverable one.
+    Mail::shouldReceive('to')->andReturnUsing(function (string $email) {
+        $pending = Mockery::mock();
+        $pending->shouldReceive('send')->andReturnUsing(function () use ($email) {
+            throw_if(str_contains($email, 'rejected.invalid'), new RuntimeException('address rejected'));
+        });
+
+        return $pending;
+    });
+
+    $bad = VerificationRun::factory()->waiting(now()->addMinutes(3))->create([
+        'tester_email' => 'nope@rejected.invalid',
+    ]);
+    $good = VerificationRun::factory()->waiting(now()->addMinutes(3))->create([
+        'tester_email' => 'reachable@example.com',
+    ]);
+
+    $this->artisan('verification:send-reminders')->assertSuccessful();
+
+    // The deliverable reminder went out and is stamped; the rejected one is left unstamped to retry.
+    expect($good->refresh()->first_reminder_sent_at)->not->toBeNull();
+    expect($bad->refresh()->first_reminder_sent_at)->toBeNull();
+});
