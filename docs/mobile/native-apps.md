@@ -67,34 +67,88 @@ This is the payoff of the wrapper model:
 
 ## Downloads (Android sideload)
 
-Debug APKs for both apps are served publicly over HTTPS (no password):
+**Release-signed** APKs for both apps are served publicly over HTTPS (no password):
 
 **<https://dev.smoothseas.org/apps/>** → `smoothseas-parent.apk`, `smoothseas-kids.apk`
+(plus `-dev.apk` dev-flavour builds).
 
 Served by Caddy from `/opt/smoothseas-apps/` (the APKs are **copied** there after each
 build — see Build below). To install: open the page on an Android phone, tap an app, allow
 “install from unknown sources”.
+
+!!! warning "Uninstall the old build first"
+    The prod APKs are signed with the release keystore (set up 2026-11-30). A release build
+    **will not update over an older debug/differently-signed install** — Android refuses a
+    signature change. Uninstall any previous SmoothSeas build before installing a new one.
 
 ## Build toolchain
 
 | Platform | Where | Needs |
 |---|---|---|
 | **Android** | the VPS | JDK 21 (`/opt/jdk/jdk-21.*`) + Android SDK 36 (`/opt/android-sdk`) |
-| **iOS** | GitHub Actions **macOS** runner | — (unsigned); Apple Developer acct for signed |
+| **iOS** | GitHub Actions **macOS** runner (`macos-13`) | free for unsigned; 4 Apple secrets for signed → TestFlight |
 
 ```bash
-# Android APK (per app):
+# Android release APK, signed (per app):
 export JAVA_HOME=/opt/jdk/jdk-21.0.12.1+1 ANDROID_HOME=/opt/android-sdk
 export PATH=$JAVA_HOME/bin:$PATH
-cd mobile-parent/android && ./gradlew assembleDebug --no-daemon
-#   -> app/build/outputs/apk/debug/app-debug.apk
+cd mobile-parent/android && ./gradlew assembleProdRelease --no-daemon
+#   -> app/build/outputs/apk/prod/release/app-prod-release.apk
 # then publish for download:
-cp app/build/outputs/apk/debug/app-debug.apk /opt/smoothseas-apps/smoothseas-parent.apk
+cp app/build/outputs/apk/prod/release/app-prod-release.apk /opt/smoothseas-apps/smoothseas-parent.apk
 ```
 
-iOS builds on a macOS CI runner — see the workflow `.github/workflows/mobile-ios.yml` and
-its setup guide `.github/README-ci.md` (App Store Connect API-key automatic signing →
-TestFlight).
+### Android release signing
+
+`assembleProdRelease` signs the APK from credentials in each app's gitignored
+`android/keystore.properties`, which `build.gradle` loads into `signingConfigs.release`:
+
+- **Keystores:** `/root/dev/formynieces-capacitor/.keystores/smoothseas-{child,parent}-release.jks`
+  (the `.keystores/` dir and `**/keystore.properties` are gitignored — keys and passwords are
+  **never committed**).
+- **Back these up off-box.** A lost release key means you can never ship an update to that
+  app on the Play Store.
+- Without `keystore.properties`, a release build falls back to unsigned (won't install).
+
+Versions live in `android/app/build.gradle` (`versionCode` / `versionName`) and the iOS
+pbxproj (`CURRENT_PROJECT_VERSION` / `MARKETING_VERSION`). Current: **1.0.1 / build 2**.
+
+### iOS → TestFlight (GitHub Actions, no Mac needed)
+
+iOS is built, signed, and shipped to TestFlight entirely on GitHub's **free public macOS
+runners** — no local Mac or Xcode. Workflow: `.github/workflows/mobile-ios.yml` (on the
+`capacitor-shell` branch). Signing is **App Store Connect API-key automatic**: Xcode creates
+and renews the distribution certificate + provisioning profiles in the cloud, so there is no
+`.p12` or `.mobileprovision` to manage.
+
+Jobs:
+
+1. **preflight** (ubuntu) — checks whether the Apple secrets exist and gates the signed job.
+2. **build** (macOS) — unsigned compile of both apps; always runs, proves they build.
+3. **signed-archive** (macOS) — archives, exports a signed `.ipa`, uploads to TestFlight.
+   Runs automatically once the four secrets below are set. The build number is the workflow
+   run number, so App Store Connect never rejects a duplicate build.
+
+!!! note "Runner image"
+    Use `macos-13` (Intel). `macos-14` resolves to an Apple-Silicon image the free tier
+    rejects (`macos-14-arm64-us-default is not supported`).
+
+**Required GitHub repository secrets** (Settings → Secrets and variables → Actions) — all
+created in the browser, no Mac:
+
+| Secret | What | Where to get it |
+|---|---|---|
+| `APPLE_TEAM_ID` | 10-char Team ID | developer.apple.com → Membership |
+| `ASC_KEY_ID` | API Key ID | App Store Connect → Users and Access → Integrations → Keys |
+| `ASC_ISSUER_ID` | Issuer UUID | same page, above the key list |
+| `ASC_KEY_P8_BASE64` | the `AuthKey_*.p8`, base64-encoded | downloaded once when creating the key (`base64 -w0 AuthKey_*.p8`) |
+
+**One-time Apple setup:** the API key needs **App Manager** role, and an **app record** must
+exist in App Store Connect for each bundle id (`org.smoothseas.app`, `org.smoothseas.child`)
+before TestFlight will accept uploads.
+
+**Trigger:** push to `capacitor-shell` touching `mobile-*/**` or the workflow, or run it
+manually (`gh workflow run mobile-ios.yml`). Watch with `gh run watch <id>`.
 
 ## Notifications
 
@@ -106,10 +160,17 @@ TestFlight).
 
 ## Pushing to production (the stores)
 
-“Production” for the **binary** means submitting the prod-flavour build to the stores:
+“Production” for the **binary** means getting the prod-flavour build to testers, then the stores:
 
-- **Android:** build the release AAB, upload to Play Console (internal testing → production).
-- **iOS:** the macOS CI archives + uploads to **TestFlight**; promote to the App Store there.
+- **iOS:** push to `capacitor-shell` → CI archives, signs, and uploads to **TestFlight**
+  automatically. Add yourself (and others) as **Internal Testers** in App Store Connect →
+  install via the TestFlight app. Public launch is a **separate, manual** step — submit for
+  App Review and release; a TestFlight upload never auto-publishes to the App Store. This can
+  later be automated too (App Store Connect API / fastlane), gated behind a deliberate trigger.
+- **Android:** signed release APKs are built on the VPS (`assembleProdRelease`) and sideloaded
+  from `/apps/`. For a managed tester channel, the equivalent is Google Play **internal
+  testing** (release AAB → Play Console, needs a Play Developer account) or Firebase App
+  Distribution.
 
 Remember: you only do this for **native-layer** changes. Everything web deploys through
 `main` as usual and is live in the apps immediately.
