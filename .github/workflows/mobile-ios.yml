@@ -107,26 +107,22 @@ jobs:
           mkdir -p ~/private_keys
           echo "${{ secrets.ASC_KEY_P8_BASE64 }}" | base64 --decode > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
 
-      - name: Archive (automatic cloud signing)
+      - name: Archive (unsigned — signing deferred to export)
         working-directory: ${{ matrix.app }}/ios/App
         # The build number is the workflow run number, so every upload is unique and App Store
         # Connect never rejects a duplicate build for the same marketing version.
         #
-        # CODE_SIGN_IDENTITY="Apple Distribution" pins the archive to a DISTRIBUTION identity so
-        # automatic signing provisions an App Store profile. Without it, `archive` asks Apple for
-        # an iOS *Development* profile, which a team with no registered devices cannot be issued
-        # ("Your team has no devices from which to generate a provisioning profile") — and
-        # -allowProvisioningUpdates can't help because Apple itself refuses. Distribution profiles
-        # need no device, so TestFlight builds sign cleanly with zero devices registered.
+        # We archive UNSIGNED and sign for the App Store at the export step below. The project
+        # target is CODE_SIGN_STYLE=Automatic, which provisions an iOS *Development* profile at
+        # archive time — and Apple refuses to issue one for a team with no registered devices
+        # ("Your team has no devices..."). Pinning CODE_SIGN_IDENTITY=Apple Distribution instead
+        # conflicts with automatic style ("conflicting provisioning settings"). Disabling signing
+        # on the archive sidesteps both: export then creates the App Store *distribution* profile
+        # (needs no device) via the API key + -allowProvisioningUpdates and signs the .ipa.
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -sdk iphoneos -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" \
             archive
 
