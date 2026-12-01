@@ -40,7 +40,7 @@ jobs:
 
   build:
     name: Unsigned build (${{ matrix.app }})
-    runs-on: macos-14
+    runs-on: macos-13
     strategy:
       fail-fast: false
       matrix:
@@ -81,7 +81,7 @@ jobs:
     name: Signed → TestFlight (${{ matrix.app }})
     needs: preflight
     if: needs.preflight.outputs.signing_enabled == 'true'
-    runs-on: macos-14
+    runs-on: macos-13
     strategy:
       fail-fast: false
       matrix:
