@@ -1,10 +1,14 @@
 name: iOS build (Capacitor)
 
-# Builds the SmoothSeas parent + child iOS apps on a macOS runner.
+# Builds the SmoothSeas parent + child iOS apps on a macOS runner — no local Mac/Xcode needed.
 #
-# By default it does an UNSIGNED build — it proves the apps compile on macOS with no
-# Apple account required. To produce a signed .ipa / TestFlight build, add the secrets
-# listed under the "signed-archive" job and flip `SIGN` to "true" (see README-ci.md).
+# - `build`: always runs, an UNSIGNED compile that proves both apps build on macOS.
+# - `signed-archive`: archives, exports a signed .ipa, and uploads to TestFlight. It is gated
+#   by the cheap `preflight` job and activates automatically once the four Apple secrets exist
+#   (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64, APPLE_TEAM_ID). All four are created in the
+#   browser (App Store Connect + Developer portal); no Mac required. Signing is API-key AUTOMATIC
+#   (cloud-managed): Xcode creates and renews the distribution certificate + provisioning
+#   profiles itself for both bundle ids, so there is no .p12 or .mobileprovision to export.
 
 on:
   push:
@@ -16,6 +20,24 @@ on:
   workflow_dispatch:
 
 jobs:
+  preflight:
+    name: Check signing secrets
+    runs-on: ubuntu-latest
+    outputs:
+      signing_enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          if [ -n "$ASC_KEY_ID" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::iOS signing secrets present — TestFlight job will run."
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::iOS signing secrets not set — TestFlight job skipped (unsigned build only)."
+          fi
+
   build:
     name: Unsigned build (${{ matrix.app }})
     runs-on: macos-14
@@ -54,13 +76,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             build
 
-  # Signed TestFlight build — runs only when the 4 Apple secrets are set.
-  # Uses App Store Connect API-key AUTOMATIC (cloud-managed) signing: Xcode creates and
-  # renews the distribution certificate + provisioning profiles itself, for BOTH bundle
-  # ids, so there is no .p12 or .mobileprovision to export. Remove `if: false` to enable.
+  # Signed TestFlight build — enabled automatically by `preflight` once the Apple secrets exist.
   signed-archive:
     name: Signed → TestFlight (${{ matrix.app }})
-    if: false # ← enable once ASC_* + APPLE_TEAM_ID secrets are set (see README-ci.md)
+    needs: preflight
+    if: needs.preflight.outputs.signing_enabled == 'true'
     runs-on: macos-14
     strategy:
       fail-fast: false
@@ -89,6 +109,8 @@ jobs:
 
       - name: Archive (automatic cloud signing)
         working-directory: ${{ matrix.app }}/ios/App
+        # The build number is the workflow run number, so every upload is unique and App Store
+        # Connect never rejects a duplicate build for the same marketing version.
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -sdk iphoneos -archivePath "$RUNNER_TEMP/App.xcarchive" \
@@ -97,6 +119,7 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" \
             archive
 
       - name: Export IPA (app-store)

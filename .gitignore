@@ -27,3 +27,7 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /scripts/reels/out
+
+# Android release signing — never commit keystores or their passwords
+.keystores/
+**/keystore.properties
