@@ -107,7 +107,7 @@
         <div class="ac-rows">
             <div class="ac-row">
                 <span class="k">Plan</span>
-                <span class="v"><span class="ac-badge free">{{ ucfirst($user->plan ?? 'free') }}</span></span>
+                <span class="v"><span class="ac-badge free">Enrolled</span></span>
             </div>
             <div class="ac-row">
                 <span class="k">Status</span>

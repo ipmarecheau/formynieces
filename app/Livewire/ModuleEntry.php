@@ -43,7 +43,6 @@ class ModuleEntry extends Component
     public bool $isMaintenance = false;
 
     /** Free plan: the explainer/lesson/tutorial are walled — she gets the quiz only (FP-02/06/07). */
-    public bool $freePlan = false;
 
     /** The island this level lives on, so outcomes send her back to that map, not the overworld. */
     public ?string $islandSlug = null;
@@ -133,12 +132,6 @@ class ModuleEntry extends Component
             }
         }
 
-        // Free plan: skip the explainer (teaching) and go straight to the mastery quiz.
-        // The lesson/tutorial ways-in are replaced by an upgrade nudge in the outcome (FP-06).
-        $this->freePlan = auth()->user()?->onFreePlan() ?? false;
-        if ($this->freePlan && $this->phase === 'explainer') {
-            $this->beginCheck();
-        }
     }
 
     /** Serve the check — the D1/D3/D5 test-out, or the 3×D5 maintenance re-check. */

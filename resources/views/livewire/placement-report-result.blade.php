@@ -42,8 +42,8 @@
         <p class="rr-next">{{ $lead->next_step }}</p>
 
         <button type="button" class="rr-cta" wire:click="claimTrial" wire:loading.attr="disabled">
-            <span wire:loading.remove wire:target="claimTrial">Start your free month + get the practice pack →</span>
-            <span wire:loading wire:target="claimTrial">Starting your free month…</span>
+            <span wire:loading.remove wire:target="claimTrial">Enquire about enrolling {{ $lead->child_name }} →</span>
+            <span wire:loading wire:target="claimTrial">Sending your enquiry…</span>
         </button>
 
         <div style="text-align:center;">

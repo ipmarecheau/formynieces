@@ -5,13 +5,12 @@ use App\Models\Lead;
 use App\Models\PracticeQuestion;
 use App\Models\User;
 use App\Services\Funnel\PracticePackService;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
 /**
- * lead_capture.feature — the offer conversion: a one-month trial that falls back to free
- * (LG-07/08) and the AI practice-pack PDF (LG-09).
+ * lead_capture.feature — the offer conversion. There is no free trial: claiming the offer
+ * registers an enrolment enquiry for the team to follow up (LG-07), and the AI practice-pack
+ * PDF still assembles (LG-09).
  */
 function seedActiveQuestions(int $n = 30): void
 {
@@ -24,43 +23,19 @@ function seedActiveQuestions(int $n = 30): void
     }
 }
 
-it('provisions a one-month trial when the offer is claimed (LG-07/08)', function () {
-    Mail::fake();
-    Notification::fake();
-    seedActiveQuestions(5);
+it('records an enrolment enquiry when the offer is claimed, provisioning no account (LG-07)', function () {
     $lead = Lead::factory()->withReport()->create();
 
     Livewire::test(PlacementReportResult::class, ['leadId' => $lead->id])
         ->call('claimTrial')
-        ->assertRedirect(route('login'));
-
-    $user = User::where('email', $lead->email)->first();
-    expect($user)->not->toBeNull()
-        ->and($user->plan)->toBe('trial')
-        ->and($user->role)->toBe('guardian')
-        ->and($user->trial_ends_at->isFuture())->toBeTrue();
+        ->assertRedirect(route('contact'));
 
     $lead->refresh();
-    expect($lead->converted_user_id)->toBe($user->id)
-        ->and($lead->converted_at)->not->toBeNull();
-})->group('scenario:LG-07')->group('scenario:LG-08');
+    expect($lead->converted_at)->not->toBeNull();
 
-it('a lapsed trial no longer has paid access, and the sweep flips it to free (LG-08)', function () {
-    config()->set('features.free_tier', true);
-    $guardian = User::factory()->create(['role' => 'guardian', 'plan' => 'trial', 'trial_ends_at' => now()->subDay()]);
-
-    // Defensive: access already treats the lapsed trial as free.
-    expect($guardian->hasPaidAccess())->toBeFalse();
-
-    $this->artisan('trials:expire')->assertSuccessful();
-    expect($guardian->fresh()->plan)->toBe('free');
-})->group('scenario:LG-08');
-
-it('an active trial has full access (LG-08)', function () {
-    config()->set('features.free_tier', true);
-    $guardian = User::factory()->create(['role' => 'guardian', 'plan' => 'trial', 'trial_ends_at' => now()->addWeek()]);
-    expect($guardian->hasPaidAccess())->toBeTrue();
-})->group('scenario:LG-08');
+    // No trial/free account is created — enrolment is handled manually by the team.
+    expect(User::where('email', $lead->email)->exists())->toBeFalse();
+})->group('scenario:LG-07');
 
 it('renders the AI practice pack as a real PDF (LG-09)', function () {
     seedActiveQuestions(30);

@@ -3,14 +3,14 @@
 namespace App\Livewire;
 
 use App\Models\Lead;
-use App\Services\Funnel\TrialProvisioner;
+use App\Services\Funnel\AdminNotifier;
 use Livewire\Component;
 
 /**
  * The finished placement report shown on-screen (LG-04): the readiness band, the three
  * weakest strands and the one next step, a shareable "SEA-Ready" card the parent can
- * share themselves (LG-06), and the call to action — a full month free + the AI practice
- * pack (LG-07). Claiming the offer is handled by the trial flow.
+ * share themselves (LG-06), and the call to action — enquire about enrolling. There is
+ * no free trial: the parent registers interest and the team follows up to enrol them.
  */
 class PlacementReportResult extends Component
 {
@@ -35,8 +35,8 @@ class PlacementReportResult extends Component
         return Lead::find($this->leadId);
     }
 
-    /** Claim the offer: provision a one-month trial + email the practice pack (LG-07/08/09). */
-    public function claimTrial(TrialProvisioner $provisioner)
+    /** Register the parent's interest in enrolling and alert the team to follow up (LG-07). */
+    public function claimTrial(AdminNotifier $notifier)
     {
         $lead = $this->lead;
 
@@ -45,12 +45,13 @@ class PlacementReportResult extends Component
         }
 
         if ($lead->converted_at === null) {
-            $provisioner->fromLead($lead);
+            $lead->forceFill(['converted_at' => now()])->save();
+            $notifier->leadConverted($lead);
         }
 
-        session()->flash('trial_started', "Your free month has started — we've emailed {$lead->email} a link to set your password and your AI practice pack.");
+        session()->flash('trial_started', "Thanks — we've noted your interest and the SmoothSeas team will reach out to {$lead->email} to get {$lead->child_name} enrolled.");
 
-        return $this->redirect(route('login'), navigate: true);
+        return $this->redirect(route('contact'), navigate: true);
     }
 
     public function render()

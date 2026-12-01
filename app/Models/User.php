@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\Plan;
 use App\Notifications\VerifyEmailWithCode;
 use Carbon\CarbonInterface;
 use Filament\Models\Contracts\FilamentUser;
@@ -332,30 +331,22 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this;
     }
 
-    /** Whether this user's billing account is on a plan that unlocks the full product. */
+    /**
+     * Whether this user's billing account unlocks the full product.
+     *
+     * The product is now a single paid tuition offer: there is no free tier and no trial,
+     * so every account is a full-access (enrolled) family. Retained as a stable predicate
+     * for the surfaces that used to gate, which now always pass.
+     */
     public function hasPaidAccess(): bool
     {
-        // Free-tier gating is dormant until launched: everyone has full access (free launch).
-        if (! config('features.free_tier', false)) {
-            return true;
-        }
-
-        $account = $this->billingAccount();
-        $plan = Plan::fromValue($account->plan);
-
-        // A lapsed trial has already fallen back to free (LG-08), even before the
-        // sweep command flips the column.
-        if ($plan === Plan::Trial && $account->trial_ends_at !== null && $account->trial_ends_at->isPast()) {
-            return false;
-        }
-
-        return $plan->grantsFullAccess();
+        return true;
     }
 
-    /** Whether this user is limited to the free tier (map + mastery quizzes only). */
+    /** Legacy predicate — no free tier exists, so no user is ever limited. */
     public function onFreePlan(): bool
     {
-        return ! $this->hasPaidAccess();
+        return false;
     }
 
     // A guardian's co-parents (the other parent(s) invited to the family).

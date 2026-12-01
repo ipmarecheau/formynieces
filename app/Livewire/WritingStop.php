@@ -3,7 +3,6 @@
 namespace App\Livewire;
 
 use App\Jobs\ScoreWritingSubmission;
-use App\Livewire\Concerns\GatesFreePlan;
 use App\Models\WritingPrompt;
 use App\Models\WritingSubmission;
 use App\Services\Motivation\DailyPlanComposer;
@@ -22,8 +21,6 @@ use Livewire\Component;
 #[Layout('components.layouts.diagnostic')]
 class WritingStop extends Component
 {
-    use GatesFreePlan;
-
     public ?WritingPrompt $prompt = null;
 
     public string $body = '';
@@ -35,9 +32,6 @@ class WritingStop extends Component
 
     public function mount(): void
     {
-        if ($this->gateFreePlan('writing')) {
-            return;
-        }
 
         $this->prompt = WritingPrompt::forWeek();
 

@@ -34,7 +34,6 @@ use App\Livewire\SchoolJournal;
 use App\Livewire\StudentSchoolJournal;
 use App\Livewire\SyllabusMap;
 use App\Livewire\TutorialWalk;
-use App\Livewire\Upgrade;
 use App\Livewire\UserTesting;
 use App\Livewire\WelcomeAboard;
 use App\Livewire\WritingStop;
@@ -174,9 +173,6 @@ Route::middleware('auth')->group(function () {
     // Syllabus coverage — read-only map of every objective to its lesson + progress. For students
     // (their own) and guardians (their child). Lessons open from the Voyage, never from here.
     Route::get('/syllabus', SyllabusMap::class)->name('syllabus');
-
-    // The upgrade wall — where every free-plan lock leads, for students and guardians alike.
-    Route::get('/upgrade', Upgrade::class)->name('upgrade');
 
     // Student-only — the learning loop.
     Route::middleware('role:student')->group(function () {

@@ -22,10 +22,10 @@ class AdminNotifier
             ($lead->whatsapp ? " · WA {$lead->whatsapp}" : ''));
     }
 
-    /** Notify the team that a lead converted to a trial. */
+    /** Notify the team that a lead enquired about enrolling and needs follow-up. */
     public function leadConverted(Lead $lead): void
     {
-        $this->send("Lead converted to a trial: {$lead->email}");
+        $this->send("Lead enquired about enrolling: {$lead->email}");
     }
 
     private function send(string $message): void
