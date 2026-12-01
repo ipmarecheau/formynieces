@@ -86,7 +86,7 @@ build — see Build below). To install: open the page on an Android phone, tap a
 | Platform | Where | Needs |
 |---|---|---|
 | **Android** | the VPS | JDK 21 (`/opt/jdk/jdk-21.*`) + Android SDK 36 (`/opt/android-sdk`) |
-| **iOS** | GitHub Actions **macOS** runner (`macos-13`) | free for unsigned; 4 Apple secrets for signed → TestFlight |
+| **iOS** | GitHub Actions **macOS** runner (`macos-15`) | free for unsigned; 4 Apple secrets for signed → TestFlight |
 
 ```bash
 # Android release APK, signed (per app):
@@ -116,7 +116,7 @@ pbxproj (`CURRENT_PROJECT_VERSION` / `MARKETING_VERSION`). Current: **1.0.1 / bu
 ### iOS → TestFlight (GitHub Actions, no Mac needed)
 
 iOS is built, signed, and shipped to TestFlight entirely on GitHub's **free public macOS
-runners** — no local Mac or Xcode. Workflow: `.github/workflows/mobile-ios.yml` (on the
+runners** (`macos-15`) — no local Mac or Xcode. Workflow: `.github/workflows/mobile-ios.yml` (on the
 `capacitor-shell` branch). Signing is **App Store Connect API-key automatic**: Xcode creates
 and renews the distribution certificate + provisioning profiles in the cloud, so there is no
 `.p12` or `.mobileprovision` to manage.
@@ -130,8 +130,11 @@ Jobs:
    run number, so App Store Connect never rejects a duplicate build.
 
 !!! note "Runner image"
-    Use `macos-13` (Intel). `macos-14` resolves to an Apple-Silicon image the free tier
-    rejects (`macos-14-arm64-us-default is not supported`).
+    Use `macos-15` (Apple Silicon) — GitHub's current free default, with good availability.
+    We previously pinned `macos-13` (Intel), but those runners are being retired and the
+    free-tier queue for them stalled indefinitely (jobs sat `queued` with no runner). An
+    older `macos-14` attempt once errored `macos-14-arm64-us-default is not supported`; that
+    was transient — `macos-15` resolves cleanly.
 
 **Required GitHub repository secrets** (Settings → Secrets and variables → Actions) — all
 created in the browser, no Mac:
