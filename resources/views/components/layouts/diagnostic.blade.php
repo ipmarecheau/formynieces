@@ -72,6 +72,8 @@
             dxStars.appendChild(s);
         }
     </script>
+    @include('partials.help-button')
+    @include('partials.reminders-bridge')
     @livewireScripts
 </body>
 </html>

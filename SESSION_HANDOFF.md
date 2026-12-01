@@ -1,6 +1,31 @@
-# Session Handoff — 2026-09-11 · Branch integration, practice-exposure fix, mobile & past-paper specs
+# Session Handoff — 2026-09-13 · Flutter-ui rewrite + shared repo-state system
 
 Latest session on top. This section supersedes older ones where they conflict.
+
+## 2026-09-13 — READ THIS FIRST
+Full detail is in memory: `session-2026-09-13-flutter-ui-repostate.md`. Summary:
+
+- **Flutter rewrite** on worktree `/root/dev/formynieces-flutter` (branch `flutter-ui`,
+  f8dba90). Student app first, test-gated parity loop. API up on **:8011**
+  (`setsid nohup php artisan serve --host=0.0.0.0 --port=8011`). Child 8/13 surfaces
+  (iteration 1 = welcome-back). NOT pushed to origin — needs Isaac:
+  `git push -u origin flutter-ui`. Parity tooling in `formynieces-spec/mobile/`
+  (parity.yml, PARITY_LOOP.md, tools/parity-gate.sh — run as a single `bash <path>`).
+  Emulator accounts: emu-parent@smoothseas.test / emu-child@smoothseas.test (password).
+
+- **Shared repo-state system (NEW):**
+  - `bash /root/dev/repo-status.sh` = live repo diagram ("repo update").
+  - `/root/dev/repo-ports.tsv` = ports registry (append when you start a server).
+  - `/root/dev/REPO_STATE.md` = cached snapshot.
+  - Rule in this repo's `CLAUDE.md` (VPS section, **uncommitted on main**): every agent
+    shows the diagram after any commit/merge/push/branch/server change.
+  - **Git-hook auto-refresh — Isaac must install once** (agent is classifier-blocked
+    from setting hooksPath): hooks staged at `/root/dev/.githooks/`. Run:
+    `chmod +x /root/dev/.githooks/* /root/dev/repo-status.sh && cd /root/dev/formynieces && git config core.hooksPath /root/dev/.githooks`
+
+---
+
+# Session Handoff — 2026-09-11 · Branch integration, practice-exposure fix, mobile & past-paper specs
 
 ## Branch state (2026-09-11) — READ THIS FIRST
 - **Everything is integrated into `main` (`b342baf` = `origin/main`).** All local branches were folded in;

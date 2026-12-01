@@ -10,22 +10,30 @@
         :title="View::yieldContent('title', 'SmoothSeas — SEA exam prep, sailed with a turtle named Smooth')"
         :description="View::yieldContent('description', 'SmoothSeas is the SEA companion for Caribbean primary-school children — Math, ELA and Writing in one adaptive daily plan, with weekly reports for parents.')" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Fredoka+One&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+        /* ── SmoothSeas light-ocean tokens (shared with the home page) ──
+           The public pages style via these variables, so remapping them here
+           re-skins About / FAQ / Contact / Booking to match the landing. */
         :root {
-            --teal-deep: #0e7490;
-            --aqua: #67e8f9;
-            --gold: #f6b71e;
-            --gold-light: #fcd34d;
-            --bg: linear-gradient(180deg, #06182e 0%, #0b2a4a 38%, #0e4d6e 72%, #0e7490 100%);
-            --card: #0c2440;
-            --card2: #081c33;
-            --border: rgba(103,232,249,0.28);
-            --text: #e6f2fb;
-            --muted: #93b2cc;
-            --dim: rgba(147,178,204,0.72);
+            --ink:        #12222e;
+            --teal-deep:  #0a5c68;
+            --teal:       #0d7d8c;
+            --aqua:       #0d7d8c;   /* accent → teal on the light canvas */
+            --gold:       #f2a900;
+            --gold-light: #d98f00;   /* darkened so gold text stays legible on paper */
+            --bg:         #fbf8f2;
+            --card:       #ffffff;
+            --card2:      #f6faf7;
+            --border:     #e7ddcd;
+            --text:       #12222e;
+            --muted:      #40566a;
+            --dim:        #6b8199;
+            --amber:      #f2a900;
+            --teal-tint:  #e6f3f4;
         }
 
         html { scroll-behavior: smooth; }
@@ -38,26 +46,16 @@
             overflow-x: hidden;
         }
 
-        #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-        .star {
-            position: absolute; background: #fff; border-radius: 50%;
-            animation: twinkle var(--d, 4s) ease-in-out infinite var(--dl, 0s);
-        }
-        @keyframes twinkle {
-            0%,100% { opacity: .12; transform: scale(1); }
-            50%     { opacity: .85; transform: scale(1.5); }
-        }
-        .orb { position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0; }
-        .orb-1 { width: 500px; height: 500px; background: rgba(34,211,238,.18); top: -150px; left: -150px; }
-        .orb-2 { width: 400px; height: 400px; background: rgba(246,183,30,.14); bottom: -100px; right: -100px; }
+        /* legacy dark-theme decorations — hidden on the light canvas */
+        #stars, .orb { display: none !important; }
 
         .page { position: relative; z-index: 1; }
         .container { max-width: 880px; margin: 0 auto; padding: 0 24px; }
 
         nav {
             position: sticky; top: 0; z-index: 100;
-            backdrop-filter: blur(16px);
-            background: rgba(20,30,66,.72);
+            backdrop-filter: blur(10px);
+            background: rgba(251,248,242,.9);
             border-bottom: 1px solid var(--border);
             padding: 0 24px;
         }
@@ -67,26 +65,24 @@
             height: 62px; gap: 16px;
         }
         .nav-brand {
-            display: flex; align-items: center; gap: 10px;
-            font-family: 'Fredoka One', cursive; font-size: 20px;
-            background: linear-gradient(135deg, var(--aqua), var(--gold-light));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            background-clip: text; text-decoration: none; flex-shrink: 0;
+            display: flex; align-items: center; gap: 9px;
+            font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 21px;
+            color: var(--ink); text-decoration: none; flex-shrink: 0;
         }
-        .nav-brand-icon {
-            width: 34px; height: 34px;
-            background: linear-gradient(135deg, var(--teal-deep), var(--gold));
-            border-radius: 9px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 17px;
-        }
+        .nav-brand img { width: 34px; height: 34px; }
         .nav-links { display: flex; align-items: center; gap: 8px; }
         .nav-anchor {
             color: var(--muted); font-size: 14px; font-weight: 700;
             text-decoration: none; padding: 8px 12px; border-radius: 999px;
             transition: color .2s, background .2s;
         }
-        .nav-anchor:hover { color: var(--text); background: rgba(34,211,238,.12); }
+        .nav-anchor:hover { color: var(--teal); background: var(--teal-tint, #e6f3f4); }
+        /* parent / student entry toggle — matches the home page */
+        .entry-toggle { display: inline-flex; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 4px; gap: 2px; }
+        .entry-toggle a { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 13px; color: var(--muted); padding: 7px 14px; border-radius: 999px; text-decoration: none; transition: background .16s, color .16s; }
+        .entry-toggle a.is-on { background: var(--teal); color: #fff; }
+        .entry-toggle a:hover { color: var(--teal); }
+        .entry-toggle a.is-on:hover { color: #fff; }
         .nav-user { color: var(--text); font-size: 14px; font-weight: 700; margin-right: 4px; }
         .nav-logout { display: inline; margin: 0; }
         .btn-nav-ghost {
@@ -94,36 +90,36 @@
             background: transparent; border: 1.5px solid var(--border);
             color: var(--muted); font-family: 'Nunito', sans-serif;
             font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
-            transition: background .2s, color .2s;
+            transition: background .2s, color .2s, border-color .2s;
         }
-        .btn-nav-ghost:hover { background: rgba(34,211,238,.15); color: var(--text); }
+        .btn-nav-ghost:hover { border-color: var(--teal); color: var(--teal); }
         .btn-nav-primary {
-            padding: 8px 18px; border-radius: 999px;
-            background: linear-gradient(135deg, var(--teal-deep), var(--gold));
-            border: none; color: white; font-family: 'Fredoka One', cursive;
+            padding: 9px 18px; border-radius: 999px;
+            background: var(--amber, var(--gold)); border: none; color: #3a2900;
+            font-family: 'Fredoka', sans-serif; font-weight: 600;
             font-size: 15px; cursor: pointer; text-decoration: none;
-            transition: opacity .2s;
+            transition: background .2s, transform .16s;
         }
-        .btn-nav-primary:hover { opacity: .88; }
+        .btn-nav-primary:hover { background: #ffbc1f; transform: translateY(-1px); }
 
         .btn-primary {
-            display: inline-block; padding: 15px 34px; border-radius: 999px;
-            background: linear-gradient(135deg, var(--teal-deep), var(--gold));
-            color: white; font-family: 'Fredoka One', cursive; font-size: 17px;
+            display: inline-block; padding: 15px 34px; border-radius: 14px;
+            background: var(--amber); color: #3a2900;
+            font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 17px;
             text-decoration: none; border: none; cursor: pointer;
-            transition: opacity .2s, transform .1s;
-            box-shadow: 0 0 32px rgba(34,211,238,.4);
+            transition: background .2s, transform .16s, box-shadow .16s;
+            box-shadow: 0 10px 26px rgba(242,169,0,.34);
         }
-        .btn-primary:hover  { opacity: .92; }
-        .btn-primary:active { transform: scale(.98); }
+        .btn-primary:hover  { background: #ffbc1f; transform: translateY(-2px); }
+        .btn-primary:active { transform: translateY(0); }
         .btn-ghost {
-            display: inline-block; padding: 15px 30px; border-radius: 999px;
-            background: transparent; border: 1.5px solid rgba(34,211,238,.5);
-            color: var(--muted); font-family: 'Nunito', sans-serif;
+            display: inline-block; padding: 15px 30px; border-radius: 14px;
+            background: transparent; border: 1.5px solid var(--border);
+            color: var(--text); font-family: 'Nunito', sans-serif;
             font-size: 16px; font-weight: 700; text-decoration: none;
-            transition: background .2s, color .2s;
+            transition: border-color .2s, color .2s;
         }
-        .btn-ghost:hover { background: rgba(34,211,238,.15); color: var(--text); }
+        .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
 
         section { padding: 64px 0; }
         .section-label {
@@ -172,30 +168,7 @@
 
 <div class="page">
 
-    <nav>
-        <div class="nav-inner">
-            <a class="nav-brand" href="/">
-                <span class="nav-brand-icon">⛵</span>
-                SmoothSeas
-            </a>
-            <div class="nav-links">
-                @auth
-                    <span class="nav-user">Hi, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }} 👋</span>
-                    <a class="btn-nav-ghost" href="{{ $homeUrl }}">My Dashboard</a>
-                    <form method="POST" action="{{ route('logout') }}" class="nav-logout">
-                        @csrf
-                        <button type="submit" class="btn-nav-primary">Log out</button>
-                    </form>
-                @else
-                    <a class="nav-anchor" href="{{ route('about') }}">About</a>
-                    <a class="nav-anchor" href="{{ route('faq') }}">FAQ</a>
-                    <a class="nav-anchor" href="{{ route('contact') }}">Contact</a>
-                    <a class="btn-nav-ghost" href="{{ route('login') }}">Sign In</a>
-                    <a class="btn-nav-primary" href="{{ route('book.call') }}">Book a call</a>
-                @endauth
-            </div>
-        </div>
-    </nav>
+    @include('partials.site-nav')
 
     @yield('content')
 
@@ -243,6 +216,9 @@
     })();
 </script>
 @yield('scripts')
+@auth
+    @include('partials.help-button')
+@endauth
 @include('partials.chat-widget')
 </body>
 </html>

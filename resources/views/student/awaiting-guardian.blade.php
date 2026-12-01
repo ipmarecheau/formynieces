@@ -107,5 +107,6 @@
             <button type="submit" class="ag-logout">Log Out</button>
         </form>
     </div>
+    @include('partials.help-button')
 </body>
 </html>

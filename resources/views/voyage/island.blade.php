@@ -340,5 +340,6 @@
         </aside>
         </div>
     </div>
+    @include('partials.help-button')
 </body>
 </html>

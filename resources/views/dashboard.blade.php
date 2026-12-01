@@ -794,6 +794,6 @@
     @endif
 
     </div>{{-- end fmn-page --}}
-
+@include('partials.help-button')
 </body>
 </html>

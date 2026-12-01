@@ -12,6 +12,11 @@
         body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
             font-family:'Nunito',system-ui,sans-serif;color:#0b2a31;
             background:radial-gradient(1200px 600px at 50% -10%, #1aa7c0, #0d7d8c 45%, #0a5c68 100%);}
+        .topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px}
+        .topbar .brand{display:inline-flex;align-items:center;gap:8px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:18px;color:#fff;text-decoration:none}
+        .entry-toggle{display:inline-flex;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px;gap:2px}
+        .entry-toggle a{font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;color:rgba(255,255,255,.88);padding:7px 15px;border-radius:999px;text-decoration:none}
+        .entry-toggle a.is-on{background:#fff;color:#0a5c68}
         .card{width:100%;max-width:380px;background:#fff;border-radius:26px;padding:30px 26px 26px;box-shadow:0 30px 70px -30px rgba(0,0,0,.5);text-align:center}
         .turtle{font-size:56px;line-height:1;margin-bottom:6px}
         h1{font-family:'Fredoka',sans-serif;font-weight:600;font-size:26px;margin:0 0 4px;color:#0a5c68}
@@ -30,6 +35,14 @@
     </style>
 </head>
 <body>
+    <header class="topbar">
+        <a class="brand" href="{{ url('/') }}">🐢 SmoothSeas</a>
+        <nav class="entry-toggle" aria-label="Parent or student">
+            <a href="{{ url('/') }}">Parents</a>
+            <a class="is-on" href="{{ route('student.login') }}">Students</a>
+        </nav>
+    </header>
+
     <div class="card">
         <div class="turtle">🐢</div>
         <h1>Sign in to your voyage</h1>

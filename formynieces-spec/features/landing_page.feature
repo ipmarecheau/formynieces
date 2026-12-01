@@ -1,103 +1,90 @@
-@mvp @guardian
-Feature: Landing page — speak to Caribbean parents
-  The landing page is a parent's first meeting with SmoothSeas. It names the
-  worries a Caribbean parent actually carries — not knowing how her child is
-  really doing, a curriculum that doesn't bend, a child who dreads practice —
-  and answers each with what the platform does about it. Smooth the turtle is
-  the face of the page: the same companion the child sails with, shown large
-  and animated. Every claim on the page must be true of the product today or
-  clearly marked as coming — nothing overpromises, because trust is the product.
+@mvp @guardian @mobile
+Feature: Landing page — a parent's one-screen decision
+  The landing page is a Caribbean parent's first meeting with SmoothSeas, and the
+  parent is the only buyer: a working parent of a Standard 3, 4 or 5 child, worried
+  about SEA, arriving on a phone from an ad, a search, or a WhatsApp referral. Its
+  one job is to let her grasp — within the first screen — that this is SEA prep run
+  by a real teacher and supported by an app, what it costs, and how to reach a human,
+  then move her to book a free call in a single tap. Every claim must be true of the
+  product today or clearly marked as coming, because trust is the whole sale.
+
+  Because the whole site is ported to native apps with Capacitor, every scenario is
+  written mobile-first: single-column, thumb-reachable actions, native inputs, and
+  no interaction that depends on hover or a mouse.
 
   @scenario:LP-01
-  Scenario: The hero speaks to the parent's pain, with Smooth beside it
-    Given a visitor opens the landing page
-    Then the headline names the parent's core worry — never having to guess how her child is doing
-    And Smooth is visible in the hero, as the companion the child sails with
-    And the page offers to start the child's voyage or sign in
-    And a signed-in visitor is offered her dashboard instead of the sales pitch
+  Scenario: The hero answers who, what, teacher and price on the first screen
+    Given a parent opens the landing page on a phone
+    Then the first screen tells her it is SEA prep for Standards 3, 4 and 5
+    And that a real teacher runs it, supported by a smart tutor app
+    And it states the price plainly
+    And one primary action invites her to book a free call
 
   @scenario:LP-02
-  Scenario: Meet Smooth — the captain is introduced properly
-    Given a visitor scrolls to the companion section
-    Then Smooth is introduced by name with his poses
-    And the page shows what he does: he guides every child through every screen
-    And he explains the rule and re-teaches when a child misses, without scolding
-    And he celebrates the wins
+  Scenario: A signed-in parent is taken to her work, not the pitch
+    Given a signed-in parent opens the landing page
+    Then she is offered her dashboard instead of the sales pitch
 
   @scenario:LP-03
-  Scenario: Visibility — the parent always knows where the child stands
-    Given a visitor reads the visibility section
-    Then it promises a clear weekly picture in the Parent Portal
-    And it explains that a struggling rule reroutes the child's plan through a gentle re-teach the parent can see
-    And no claim depends on a feature that is not built
+  Scenario: The bundle is stated plainly — everything one plan includes
+    Given a parent reads what the plan includes
+    Then it lists three live classes a week with a real teacher
+    And the smart tutor app for daily practice between classes
+    And the free past-paper booklets
+    And a learning path built around her child's needs
 
   @scenario:LP-04
-  Scenario: Control and adaptability — the curriculum plans itself around the child
-    Given a visitor reads the adaptability section
-    Then it explains that the platform plans the curriculum and re-plans it daily around the child's pace and misses
-    And it mentions the parent can pause and resume when life happens
+  Scenario: The teacher is always in the loop — the AI only assists
+    Given a parent reads how the teaching works
+    Then it explains the app helps the child practise and flags what they miss
+    And that a real teacher grades the work, runs the classes and decides what comes next
+    And nothing on the page claims the AI replaces the teacher
 
   @scenario:LP-05
-  Scenario: Enjoyment — a child will want to log in
-    Given a visitor reads the enjoyment section
-    Then it shows the gamified voyage map of islands and streaks and celebrations
-    And it is honest that the fun serves the learning, not the other way around
+  Scenario: One plan, two clear prices
+    Given a parent reads the pricing
+    Then it states $450 TTD per month for all three subjects — Math, ELA and Writing
+    And $200 TTD per month for a single subject
+    And it is clear the classes are live and the plan can be cancelled anytime
+    And there is no free-tier or trial offer competing for her attention
 
   @scenario:LP-06
-  Scenario: Convenience — lessons, tutorials and practice in one harbour
-    Given a visitor reads the convenience section
-    Then it promises lessons, tutorials and practice in one place
-    And no paid add-ons or external tools are implied
+  Scenario: A clear 12-month route to exam day
+    Given a parent reads how her child gets ready
+    Then it shows the route: a free call and placement, then weekly live classes with daily app practice, then weekly teacher feedback, then SEA-ready in twelve months
+    And it notes an accelerated route for a Standard 5 child
 
   @scenario:LP-07
-  Scenario: Coverage — every component of the SEA
-    Given a visitor reads the coverage section
-    Then it lists the components covered: mathematics, english language arts and writing
-    And it ties coverage to the SEA exam framework
+  Scenario: Trust is earned with claims that are true today
+    Given a parent looks for a reason to trust SmoothSeas
+    Then the page reassures her with a real teacher and a human follow-up call
+    And every reassurance shown is true of the product today or clearly marked as coming
+    And no claim depends on a feature that is not built
 
   @scenario:LP-08
-  Scenario: Effectiveness — a flexible daily rhythm that compounds
-    Given a visitor reads the effectiveness section
-    Then it states the daily learning time is flexible — as little as twenty minutes or as much as two hours
-    And that practice time is unlimited
-    And it still anchors the morning vocabulary ritual and reading assignments
+  Scenario: Reaching a human is one tap, from the top and the close of the page
+    Given a parent decides to act
+    Then she can book a free call from the hero and again from the closing section
+    And the primary action leads her to the booking page
+    And a quieter secondary action lets her reserve a place without a call
 
   @scenario:LP-09
-  Scenario: Reinforcement — the child's effort pays off at home
-    Given a visitor reads the reinforcement section
-    Then it explains that the parent sets the treasure: streaks and mastery become the currency for rewards the parent chooses
-    And the platform's role stops at showing the effort honestly
+  Scenario: Parents and children enter through separate, obvious doors
+    Given a parent on the landing page
+    Then the navigation offers a Parent entrance and a Student entrance
+    And the page explains the child signs in separately, with credentials set up after enrolment
+    And a child who lands here is pointed to the Student entrance rather than the sales pitch
 
   @scenario:LP-10
-  Scenario: Consolidation — the platform works with her school
-    Given a visitor reads the consolidation section
-    Then it explains the school journal: graded papers from school kept beside the platform's own picture
-    And that classroom evidence will weigh into the daily plan
-    And the section is clearly marked as coming in the MVP, not live today
+  Scenario: The same navigation carries across the whole public site
+    Given a parent on any public page — the landing, booking, about, FAQ or contact
+    Then the same navigation bar appears, branded SmoothSeas and returning her home
+    And every page can reach the booking action and the home page
+    And the navigation works by tap on a phone, with no control that needs hover
 
   @scenario:LP-11
-  Scenario: The hero jumbotron cycles the core messages
-    Given a visitor watching the hero
-    Then the jumbotron rotates automatically through the core messages
-    And the visitor can jump straight to any message from its dots
-    And it pauses while the visitor hovers, and waits for them when they prefer reduced motion
-
-  @scenario:LP-12
-  Scenario: The page speaks to parents of both boys and girls
-    Given a visitor reads the landing page
-    Then the copy addresses the child neutrally — never only daughters
-    And the product presents itself as SmoothSeas for Caribbean families
-
-  @scenario:LP-13
-  Scenario: One fare, two written promises
-    Given a visitor reads the pricing section
-    Then it states the price plainly — $200 per month for everything
-    And it offers a 14-day money-back guarantee — a full refund if unsatisfied for any reason, no questions asked
-    And it guarantees measurable improvement in Math, ELA, Writing and Vocabulary in 14 days or less
-
-  @scenario:LP-14
-  Scenario: A real gameplay reel shows the child's voyage in action
-    Given a visitor reaches the "see it in action" section
-    Then a short demo video plays automatically, muted and looping, of a real child's voyage
-    And it shows the island map, the rewards locker, a lesson, the quick check, and Smooth re-teaching a missed rule
-    And a poster frame stands in before it loads and for visitors who prefer reduced motion
+  Scenario: Media is honest and safe on a phone
+    Given a parent on a phone with limited data
+    Then any demo of the product waits behind a poster and plays only when she taps it
+    And it never autoplays heavy video on mobile data
+    And motion is stilled for a visitor who prefers reduced motion

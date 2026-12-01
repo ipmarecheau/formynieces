@@ -8,7 +8,7 @@
     .contact-hero { text-align: center; padding: 76px 0 40px; }
     .contact-hero h1 {
         font-family: 'Fredoka One', cursive; font-size: clamp(30px, 5.4vw, 46px);
-        background: linear-gradient(135deg, #ecfeff 0%, var(--aqua) 45%, #fcd34d 100%);
+        background: linear-gradient(135deg, var(--teal-deep) 0%, var(--teal) 55%, #c98400 100%);
         -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         margin-bottom: 16px;
     }
@@ -33,7 +33,7 @@
     .side-card p { font-size: 13.8px; line-height: 1.65; color: var(--dim); }
     .side-card a { color: var(--aqua); }
     .sent-banner {
-        background: rgba(13,148,136,.18); border: 1.5px solid rgba(94,234,212,.5); color: #5eead4;
+        background: rgba(13,148,136,.18); border: 1.5px solid rgba(94,234,212,.5); color: var(--teal-deep);
         border-radius: 14px; padding: 14px 18px; font-weight: 700; font-size: 14.5px; margin-bottom: 20px;
     }
     @media (max-width: 780px) { .contact-grid { grid-template-columns: 1fr; } }

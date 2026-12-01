@@ -8,7 +8,7 @@
     .about-hero { text-align: center; padding: 84px 0 40px; }
     .about-hero h1 {
         font-family: 'Fredoka One', cursive; font-size: clamp(30px, 5.4vw, 48px); line-height: 1.16;
-        background: linear-gradient(135deg, #ecfeff 0%, var(--aqua) 45%, #fcd34d 100%);
+        background: linear-gradient(135deg, var(--teal-deep) 0%, var(--teal) 55%, #c98400 100%);
         -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         margin-bottom: 18px;
     }
@@ -36,7 +36,7 @@
     .turtle-card p:last-child { margin-bottom: 0; }
 
     .about-cta { text-align: center; background: linear-gradient(135deg, rgba(34,211,238,.25), rgba(246,183,30,.2)); border: 1.5px solid rgba(34,211,238,.4); border-radius: 24px; padding: 52px 32px; }
-    .about-cta h2 { font-family: 'Fredoka One', cursive; font-size: clamp(24px, 5vw, 34px); margin-bottom: 14px; background: linear-gradient(135deg, #ecfeff, var(--aqua)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .about-cta h2 { font-family: 'Fredoka One', cursive; font-size: clamp(24px, 5vw, 34px); margin-bottom: 14px; background: linear-gradient(135deg, var(--teal-deep), var(--teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
     .about-cta p { color: var(--muted); font-size: 16.5px; line-height: 1.65; max-width: 520px; margin: 0 auto 30px; }
 
     @media (max-width: 720px) {

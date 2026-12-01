@@ -32,5 +32,6 @@
                 {{ $slot }}
             </main>
         </div>
+        @include('partials.help-button')
     </body>
 </html>

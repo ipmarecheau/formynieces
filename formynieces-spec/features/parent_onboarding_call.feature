@@ -17,16 +17,9 @@ Feature: Parent onboarding call — book 15 minutes with the founder
   @scenario:OC-02
   Scenario: A parent books a call
     Given a visitor on the booking page
-    When they choose an open slot and submit their name and email
-    Then the booking is stored
+    When they pick a preferred date and time and submit their contact details
+    Then the booking request is stored
     And the page confirms the day and time of their call
-
-  @scenario:OC-03
-  Scenario: A taken slot cannot be double-booked
-    Given a slot is already booked
-    When another visitor submits the same slot
-    Then the booking is refused and they are asked to choose another time
-    And the taken slot disappears from the offered availability
 
   @scenario:OC-04
   Scenario: The landing page funnels to the call

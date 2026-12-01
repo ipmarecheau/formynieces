@@ -8,7 +8,7 @@
     .faq-hero { text-align: center; padding: 76px 0 40px; }
     .faq-hero h1 {
         font-family: 'Fredoka One', cursive; font-size: clamp(30px, 5.4vw, 46px);
-        background: linear-gradient(135deg, #ecfeff 0%, var(--aqua) 45%, #fcd34d 100%);
+        background: linear-gradient(135deg, var(--teal-deep) 0%, var(--teal) 55%, #c98400 100%);
         -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         margin-bottom: 16px;
     }
@@ -34,7 +34,7 @@
     details .faq-a a { color: var(--aqua); }
 
     .faq-cta { text-align: center; background: linear-gradient(135deg, rgba(34,211,238,.25), rgba(246,183,30,.2)); border: 1.5px solid rgba(34,211,238,.4); border-radius: 24px; padding: 48px 32px; }
-    .faq-cta h2 { font-family: 'Fredoka One', cursive; font-size: clamp(22px, 4.6vw, 32px); margin-bottom: 12px; background: linear-gradient(135deg, #ecfeff, var(--aqua)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .faq-cta h2 { font-family: 'Fredoka One', cursive; font-size: clamp(22px, 4.6vw, 32px); margin-bottom: 12px; background: linear-gradient(135deg, var(--teal-deep), var(--teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
     .faq-cta p { color: var(--muted); font-size: 16px; line-height: 1.65; max-width: 520px; margin: 0 auto 28px; }
 </style>
 @endsection

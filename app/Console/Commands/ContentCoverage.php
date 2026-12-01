@@ -14,7 +14,7 @@ use Illuminate\Console\Command;
  */
 class ContentCoverage extends Command
 {
-    protected $signature = 'content:coverage {--details : List the missing and under-stocked items}';
+    protected $signature = 'content:coverage {--details : List the missing and under-stocked items} {--gate : Exit non-zero when any masterable module is under the depth floor (for deploy gating)}';
 
     protected $description = 'Report authored content coverage (lessons, practice, reading, vocabulary, writing)';
 
@@ -61,6 +61,26 @@ class ContentCoverage extends Command
         }
 
         $this->newLine();
+
+        // Deploy gate: a practiceable module under the depth floor is exactly what
+        // dead-ends a child mid-mastery ("banks run out"). With --gate, that is a
+        // hard failure the caller (deploy.sh) can act on.
+        if ($this->option('gate')) {
+            $understocked = $report['practice']['understocked'];
+            if ($understocked !== []) {
+                $this->error('  CONTENT GATE FAILED — '.count($understocked).' masterable module(s) under the depth floor:');
+                foreach ($understocked as $u) {
+                    $r = $u['rungs'];
+                    $this->line("    <fg=red>{$u['code']}</> {$u['topic']}  [d1:{$r[1]} d3:{$r[3]} d5:{$r[5]}]");
+                }
+                $this->newLine();
+
+                return self::FAILURE;
+            }
+
+            $this->info('  CONTENT GATE PASSED — every masterable module meets the depth floor.');
+            $this->newLine();
+        }
 
         return self::SUCCESS;
     }

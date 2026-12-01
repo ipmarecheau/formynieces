@@ -37,6 +37,11 @@ class DeviceHandoffController extends Controller
             'child' => $child,
             'commitUrl' => $commitUrl,
             'expiresAt' => $expiresAt,
+            // The guardian is authorised here, so we surface the child's login so they can
+            // copy the password before the device is handed over and the page redirects to
+            // the student sign-in (where the ID is prefilled and they only paste the password).
+            'loginId' => $child->email,
+            'childPassword' => $child->child_password_enc ?: null,
         ]);
     }
 

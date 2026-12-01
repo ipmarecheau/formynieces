@@ -33,16 +33,16 @@ it('offers the right windows — weekday evenings, Saturday daytime, never Sunda
 })->group('scenario:OC-01');
 
 it('books a call and confirms the day and time', function () {
-    // A live slot — the controller validates against the real clock (OC-02).
-    $slot = app(CallSlotGenerator::class)->openKeys()->first();
+    // A simple request form: the parent picks any future date and time (OC-02).
+    $date = now()->addDays(3)->toDateString();
 
     $response = $this->post(route('book.store'), [
         'parent_name' => 'Maria Joseph',
         'email' => 'maria@example.com',
         'phone' => '868-555-0123',
         'child_standard' => 'Standard 4',
-        'notes' => 'Worried about writing.',
-        'slot' => $slot,
+        'call_date' => $date,
+        'call_time' => '17:30',
     ]);
 
     $response->assertRedirect(route('book.call'));
@@ -51,34 +51,19 @@ it('books a call and confirms the day and time', function () {
         ->assertSee('Maria Joseph')
         ->assertSee('15-minute onboarding call');
 
-    [$date, $time] = explode('|', $slot);
-    expect(OnboardingCall::where('call_date', $date)->where('call_time', $time)->exists())->toBeTrue();
+    expect(OnboardingCall::where('call_date', $date)->where('call_time', '17:30')->exists())->toBeTrue();
 })->group('scenario:OC-02');
 
-it('refuses a taken slot and hides it from availability', function () {
-    $generator = app(CallSlotGenerator::class);
-    $slot = $generator->openKeys()->first();
-    [$date, $time] = explode('|', $slot);
-
-    OnboardingCall::create([
-        'parent_name' => 'Early Bird',
-        'email' => 'early@example.com',
-        'call_date' => $date,
-        'call_time' => $time,
-    ]);
-
-    // The generator no longer offers it…
-    expect($generator->openKeys()->contains($slot))->toBeFalse();
-
-    // …and a second parent submitting it is refused.
+it('refuses a request for a date in the past', function () {
     $this->post(route('book.store'), [
-        'parent_name' => 'Second Parent',
-        'email' => 'second@example.com',
-        'slot' => $slot,
-    ])->assertSessionHasErrors('slot');
+        'parent_name' => 'Late Parent',
+        'email' => 'late@example.com',
+        'call_date' => now()->subDay()->toDateString(),
+        'call_time' => '17:30',
+    ])->assertSessionHasErrors('call_date');
 
-    expect(OnboardingCall::where('email', 'second@example.com')->exists())->toBeFalse();
-})->group('scenario:OC-03');
+    expect(OnboardingCall::where('email', 'late@example.com')->exists())->toBeFalse();
+})->group('scenario:OC-02');
 
 it('funnels the landing hero to the booking page', function () {
     $this->get('/')

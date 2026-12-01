@@ -257,5 +257,6 @@
         });
     })();
 </script>
+    @include('partials.help-button')
 </body>
 </html>

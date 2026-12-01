@@ -84,6 +84,13 @@ docker exec formynieces php artisan migrate --force
 #   docker exec formynieces php artisan db:seed --class=LessonSeeder --force
 # Never run the bare `db:seed` against production.
 
+# CONTENT DEPTH GATE — a practiceable module under the mastery depth floor is what
+# dead-ends a child mid-check ("banks run out"). Surface it loudly on every deploy.
+# NON-FATAL today because known content gaps still exist; drop the `|| true` to make
+# an under-stocked bank a hard deploy failure once the banks are fully authored.
+echo "Checking content depth (mastery banks)..."
+docker exec formynieces php artisan content:coverage --gate || true
+
 docker exec formynieces php artisan config:cache
 docker exec formynieces php artisan route:cache
 docker exec formynieces php artisan view:cache

@@ -8,7 +8,7 @@
     .book-hero { text-align: center; padding: 76px 0 40px; }
     .book-hero h1 {
         font-family: 'Fredoka One', cursive; font-size: clamp(30px, 5.4vw, 46px);
-        background: linear-gradient(135deg, #ecfeff 0%, var(--aqua) 45%, #fcd34d 100%);
+        background: linear-gradient(135deg, var(--teal-deep) 0%, var(--teal) 55%, #c98400 100%);
         -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
         margin-bottom: 16px;
     }
@@ -19,28 +19,11 @@
         border-radius: 999px; padding: 8px 18px; font-size: 13.5px; font-weight: 700; color: var(--aqua);
     }
 
-    .book-grid { display: grid; grid-template-columns: 1fr; gap: 22px; }
-
-    .day-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 18px 20px; margin-bottom: 14px; }
-    .day-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
-    .day-name { font-family: 'Fredoka One', cursive; font-size: 15.5px; color: var(--aqua); }
-    .day-count { font-size: 12px; font-weight: 700; color: var(--dim); }
-    .slots { display: flex; flex-wrap: wrap; gap: 8px; }
-    .slot-chip { position: relative; }
-    .slot-chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-    .slot-chip label {
-        display: inline-block; padding: 8px 14px; border-radius: 999px; cursor: pointer;
-        background: var(--card2); border: 1.5px solid var(--border); color: var(--muted);
-        font-size: 13.5px; font-weight: 700; transition: all .15s;
-    }
-    .slot-chip input:checked + label {
-        background: linear-gradient(135deg, var(--teal-deep), var(--gold)); color: #fff; border-color: transparent;
-        box-shadow: 0 0 14px rgba(34,211,238,.4);
-    }
-    .slot-chip input:focus-visible + label { outline: 2px solid var(--aqua); outline-offset: 2px; }
-    .slot-hint { font-size: 12.5px; color: var(--dim); font-weight: 700; margin: 4px 0 16px; }
+    .book-grid { display: grid; grid-template-columns: 1fr; gap: 22px; max-width: 540px; margin: 0 auto; }
 
     .details-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 22px; padding: 30px 28px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 460px) { .field-row { grid-template-columns: 1fr; } }
     .field { margin-bottom: 18px; }
     .field label { display: block; font-size: 13.5px; font-weight: 800; color: var(--muted); margin-bottom: 7px; }
     .field input, .field select, .field textarea {
@@ -57,7 +40,7 @@
         border: 1.5px solid rgba(94,234,212,.55); border-radius: 22px; padding: 34px 30px; text-align: center;
     }
     .booked-banner .b-icon { font-size: 38px; display: block; margin-bottom: 12px; }
-    .booked-banner h2 { font-family: 'Fredoka One', cursive; font-size: 24px; margin-bottom: 12px; color: #5eead4; }
+    .booked-banner h2 { font-family: 'Fredoka One', cursive; font-size: 24px; margin-bottom: 12px; color: var(--teal-deep); }
     .booked-banner p { font-size: 15.5px; line-height: 1.7; color: var(--muted); max-width: 460px; margin: 0 auto 8px; }
     .booked-when { font-family: 'Fredoka One', cursive; font-size: 19px; color: var(--gold-light); margin: 10px 0 18px; display: block; }
 </style>
@@ -82,35 +65,28 @@
                     <span class="b-icon">⚓</span>
                     <h2>You are on the calendar!</h2>
                     <p>{{ $booked->parent_name }}, your 15-minute onboarding call is booked for:</p>
-                    <span class="booked-when">{{ app(\App\Services\Onboarding\CallSlotGenerator::class)->label($booked->call_date->format('Y-m-d'), $booked->call_time->format('H:i')) }}</span>
+                    <span class="booked-when">{{ $booked->call_date->format('l j F') }} at {{ $booked->call_time->format('g:ia') }}</span>
                     <p>We will confirm by email at <strong>{{ $booked->email }}</strong>. If anything changes, just <a href="{{ route('contact') }}" style="color: var(--aqua);">send us a message</a>.</p>
                 </div>
             @else
                 <div class="book-grid">
                     <form method="POST" action="{{ route('book.store') }}" data-reveal>
                         @csrf
-                        <p class="slot-hint">1 — Pick a day and time (15 minutes):</p>
-
-                        @foreach ($days as $day)
-                            <div class="day-card">
-                                <div class="day-head">
-                                    <span class="day-name">{{ $day['label'] }}</span>
-                                    <span class="day-count">{{ count($day['slots']) }} open</span>
+                        <div class="details-card">
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="call_date">Preferred date</label>
+                                    <input id="call_date" name="call_date" type="date" value="{{ old('call_date') }}"
+                                           min="{{ now()->toDateString() }}" required>
+                                    @error('call_date')<div class="err">{{ $message }}</div>@enderror
                                 </div>
-                                <div class="slots">
-                                    @foreach ($day['slots'] as $time)
-                                        <span class="slot-chip">
-                                            <input type="radio" id="slot-{{ $day['date'] }}-{{ str_replace(':', '', $time) }}" name="slot" value="{{ $day['date'] }}|{{ $time }}" @checked(old('slot') === $day['date'].'|'.$time) required>
-                                            <label for="slot-{{ $day['date'] }}-{{ str_replace(':', '', $time) }}">{{ \Carbon\Carbon::parse($time)->format('g:ia') }}</label>
-                                        </span>
-                                    @endforeach
+                                <div class="field">
+                                    <label for="call_time">Preferred time</label>
+                                    <input id="call_time" name="call_time" type="time" value="{{ old('call_time') }}" required>
+                                    @error('call_time')<div class="err">{{ $message }}</div>@enderror
                                 </div>
                             </div>
-                        @endforeach
-                        @error('slot')<div class="field"><div class="err">{{ $message }}</div></div>@enderror
 
-                        <p class="slot-hint" style="margin-top: 20px;">2 — Tell us who we are calling:</p>
-                        <div class="details-card">
                             <div class="field">
                                 <label for="parent_name">Your name</label>
                                 <input id="parent_name" name="parent_name" type="text" value="{{ old('parent_name') }}" required>
@@ -122,26 +98,15 @@
                                 @error('email')<div class="err">{{ $message }}</div>@enderror
                             </div>
                             <div class="field">
-                                <label for="phone">Phone (optional)</label>
-                                <input id="phone" name="phone" type="text" value="{{ old('phone') }}">
+                                <label for="phone">Phone (for follow-up)</label>
+                                <input id="phone" name="phone" type="tel" value="{{ old('phone') }}">
                                 @error('phone')<div class="err">{{ $message }}</div>@enderror
                             </div>
-                            <div class="field">
-                                <label for="child_standard">Your child is in…</label>
-                                <select id="child_standard" name="child_standard">
-                                    <option value="">—</option>
-                                    @foreach (['Standard 3', 'Standard 4', 'Standard 5'] as $std)
-                                        <option value="{{ $std }}" @selected(old('child_standard') === $std)>{{ $std }}</option>
-                                    @endforeach
-                                </select>
-                                @error('child_standard')<div class="err">{{ $message }}</div>@enderror
-                            </div>
-                            <div class="field">
-                                <label for="notes">Anything we should know? (optional)</label>
-                                <textarea id="notes" name="notes">{{ old('notes') }}</textarea>
-                                @error('notes')<div class="err">{{ $message }}</div>@enderror
-                            </div>
-                            <button type="submit" class="btn-primary">Book my call</button>
+
+                            <button type="submit" class="btn-primary">Request my call</button>
+                            <p style="font-size: 12.5px; color: var(--dim); text-align: center; margin: 14px 0 0;">
+                                We'll confirm your 15-minute call by email and phone.
+                            </p>
                         </div>
                     </form>
                 </div>

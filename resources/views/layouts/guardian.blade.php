@@ -109,5 +109,6 @@
         @endif
         <a href="{{ route('guardian.account') }}" wire:navigate class="{{ request()->routeIs('guardian.account') ? 'is-active' : '' }}"><span class="bi">⚙️</span>Account</a>
     </nav>
+    @include('partials.help-button')
 </body>
 </html>
