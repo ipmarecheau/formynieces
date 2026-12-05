@@ -4,7 +4,7 @@ Feature: FAQ page — answer the questions parents actually ask
   who is behind, will it shame them, how much screen time, what does it
   cost, what if it doesn't work, is the AI safe. The FAQ answers each
   plainly, in the same honest voice as the rest of the site, and links the
-  money questions straight to the guarantees.
+  money questions straight to the free placement call.
 
   @scenario:FQ-01
   Scenario: The programme questions are answered
@@ -30,8 +30,8 @@ Feature: FAQ page — answer the questions parents actually ask
   @scenario:FQ-04
   Scenario: The money and safety questions are answered
     Given a visitor reads the FAQ page
-    Then it states the price — $200 per month per family, cancel anytime
-    And the refund policy — 14 days, full refund, no questions asked
+    Then it states the price — $500 TTD per month, live classes and the tutor app included
+    And it offers a free placement call before paying, and says fees are not refundable
     And it explains how the AI companion is governed and that data is never sold
 
   @scenario:FQ-05

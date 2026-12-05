@@ -50,14 +50,17 @@ it('GD-07: the dashboard is headed by the child it is about', function () {
         ->assertSee('This week');    // and the week it covers
 });
 
-it('GD-09: the guardian can grant a reward from the dashboard', function () {
+it('GD-09: the guardian has journey controls on the dashboard, and no reward grants', function () {
     ['guardian' => $guardian] = gdBrowserGuardianWithStudent();
     $this->actingAs($guardian);
 
-    $page = visit('/guardian/dashboard');
+    // Controls live in the "Consistency & controls" section (?section=rewards).
+    $page = visit('/guardian/dashboard?section=rewards');
 
     $page->assertNoJavascriptErrors()
-        ->assertSee('Grant a reward');  // an honest-layer control lives here
+        ->assertSee('Pause journey')      // an honest-layer control lives here
+        ->assertDontSee('Grant a reward') // the streak-reward economy is gone
+        ->assertDontSee('Perks in the Locker');
 });
 
 it('GD-11: every pace figure is labelled so it cannot be misread', function () {

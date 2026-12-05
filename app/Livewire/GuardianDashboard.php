@@ -44,8 +44,6 @@ class GuardianDashboard extends Component
     #[Url]
     public string $section = 'overview';
 
-    /** Free plan: paid sections (pace, estimator, this-week, rewards) are walled (FP-11/15). */
-
     /**
      * GD-01 — the exam agent's plain-English guardian briefing. Loaded lazily
      * (wire:init) so the LLM round-trip never blocks first paint, and cached
@@ -107,13 +105,6 @@ class GuardianDashboard extends Component
             'trajectory' => $this->buildTrajectory($subjectAnalysis, (int) ($analysis['current_week'] ?? 0)),
             'excelling' => $this->buildExcelling($subjectAnalysis, $student),
             'streaks' => $this->buildStreaks($student),
-            'perks' => $this->buildPerks($student),
-            'rewardTypes' => [
-                'shore_leave' => 'Shore Leave',
-                'anchor' => 'Anchor',
-                'tailwind' => 'Tailwind',
-                'lifebuoy' => 'Lifebuoy',
-            ],
             'schoolThisWeek' => $student
                 ? app(SchoolEvidenceService::class)->thisWeek($student->id)
                 : collect(),
@@ -154,29 +145,6 @@ class GuardianDashboard extends Component
             now()->addWeek(),
             fn (): string => $examAgent->generateSummary($analysis, 'guardian'),
         );
-    }
-
-    /**
-     * SE-15 — the guardian grants a streak reward, which lands in the student's
-     * Captain's Locker. The one sanctioned crossing point between the honest
-     * layer and the child's motivational world.
-     */
-    public function grantReward(string $type, StreakEconomyService $economy): void
-    {
-        $student = auth()->user()->students()->find($this->studentId)
-            ?? auth()->user()->students()->first();
-
-        if ($student === null) {
-            return;
-        }
-
-        try {
-            $economy->grantReward($student->id, $type, 'guardian');
-        } catch (\InvalidArgumentException) {
-            return;
-        }
-
-        $this->dispatch('reward-granted', type: $type);
     }
 
     /**
@@ -478,34 +446,6 @@ class GuardianDashboard extends Component
             if ($count > 0 || $type === StreakEconomyService::MASTER_STREAK) {
                 $out[] = ['label' => $label, 'count' => $count];
             }
-        }
-
-        return $out;
-    }
-
-    /**
-     * Perks the child currently holds in the Locker — visibility for the parent
-     * of the rewards their child has earned or been granted.
-     *
-     * @return array<int, array{label: string, count: int}>
-     */
-    private function buildPerks(?User $student): array
-    {
-        if ($student === null) {
-            return [];
-        }
-
-        $economy = app(StreakEconomyService::class);
-        $labels = [
-            'shore_leave' => 'Shore Leave',
-            'anchor' => 'Anchor',
-            'tailwind' => 'Tailwind',
-            'lifebuoy' => 'Lifebuoy',
-        ];
-
-        $out = [];
-        foreach ($labels as $type => $label) {
-            $out[] = ['label' => $label, 'count' => $economy->balance($student->id, $type)];
         }
 
         return $out;

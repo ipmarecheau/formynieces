@@ -8,7 +8,6 @@ use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Models\WeeklyTarget;
 use App\Services\Motivation\DailyPlanComposer;
-use App\Services\Motivation\StreakEconomyService;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 
@@ -84,12 +83,11 @@ it('states this week\'s goal and progress in the orders tab', function () {
     Carbon::setTestNow();
 })->group('scenario:CO-11');
 
-it('switches between the Orders, Locker, Journal and Logs tabs', function () {
+it('switches between the Orders, Journal and Logs tabs', function () {
     $this->actingAs(coStudent());
 
     Livewire::test(CaptainsOrders::class)
         ->assertSet('tab', 'orders')
-        ->call('showTab', 'locker')->assertSet('tab', 'locker')
         ->call('showTab', 'journal')->assertSet('tab', 'journal')
         ->call('showTab', 'logs')->assertSet('tab', 'logs')
         ->call('showTab', 'orders')->assertSet('tab', 'orders');
@@ -139,42 +137,6 @@ it('shows the day-by-day record in the Logs tab', function () {
 
     Carbon::setTestNow();
 })->group('scenario:SL-03');
-
-it('shows the four rewards, with a longer explanation, in the Locker', function () {
-    $this->actingAs(coStudent());
-
-    Livewire::test(CaptainsOrders::class)
-        ->call('showTab', 'locker')
-        ->assertSee('Shore Leave')
-        ->assertSee('Anchor')
-        ->assertSee('Tailwind')
-        ->assertSee('Lifebuoy')
-        ->assertSee('ultimate safety net'); // the longer hover explanation is in the DOM
-})->group('scenario:SL-05');
-
-it('uses a held reward from the Locker', function () {
-    $student = coStudent();
-    $this->actingAs($student);
-    app(StreakEconomyService::class)->grantReward($student->id, 'anchor', 'guardian');
-
-    Livewire::test(CaptainsOrders::class)
-        ->call('showTab', 'locker')
-        ->call('useReward', 'anchor')
-        ->assertDispatched('reward-used');
-
-    expect(app(StreakEconomyService::class)->balance($student->id, 'anchor'))->toBe(0);
-})->group('scenario:SL-06');
-
-// SL-08 — the Locker shows how rewards are earned and never deflates when empty.
-it('shows how to earn rewards and frames an empty Locker as goals', function () {
-    $this->actingAs(coStudent());
-
-    Livewire::test(CaptainsOrders::class)
-        ->call('showTab', 'locker')
-        ->assertSee('rewards to sail toward')   // empty-Locker framing, not a row of zeroes
-        ->assertSee('How to earn')              // each reward tells her how to earn it
-        ->assertSee('reach milestones');
-})->group('scenario:SL-08');
 
 // CO-12 — on a phone the orders are a bottom sheet, so the sea stays in view (never a full cover).
 it('renders the orders panel as a mobile-safe bottom sheet', function () {

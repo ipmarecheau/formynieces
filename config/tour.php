@@ -52,13 +52,6 @@ return [
             ],
         ],
         [
-            'key' => 'tab-locker', 'title' => 'The Locker tab', 'pose' => 'cheer', 'target' => '[data-tour="tab-locker"]', 'show_tab' => 'locker', 'interactive' => false,
-            'lines' => [
-                'Next is your Captain’s Locker — it holds your perks, little helpers that protect your streak.',
-                'You already have one of each as a joining gift. 🎁 Tap one any time you need it.',
-            ],
-        ],
-        [
             'key' => 'tab-journal', 'title' => 'The Journal tab', 'pose' => 'chart', 'target' => '[data-tour="tab-journal"]', 'show_tab' => 'journal', 'interactive' => false,
             'lines' => [
                 'Your Journal keeps every streak you’re building — reading, vocabulary, writing and the map.',

@@ -110,11 +110,11 @@
             <p class="faq-group-label" data-reveal>Money, tech &amp; safety</p>
             <details data-reveal>
                 <summary>How much does it cost? <span class="chev">+</span></summary>
-                <div class="faq-a"><strong>$200 per month, per family</strong> — everything included: all three SEA components, the adaptive daily plans, unlimited practice, weekly reports and the Parent Portal. Cancel anytime; no contracts, no hidden fees.</div>
+                <div class="faq-a"><strong>$500 TTD per month</strong> — everything included: <strong>3 live classes a week</strong> with a real teacher, the smart daily tutor app with unlimited practice, all three SEA subjects, free past-paper booklets, weekly reports and the Parent Portal. No hidden fees.</div>
             </details>
             <details data-reveal>
-                <summary>What if it does not work for us? <span class="chev">+</span></summary>
-                <div class="faq-a">Then you pay nothing. Your child logs in and uses the platform for <strong>14 days</strong>; if you are unsatisfied for <em>any</em> reason, we refund every cent — <strong>no questions asked</strong>. And we put the outcome in writing too: we guarantee you will see <strong>measurable improvement in Math, ELA, Writing and Vocabulary within 14 days or less</strong>.</div>
+                <summary>Can we see if it fits before we pay? <span class="chev">+</span></summary>
+                <div class="faq-a">Yes — every family starts with a <strong>free placement call</strong>. We find out where your child stands and walk you through their plan before you pay anything. Fees are <strong>not refundable</strong> once a month has started, so ask us anything on that call.</div>
             </details>
             <details data-reveal>
                 <summary>What equipment do we need? <span class="chev">+</span></summary>

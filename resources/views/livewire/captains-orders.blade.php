@@ -188,7 +188,6 @@
 
                 <nav class="co-tabs">
                     <button class="co-tab {{ $tab === 'orders' ? 'is-on' : '' }}" wire:click="showTab('orders')" data-tour="tab-orders">Orders</button>
-                    <button class="co-tab {{ $tab === 'locker' ? 'is-on' : '' }}" wire:click="showTab('locker')" data-tour="tab-locker">Locker</button>
                     <button class="co-tab {{ $tab === 'journal' ? 'is-on' : '' }}" wire:click="showTab('journal')" data-tour="tab-journal">Journal</button>
                     <button class="co-tab {{ $tab === 'logs' ? 'is-on' : '' }}" wire:click="showTab('logs')" data-tour="tab-logs">Logs</button>
                 </nav>
@@ -258,29 +257,6 @@
                                 <button class="co-review" wire:click="showTab('logs')">Look back on today ›</button>
                             @endif
                         @endif
-                    </div>
-                @elseif ($tab === 'locker')
-                    <div class="co-body">
-                        @php($lockerEmpty = collect($rewards)->every(fn ($r) => $r['held'] === 0))
-                        @if ($lockerEmpty)
-                            <p class="co-locker-empty">Your Locker is empty for now — these are rewards to sail toward. Get ahead and reach milestones to earn them! ⛵</p>
-                        @endif
-                        @foreach ($rewards as $r)
-                            <div class="co-reward" tabindex="0">
-                                <span class="co-reward-ico">{{ ['shore_leave' => '🏝️', 'anchor' => '⚓', 'tailwind' => '🌬️', 'lifebuoy' => '🛟'][$r['type']] }}</span>
-                                <div class="co-reward-body">
-                                    <div class="co-reward-name">{{ $r['label'] }} <span class="co-reward-count">×{{ $r['held'] }}</span></div>
-                                    <div class="co-reward-blurb">{{ $r['blurb'] }}</div>
-                                    @if ($r['held'] === 0)
-                                        <div class="co-reward-earn">How to earn: {{ $r['earn'] }}</div>
-                                    @endif
-                                </div>
-                                @if ($r['held'] > 0)
-                                    <button class="co-reward-use" wire:click="useReward('{{ $r['type'] }}')">Use</button>
-                                @endif
-                                <div class="co-tip">{{ $r['long'] }}</div>
-                            </div>
-                        @endforeach
                     </div>
                 @elseif ($tab === 'journal')
                     <div class="co-body">

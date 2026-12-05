@@ -5,7 +5,6 @@ namespace App\Services\Reading;
 use App\Models\DailyReadingAssignment;
 use App\Models\ReadingPassage;
 use App\Models\User;
-use App\Services\Motivation\StreakEconomyService;
 use App\Services\Motivation\StreakService;
 use Illuminate\Support\Carbon;
 
@@ -31,7 +30,6 @@ class DailyReadingService
 
     public function __construct(
         private StreakService $streaks,
-        private StreakEconomyService $economy,
         private ComprehensionScorer $scorer,
     ) {}
 
@@ -116,10 +114,6 @@ class DailyReadingService
         ]);
 
         $this->streaks->recordActivity($assignment->student_id, 'reading', Carbon::parse($assignment->date));
-
-        if ($scorePct >= self::COMPREHENSION_GOAL) {
-            $this->economy->grantReward($assignment->student_id, 'shore_leave', 'milestone');
-        }
 
         $this->adaptLevel($assignment->student);
 

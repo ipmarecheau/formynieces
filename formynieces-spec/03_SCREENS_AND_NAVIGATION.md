@@ -53,7 +53,7 @@ Cross-check: every Gherkin `When/Then` in `features/` must land on a screen here
 | C9a | Student school journal — her own score-free filing view (upload + calm list, no marks shown) | `/journal` | @mvp ✅ | SJ-01/SJ-06 — same journal, child-layer clean |
 | C10 | Exam-week calm state | (state of C1) | @roadmap | once |
 | C11 | Captain's Orders — collapsible Voyage sidebar; **Captain's Brief** tab = today's minimum checklist (morning + evening brief), writing on M/W/F, weekend rest/catch-up | sidebar on the Voyage (`/map`) | @mvp | daily — persistent on the Voyage |
-| C12 | Ship's Log — sidebar tab: master + sub streaks, history/milestones, and the **Captain's Locker** reward inventory (spend Shore Leave/Anchor/Tailwind/Lifebuoy) | sidebar on the Voyage (`/map`) | @mvp | daily/occasional |
+| C12 | Ship's Log — sidebar tab: master + sub streaks and history/milestones (the Captain's Locker reward inventory was removed 2026-12-01) | sidebar on the Voyage (`/map`) | @mvp | daily/occasional |
 | C13 | Sit-a-real-paper upload — child-layer, mark-free: snap/upload the completed pages, warm "you sat a real paper!" acknowledgement, never a score | `/paper/{sitting}/upload` | @roadmap | PP-16/PP-24 — weekend; same digitiser as the journal, child layer clean |
 
 ### D. Guardian (weekly loop)
@@ -93,7 +93,7 @@ Cross-check: every Gherkin `When/Then` in `features/` must land on a screen here
 
 | # | Screen | Route | Priority | Notes |
 |---|---|---|---|---|
-| F1 | Landing page — parent-pain hero with an auto-rotating jumbotron of the core messages + Smooth, the eight pillars (visibility, adaptability, enjoyment, convenience, coverage, effectiveness, reinforcement, consolidation), how-it-works, pricing ($200/month with the 14-day money-back + measurable-improvement guarantees, flexible 20-min–2-hr learning with unlimited practice), CTAs; gender-neutral copy for boys and girls | `/` | @mvp ✅ | LP-01…13 — Smooth poses reused from the student app; school-journal pillar marked "coming in the MVP" until SJ-01…06 are built |
+| F1 | Landing page — parent-pain hero with an auto-rotating jumbotron of the core messages + Smooth, the eight pillars (visibility, adaptability, enjoyment, convenience, coverage, effectiveness, reinforcement, consolidation), how-it-works, pricing ($500 TTD/month: 3 live classes a week + the tutor app + past-paper booklets; free placement call first; fees non-refundable; flexible 20-min–2-hr learning with unlimited practice), CTAs; gender-neutral copy for boys and girls | `/` | @mvp ✅ | LP-01…13 — Smooth poses reused from the student app; school-journal pillar marked "coming in the MVP" until SJ-01…06 are built |
 | F2 | About — the origin story (built for family, Caribbean-made), the four beliefs, why a turtle; funnels to the call | `/about` | @mvp ✅ | AB-01…04 |
 | F3 | FAQ — the questions parents actually ask (programme, child experience, parent experience, money/tech/safety) as accordions; funnels to the call | `/faq` | @mvp ✅ | FQ-01…05 |
 | F4 | Contact — message form (name, email, topic, message) → `contact_messages`, confirmation banner; admin inbox in the panel | `/contact` | @mvp ✅ | CU-01…03 — "Contact Messages" resource (Website group) |

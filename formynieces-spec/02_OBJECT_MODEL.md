@@ -111,7 +111,7 @@ prompt, options(json), correct_index, difficulty, strand, distractor_notes. Admi
 
 | Attributes | Verbs (student/system) | Notes |
 |---|---|---|
-| date, passage, answers, resume position, comprehension_score, words_per_minute, started_at, completed_at | serve (matched to level), answer, resume, score, complete | Difficulty tracks her reading level (DR-04). Completion advances the daily **Streak**; the running comprehension average is tracked toward a **95% goal** and pace against an **age band** (DR-08) — a kind signal that earns perks, never a gate or a grade shown to the child (DR-03/09). Never serves a seen passage. Sized to ~10–15 min (DR-10). |
+| date, passage, answers, resume position, comprehension_score, words_per_minute, started_at, completed_at | serve (matched to level), answer, resume, score, complete | Difficulty tracks her reading level (DR-04). Completion advances the daily **Streak**; the running comprehension average is tracked toward a **95% goal** and pace against an **age band** (DR-08) — a kind signal, never a gate or a grade shown to the child (DR-03/09). Never serves a seen passage. Sized to ~10–15 min (DR-10). |
 
 ### VocabularyWord 🔤 🆕 (a word drawn from a passage — DV)
 *Backed by (proposed):* `vocabulary_words` (passage_id, word, definition, context_sentence). Today's words come from that morning's passage; each is shown in the sentence it appeared in.
@@ -172,15 +172,11 @@ current_days, best, per stream. Motivational layer only — never shown to guard
 |---|---|---|
 | date, per-duty done flags, is_writing_day, completed_at | compose (system, daily), check off a duty, complete the day | Completing the full minimum advances the master Voyage streak (CO-07/SE-01). Map progress = any map activity that day. |
 
-### StreakReward / Captain's Locker 🎁 🆕 (protective reward inventory — SE/SL)
-*Backed by (proposed):* `streak_rewards` (student_id, `type` ∈ {shore_leave, anchor, tailwind, lifebuoy}, quantity, source ∈ {ahead, milestone, guardian, xp}) — the child's Locker, shown in the Ship's Log (SL-05). Effects (SE-07..11): **Shore Leave** excuses one duty for a day, on pace only, without fabricating progress; **Anchor** freezes all streaks for a day, even behind pace; **Tailwind** raises the accelerate cap to two days ahead; **Lifebuoy** revives a just-reset streak once. Earned four ways (SE-13..16): getting ahead, milestones, guardian-granted (the one guardian→student crossing, SE-15), or bought with XP (@roadmap). A separate **cosmetic** track (Smooth's wardrobe, Captain's rank) is @roadmap (cosmetic_rewards CR).
-
-| Attributes | Verbs | Notes |
-|---|---|---|
-| type, quantity, source | earn (system/guardian), hold, spend (SL-06) | Honest + never-negative: protection saves streaks, never falsifies pace; a lost streak restarts kindly (SE-12, ML-02). |
+### ~~StreakReward / Captain's Locker~~ — REMOVED (2026-12-01)
+The streak-reward economy (Captain's Locker, Shore Leave / Anchor / Tailwind / Lifebuoy perks, shields, banking, starter protection, guardian-granted rewards, and the joining-gift) was removed when the product moved to a single paid "enrolled" model with no gamified prizes. What remains is the **raw streak counter** (master Voyage streak + per-thread sub-streaks) and an honest **milestone celebration** (CE-04) that grants nothing. A missed day simply, kindly, restarts the master streak from zero — no protection, no rescue. The `streak_rewards` / `streak_shields` / `streak_banks` tables are left inert.
 
 ### Pace / on-pace ⚖️ (derived from WeeklyTarget — no new table)
-"On pace" = mastered work meets or leads this week's target (SE-04; the weekly yardstick in weekly_targets, on-pace streak ML-06). A guardian-layer truth that reaches the child only as kind flexibility — weekend rest and Shore Leave eligibility — never as a deficit (SE-05/06, CO-09, WT-03).
+"On pace" = mastered work meets or leads this week's target (SE-04; the weekly yardstick in weekly_targets, on-pace streak ML-06). A guardian-layer truth that reaches the child only as kind flexibility — weekend rest — never as a deficit (SE-05/06, CO-09, WT-03).
 
 ### Digest 📬 🆕 `@v1.1`
 Weekly guardian email. Needs: notifications table or mail log + scheduled job.
@@ -220,7 +216,7 @@ Guardian 1──* Student 1──* ProgressRecord *──1 SyllabusModule 1─�
 | student `known_weak_areas` (nullable JSON, guardian hint, reconciled at reveal) | `@mvp` |
 | `daily_plans` table (the day's Captain's Brief minimum + completion, CO) | `@mvp` |
 | `student_streaks` table (master Voyage + per-stream sub-streaks, ML/SE) | `@mvp` |
-| `streak_rewards` table (Captain's Locker: shore_leave/anchor/tailwind/lifebuoy, SE) | `@mvp` |
+| ~~`streak_rewards` table (Captain's Locker)~~ — REMOVED 2026-12-01; reward economy dropped, tables left inert | `@removed` |
 | cosmetics (Smooth wardrobe, Captain's rank) | `@roadmap` (CR) |
 | `past_papers` + `past_paper_questions` tables (seeded real papers + AI-generated variants with objective/difficulty/provenance/qc_status, PP) | `@roadmap` (PP) |
 | `paper_sittings` table (a child's issued paper: paper_code, status issued→graded, subject/length/score, PP) | `@roadmap` (PP) |

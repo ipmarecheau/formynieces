@@ -1,7 +1,6 @@
 <?php
 
 use App\Livewire\GuardianDashboard;
-use App\Models\StreakReward;
 use App\Models\StudentJourney;
 use App\Models\StudentStreak;
 use App\Models\SyllabusModule;
@@ -75,7 +74,7 @@ it('lazily loads the exam agent guardian briefing without a stored streak in the
         ->assertSet('aiSummary', fn ($s) => is_string($s) && $s !== '');
 })->group('scenario:GD-01');
 
-it('reports streak day-counts and perks held as plain data for the parent', function () {
+it('reports streak day-counts as plain data for the parent', function () {
     ['guardian' => $guardian, 'student' => $student] = gdOverviewGuardian();
 
     StudentStreak::create([
@@ -84,18 +83,10 @@ it('reports streak day-counts and perks held as plain data for the parent', func
         'count' => 12,
         'last_activity_date' => Carbon::today()->toDateString(),
     ]);
-    StreakReward::create([
-        'student_id' => $student->id,
-        'type' => 'shore_leave',
-        'quantity' => 2,
-        'source' => 'guardian',
-    ]);
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertViewHas('streaks', fn ($s) => collect($s)->firstWhere('count', 12) !== null)
-        ->assertViewHas('perks', fn ($p) => collect($p)->firstWhere('label', 'Shore Leave')['count'] === 2)
-        ->assertSee('Perks in the Locker');
+        ->assertViewHas('streaks', fn ($s) => collect($s)->firstWhere('count', 12) !== null);
 })->group('scenario:GD-01');
 
 it('keeps the readiness and pace sections free of celebration styling', function () {

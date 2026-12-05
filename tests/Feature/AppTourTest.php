@@ -2,7 +2,6 @@
 
 use App\Livewire\VoyageTour;
 use App\Livewire\WelcomeAboard;
-use App\Models\StreakReward;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -41,17 +40,17 @@ it('greets the student aboard by name on the welcome page', function () {
         ->assertSee('Amara');
 })->group('scenario:TR-01');
 
-/** TR-01/05 — the welcome steps through the perks one at a time and ends by introducing the tour. */
-it('steps through the joining perks and hands off to the tour before setting sail', function () {
+/** TR-01 — the welcome greets the new voyager and hands off to the tour before setting sail. */
+it('greets the voyager and hands off to the tour before setting sail', function () {
     $student = tourStudent();
 
     $page = Livewire::actingAs($student)->test(WelcomeAboard::class)
         ->assertSet('step', 0)
         ->assertSee('Welcome aboard')
-        ->assertDontSee('Set sail');   // the send-off is gated behind the steps
+        ->assertDontSee('show me around');   // the send-off is gated behind the greeting
 
-    // Walk every step: greeting → each perk → the tour send-off. next() caps at the last step.
-    for ($i = 0; $i < 8; $i++) {
+    // Walk to the send-off; next() caps at the last step.
+    for ($i = 0; $i < 4; $i++) {
         $page->call('next');
     }
 
@@ -59,27 +58,15 @@ it('steps through the joining perks and hands off to the tour before setting sai
         ->assertSee(route('student.voyage'), false);      // then she sails to the Voyage (tour auto-opens)
 })->group('scenario:TR-01');
 
-/** TR-05 — being welcomed grants one of every perk, exactly once. */
-it('grants one of each perk as a joining bonus, only once', function () {
+/** TR-01 — being welcomed stamps welcomed_at and queues the tour, exactly once and with no gifts. */
+it('stamps welcomed_at and queues the tour on first welcome', function () {
     $student = tourStudent();
 
     Livewire::actingAs($student)->test(WelcomeAboard::class);
 
-    foreach (StreakReward::TYPES as $type) {
-        expect(StreakReward::where('student_id', $student->id)->where('type', $type)->value('quantity'))
-            ->toBe(1);
-    }
     expect($student->fresh()->welcomed_at)->not->toBeNull()
         ->and($student->fresh()->tour_stage)->toBe('overworld'); // queued to start the tour
-
-    // Revisiting the welcome page does not grant the bonus again.
-    Livewire::actingAs($student->fresh())->test(WelcomeAboard::class);
-
-    foreach (StreakReward::TYPES as $type) {
-        expect(StreakReward::where('student_id', $student->id)->where('type', $type)->value('quantity'))
-            ->toBe(1);
-    }
-})->group('scenario:TR-05');
+})->group('scenario:TR-01');
 
 /** TR-02 — the tour auto-opens on a welcomed student's first Voyage, in chapters. */
 it('auto-opens the chaptered tour for a welcomed student who has not seen it', function () {

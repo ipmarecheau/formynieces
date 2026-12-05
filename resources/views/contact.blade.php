@@ -73,7 +73,7 @@
                             <select id="topic" name="topic" required>
                                 <option value="general" @selected(old('topic', 'general') === 'general')>General question</option>
                                 <option value="onboarding" @selected(old('topic') === 'onboarding')>Onboarding my child</option>
-                                <option value="billing" @selected(old('topic') === 'billing')>Billing &amp; refunds</option>
+                                <option value="billing" @selected(old('topic') === 'billing')>Billing</option>
                                 <option value="technical" @selected(old('topic') === 'technical')>Technical trouble</option>
                                 <option value="feedback" @selected(old('topic') === 'feedback')>Feedback</option>
                             </select>
@@ -97,7 +97,7 @@
                     <div class="side-card" data-reveal style="--rd:.2s">
                         <span class="s-icon">🛟</span>
                         <h3>Already a member?</h3>
-                        <p>Remember: 14-day money-back guarantee, no questions asked. Billing questions go straight to the front of the queue.</p>
+                        <p>Billing questions go straight to the front of the queue.</p>
                     </div>
                     <div class="side-card" data-reveal style="--rd:.3s">
                         <span class="s-icon">🇹🇹</span>

@@ -6,7 +6,6 @@ use App\Models\StudentJourney;
 use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Models\WeeklyTarget;
-use App\Services\Motivation\StreakEconomyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
@@ -132,18 +131,6 @@ it('labels the pace figures so they cannot be misread', function () {
         ->assertSee('modules mastered');    // the raw count is labelled as modules
 })->group('scenario:GD-11');
 
-// SE-15 — a guardian grants a streak reward that lands in the student's Locker.
-it('lets a guardian grant a reward into the student Locker', function () {
-    ['guardian' => $guardian, 'student' => $student] = gdSeedGuardianWithStudent();
-
-    Livewire::actingAs($guardian)
-        ->test(GuardianDashboard::class)
-        ->call('grantReward', 'anchor')
-        ->assertDispatched('reward-granted');
-
-    expect(app(StreakEconomyService::class)->balance($student->id, 'anchor'))->toBe(1);
-})->group('scenario:SE-15');
-
 /**
  * GD-09 — the dashboard is where the guardian acts: she can pause or resume the
  * journey, grant a reward, and request a diagnostic retake, all from here. These
@@ -179,15 +166,4 @@ it('lets the guardian request a diagnostic retake from the dashboard', function 
         DiagnosticSession::where('student_id', $student->id)
             ->where('status', 'in_progress')->exists()
     )->toBeTrue();
-})->group('scenario:GD-09');
-
-it('grants a reward into the student Locker from the dashboard', function () {
-    ['guardian' => $guardian, 'student' => $student] = gdSeedGuardianWithStudent();
-
-    Livewire::actingAs($guardian)
-        ->test(GuardianDashboard::class)
-        ->call('grantReward', 'anchor')
-        ->assertDispatched('reward-granted');
-
-    expect(app(StreakEconomyService::class)->balance($student->id, 'anchor'))->toBe(1);
 })->group('scenario:GD-09');

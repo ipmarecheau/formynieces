@@ -9,7 +9,7 @@ Generated from `formynieces-spec/features/*.feature`. **491 scenarios** across 5
 | Module learning loop | MVP | 34 |
 | Adaptive diagnostic | MVP | 18 |
 | Guardian account and child setup | MVP | 18 |
-| Streak economy — pace, protection and rewards | MVP | 16 |
+| Streaks — daily voyage streak + milestone celebration | MVP | 6 |
 | AI governance — cost, time and tailoring guardrails | MVP | 15 |
 | Guardian dashboard — the honest layer | MVP | 15 |
 | Landing page — speak to Caribbean parents | MVP | 14 |
@@ -44,7 +44,6 @@ Generated from `formynieces-spec/features/*.feature`. **491 scenarios** across 5
 | Contact us — a message reaches a human | MVP | 3 |
 | Parent daily task notifications | MVP | 2 |
 | Past paper bank — printable weekly papers, sat at home, graded by AI | roadmap | 25 |
-| Free plan — the map and mastery quizzes, with teaching behind the wall | roadmap | 17 |
 | Question bank — import, authoring, and export | roadmap | 16 |
 | Lead magnet — the free SEA Mock and First-Choice Placement Report | roadmap | 14 |
 | Guided onboarding wizard | roadmap | 10 |

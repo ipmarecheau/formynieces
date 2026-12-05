@@ -27,13 +27,14 @@ function tbStudent(string $stage): User
     return $s;
 }
 
-it('welcome page shows the new perk copy', function () {
+it('welcome page greets the voyager and sets sail, with no perk gifts', function () {
     $s = User::create(['name' => 'Amara', 'email' => 'w-'.uniqid().'@s.local', 'password' => bcrypt('x'), 'role' => 'student', 'onboarding_completed_at' => now()]);
     $this->actingAs($s);
     $page = visit('/welcome');
     $page->assertNoJavascriptErrors()
-        ->assertSee('Freeze all streaks for one day')
-        ->assertSee('Did a streak reset?');
+        ->assertSee('Welcome aboard')
+        ->assertDontSee('Freeze all streaks')
+        ->assertDontSee('joining gift');
 });
 
 it('the overworld tour auto-opens for a student on tour', function () {

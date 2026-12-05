@@ -33,9 +33,12 @@ it('answers the parent questions', function () {
 it('answers the money and safety questions', function () {
     $this->get(route('faq'))
         ->assertOk()
-        ->assertSee('$200 per month, per family')
-        ->assertSee('14 days')
-        ->assertSee('no questions asked')
+        ->assertSee('$500 TTD per month')
+        ->assertSee('free placement call')
+        ->assertSee('not refundable')
+        ->assertDontSee('$200')
+        ->assertDontSee('refund every cent')
+        ->assertDontSee('money-back')
         ->assertSee('never sold or shared')
         ->assertSee('governed');
 })->group('scenario:FQ-04');

@@ -6,7 +6,6 @@ use App\Models\StudentProgress;
 use App\Models\StudentStreak;
 use App\Models\User;
 use App\Services\LlmService;
-use App\Services\Motivation\StreakEconomyService;
 use App\Services\Reading\DailyReadingService;
 use Illuminate\Support\Carbon;
 
@@ -100,14 +99,14 @@ it('nudges the reading level up after three strong sessions', function () {
     expect($student->fresh()->reading_level)->toBe(6);
 })->group('scenario:DR-04');
 
-it('grants a perk when she reaches the comprehension goal, never a gate', function () {
+it('advances the reading streak when she completes a reading, never a gate', function () {
     $student = drStudent(5);
     drPassage(5);
     $assignment = drSvc()->serve($student, Carbon::parse('2026-08-17'));
 
     drSvc()->score($assignment, [0 => 0, 1 => 1], now());
 
-    expect(app(StreakEconomyService::class)->balance($student->id, 'shore_leave'))->toBe(1);
+    expect(StudentStreak::where('student_id', $student->id)->where('type', 'reading')->value('count'))->toBe(1);
 })->group('scenario:DR-09');
 
 /**

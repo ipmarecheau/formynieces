@@ -142,11 +142,10 @@
     @php
         $sectionTitles = [
             'overview' => 'Overview', 'this-week' => "This week's plan", 'pace' => 'Pace',
-            'estimator' => 'Estimator', 'rewards' => 'Rewards & controls',
+            'estimator' => 'Estimator', 'rewards' => 'Consistency & controls',
         ];
         $topicsDone = collect($weeklyPlan['topics'] ?? [])->where('done', true)->count();
         $topicsTotal = count($weeklyPlan['topics'] ?? []);
-        $perkTotal = collect($perks ?? [])->sum('count');
     @endphp
 
     @if ($students->isEmpty())
@@ -228,7 +227,7 @@
             .g-sectionnav a.is-on { color:#fff; background:var(--teal); border-color:var(--teal); }
         </style>
         <nav class="g-sectionnav" aria-label="Dashboard sections">
-            @foreach (['overview' => 'Overview', 'this-week' => 'This week', 'pace' => 'Pace', 'estimator' => 'Estimator', 'rewards' => 'Rewards'] as $key => $label)
+            @foreach (['overview' => 'Overview', 'this-week' => 'This week', 'pace' => 'Pace', 'estimator' => 'Estimator', 'rewards' => 'Controls'] as $key => $label)
                 <a href="{{ route('guardian.dashboard') }}?section={{ $key }}" wire:navigate class="{{ $section === $key ? 'is-on' : '' }}">{{ $label }}</a>
             @endforeach
         </nav>
@@ -349,9 +348,9 @@
                 <span class="peek-s">Projected placement</span>
             </button>
             <button class="peek" wire:click="$set('section', 'rewards')">
-                <span class="peek-k">🎁 Rewards</span>
-                <span class="peek-v">{{ $perkTotal }} perks</span>
-                <span class="peek-s">Perks &amp; controls</span>
+                <span class="peek-k">⚙️ Controls</span>
+                <span class="peek-v">{{ collect($streaks)->firstWhere('label', 'Overall')['count'] ?? 0 }}<span class="chip-u"> d</span></span>
+                <span class="peek-s">Streak &amp; controls</span>
             </button>
         </div>
     @endif
@@ -564,40 +563,28 @@
     <div @style(['display:none' => $section !== 'rewards'])>
         @if ($student)
             <div class="card" style="margin-bottom:14px;">
-                <p class="eyebrow">Consistency &amp; perks</p>
+                <p class="eyebrow">Consistency</p>
                 @if (! empty($streaks))
                     <p class="chip-l" style="margin-bottom:7px;">Day counts</p>
-                    <div class="chips" style="margin-bottom:14px;">
+                    <div class="chips">
                         @foreach ($streaks as $s)
                             <div class="chip"><p class="chip-l">{{ $s['label'] }}</p><p class="chip-v">{{ $s['count'] }}<span class="chip-u"> d</span></p></div>
                         @endforeach
                     </div>
                 @endif
-                <p class="chip-l" style="margin-bottom:7px;">Perks in the Locker</p>
-                <div class="chips">
-                    @foreach ($perks as $p)
-                        <div class="chip"><p class="chip-l">{{ $p['label'] }}</p><p class="chip-v">{{ $p['count'] }}</p></div>
-                    @endforeach
-                </div>
             </div>
         @endif
 
         {{-- Controls --}}
         @if ($student)
         <div class="card" style="margin-bottom:14px;">
-            <p class="eyebrow">Grant a reward</p>
-            <p class="p soft" style="margin-bottom:12px;">Controls &amp; rewards — never shown to {{ $studentName }}. A granted reward appears in their Captain's Locker.</p>
-            <div class="btns" style="margin-bottom:10px;">
-                @foreach ($rewardTypes as $type => $label)
-                    <button type="button" class="btn-gold" wire:click="grantReward('{{ $type }}')">Grant {{ $label }}</button>
-                @endforeach
-            </div>
+            <p class="eyebrow">Controls</p>
+            <p class="p soft" style="margin-bottom:12px;">Journey controls — never shown to {{ $studentName }}.</p>
             <div class="btns">
                 <button type="button" class="btn-out" wire:click="pauseJourney">Pause journey</button>
                 <button type="button" class="btn-out" wire:click="resumeJourney">Resume journey</button>
                 <button type="button" class="btn-out" wire:click="requestRetake">Request diagnostic retake</button>
             </div>
-            <p class="p" wire:loading wire:target="grantReward" style="margin-top:8px; color:var(--good); font-weight:800;">Granting…</p>
 
             @if ($pauseHistory->isNotEmpty())
                 <details style="margin-top:14px;">

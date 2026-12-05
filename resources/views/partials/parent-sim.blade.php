@@ -68,7 +68,7 @@
                     <text x="34" y="198">🧮  Pace</text>
                     <text x="34" y="234">📈  Progress</text>
                     <text x="34" y="270">🎯  Estimator</text>
-                    <text x="34" y="306">🎁  Rewards &amp; controls</text>
+                    <text x="34" y="306">⚙️  Consistency &amp; controls</text>
                     <text x="34" y="342">👪  Family</text>
                     <text x="34" y="378">🔑  Children's logins</text>
                     <text x="34" y="414">⚙️  Account</text>

@@ -7,7 +7,6 @@ use App\Models\ModuleStageCompletion;
 use App\Models\PracticeAttempt;
 use App\Models\PracticeQuestion;
 use App\Models\SchoolJournalEntry;
-use App\Models\StreakReward;
 use App\Models\StudentJourney;
 use App\Models\StudentProgress;
 use App\Models\StudentStreak;
@@ -87,21 +86,6 @@ class DemoStudentSeeder extends Seeder
             StudentProgress::updateOrCreate(
                 ['student_id' => $student->id, 'module_id' => $needsWorkModuleId],
                 ['status' => 'needs_work', 'score' => 55, 'previous_score' => 55, 'current_rung' => 3, 'current_streak' => 0],
-            );
-        }
-
-        // The Captain's Locker: a spread of protective rewards so the perks panel
-        // reads as earned, not empty.
-        $lockerHoldings = [
-            'shore_leave' => ['quantity' => 2, 'source' => 'milestone'],
-            'anchor' => ['quantity' => 1, 'source' => 'ahead'],
-            'tailwind' => ['quantity' => 3, 'source' => 'xp'],
-            'lifebuoy' => ['quantity' => 1, 'source' => 'guardian'],
-        ];
-        foreach ($lockerHoldings as $type => $holding) {
-            StreakReward::updateOrCreate(
-                ['student_id' => $student->id, 'type' => $type],
-                $holding,
             );
         }
 

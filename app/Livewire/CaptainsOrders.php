@@ -3,7 +3,6 @@
 namespace App\Livewire;
 
 use App\Models\DailyPlan;
-use App\Models\StreakReward;
 use App\Models\StudentStreak;
 use App\Models\WeeklyTarget;
 use App\Services\Motivation\DailyPlanComposer;
@@ -16,8 +15,8 @@ use Livewire\Component;
 /**
  * Captain's Orders — the collapsible Voyage sidebar (CO / SL).
  *
- * Four tabs: Orders (today's brief + this week's goal), Locker (protective
- * rewards), Journal (streaks + milestones), and Logs (the day-by-day record).
+ * Three tabs: Orders (today's brief + this week's goal), Journal (streaks +
+ * milestones), and Logs (the day-by-day record).
  * The student is always resolved from the session, never a URL. No pace deficit,
  * percentage, or weeks-behind figure ever appears here (CO-10 / SL-07); a kind
  * weekly goal count is allowed (CO-11).
@@ -31,7 +30,7 @@ class CaptainsOrders extends Component
     /** Debug-only day override for previewing another weekday (e.g. ?as_of=2026-08-17). */
     public ?string $asOf = null;
 
-    private const TABS = ['orders', 'locker', 'journal', 'logs'];
+    private const TABS = ['orders', 'journal', 'logs'];
 
     private const DUTY_LABELS = [
         'morning_tide' => 'Morning Tide',
@@ -45,36 +44,6 @@ class CaptainsOrders extends Component
         'Vocabulary' => 'vocabulary',
         'Writing' => 'writing',
         'Map' => 'mastery',
-    ];
-
-    private const REWARD_LABELS = [
-        'shore_leave' => 'Shore Leave',
-        'anchor' => 'Anchor',
-        'tailwind' => 'Tailwind',
-        'lifebuoy' => 'Lifebuoy',
-    ];
-
-    private const REWARD_BLURBS = [
-        'shore_leave' => 'Freeze one streak for one day.',
-        'anchor' => 'Freeze all streaks for one day.',
-        'tailwind' => 'Do additional work today and get less work tomorrow.',
-        'lifebuoy' => 'Did a streak reset? Use this to get another chance and continue the streak.',
-    ];
-
-    /** Longer explanations, revealed only when a reward is highlighted. */
-    private const REWARD_LONG = [
-        'shore_leave' => "Skip one of today's duties and keep your streak safe — as long as you're on course. A well-earned day off from a single job.",
-        'anchor' => "Drop anchor and freeze every streak for a whole day. The ultimate safety net for a day you simply can't sail — it always keeps your streaks whole.",
-        'tailwind' => 'Catch a tailwind and sail ahead: do a subject twice today to bank up to two days in advance, so a future day can be lighter.',
-        'lifebuoy' => 'Lost a streak overboard? Throw a Lifebuoy to bring a just-lost streak back to life — one rescue per slip.',
-    ];
-
-    /** SL-08 — how each reward is earned, so an empty Locker is a goal, not a wall. */
-    private const REWARD_EARN = [
-        'shore_leave' => 'Get ahead of your weekly plan, or reach a streak milestone.',
-        'anchor' => 'Reach a big streak milestone — or your captain can grant you one.',
-        'tailwind' => 'Sail ahead of your weekly plan two days running.',
-        'lifebuoy' => 'Reach a milestone, and keep it spare for a day a streak slips.',
     ];
 
     private const MILESTONES = [3, 7, 14, 30];
@@ -136,14 +105,6 @@ class CaptainsOrders extends Component
         app(StreakEconomyService::class)->completeDailyMinimumIfMet($studentId, $on);
     }
 
-    public function useReward(string $type): void
-    {
-        $studentId = (int) auth()->id();
-        if (app(StreakEconomyService::class)->spendReward($studentId, $type)) {
-            $this->dispatch('reward-used', type: $type);
-        }
-    }
-
     private function today(): Carbon
     {
         return $this->asOf ? Carbon::parse($this->asOf) : Carbon::today();
@@ -182,16 +143,6 @@ class CaptainsOrders extends Component
             'count' => (int) ($streaks[$type] ?? 0),
         ])->values();
 
-        $rewards = collect(StreakReward::TYPES)->map(fn ($type) => [
-            'type' => $type,
-            'label' => self::REWARD_LABELS[$type],
-            'blurb' => self::REWARD_BLURBS[$type],
-            'long' => self::REWARD_LONG[$type],
-            'earn' => self::REWARD_EARN[$type],
-            'held' => (int) (StreakReward::where('student_id', $studentId)
-                ->where('type', $type)->value('quantity') ?? 0),
-        ]);
-
         $milestones = collect(self::MILESTONES)->map(fn ($m) => [
             'days' => $m,
             'reached' => $voyageStreak >= $m,
@@ -218,7 +169,6 @@ class CaptainsOrders extends Component
             'weeklyPct' => $weeklyGoal > 0 ? (int) round($weeklyDone / $weeklyGoal * 100) : 0,
             'voyageStreak' => $voyageStreak,
             'subStreaks' => $subStreaks,
-            'rewards' => $rewards,
             'milestones' => $milestones,
             'logs' => $logs,
         ]);

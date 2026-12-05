@@ -36,34 +36,19 @@
                 <img class="wa-avatar" src="{{ $this->avatarUrl() }}" alt="Smooth the turtle, cheering">
                 <h1 class="wa-title">Welcome aboard, {{ auth()->user()->name }}! 🎉</h1>
                 <p class="wa-sub">
-                    I'm Smooth, your first mate. Your ship is ready and your sea is waiting —
-                    but first, a little gift for joining the crew.
+                    I'm Smooth, your first mate. Your ship is ready and your sea is waiting.
+                    Let's set sail together.
                 </p>
-                <button type="button" class="wa-btn" wire:click="next">See my gift →</button>
-            </div>
-
-        @elseif ($step <= count($perks))
-            {{-- One joining perk at a time --}}
-            @php ($perk = $perks[$step - 1])
-            <div class="wa-card" wire:key="wa-perk-{{ $step }}">
-                <p class="wa-gift-head">🎁 Joining gift {{ $step }} of {{ count($perks) }}</p>
-                <div class="wa-perk-big">
-                    <div class="wa-perk-ico-big">{{ $perk['icon'] }}</div>
-                    <p class="wa-perk-name-big">{{ $perk['label'] }}</p>
-                    <p class="wa-perk-blurb-big">{{ $perk['blurb'] }}</p>
-                </div>
-                <button type="button" class="wa-btn" wire:click="next">
-                    {{ $step < count($perks) ? 'Next gift →' : 'Got them all! →' }}
-                </button>
+                <button type="button" class="wa-btn" wire:click="next">Let's go →</button>
             </div>
 
         @else
             {{-- Send-off: introduce the tour, THEN sail (the Voyage auto-opens the tour). --}}
             <div class="wa-card" wire:key="wa-sailoff">
                 <img class="wa-avatar" src="{{ $this->avatarUrl() }}" alt="Smooth the turtle, cheering">
-                <h1 class="wa-title">Everything's in your locker! 🧰</h1>
+                <h1 class="wa-title">Let's set sail! ⛵</h1>
                 <p class="wa-sub">
-                    Now let's set sail. I'll come along and show you around your Voyage —
+                    I'll come along and show you around your Voyage —
                     your map, your first island, and how we learn together. Ready?
                 </p>
                 {{-- A full-page load (no wire:navigate) so the tour reliably auto-opens on
