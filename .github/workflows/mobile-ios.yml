@@ -38,9 +38,11 @@ jobs:
             echo "::notice::iOS signing secrets not set — TestFlight job skipped (unsigned build only)."
           fi
 
+  # macos-26 defaults to Xcode 26.x (iOS 26 SDK). App Store Connect rejects uploads built with
+  # an older SDK (macos-15 defaults to Xcode 16.4 / iOS 18.5 → "SDK version issue", 409).
   build:
     name: Unsigned build (${{ matrix.app }})
-    runs-on: macos-15
+    runs-on: macos-26
     strategy:
       fail-fast: false
       matrix:
@@ -81,7 +83,7 @@ jobs:
     name: Signed → TestFlight (${{ matrix.app }})
     needs: preflight
     if: needs.preflight.outputs.signing_enabled == 'true'
-    runs-on: macos-15
+    runs-on: macos-26
     strategy:
       fail-fast: false
       matrix:
@@ -106,6 +108,9 @@ jobs:
         run: |
           mkdir -p ~/private_keys
           echo "${{ secrets.ASC_KEY_P8_BASE64 }}" | base64 --decode > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+
+      - name: Show Xcode and SDK
+        run: xcodebuild -version && xcodebuild -showsdks | grep -i iphoneos
 
       - name: Archive (unsigned — signing deferred to export)
         working-directory: ${{ matrix.app }}/ios/App
