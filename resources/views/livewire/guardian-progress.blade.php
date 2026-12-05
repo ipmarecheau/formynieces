@@ -6,7 +6,7 @@
         .pg-sub { font-size: 14px; color: var(--ink-faint); font-weight: 700; margin: 0; }
 
         .pg-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-sm); margin-bottom: 14px; }
-        .pg-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); margin: 0 0 12px; }
+        .pg-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); margin: 0 0 12px; }
 
         .pg-subject { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 4px; }
         .pg-subject h2 { font-family: 'Fredoka','Nunito',sans-serif; font-weight: 600; font-size: 18px; color: var(--ink); }
@@ -20,14 +20,14 @@
         .pg-bucket.in_review  { border-left-color: #7cc3cc; }
         .pg-bucket.mastered   { border-left-color: var(--teal); }
         .pg-bucket-name { font-size: 12.5px; font-weight: 800; color: var(--ink); margin: 0 0 6px; display: flex; align-items: baseline; gap: 8px; text-transform: uppercase; letter-spacing: .04em; }
-        .pg-bucket-count { font-size: 11.5px; font-weight: 800; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+        .pg-bucket-count { font-size: 12px; font-weight: 800; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
         .pg-mods { list-style: none; margin: 0; padding: 0; }
         .pg-mod { font-size: 13.5px; color: var(--ink-soft); padding: 5px 0; border-bottom: 1px solid var(--line); }
         .pg-mod:last-child { border-bottom: none; }
         .pg-empty { font-size: 13px; color: var(--ink-faint); font-style: italic; margin: 0; }
 
         .pg-upcoming { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
-        .pg-upcoming > summary { cursor: pointer; font-size: 12.5px; font-weight: 800; color: var(--teal); list-style: none; }
+        .pg-upcoming > summary { display: flex; align-items: center; gap: 6px; min-height: 46px; cursor: pointer; font-size: 14px; font-weight: 800; color: var(--teal); list-style: none; }
         .pg-upcoming > summary::-webkit-details-marker { display: none; }
         .pg-upcoming > summary::before { content: '▸ '; }
         .pg-upcoming[open] > summary::before { content: '▾ '; }

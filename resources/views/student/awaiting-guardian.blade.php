@@ -82,6 +82,7 @@
 
         .ag-logout:hover { background: rgba(147, 51, 234, 0.18); }
     </style>
+    <x-mobile-base />
 </head>
 <body>
     <div class="ag-card">

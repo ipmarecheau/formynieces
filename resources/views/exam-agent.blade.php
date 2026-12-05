@@ -147,6 +147,7 @@
         .fmn-resource-list a:hover { text-decoration: underline; }
         .fmn-resource-no-url { color: #9ca3af; }
     </style>
+    <x-mobile-base />
 </head>
 <body>
 

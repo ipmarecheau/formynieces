@@ -37,6 +37,7 @@
 
         .splash-hint { display: block; margin-top: 0.9rem; font-size: 0.78rem; color: var(--ss-muted); font-weight: 700; }
     </style>
+    <x-mobile-base />
 </head>
 <body class="ss-body">
 

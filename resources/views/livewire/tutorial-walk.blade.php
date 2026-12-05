@@ -5,10 +5,10 @@
 @include('partials.guided-heartbeat')
 <x-loop-rail stage="lesson" />
 <style>
-    .tw-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 32px 20px 48px; }
+    .tw-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: clamp(8px, 3vw, 32px) clamp(14px, 4vw, 20px) 48px; }
     .tw-topic { font-family: 'Fredoka One', cursive; font-size: 20px; color: #e6f2fb; text-align: center; margin-bottom: 6px; }
     .tw-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(196,181,253,0.75); margin-bottom: 18px; }
-    .tw-card { background: #0c2440; border: 1.5px solid rgba(34,211,238,0.35); border-radius: 24px; padding: 30px 26px; width: 100%; max-width: 600px; }
+    .tw-card { background: #0c2440; border: 1.5px solid rgba(34,211,238,0.35); border-radius: 24px; padding: clamp(18px, 5vw, 30px) clamp(16px, 4.4vw, 26px); width: 100%; max-width: 600px; }
     .tw-progress { display: flex; gap: 7px; justify-content: center; margin-bottom: 16px; }
     .tw-pip { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.18); }
     .tw-pip.done { background: #57d6a0; } .tw-pip.now { background: #f6b71e; }
@@ -22,8 +22,8 @@
     @keyframes twIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .tw-ask { font-family: 'Fredoka One', cursive; font-size: 16px; color: #fde68a; text-align: center; margin-bottom: 14px; }
     .tw-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 6px; }
-    .tw-opt { text-align: left; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(34,211,238,0.35); border-radius: 14px; padding: 13px 18px; color: #e6f2fb; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s; }
-    .tw-opt:hover { background: rgba(34,211,238,0.12); border-color: rgba(34,211,238,0.6); }
+    .tw-opt { min-height: 52px; text-align: left; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(34,211,238,0.35); border-radius: 14px; padding: 13px 18px; color: #e6f2fb; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s; }
+    @media (hover: hover) { .tw-opt:hover { background: rgba(34,211,238,0.12); border-color: rgba(34,211,238,0.6); } }
     .tw-opt.picked-right { border-color: #57d6a0; background: rgba(87,214,160,0.16); }
     .tw-opt.picked-wrong { border-color: #c084fc; background: rgba(192,132,252,0.14); }
     .tw-opt.is-answer { border-color: #57d6a0; }
@@ -31,7 +31,7 @@
     .tw-remark img { width: 46px; height: 46px; flex: none; object-fit: contain; }
     .tw-remark p { font-size: 15.5px; font-weight: 700; color: #e6f2fb; line-height: 1.4; }
     .tw-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
-    .tw-btn { background: rgba(255,255,255,0.08); border: 2px solid rgba(34,211,238,0.4); border-radius: 999px; padding: 13px 26px; color: #e6f2fb; font-family: 'Fredoka One', cursive; font-size: 15px; cursor: pointer; text-decoration: none; }
+    .tw-btn { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.08); border: 2px solid rgba(34,211,238,0.4); border-radius: 999px; padding: 13px 26px; color: #e6f2fb; font-family: 'Fredoka One', cursive; font-size: 15px; cursor: pointer; text-decoration: none; }
     .tw-btn.primary { background: linear-gradient(135deg,#0e7490,#f6b71e); border: none; color: #fff; }
     .tw-empty { font-family: 'Fredoka One', cursive; font-size: 18px; color: #67e8f9; text-align: center; }
     @media (prefers-reduced-motion: reduce) { .tw-step { animation: none; } }

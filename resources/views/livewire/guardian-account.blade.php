@@ -15,7 +15,7 @@
         .ac-err { color:var(--warn,#c0392b); font-size:12.5px; font-weight:700; margin:6px 0 0; }
 
         .ac-btn { font-family:'Nunito',sans-serif; font-size:14px; font-weight:800; cursor:pointer; color:#5a3d00; background:var(--amber); border:none; border-radius:11px; padding:10px 18px; }
-        .ac-btn:hover { filter:brightness(1.05); }
+        @media (hover: hover) { .ac-btn:hover { filter:brightness(1.05); } }
         .ac-btn-danger { color:#fff; background:var(--warn,#c0392b); }
 
         .ac-flash { background:var(--good-tint,#e6f6ee); border:1px solid var(--good,#2e9e6b); color:var(--good,#1f7a51); border-radius:11px; padding:12px 16px; margin-bottom:16px; font-weight:700; font-size:14px; }
@@ -32,7 +32,7 @@
         .ac-badge.due  { background:var(--amber-tint,#fdf0d5); color:#8a5a00; }
 
         .ac-table { width:100%; border-collapse:collapse; font-size:13.5px; }
-        .ac-table th { text-align:left; font-size:11px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); padding:8px 10px; border-bottom:1px solid var(--line); }
+        .ac-table th { text-align:left; font-size:12px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); padding:8px 10px; border-bottom:1px solid var(--line); }
         .ac-table td { padding:10px; border-bottom:1px solid var(--line); color:var(--ink); }
         .ac-table tr:last-child td { border-bottom:0; }
         .ac-empty { font-size:14px; color:var(--ink-faint); font-style:italic; padding:8px 0; }

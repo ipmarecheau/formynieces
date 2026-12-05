@@ -57,14 +57,14 @@
             border: 1.5px solid rgba(246,183,30,0.55); color: #fde68a;
             background: rgba(246,183,30,0.12);
         }
-        .vy-tour-btn:hover { background: rgba(246,183,30,0.22); }
+        @media (hover: hover) { .vy-tour-btn:hover { background: rgba(246,183,30,0.22); } }
         .vy-switch, .vy-logout {
             font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem;
             padding: 8px 16px; border-radius: 999px; cursor: pointer; text-decoration: none;
             border: 1.5px solid rgba(255,255,255,0.35); color: #e6f2fb;
             background: rgba(255,255,255,0.08);
         }
-        .vy-switch:hover, .vy-logout:hover { background: rgba(255,255,255,0.18); }
+        @media (hover: hover) { .vy-switch:hover, .vy-logout:hover { background: rgba(255,255,255,0.18); } }
         .vy-logout { border: none; }
         .vy-streak {
             font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem;
@@ -149,7 +149,7 @@
             text-decoration: none; color: inherit; cursor: pointer;
             transition: transform 0.16s;
         }
-        .vy-island:hover { transform: translate(-50%, -50%) scale(1.08); }
+        @media (hover: hover) { .vy-island:hover { transform: translate(-50%, -50%) scale(1.08); } }
         .vy-island.is-locked { cursor: not-allowed; }
 
         .vy-badge {
@@ -244,20 +244,50 @@
         .vy-legend-row.is-thisweek { outline: 2px solid rgba(253,224,71,0.8); }
         .vy-legend-row.is-thisweek .vy-legend-status { background: #fde047; color: #78350f; }
         .vy-legend-row.is-locked { opacity: 0.6; }
+        .vy-legend-row { position: relative; }
+        /* The whole row opens the stop, not just the marker on the map. */
+        .vy-legend-go { color: inherit; text-decoration: none; }
+        .vy-legend-go::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+        .vy-legend-row:has(.vy-legend-go):active { background: rgba(255,255,255,0.14); }
+        @media (max-width: 640px) {
+            .vy-nav { gap: 8px; padding: 8px 12px; }
+            .vy-brand { font-size: clamp(1rem, 4.8vw, 1.2rem); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .vy-nav-right { gap: 6px; flex: none; }
+            .vy-wide { display: none; }
+            @media (max-width: 359px) { .vy-your { display: none; } }
+            .vy-tour-btn, .vy-logout, .vy-streak { min-height: 44px; padding: 0 13px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-size: 0.88rem; }
+            .vy-wrap { max-width: none; padding: 10px 12px calc(96px + env(safe-area-inset-bottom)); }
+            /* A tall window, so the map opens zoomed in with stops big enough to tap. */
+            .vy-map-col { aspect-ratio: auto; height: clamp(290px, 46vh, 440px); height: clamp(290px, 46dvh, 440px); }
+            /* The page scrolls, not a small list inside it. */
+            .vy-legend-list { max-height: none; overflow: visible; gap: 8px; }
+            .vy-legend { padding: 14px 12px; }
+            .vy-legend-head { font-size: 1rem; }
+            .vy-legend-row { min-height: 52px; padding: 8px 10px; }
+            .vy-legend-name { font-size: 0.95rem; line-height: 1.3; }
+            .vy-legend-num { font-size: 0.9rem; }
+            .vy-legend-count { font-size: 0.82rem; }
+            .vy-legend-status { font-size: 0.75rem; letter-spacing: 0.02em; }
+        }
+        /* A phone on its side: keep the map within one screen so the page can still be scrolled. */
+        @media (max-height: 480px) and (max-width: 899px) {
+            .vy-map-col { aspect-ratio: auto; height: 72vh; height: 72dvh; }
+        }
     </style>
+    <x-mobile-base />
 </head>
 <body>
     @include('partials.voyage-flash')
     <nav class="vy-nav">
-        <span class="vy-brand">⛵ Your Voyage</span>
+        <span class="vy-brand">⛵ <span class="vy-your">Your</span> Voyage</span>
         <div class="vy-nav-right">
             {{-- TR-04: replay the first-run tour any time. --}}
-            <button type="button" class="vy-tour-btn" onclick="Livewire.dispatch('start-tour')" title="Take the tour again">🧭 Take the tour</button>
+            <button type="button" class="vy-tour-btn" onclick="Livewire.dispatch('start-tour')" title="Take the tour again" aria-label="Take the tour">🧭 <span class="vy-wide">Take the tour</span></button>
             {{-- SH-04: her streak rides along the top of her home. --}}
             @if(($streaks['practice'] ?? 0) > 0)
-                <span class="vy-streak" title="Practice day streak">🔥 {{ $streaks['practice'] }} day streak</span>
+                <span class="vy-streak" title="Practice day streak">🔥 {{ $streaks['practice'] }}<span class="vy-wide"> day streak</span></span>
             @elseif(($streaks['login'] ?? 0) > 0)
-                <span class="vy-streak" title="Login day streak">🔥 {{ $streaks['login'] }} day streak</span>
+                <span class="vy-streak" title="Login day streak">🔥 {{ $streaks['login'] }}<span class="vy-wide"> day streak</span></span>
             @endif
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -288,7 +318,7 @@
                         @foreach($islands as $island)
                             {{-- AM-08 pattern: a numbered marker on the map; the name + status
                                  live in the legend beside it, so labels never overlap. --}}
-                            <a href="{{ $island['state'] === 'locked' ? '#' : route('student.voyage.island', $island['slug']) }}"
+                            <a @if ($island['state'] === 'locked') aria-disabled="true" @else href="{{ route('student.voyage.island', $island['slug']) }}" @endif
                                class="vy-island is-{{ $island['state'] }} {{ $island['current'] ? 'is-current' : '' }} {{ ($island['this_week'] ?? false) ? 'is-thisweek' : '' }}"
                                style="left: {{ $island['x'] }}%; top: {{ $island['y'] }}%;"
                                data-island-slug="{{ $island['slug'] }}"
@@ -331,7 +361,7 @@
                         @foreach($islands as $island)
                             <li class="vy-legend-row is-{{ $island['state'] }} {{ $island['current'] ? 'is-current' : '' }} {{ ($island['this_week'] ?? false) ? 'is-thisweek' : '' }}">
                                 <span class="vy-legend-num">{{ $loop->iteration }}</span>
-                                <span class="vy-legend-name">{{ $island['state'] === 'locked' ? '🔒' : $island['icon'] }} {{ $island['name'] }}</span>
+                                <span class="vy-legend-name">@if ($island['state'] === 'locked')🔒 {{ $island['name'] }}@else<a class="vy-legend-go" href="{{ route('student.voyage.island', $island['slug']) }}">{{ $island['icon'] }} {{ $island['name'] }}</a>@endif</span>
                                 <span class="vy-legend-count">
                                     @if ($island['state'] === 'locked')
                                         {{-- AM-12: a locked island never shows a bare conquered count

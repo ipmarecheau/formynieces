@@ -3,13 +3,13 @@
     .dw-wrap {
         min-height: 100vh;
         display: flex; flex-direction: column; align-items: center;
-        padding: 32px 20px 48px;
+        padding: clamp(14px, 4vw, 32px) clamp(14px, 4vw, 20px) 48px;
     }
 
     /* ── ISLAND BANNER ── */
     .dw-island {
         display: inline-flex; flex-direction: column; align-items: center;
-        gap: 2px; margin-bottom: 22px;
+        gap: 2px; margin-bottom: clamp(6px, 2.5vw, 22px);
     }
     .dw-island-name {
         font-family: 'Fredoka One', cursive; font-size: 20px;
@@ -24,7 +24,7 @@
     /* ── VOYAGE TRAIL ── */
     .dw-trail {
         position: relative; width: 100%; max-width: 460px;
-        height: 40px; margin-bottom: 32px;
+        height: 40px; margin-bottom: clamp(8px, 3vw, 32px);
     }
     .dw-trail-line {
         position: absolute; top: 50%; left: 0; right: 0; height: 3px;
@@ -52,7 +52,7 @@
     /* ── QUESTION CARD ── */
     .dw-card {
         background: #0c2440; border: 1.5px solid rgba(34,211,238,0.35);
-        border-radius: 24px; padding: 36px 30px;
+        border-radius: 24px; padding: clamp(20px, 5.2vw, 36px) clamp(16px, 4.6vw, 30px);
         width: 100%; max-width: 600px;
         animation: dwFade 0.4s ease both;
     }
@@ -61,16 +61,16 @@
         to   { opacity: 1; transform: translateY(0); }
     }
     .dw-prompt {
-        font-family: 'Fredoka One', cursive; font-size: 23px;
-        line-height: 1.45; margin-bottom: 26px; text-align: center;
+        font-family: 'Fredoka One', cursive; font-size: clamp(19px, 5.2vw, 23px);
+        line-height: 1.4; margin-bottom: clamp(16px, 4.5vw, 26px); text-align: center;
         color: #e6f2fb;
     }
     /* Accessible "unknown number" box, CSS-drawn so it always renders. */
     .dw-unknown { display:inline-block; width:0.95em; height:0.95em; border:2.5px solid currentColor; border-radius:5px; vertical-align:-0.12em; margin:0 0.08em; }
     .dw-checking { text-align:center; font-size:13px; font-weight:800; color:#67e8f9; margin:12px 0 0; }
-    .dw-progress-text { text-align:center; font-size:12.5px; font-weight:700; color:#93b2cc; margin:10px 0 2px; line-height:1.5; }
-    .dw-reassure-text { text-align:center; font-size:12px; font-weight:700; color:#67e8f9; margin:0 0 4px; }
-    .dw-options { display: flex; flex-direction: column; gap: 14px; }
+    .dw-progress-text { text-align:center; font-size:13.5px; font-weight:700; color:#a9c5dc; margin:4px 0 2px; line-height:1.5; }
+    .dw-reassure-text { text-align:center; font-size:13.5px; font-weight:700; color:#67e8f9; margin:0 0 12px; }
+    .dw-options { display: flex; flex-direction: column; gap: clamp(10px, 2.8vw, 14px); }
     .dw-option {
         background: rgba(255,255,255,0.05);
         border: 2px solid rgba(34,211,238,0.3);
@@ -80,9 +80,13 @@
         font-family: 'Nunito', sans-serif;
         transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s;
     }
-    .dw-option:hover {
-        border-color: rgba(192,132,252,0.8);
-        background: rgba(34,211,238,0.14);
+    /* Never on touch: a phone keeps :hover where she last tapped, so the NEXT question would
+       open with one answer already lit up — a nudge the placement must not give. */
+    @media (hover: hover) {
+        .dw-option:hover {
+            border-color: rgba(192,132,252,0.8);
+            background: rgba(34,211,238,0.14);
+        }
     }
     .dw-option:active {
         transform: scale(0.985);

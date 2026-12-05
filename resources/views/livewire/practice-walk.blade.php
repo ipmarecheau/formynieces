@@ -2,28 +2,28 @@
 <livewire:smooth-guide guide="practice" wire:key="guide-practice" />
 <x-loop-rail :stage="$isMastered ? 'mastered' : 'practice'" />
 <style>
-    .pw-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 32px 20px 48px; }
-    .pw-topic { font-family: 'Fredoka One', cursive; font-size: 20px; color: #e6f2fb; text-align: center; margin-bottom: 8px; }
+    .pw-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: clamp(8px, 3vw, 32px) clamp(14px, 4vw, 20px) 104px; }
+    .pw-topic { font-family: 'Fredoka One', cursive; font-size: clamp(18px, 4.8vw, 20px); line-height: 1.3; color: #e6f2fb; text-align: center; margin-bottom: 6px; }
     .pw-rung { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(196,181,253,0.7); margin-bottom: 8px; }
-    .pw-rules { font-size: 11.5px; font-weight: 600; color: rgba(196,181,253,0.6); margin: 0 auto 14px; max-width: 420px; line-height: 1.5; }
+    .pw-rules { font-size: 13px; font-weight: 600; color: rgba(214,203,253,0.85); margin: 0 auto 12px; max-width: 420px; line-height: 1.45; text-align: center; }
     .pw-ladder { display: flex; gap: 10px; margin-bottom: 14px; }
     .pw-rung-pip { width: 46px; height: 8px; border-radius: 999px; background: rgba(34,211,238,0.25); transition: background 0.4s ease; }
     .pw-rung-pip.done { background: linear-gradient(90deg,#67e8f9,#fcd34d); }
     .pw-rung-pip.active { background: rgba(192,132,252,0.55); }
-    .pw-streak { display: flex; gap: 7px; margin-bottom: 26px; }
+    .pw-streak { display: flex; gap: 7px; margin-bottom: clamp(14px, 4vw, 26px); }
     .pw-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.18); }
     .pw-dot.filled { background: #fcd34d; box-shadow: 0 0 10px rgba(244,114,182,0.6); }
-    .pw-card { background: #0c2440; border: 1.5px solid rgba(34,211,238,0.35); border-radius: 24px; padding: 36px 30px; width: 100%; max-width: 600px; animation: pwFade 0.4s ease both; }
+    .pw-card { background: #0c2440; border: 1.5px solid rgba(34,211,238,0.35); border-radius: 24px; padding: clamp(20px, 5.2vw, 36px) clamp(16px, 4.6vw, 30px); width: 100%; max-width: 600px; animation: pwFade 0.4s ease both; }
     @keyframes pwFade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-    .pw-prompt { font-family: 'Fredoka One', cursive; font-size: 23px; line-height: 1.45; margin-bottom: 26px; text-align: center; color: #e6f2fb; }
+    .pw-prompt { font-family: 'Fredoka One', cursive; font-size: clamp(19px, 5.2vw, 23px); line-height: 1.4; margin-bottom: clamp(16px, 4.5vw, 26px); text-align: center; color: #e6f2fb; }
     .pw-prompt p { margin: 0 0 10px; }
     /* Imported questions carry figures + worked-solution HTML. */
     .pw-prompt img, .pw-explanation img { max-width: 100%; height: auto; display: block; margin: 12px auto; border-radius: 12px; background: #fff; padding: 6px; }
     .pw-explanation ol, .pw-explanation ul { text-align: left; display: inline-block; margin: 8px auto; padding-left: 22px; }
     .pw-explanation p { margin: 0 0 8px; }
-    .pw-options { display: flex; flex-direction: column; gap: 14px; }
-    .pw-option { background: rgba(255,255,255,0.05); border: 2px solid rgba(34,211,238,0.3); border-radius: 16px; padding: 18px 22px; font-size: 17px; font-weight: 600; color: #e6f2fb; cursor: pointer; text-align: left; width: 100%; font-family: 'Nunito', sans-serif; transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s; }
-    .pw-option:hover { border-color: rgba(192,132,252,0.8); background: rgba(34,211,238,0.14); }
+    .pw-options { display: flex; flex-direction: column; gap: clamp(10px, 2.8vw, 14px); }
+    .pw-option { background: rgba(255,255,255,0.05); border: 2px solid rgba(34,211,238,0.3); border-radius: 16px; min-height: 54px; padding: clamp(13px, 3.6vw, 18px) clamp(16px, 4.6vw, 22px); font-size: 17px; font-weight: 600; color: #e6f2fb; cursor: pointer; text-align: left; width: 100%; font-family: 'Nunito', sans-serif; transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s; }
+    @media (hover: hover) { .pw-option:hover { border-color: rgba(192,132,252,0.8); background: rgba(34,211,238,0.14); } }
     .pw-option:active { transform: scale(0.985); box-shadow: 0 0 20px rgba(244,114,182,0.4); border-color: #fcd34d; }
     .pw-option:focus-visible { outline: 3px solid #67e8f9; outline-offset: 2px; }
     .pw-checking { text-align:center; font-size:14px; font-weight:800; color:#67e8f9; margin:16px 0 0; }
@@ -49,6 +49,8 @@
 </style>
 
 <div class="pw-wrap">
+    {{-- SH-08: the installed apps have no browser back button, so every screen needs its own way out. --}}
+    @include('partials.voyage-crumb')
     <p class="pw-topic">{{ $topic }}</p>
     <p class="pw-rung">{{ $isMastered ? 'Mastered!' : 'Level ' . $rungOrdinal . ' of 3' }}</p>
     @unless ($isMastered)

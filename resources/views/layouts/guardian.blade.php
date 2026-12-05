@@ -37,15 +37,15 @@
         .gb-brand { display:flex; align-items:center; gap:10px; text-decoration:none; }
         .gb-brand-mark { width:38px; height:38px; border-radius:11px; flex-shrink:0; background:linear-gradient(135deg,var(--teal),var(--teal-deep)); display:flex; align-items:center; justify-content:center; font-size:19px; box-shadow:var(--shadow-sm); }
         .gb-brand-name { font-family:'Fredoka',sans-serif; font-weight:700; font-size:19px; color:var(--ink); }
-        .gb-brand-tag { display:block; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--teal); margin-top:1px; }
+        .gb-brand-tag { display:block; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--teal); margin-top:1px; }
         .gb-nav { display:flex; flex-direction:column; gap:2px; }
-        .gb-nav-eyebrow { font-size:10.5px; font-weight:800; letter-spacing:.11em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 8px 12px; }
+        .gb-nav-eyebrow { font-size:12px; font-weight:800; letter-spacing:.11em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 8px 12px; }
         .gb-nav-link { display:flex; align-items:center; gap:11px; text-decoration:none; font-size:14.5px; font-weight:700; color:var(--ink-soft); padding:9px 12px; border-radius:11px; transition:background .15s,color .15s; }
         .gb-nav-link:hover { color:var(--teal); background:var(--teal-tint); }
         .gb-nav-link.is-active { color:#fff; background:var(--teal); }
         .gb-nav-link .ic { width:19px; text-align:center; font-size:15px; }
         .gb-nav-link.is-soon { opacity:.5; }
-        .gb-nav-link .soon { margin-left:auto; font-size:9px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint); }
+        .gb-nav-link .soon { margin-left:auto; font-size:12px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-faint); }
         .gb-side-foot { margin-top:auto; display:flex; flex-direction:column; gap:10px; }
         .gb-side-user { font-size:13px; font-weight:800; color:var(--ink); padding:0 12px; }
         .gb-logout { background:var(--paper-2); color:var(--teal-deep); border:1px solid var(--line); border-radius:11px; padding:9px 0; width:100%; font-family:'Nunito',sans-serif; font-weight:800; font-size:14px; cursor:pointer; box-shadow:var(--shadow-sm); transition:border-color .2s,color .2s; }
@@ -59,14 +59,18 @@
         @media (max-width:860px) {
             .gb-shell { flex-direction:column; }
             .gb-side { display:none; }
-            .gb-main { padding:14px 16px 88px; max-width:100%; }
-            .gb-topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; z-index:100; height:58px; padding:0 16px; margin:-14px -16px 14px; background:rgba(251,248,242,.9); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
-            .gb-botnav { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:200; height:64px; padding-bottom:env(safe-area-inset-bottom); background:var(--paper-2); border-top:1px solid var(--line); box-shadow:0 -4px 20px -12px rgba(18,34,46,.25); }
-            .gb-botnav a { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; text-decoration:none; color:var(--ink-faint); font-size:10.5px; font-weight:800; }
+            .gb-main { padding:14px clamp(12px,4vw,16px) calc(88px + env(safe-area-inset-bottom)); max-width:100%; }
+            .gb-topbar .gb-logout { min-height:44px; }
+            .gb-topbar .gb-brand { min-height:44px; }
+            .gb-topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; z-index:100; height:58px; padding:0 16px; margin:-14px calc(-1 * clamp(12px,4vw,16px)) 14px; background:rgba(251,248,242,.9); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+            .gb-botnav { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:200; min-height:64px; padding-bottom:env(safe-area-inset-bottom); background:var(--paper-2); border-top:1px solid var(--line); box-shadow:0 -4px 20px -12px rgba(18,34,46,.25); }
+            .gb-botnav a { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; text-decoration:none; color:var(--ink-faint); min-height:64px; min-width:0; font-size:12px; letter-spacing:-.01em; font-weight:800; }
+            .gb-botnav a:active { background:var(--teal-tint); }
             .gb-botnav a .bi { font-size:20px; line-height:1; }
             .gb-botnav a.is-active { color:var(--teal); }
         }
     </style>
+    <x-mobile-base />
 </head>
 <body>
     <div class="gb-shell">

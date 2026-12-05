@@ -4,7 +4,7 @@
         .rr-band { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: clamp(22px, 4vw, 30px); line-height: 1.15; margin: 0 0 6px; }
         .rr-score { font-size: 14px; color: var(--ink-soft); margin: 0 0 20px; }
         .rr-card { background: linear-gradient(155deg, var(--teal), var(--teal-deep)); color: #fff; border-radius: 18px; padding: 22px; margin: 0 0 22px; }
-        .rr-card .rr-c-l { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.75); margin: 0 0 6px; }
+        .rr-card .rr-c-l { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.75); margin: 0 0 6px; }
         .rr-card .rr-c-v { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; margin: 0; }
         .rr-card .rr-c-s { font-size: 13.5px; color: rgba(255,255,255,.85); margin: 8px 0 0; }
         .rr-sec { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 8px; }

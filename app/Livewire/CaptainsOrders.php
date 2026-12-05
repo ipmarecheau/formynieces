@@ -11,6 +11,7 @@ use App\Services\Motivation\StreakEconomyService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Session;
 use Livewire\Component;
 
 /**
@@ -24,6 +25,8 @@ use Livewire\Component;
  */
 class CaptainsOrders extends Component
 {
+    /** Remembered for the visit, so orders she has put away stay away as she sails about. */
+    #[Session(key: 'captains-orders.collapsed')]
     public bool $collapsed = false;
 
     public string $tab = 'orders';
@@ -123,19 +126,6 @@ class CaptainsOrders extends Component
         $this->showTab($tab);
     }
 
-    /**
-     * Check a thread off for today. The map checks off on its own from practice;
-     * this is the affordance for the reading/vocabulary/writing threads whose
-     * engines are not built yet (placeholder completion).
-     */
-    public function completeThread(string $duty): void
-    {
-        $studentId = (int) auth()->id();
-        $on = $this->today();
-        app(DailyPlanComposer::class)->markDuty($studentId, $duty, $on);
-        app(StreakEconomyService::class)->completeDailyMinimumIfMet($studentId, $on);
-    }
-
     public function useReward(string $type): void
     {
         $studentId = (int) auth()->id();
@@ -164,7 +154,6 @@ class CaptainsOrders extends Component
             'key' => $key,
             'label' => self::DUTY_LABELS[$key] ?? ucfirst($key),
             'done' => (bool) $done,
-            'placeholder' => in_array($key, ['writing'], true),
         ])->values();
 
         // This week's goal + progress — a kind count, never a pace number (CO-11).

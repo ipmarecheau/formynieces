@@ -13,7 +13,11 @@
      than the window, the offset is clamped to 0 and flexbox centres it exactly —
      always, immediately, throughout the whole zoom process (no timing gap).
 
-     Zoom range: min = image width fits the window exactly; max = 2x that. --}}
+     Zoom range: min = image width fits the window exactly; max = at least 2x that.
+
+     On a phone the window is taller than the map, so it OPENS zoomed until the map fills it,
+     centred on her current stop — at fit-width the stops would be too small to tap. Two
+     fingers pinch, one finger pans. --}}
 <div
     class="mv-viewport"
     x-data="{
@@ -21,24 +25,30 @@
         fx: {{ (float) $fx }}, fy: {{ (float) $fy }},
         aspect: {{ (float) $mapW }} / {{ (float) $mapH }},
         dragging: false, moved: false, px: 0, py: 0, sx0: 0, sy0: 0,
+        pointers: {}, pinchGap: 0, lastW: 0,
         atEdge: false, edgeT: null, hint: true,
         init() {
             this.$nextTick(() => this.fit(true));
             setTimeout(() => this.fit(true), 60);
             setTimeout(() => this.fit(true), 250);
-            window.addEventListener('resize', () => this.fit(true));
+            // Only a real width change (rotation) resets her view — a phone also fires resize
+            // whenever the keyboard or a browser bar slides in.
+            window.addEventListener('resize', () => this.fit(Math.abs(this.dims().vw - this.lastW) > 1));
         },
         dims() {
-            const vp = this.$el.getBoundingClientRect();
+            const vp = this.$root.getBoundingClientRect();
             const cw = this.$refs.layer.offsetWidth;   // reliable (100% of viewport)
             return { vw: vp.width, vh: vp.height, cw: cw, ch: cw / this.aspect };
         },
         fit(reset) {
             const d = this.dims();
             if (!d.cw) { return; }
+            const cover = Math.max(d.vw / d.cw, d.vh / d.ch); // the map fills the window
+            this.lastW = d.vw;
             this.minScale = d.vw / d.cw;      // width fits exactly (max zoom-out)
-            this.maxScale = this.minScale * 2; // max zoom-in = 2x
+            this.maxScale = Math.max(this.minScale * 2, cover * 1.6);
             if (reset || this.scale < this.minScale || this.scale > this.maxScale) {
+                if (d.vw < 700 && cover > this.minScale * 1.05) { this.findMe(); return; }
                 this.scale = this.minScale; this.tx = 0; this.ty = 0;
             }
             this.clampPan();
@@ -60,9 +70,19 @@
             clearTimeout(this.edgeT);
             this.edgeT = setTimeout(() => { this.atEdge = false; }, 320);
         },
-        zoom(f) {
-            this.scale = Math.min(this.maxScale, Math.max(this.minScale, this.scale * f));
+        // Zoom about a point (measured from the window centre), so what is under her
+        // fingers — or in the middle of the window — stays put.
+        zoom(f, cx = 0, cy = 0) {
+            const next = Math.min(this.maxScale, Math.max(this.minScale, this.scale * f));
+            const k = next / this.scale;
+            this.tx = cx - (cx - this.tx) * k;
+            this.ty = cy - (cy - this.ty) * k;
+            this.scale = next;
             this.clampPan();
+        },
+        gap() {
+            const [a, b] = Object.values(this.pointers);
+            return Math.hypot(a.x - b.x, a.y - b.y);
         },
         findMe() {
             const d = this.dims();
@@ -76,22 +96,40 @@
             this.clampPan();
         },
         down(e) {
+            this.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+            if (Object.keys(this.pointers).length === 2) {
+                this.pinchGap = this.gap(); this.moved = true; this.dragging = false;
+                return;
+            }
             this.dragging = true; this.moved = false; this.hint = false;
             this.px = e.clientX; this.py = e.clientY; this.sx0 = e.clientX; this.sy0 = e.clientY;
         },
         pan(e) {
+            if (this.pointers[e.pointerId]) { this.pointers[e.pointerId] = { x: e.clientX, y: e.clientY }; }
+            if (this.pinchGap && Object.keys(this.pointers).length === 2) {
+                const [a, b] = Object.values(this.pointers);
+                const r = this.$root.getBoundingClientRect();
+                const now = this.gap();
+                this.zoom(now / this.pinchGap, (a.x + b.x) / 2 - r.left - r.width / 2, (a.y + b.y) / 2 - r.top - r.height / 2);
+                this.pinchGap = now;
+                return;
+            }
             if (!this.dragging) { return; }
             this.tx += e.clientX - this.px; this.ty += e.clientY - this.py;
             this.px = e.clientX; this.py = e.clientY;
             if (Math.hypot(e.clientX - this.sx0, e.clientY - this.sy0) > 6) { this.moved = true; }
             this.clampPan();
         },
-        up() { this.dragging = false; },
+        up(e) {
+            delete this.pointers[e.pointerId];
+            this.pinchGap = 0; this.dragging = false;
+        },
         onwheel(e) { this.hint = false; this.zoom(e.deltaY < 0 ? 1.15 : 0.87); },
     }"
-    x-bind:class="{ 'mv-atedge': atEdge }"
+    x-bind:class="{ 'mv-atedge': atEdge, 'mv-moving': dragging || pinchGap > 0 }"
     x-on:pointermove.window="pan($event)"
-    x-on:pointerup.window="up()"
+    x-on:pointerup.window="up($event)"
+    x-on:pointercancel.window="up($event)"
 >
     <div
         class="mv-layer"
@@ -138,8 +176,12 @@
             flex: 0 0 auto;
             width: 100%;
             transform-origin: center center;
-            will-change: transform;
         }
+        /* Promoted only while it moves: held permanently, a zoomed map is drawn blurry. */
+        .mv-moving .mv-layer { will-change: transform; }
+        /* A finger needs more than the painted badge — widen what each stop answers to. */
+        .mv-layer .vy-island::after, .mv-layer .vy-stop::after { content: ""; position: absolute; inset: -4px -8px; border-radius: 16px; }
+        .mv-layer a { -webkit-user-drag: none; }
         .mv-layer > .vy-map {
             width: 100%; margin: 0; border-radius: 0; box-shadow: none;
             container-type: inline-size;
@@ -159,13 +201,19 @@
         }
         .mv-btn {
             font-family: 'Fredoka One', cursive; font-size: 1.1rem; line-height: 1;
-            width: 42px; height: 42px; border-radius: 50%;
+            width: 44px; height: 44px; border-radius: 50%;
             border: 2px solid rgba(147,197,253,0.6); color: #e6f2fb;
             background: rgba(12,20,50,0.8); cursor: pointer;
             box-shadow: 0 4px 12px rgba(0,0,0,0.4);
             display: grid; place-items: center;
         }
-        .mv-btn:hover { background: rgba(30,50,100,0.9); }
-        .mv-findme { width: auto; height: 42px; border-radius: 999px; padding: 0 16px; font-size: 0.85rem; gap: 6px; }
+        @media (hover: hover) { .mv-btn:hover { background: rgba(30,50,100,0.9); } }
+        .mv-findme { width: auto; height: 44px; border-radius: 999px; padding: 0 16px; font-size: 0.85rem; gap: 6px; }
+        @media (max-width: 640px) {
+            /* Pinch does the zooming, so the buttons step back to one row clear of the stops. */
+            .mv-controls { right: 8px; bottom: 8px; flex-direction: row; gap: 6px; align-items: center; }
+            .mv-btn { font-size: 1rem; background: rgba(12,20,50,0.86); }
+            .mv-nav-hint { top: 8px; left: 8px; }
+        }
     </style>
 </div>

@@ -17,9 +17,20 @@
             border: 1.5px solid rgba(246,183,30,0.55); border-radius: 18px;
             box-shadow: 0 14px 40px rgba(0,0,0,0.5); padding: 14px 16px 13px; color: #e6f2fb;
         }
+        /* Moves up when what she must tap is low on the screen, so it never sits on top of it. */
+        .tour-card.is-top { bottom: auto; top: 12px; }
+        @media (max-height: 640px) {
+            .tour-card { padding: 10px 12px 6px; }
+            .tour-card .tour-avatar { width: 34px; height: 34px; }
+            .tour-card .tour-lines { margin-bottom: 6px; }
+            .tour-card .tour-lines li { font-size: 0.85rem; line-height: 1.35; margin-bottom: 3px; }
+            .tour-card .tour-dots { margin-bottom: 6px; }
+            .tour-card .tour-handoff { font-size: 0.88rem; margin: 0 0 4px; }
+            .tour-card .tour-skip { min-height: 38px; margin-top: 0; }
+        }
         .tour-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
         .tour-avatar { width: 46px; height: 46px; object-fit: contain; flex: none; }
-        .tour-chapter { font-size: 0.66rem; font-weight: 800; color: #fde68a; text-transform: uppercase; letter-spacing: 0.07em; }
+        .tour-chapter { font-size: 0.75rem; font-weight: 800; color: #fde68a; text-transform: uppercase; letter-spacing: 0.07em; }
         .tour-title { font-size: 1.08rem; font-weight: 900; line-height: 1.15; }
         .tour-lines { margin: 2px 0 11px; padding: 0; list-style: none; }
         .tour-lines li { font-size: 0.9rem; font-weight: 600; line-height: 1.42; color: #cfe8fb; margin-bottom: 5px; }
@@ -27,10 +38,10 @@
         .tour-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.22); }
         .tour-dot.is-on { background: #f6b71e; }
         .tour-nav { display: flex; align-items: center; gap: 8px; }
-        .tour-btn { flex: 1; border: none; cursor: pointer; font-size: 0.95rem; font-weight: 900; padding: 11px 14px; border-radius: 999px; }
+        .tour-btn { flex: 1; border: none; cursor: pointer; font-size: 0.95rem; font-weight: 900; min-height: 48px; padding: 11px 14px; border-radius: 999px; }
         .tour-next { background: linear-gradient(135deg, #f97316, #f6b71e); color: #241a0a; box-shadow: 0 6px 16px rgba(246,183,30,0.35); }
         .tour-back { background: rgba(255,255,255,0.08); color: #bfe6ff; flex: 0 0 auto; padding: 11px 15px; }
-        .tour-skip { display: block; margin: 9px auto 0; background: none; border: none; color: #8fb6d6; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
+        .tour-skip { display: block; min-height: 44px; padding: 0 16px; margin: 2px auto 0; background: none; border: none; color: #a9cbe6; font-size: 0.88rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
         .tour-handoff { text-align: center; font-size: 0.98rem; font-weight: 900; color: #fde68a; margin: 4px 0 2px; }
     </style>
 
@@ -43,6 +54,7 @@
             open: @entangle('open'),
             i: 0,
             hasHole: false,
+            cardTop: false,
             holeStyle: '',
             chapters: @js(collect($tour['chapters'])->map(fn ($c) => [
                 'key' => $c['key'],
@@ -58,13 +70,18 @@
             place() {
                 const sel = this.current && this.current.target;
                 const el = sel ? document.querySelector(sel) : null;
-                if (!el) { this.hasHole = false; return; }
+                if (!el) { this.hasHole = false; this.cardTop = false; return; }
                 el.scrollIntoView({ behavior: 'auto', block: 'center' });
                 this.$nextTick(() => {
                     const r = el.getBoundingClientRect();
                     const pad = 6;
                     this.holeStyle = `top:${r.top - pad}px;left:${r.left - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px;`;
                     this.hasHole = true;
+                    // Whichever end of the screen hides less of the thing she is being shown.
+                    const card = this.$refs.card ? this.$refs.card.offsetHeight : 280;
+                    const hiddenLow = Math.max(0, r.bottom - (innerHeight - 16 - card));
+                    const hiddenHigh = Math.max(0, 12 + card - r.top);
+                    this.cardTop = r.height < innerHeight / 2 && hiddenHigh < hiddenLow;
                 });
             },
             enter() {
@@ -86,6 +103,7 @@
             onOrdersToggled(collapsed) { if (this.current && this.current.key === 'orders' && !collapsed) { this.next(); } },
         }"
         x-init="$watch('open', v => { if (v) { i = 0; $nextTick(() => place()); } }); if (open) $nextTick(() => place());"
+        @resize.window="if (open) place()"
         @orders-toggled.window="onOrdersToggled($event.detail.collapsed)"
     >
         <template x-if="open && current">
@@ -97,7 +115,7 @@
                      except on an interactive hand-off, where she must tap the spotlit thing. --}}
                 <div class="tour-clickcatch" x-show="!current.interactive"></div>
 
-                <div class="tour-card">
+                <div class="tour-card" x-ref="card" :class="{ 'is-top': cardTop }">
                     <div class="tour-head">
                         <img class="tour-avatar" :src="current.avatar" alt="Smooth the turtle">
                         <div>

@@ -109,6 +109,7 @@
         .help-line a { color: #67e8f9; font-weight: 700; text-decoration: none; }
         .help-line a:hover { color: #fcd34d; }
     </style>
+    <x-mobile-base />
 </head>
 <body>
 

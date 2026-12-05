@@ -5,7 +5,7 @@
         .pm-count { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 10px; }
         .pm-q { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px; line-height: 1.3; margin: 0 0 18px; }
         .pm-opt { display: block; width: 100%; text-align: left; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; }
-        .pm-opt:hover { border-color: var(--teal); }
+        @media (hover: hover) { .pm-opt:hover { border-color: var(--teal); } }
     </style>
 
     @php $q = $questions[$index] ?? null; $total = count($questions); @endphp

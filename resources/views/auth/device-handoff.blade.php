@@ -23,6 +23,7 @@
         .foot{margin-top:18px;font-size:13px;color:#6e8890;font-weight:700}
         .foot a{color:#0d7d8c;font-weight:800;text-decoration:none}
     </style>
+    <x-mobile-base />
 </head>
 <body>
     <div class="card">

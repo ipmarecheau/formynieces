@@ -158,6 +158,7 @@
         .btn-next:hover { opacity: 0.92; }
         .btn-next:active { transform: scale(0.98); }
     </style>
+    <x-mobile-base />
 </head>
 <body>
 

@@ -154,9 +154,9 @@
         .terms-scroll ul { margin: 0 0 8px 18px; }
         .terms-scroll strong { color: #e6f2fb; }
         .terms-scroll a { color: #0d9488; }
-        .terms-scroll .terms-meta { color: #7fa0bb; font-size: 11px; }
+        .terms-scroll .terms-meta { color: #7fa0bb; font-size: 12px; }
         .terms-scroll.is-read { border-color: rgba(16,185,129,0.55); }
-        .terms-scroll-hint { font-size: 11.5px; font-weight: 700; color: #475569; margin-top: 6px; }
+        .terms-scroll-hint { font-size: 12px; font-weight: 700; color: #475569; margin-top: 6px; }
         .terms-scroll-hint.is-done { color: #6ee7b7; }
 
         /* Existing-account notice — shown when the typed email already has an account. */
@@ -181,6 +181,7 @@
     @if (config('services.turnstile.site_key'))
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     @endif
+    <x-mobile-base />
 </head>
 <body>
 

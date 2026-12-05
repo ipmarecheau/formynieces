@@ -8,7 +8,7 @@
         .up-blurb { font-size: 1.02rem; line-height: 1.6; color: #dbe9f7; margin-bottom: 8px; }
         .up-free { font-size: 0.92rem; color: #9fc7cd; margin: 14px 0 22px; }
         .up-cta { display: inline-block; background: linear-gradient(160deg, #ffd15c, #f2941f); color: #241505; font-weight: 800; font-size: 1.05rem; padding: 14px 28px; border-radius: 999px; text-decoration: none; box-shadow: 0 10px 24px rgba(242,169,0,.3); }
-        .up-cta:hover { transform: translateY(-1px); }
+        @media (hover: hover) { .up-cta:hover { transform: translateY(-1px); } }
         .up-back { display: inline-block; margin-top: 18px; color: #bfe6ff; font-weight: 700; text-decoration: underline; font-size: 0.92rem; }
         .up-perks { list-style: none; text-align: left; margin: 20px auto 4px; max-width: 340px; display: grid; gap: 8px; }
         .up-perks li { font-size: 0.95rem; color: #eaf4ff; padding-left: 26px; position: relative; }

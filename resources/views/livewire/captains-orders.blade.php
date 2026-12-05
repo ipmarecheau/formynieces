@@ -19,7 +19,7 @@
             color: #f0e0bd;
             animation: co-rail-in .26s ease-out;
         }
-        .co-rail:hover { background: linear-gradient(180deg, #7a5730, #533722); }
+        @media (hover: hover) { .co-rail:hover { background: linear-gradient(180deg, #7a5730, #533722); } }
         .co-rail-ico { font-size: 1.7rem; }
         .co-rail-label {
             font-family: 'Fredoka One', cursive; font-size: 0.82rem; line-height: 1.05;
@@ -42,7 +42,7 @@
             border-radius: 0 10px 10px 0; font-size: 1rem; font-weight: 900;
             box-shadow: 2px 2px 6px rgba(0,0,0,0.35);
         }
-        .co-edge-toggle:hover { background: linear-gradient(180deg, #7a5730, #533722); }
+        @media (hover: hover) { .co-edge-toggle:hover { background: linear-gradient(180deg, #7a5730, #533722); } }
         .co-frame {
             max-height: calc(100vh - 120px); overflow-y: auto;
             transform-origin: top center;
@@ -105,7 +105,6 @@
         .co-tasks-head { font-family: 'Fredoka One', cursive; font-size: 0.82rem; color: #7a4a1a; margin: 14px 0 7px; }
         .co-duty-note { font-size: 0.68rem; font-weight: 800; color: #8a6531; text-transform: uppercase; }
         .co-duty-do { cursor: pointer; border: none; border-radius: 6px; padding: 3px 8px; font-size: 0.68rem; font-weight: 800; color: #f4e8c8; background: #6b4a2b; }
-        .co-soon { font-size: 0.6rem; font-weight: 800; color: #9e3b23; text-transform: uppercase; }
 
         .co-gate { margin: 12px 0 0; padding: 9px 10px; font-size: 0.8rem; font-weight: 700; background: rgba(201,121,31,0.16); border-left: 4px solid #c9791f; border-radius: 6px; color: #7a4a1a; }
         .co-alldone { margin: 12px 0 0; font-family: 'Fredoka One', cursive; color: #2f7d5b; text-align: center; }
@@ -162,17 +161,52 @@
 
         @media (max-width: 640px) {
             /* CO-12: a bottom sheet so the sea stays in view above the brief, never a full-screen cover. */
-            .co-panel { top: auto; bottom: 0; left: 0; width: 100vw; }
-            .co-frame { max-height: 56vh; border-radius: 14px 14px 0 0; border-left: none; border-right: none; }
-            .co-edge-toggle { top: 8px; right: 8px; border-radius: 8px; border-left: 2px solid #3a2712; }
-            .co-rail { top: auto; bottom: 0; min-height: 0; width: auto; flex-direction: row; gap: 8px; padding: 8px 14px; border-radius: 14px 14px 0 0; }
+            .co-panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; }
+            .co-frame {
+                max-height: 56vh; max-height: 56dvh; overscroll-behavior: contain;
+                border-radius: 16px 16px 0 0; border-left: none; border-right: none; border-bottom: none;
+                padding-bottom: calc(20px + env(safe-area-inset-bottom));
+            }
+            /* The heading and tabs stay put while the orders scroll under them. */
+            .co-head { padding-right: 68px; }
+            .co-tabs { position: sticky; top: 0; z-index: 2; background: #efdfb6; padding: 6px 12px 8px; }
+            .co-edge-toggle {
+                top: 12px; right: 10px; width: 44px; height: 44px; font-size: 1.1rem;
+                border-radius: 12px; border-left: 2px solid #3a2712; transform: rotate(-90deg);
+            }
+            .co-rail {
+                top: auto; bottom: 0; left: 12px; min-height: 52px; width: auto; flex-direction: row; gap: 8px;
+                padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); border-left: 2px solid #3a2712; border-bottom: none;
+                border-radius: 16px 16px 0 0; animation: none;
+            }
+            .co-rail-label br { display: none; }
+            .co-rail-label { font-size: 0.95rem; }
+            .co-rail-arrow { transform: rotate(-90deg); }
+
+            /* CO-12: with the orders open, Smooth's bubble would sit on their start buttons. */
+            body:has(.co-panel) .sg-fab { display: none; }
+        }
+        @media (max-width: 640px), (pointer: coarse) {
+            /* Finger-sized rows and buttons, readable type — tablets included. */
+            .co-tab { min-height: 44px; font-size: 0.85rem; }
+            .co-title-sub, .co-duty-note { font-size: 0.75rem; }
+            .co-lead, .co-duty, .co-substreaks li, .co-logs li { font-size: 0.95rem; }
+            .co-duty { min-height: 52px; padding: 4px 6px 4px 12px; }
+            .co-check { width: 24px; height: 24px; }
+            .co-duty-do { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 68px; font-size: 0.88rem; border-radius: 10px; }
+            .co-tasks-head { font-size: 0.95rem; }
+            .co-week-prog, .co-gate { font-size: 0.88rem; }
+            .co-mile, .co-log-badge, .co-streak-cap { font-size: 0.78rem; }
+            .co-review, .co-reward-use { min-height: 44px; }
+            .co-reward-name { font-size: 0.95rem; }
+            .co-reward-blurb, .co-reward-earn, .co-locker-empty { font-size: 0.82rem; }
         }
     </style>
 
     @if ($collapsed)
         <button class="co-rail" wire:click="toggle" title="Open Captain's Orders" aria-label="Open Captain's Orders">
             <span class="co-rail-ico">📜</span>
-            <span class="co-rail-label">Captain's<br>Orders</span>
+            <span class="co-rail-label">Captain's <br>Orders</span>
             <span class="co-rail-arrow">▸</span>
         </button>
     @else
@@ -222,9 +256,9 @@
                                                 <a class="co-duty-do" style="text-decoration:none;" href="{{ route('student.morning-tide') }}">start</a>
                                             @elseif ($duty['key'] === 'map')
                                                 <span class="co-duty-note">at sea</span>
-                                            @elseif ($duty['placeholder'])
-                                                <button class="co-duty-do" wire:click="completeThread('{{ $duty['key'] }}')">mark done</button>
-                                                <span class="co-soon">soon</span>
+                                            @elseif ($duty['key'] === 'writing')
+                                                {{-- SH-05: the duty opens the prompt; only sending a piece in ticks it off. --}}
+                                                <a class="co-duty-do" style="text-decoration:none;" href="{{ route('student.writing') }}">start</a>
                                             @endif
                                         @endif
                                     </li>
@@ -249,7 +283,7 @@
                             @endif
 
                             @if ($writingDay && ! $writingDone)
-                                <p class="co-gate">✍️ Finish today's writing to open the next island on the map.</p>
+                                <p class="co-gate">✍️ Finish today's writing to open a new level on the map.</p>
                             @endif
 
                             @if ($allDone)

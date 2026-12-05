@@ -2,22 +2,32 @@
     {{-- Writing is a focus moment (a language assessment): Smooth waits quietly, no free chat. --}}
     <livewire:smooth-guide guide="writing" :locked="true" wire:key="guide-writing" />
     <style>
-        .wl-wrap { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 4rem; font-family: 'Nunito', sans-serif; }
-        .wl-crumb { display: inline-flex; align-items: center; gap: .4rem; color: #b45309; text-decoration: none; font-weight: 700; font-size: .95rem; }
-        .wl-crumb:hover { text-decoration: underline; }
-        .wl-hero { margin-top: 1rem; background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 1.25rem; padding: 1.5rem 1.5rem 1.75rem; box-shadow: 0 10px 30px rgba(180,83,9,.15); }
+        .wl-wrap { max-width: 760px; margin: 0 auto; padding: .5rem clamp(.8rem, 3.5vw, 1rem) 6.5rem; font-family: 'Nunito', sans-serif; }
+        .wl-crumb { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: #fcd34d; text-decoration: none; font-weight: 700; font-size: .95rem; }
+        @media (hover: hover) { .wl-crumb:hover { text-decoration: underline; } }
+        .wl-hero { margin-top: .25rem; background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 1.25rem; padding: clamp(1rem, 4.5vw, 1.5rem); box-shadow: 0 10px 30px rgba(180,83,9,.15); }
         .wl-badge { font-size: 2rem; }
         .wl-kicker { font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #b45309; font-size: .8rem; }
-        .wl-title { font-family: 'Fredoka One', cursive; font-size: 1.6rem; color: #78350f; margin: .25rem 0 .5rem; }
+        .wl-title { font-family: 'Fredoka One', cursive; font-size: clamp(1.3rem, 6vw, 1.6rem); line-height: 1.2; color: #78350f; margin: .25rem 0 .5rem; }
         .wl-prompt { color: #92400e; font-size: 1.1rem; line-height: 1.5; }
         .wl-type { display: inline-block; margin-top: .75rem; background: #fbbf24; color: #78350f; font-weight: 700; border-radius: 999px; padding: .2rem .8rem; font-size: .85rem; text-transform: capitalize; }
-        .wl-card { margin-top: 1.25rem; background: #fff; border-radius: 1.25rem; padding: 1.5rem; box-shadow: 0 6px 20px rgba(0,0,0,.06); }
+        .wl-card { margin-top: 1.25rem; background: #fff; color: #3b2a12; border-radius: 1.25rem; padding: clamp(1rem, 4.5vw, 1.5rem); box-shadow: 0 6px 20px rgba(0,0,0,.06); }
         .wl-label { font-weight: 800; color: #78350f; margin-bottom: .5rem; display: block; }
-        .wl-textarea { width: 100%; min-height: 220px; border: 2px solid #fcd34d; border-radius: .9rem; padding: 1rem; font-family: 'Nunito', sans-serif; font-size: 1.05rem; line-height: 1.6; resize: vertical; box-sizing: border-box; }
+        .wl-textarea { width: 100%; min-height: 220px; border: 2px solid #fcd34d; border-radius: .9rem; padding: 1rem; font-family: 'Nunito', sans-serif; font-size: 1.05rem; line-height: 1.6; resize: vertical; box-sizing: border-box; background: #fffdf7; color: #2b1d0b; caret-color: #b45309; }
+        .wl-textarea::placeholder { color: #8a6d3b; opacity: 1; }
         .wl-textarea:focus { outline: none; border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.2); }
         .wl-error { color: #b91c1c; font-weight: 700; margin-top: .5rem; }
-        .wl-btn { margin-top: 1rem; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: none; border-radius: 999px; padding: .8rem 2rem; font-family: 'Fredoka One', cursive; font-size: 1.1rem; cursor: pointer; box-shadow: 0 6px 16px rgba(217,119,6,.35); }
-        .wl-btn:hover { filter: brightness(1.05); }
+        .wl-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; text-decoration: none; margin-top: 1rem; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: none; border-radius: 999px; padding: .8rem 2rem; font-family: 'Fredoka One', cursive; font-size: 1.1rem; cursor: pointer; box-shadow: 0 6px 16px rgba(217,119,6,.35); }
+        @media (hover: hover) { .wl-btn:hover { filter: brightness(1.05); } }
+        .wl-well ul { padding-left: 1.1rem; }
+        .wl-well li + li { margin-top: .3rem; }
+        @media (max-width: 640px) {
+            .wl-badge { display: none; }
+            .wl-textarea { min-height: max(240px, 36vh); }
+            .wl-btn { width: 100%; }
+            /* Smooth is only resting here; on a phone its bubble would cover her page. */
+            .sg-fab-locked { display: none; }
+        }
         .wl-queued { margin-top: 1.25rem; background: #fffbeb; border: 2px dashed #fcd34d; border-radius: 1rem; padding: 1.25rem 1.5rem; color: #92400e; }
         .wl-queued-title { font-family: 'Fredoka One', cursive; color: #b45309; font-size: 1.2rem; }
         .wl-rubric { margin-top: 1.5rem; }
@@ -53,7 +63,7 @@
         {{-- The rubric feedback, once scored. Never a grade or a pass/fail. --}}
         @if($submission && $submission->isScored())
             <div class="wl-card">
-                <span class="wl-label">Your writing profile</span>
+                <span class="wl-label">{{ $dueToday ? 'Your last piece' : 'Your writing profile' }}</span>
                 <div class="wl-rubric">
                     @foreach($submission->rubricProfile() as $criterion => $score)
                         <div class="wl-crit">
@@ -86,12 +96,21 @@
             </div>
         @endif
 
-        {{-- The draft form. Hidden once scored so she reads her feedback; always
-             available before that. --}}
-        @if(! $submission || ! $submission->isScored())
+        {{-- The gate that sent her here is open again — offer the way back through it. --}}
+        @if($submission && ! $dueToday)
+            <a href="{{ route('student.voyage') }}" class="wl-btn">Sail on — back to my map ⛵</a>
+        @endif
+
+        {{-- The draft form. Hidden once scored so she reads her feedback — until the next
+             writing day, when the same prompt is due a fresh piece (WR-06). --}}
+        @if($canWrite)
             <div class="wl-card">
-                <label for="wl-body" class="wl-label">Your writing</label>
+                <label for="wl-body" class="wl-label">{{ $submission?->isScored() ? "Today's writing — try that one thing" : 'Your writing' }}</label>
+                {{-- Phones close apps in the background without warning, so her draft is also kept
+                     on the device until it is sent. --}}
                 <textarea id="wl-body" class="wl-textarea" wire:model="body"
+                          x-data="writingDraft('ss-draft-{{ auth()->id() }}-{{ $prompt->id }}')"
+                          x-on:input="keep()" x-on:writing-sent.window="clear()"
                           placeholder="Start writing your response here…"></textarea>
                 @error('body') <div class="wl-error">{{ $message }}</div> @enderror
                 <button type="button" class="wl-btn" wire:click="submit" wire:target="submit" wire:loading.attr="disabled">

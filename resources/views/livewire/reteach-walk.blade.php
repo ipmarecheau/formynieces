@@ -2,11 +2,11 @@
 @include('partials.guided-heartbeat')
 <x-loop-rail stage="practice" :reteach="true" />
 <style>
-    .rw-wrap { min-height: 100vh; padding: 28px 20px 48px; max-width: 720px; margin: 0 auto; }
+    .rw-wrap { min-height: 100vh; padding: clamp(8px, 3vw, 28px) clamp(14px, 4vw, 20px) 48px; max-width: 720px; margin: 0 auto; }
     .rw-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #fcd34d; margin-bottom: 6px; }
     .rw-topic { font-family: 'Fredoka One', cursive; font-size: 24px; color: #e6f2fb; margin-bottom: 6px; }
     .rw-lead { font-size: 16px; color: rgba(196,181,253,0.9); margin-bottom: 20px; }
-    .rw-card { background: #0c2440; border: 1.5px solid rgba(246,183,30,0.35); border-radius: 24px; padding: 28px; }
+    .rw-card { background: #0c2440; border: 1.5px solid rgba(246,183,30,0.35); border-radius: 24px; padding: clamp(18px, 5vw, 28px); }
     .rw-progress { font-size: 14px; color: rgba(196,181,253,0.85); margin-bottom: 16px; }
     .rw-q { font-size: 21px; font-weight: 700; color: #eaf3ff; margin: 0 0 16px; }
     .rw-input { width: 100%; background: rgba(255,255,255,0.06); border: 2px solid rgba(246,183,30,0.4); border-radius: 14px; padding: 14px 18px; color: #eaf3ff; font-size: 18px; box-sizing: border-box; }
@@ -18,6 +18,7 @@
 </style>
 
 <div class="rw-wrap">
+    @include('partials.voyage-crumb')
     <p class="rw-tag">Show you've got it 🐢</p>
     <p class="rw-topic">{{ $topic }}</p>
     <p class="rw-lead">Nice work revisiting the lesson. Now let's prove it — type the answers. 🐢</p>

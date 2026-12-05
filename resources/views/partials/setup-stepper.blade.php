@@ -32,7 +32,7 @@
         font-size: 13px; font-weight: 700; font-family: 'Nunito', sans-serif;
         background: #f0f4f2; border: 1.5px solid rgba(13,125,140,0.35); color: #475569;
     }
-    .setup-steps__label { font-size: 11px; line-height: 1.3; color: #475569; }
+    .setup-steps__label { font-size: 12px; line-height: 1.3; color: #475569; }
     .setup-steps__item.is-current .setup-steps__dot {
         background: #0d9488; border-color: transparent; color: #fff;
         box-shadow: 0 0 0 4px rgba(13,125,140,0.14);

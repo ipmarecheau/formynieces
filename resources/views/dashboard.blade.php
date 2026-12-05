@@ -38,7 +38,7 @@
         }
         .fmn-group-titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .fmn-group-name { font-size: 0.95rem; font-weight: 800; color: #1f2937; }
-        .fmn-group-summary { font-size: 0.72rem; color: #9ca3af; font-weight: 700; }
+        .fmn-group-summary { font-size: 0.82rem; color: #6b7280; font-weight: 700; }
         .fmn-group-chevron { color: #93b2cc; font-size: 1rem; transition: transform 0.2s; }
         .fmn-group-chevron.open { transform: rotate(180deg); }
         .fmn-group-body { padding: 0 18px 10px; }
@@ -51,21 +51,22 @@
             width: 100%;
         }
         .fmn-practice-link {
-            font-size: 0.74rem; font-weight: 800; color: #f6b71e;
-            text-decoration: none; padding: 3px 10px; border-radius: 999px;
+            font-size: 0.88rem; font-weight: 800; color: #9d174d;
+            display: inline-flex; align-items: center; min-height: 44px;
+            text-decoration: none; padding: 0 16px; border-radius: 999px;
             background: #fce7f3; border: 1.5px solid #fbcfe8; white-space: nowrap;
             transition: background 0.15s, transform 0.1s;
         }
         .fmn-practice-link:hover { background: #fbcfe8; transform: translateY(-1px); }
         .fmn-leaf-icon { font-size: 1rem; flex-shrink: 0; }
-        .fmn-leaf-name { font-size: 0.85rem; color: #374151; font-weight: 600; width: 100%; }.sdot-needswork { background: #f59e0b; }
+        .fmn-leaf-name { font-size: 0.95rem; color: #374151; font-weight: 600; width: 100%; }.sdot-needswork { background: #f59e0b; }
         .fmn-hearts { display: inline-flex; gap: 1px; flex-shrink: 0; letter-spacing: -1px; }
         .fmn-heart { font-size: 0.8rem; }
         .fmn-legend {
             display: flex; flex-wrap: wrap; gap: 14px;
             padding: 10px 14px; margin-bottom: 14px;
             background: #eff6ff; border: 1.5px solid #e6f2fb; border-radius: 12px;
-            font-size: 0.72rem; font-weight: 700; color: #0e7490;
+            font-size: 0.82rem; font-weight: 700; color: #0e7490;
         }
         .fmn-legend-item { display: inline-flex; align-items: center; gap: 6px; }
         /* ── NAVBAR ── */
@@ -100,6 +101,14 @@
         }
         @media (max-width: 480px) {
             .fmn-nav-greeting { display: none; }
+            .fmn-streak-chip { margin: 0 4px 6px 0 !important; }
+            .fmn-nav { gap: 6px; padding: 0 10px; }
+            .fmn-nav-brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+            .fmn-nav-right { flex: none; }
+            .fmn-nav-brand { font-size: clamp(1rem, 4.8vw, 1.25rem); white-space: nowrap; }
+            .fmn-nav-right { gap: 6px; }
+            .fmn-btn { min-height: 44px; white-space: nowrap; }
+            .fmn-btn-sm { padding: 0 13px; }
         }
 
         /* ── PAGE WRAPPER ── */
@@ -328,7 +337,8 @@
         .fmn-tabs::-webkit-scrollbar { display: none; }
         .fmn-tab {
             flex-shrink: 0;
-            padding: 7px 16px;
+            min-height: 44px;
+            padding: 7px 18px;
             border-radius: 999px;
             font-family: 'Nunito', sans-serif;
             font-size: 0.82rem;
@@ -462,6 +472,7 @@
             font-size: 0.88rem;
         }
     </style>
+    <x-mobile-base />
 </head>
 <body>
 

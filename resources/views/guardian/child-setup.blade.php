@@ -115,7 +115,7 @@
             padding: 18px 20px 16px; box-shadow: 0 0 34px rgba(13,125,140,0.18);
         }
         .login-preview .lp-label {
-            display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em;
+            display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
             text-transform: uppercase; color: #0a6e60; margin-bottom: 8px;
         }
         .login-preview .lp-email {
@@ -212,7 +212,7 @@
             box-shadow: 0 0 30px rgba(13,125,140,0.2);
         }
         .cred-hero .k {
-            display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em;
+            display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
             text-transform: uppercase; color: var(--teal-strong); margin-bottom: 6px;
         }
         .cred-hero .v {
@@ -250,6 +250,7 @@
         .creds-secondary { display: inline-block; margin-top: 14px; color: var(--teal); font-weight: 700; text-decoration: none; font-size: 14px; }
         .creds-secondary:hover { color: var(--teal-strong); }
     </style>
+    <x-mobile-base />
 </head>
 <body>
 
@@ -281,6 +282,8 @@
             <a href="{{ route('child.setup') }}" class="creds-secondary">Set up another child →</a>
         </div>
     @else
+        {{-- The installed app has no browser back button; she can always leave and return to this. --}}
+        <a href="{{ route('guardian.dashboard') }}" style="display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 0;font-weight:800;color:var(--muted);text-decoration:none;">← Dashboard</a>
         <div class="brand">
             <div class="brand-icon">👧</div>
             <h1>Add your first child</h1>

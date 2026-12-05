@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\CaptainsOrders;
 use App\Livewire\ModuleEntry;
 use App\Models\PracticeAttempt;
 use App\Models\SyllabusModule;
@@ -81,3 +82,27 @@ it('does not gate the first lesson while a student is on the guided tour', funct
         ->assertNoRedirect()
         ->assertSet('tourMode', true);
 })->group('scenario:TR-07');
+
+// SH-05 / WR-01 — the gate must hand her the way through it, not just name it.
+it('links straight to the writing prompt when the gate sails her back', function () {
+    [$student, $module] = wgSetup();
+
+    $this->actingAs($student)
+        ->followingRedirects()
+        ->get(route('practice.enter', $module))
+        ->assertOk()
+        ->assertSee('vy-flash-go', false)
+        ->assertSee(route('student.writing'), false);
+})->group('scenario:SH-05');
+
+it('opens the writing prompt from the writing duty, with no way to tick it off unwritten', function () {
+    [$student] = wgSetup();
+
+    $orders = Livewire::actingAs($student)
+        ->test(CaptainsOrders::class)
+        ->assertSeeHtml('href="'.route('student.writing').'"')
+        ->assertDontSee('mark done');
+
+    expect(method_exists($orders->instance(), 'completeThread'))->toBeFalse()
+        ->and(app(WritingGate::class)->blocksNewLevel($student->id, SyllabusModule::first()->id))->toBeTrue();
+})->group('scenario:SH-05');

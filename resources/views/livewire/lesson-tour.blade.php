@@ -7,6 +7,15 @@
                spotlighted control beneath it; only its own buttons capture clicks. */
             .lt-card { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 2002; width: min(94vw, 400px); background: linear-gradient(160deg, #241436, #3a1f52); border: 1.5px solid rgba(240,171,252,0.5); border-radius: 18px; box-shadow: 0 14px 40px rgba(0,0,0,0.5); padding: 15px 17px 14px; color: #f3e8ff; pointer-events: none; }
             .lt-card button { pointer-events: auto; }
+            @media (max-height: 640px) {
+                .lt-card { padding: 10px 12px 2px; }
+                .lt-avatar { width: 32px; height: 32px; }
+                .lt-lines { margin-bottom: 4px; }
+                .lt-lines li { font-size: 0.84rem; line-height: 1.35; margin-bottom: 3px; }
+                .lt-do { font-size: 0.88rem; }
+            }
+            /* On a phone the next thing to tap is low on the screen, so the card keeps to the top. */
+            @media (max-width: 640px) { .lt-card.is-top { bottom: auto; top: 10px; } }
             /* Interactive-leg highlight: a glow drawn ON the real control, with no dimming
                overlay anywhere, so the tap always reaches it. */
             .lt-glow { position: relative; z-index: 1; outline: 3px solid #f0abfc !important; outline-offset: 3px; box-shadow: 0 0 0 5px rgba(240,171,252,0.4), 0 0 22px rgba(240,171,252,0.6) !important; border-radius: 12px; }
@@ -17,7 +26,7 @@
             .lt-lines li { font-size: 0.9rem; font-weight: 600; line-height: 1.45; color: #ecd9ff; margin-bottom: 6px; }
             .lt-lines b { color: #f0abfc; }
             .lt-do { text-align: center; font-size: 0.95rem; font-weight: 900; color: #fde68a; margin: 4px 0 2px; }
-            .lt-skip { display: block; margin: 9px auto 0; background: none; border: none; color: #c4a3d6; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
+            .lt-skip { display: block; min-height: 44px; padding: 0 16px; margin: 2px auto 0; background: none; border: none; color: #d8bde6; font-size: 0.88rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
             .lt-btn { width: 100%; border: none; cursor: pointer; font-size: 0.98rem; font-weight: 900; padding: 12px 16px; border-radius: 999px; background: linear-gradient(135deg, #a855f7, #f0abfc); color: #2a0a3a; box-shadow: 0 6px 16px rgba(168,85,247,0.35); }
         </style>
 
@@ -111,7 +120,7 @@
             <div class="lt-hole" x-show="hasHole && dim" :style="holeStyle"></div>
             <div class="lt-scrim" x-show="!hasHole && dim"></div>
 
-            <div class="lt-card">
+            <div class="lt-card" :class="{ 'is-top': phase !== 'outcome' }">
                 <div class="lt-head">
                     <img class="lt-avatar" src="{{ $this->avatarUrl() }}" alt="Smooth the turtle">
                     <div class="lt-title" x-text="view.title"></div>

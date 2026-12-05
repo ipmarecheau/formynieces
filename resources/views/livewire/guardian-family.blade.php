@@ -20,7 +20,7 @@
         .fm-err { color:var(--warn,#c0392b); font-size:12.5px; font-weight:700; margin:6px 0 0; }
 
         .fm-btn { font-family:'Nunito',sans-serif; font-size:14px; font-weight:800; cursor:pointer; color:#5a3d00; background:var(--amber); border:none; border-radius:11px; padding:10px 18px; margin-top:12px; }
-        .fm-btn:hover { filter:brightness(1.05); }
+        @media (hover: hover) { .fm-btn:hover { filter:brightness(1.05); } }
         .fm-btn-out { color:var(--teal-deep); background:var(--paper-2); border:1px solid var(--line); }
         .fm-btn-danger { color:#fff; background:var(--warn,#c0392b); padding:7px 12px; font-size:12.5px; margin:0; }
         .fm-flash { background:var(--good-tint,#e6f6ee); border:1px solid var(--good,#2e9e6b); color:var(--good,#1f7a51); border-radius:11px; padding:12px 16px; margin-bottom:16px; font-weight:700; font-size:14px; }
@@ -30,7 +30,7 @@
         .fm-cp .who { font-size:14px; }
         .fm-cp .who b { color:var(--ink); }
         .fm-cp .who span { color:var(--ink-faint); }
-        .fm-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:800; background:var(--amber-tint,#fdf0d5); color:#8a5a00; }
+        .fm-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; background:var(--amber-tint,#fdf0d5); color:#8a5a00; }
         .fm-empty { font-size:14px; color:var(--ink-faint); font-style:italic; }
 
         /* Family tree illustration */
@@ -39,13 +39,22 @@
         .fm-parents { display:inline-flex; align-items:center; gap:16px; }
         .fm-amp { color:var(--ink-faint); font-weight:800; font-size:16px; }
         .fm-node { border:1.5px solid var(--line); border-radius:12px; padding:9px 14px; background:var(--paper-2); min-width:118px; box-shadow:var(--shadow-sm); }
-        .fm-node .role { display:block; font-size:9.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--teal-deep); }
+        .fm-node .role { display:block; font-size:12px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--teal-deep); }
         .fm-node .nm { display:block; font-weight:800; color:var(--ink); font-size:14px; margin-top:2px; }
-        .fm-node .meta { display:block; font-size:11px; color:var(--ink-faint); margin-top:1px; }
+        .fm-node .meta { display:block; font-size:12px; color:var(--ink-faint); margin-top:1px; }
         .fm-node.is-guardian { border-color:var(--teal); }
         .fm-node.is-child { border-color:var(--amber); }
         .fm-node.is-placeholder { border-style:dashed; background:transparent; }
         .fm-node.is-placeholder .nm { color:var(--ink-faint); font-weight:700; }
+        @media (max-width:640px) {
+            /* Let names wrap so both parents always fit across a phone. */
+            .fm-tree-inner { min-width:0; }
+            .fm-parents, .fm-branch { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
+            .fm-parents { flex-wrap:nowrap; }
+            .fm-node { min-width:0; padding:9px 10px; overflow-wrap:anywhere; }
+            .fm-parents .fm-node { flex:1 1 0; }
+            .fm-node .role { letter-spacing:.02em; }
+        }
         .fm-trunk { width:2px; height:20px; background:var(--line); margin:2px auto 0; }
         .fm-branch { position:relative; display:inline-flex; gap:16px; padding-top:20px; }
         .fm-branch::before { content:''; position:absolute; top:0; left:24px; right:24px; height:2px; background:var(--line); }

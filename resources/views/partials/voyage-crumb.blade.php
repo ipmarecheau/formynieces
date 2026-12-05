@@ -3,9 +3,9 @@
 <style>
     .voyage-crumb {
         align-self: flex-start;
-        display: inline-flex; align-items: center; gap: .4rem;
+        display: inline-flex; align-items: center; gap: .4rem; min-height: 44px;
         color: #fcd34d; text-decoration: none; font-weight: 800; font-size: .95rem;
-        margin: 0 0 1rem;
+        margin: 0 0 .35rem;
     }
-    .voyage-crumb:hover { text-decoration: underline; color: #fde68a; }
+    @media (hover: hover) { .voyage-crumb:hover { text-decoration: underline; color: #fde68a; } }
 </style>
