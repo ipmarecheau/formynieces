@@ -34,6 +34,6 @@ class ExpectedNotificationTime
             $candidate = $candidate->addDay();
         }
 
-        return $candidate->utc();
+        return $candidate->setTimezone(config('app.timezone'));
     }
 }

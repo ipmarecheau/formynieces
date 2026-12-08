@@ -4,6 +4,7 @@ use App\Models\StudentStreak;
 use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Models\WeeklyTarget;
+use App\Models\WritingPrompt;
 use App\Services\Motivation\DailyPlanComposer;
 use App\Services\Motivation\StreakEconomyService;
 use Illuminate\Support\Carbon;
@@ -18,22 +19,21 @@ function dpc(): DailyPlanComposer
     return app(DailyPlanComposer::class);
 }
 
-it('lists vocabulary, reading and map on a plain weekday, no writing', function () {
+it('lists vocabulary, reading and map on a weekday with no writing prompt set', function () {
     $student = dpcStudent();
     $tuesday = Carbon::parse('2026-08-18');
 
     $plan = dpc()->forDay($student->id, $tuesday);
 
-    expect($plan->is_writing_day)->toBeFalse()
-        ->and(array_keys($plan->duties))->toEqualCanonicalizing(['morning_tide', 'map'])
+    expect(array_keys($plan->duties))->toEqualCanonicalizing(['morning_tide', 'map'])
         ->and($plan->duties)->not->toHaveKey('writing');
 })->group('scenario:CO-02');
 
-it('adds a writing duty on Monday, Wednesday and Friday only', function () {
+it('adds a writing duty every school day, Monday to Friday, and none at the weekend', function () {
     $student = dpcStudent();
 
     // A prompt exists this week, so writing is a real, completable duty (WR-08).
-    App\Models\WritingPrompt::create([
+    WritingPrompt::create([
         'week_start_date' => Carbon::parse('2026-08-17')->toDateString(), // Monday of this week
         'title' => 'Prompt', 'prompt' => 'Write.', 'type' => 'narrative',
     ]);
@@ -41,12 +41,17 @@ it('adds a writing duty on Monday, Wednesday and Friday only', function () {
     $wednesday = dpc()->forDay($student->id, Carbon::parse('2026-08-19'));
     $friday = dpc()->forDay($student->id, Carbon::parse('2026-08-21'));
     $tuesday = dpc()->forDay($student->id, Carbon::parse('2026-08-18'));
+    $thursday = dpc()->forDay($student->id, Carbon::parse('2026-08-20'));
+    $saturday = dpc()->forDay($student->id, Carbon::parse('2026-08-22'));
 
     expect($wednesday->is_writing_day)->toBeTrue()
         ->and($wednesday->duties)->toHaveKey('writing')
         ->and($friday->duties)->toHaveKey('writing')
-        ->and($tuesday->duties)->not->toHaveKey('writing');
-})->group('scenario:CO-03');
+        ->and($tuesday->duties)->toHaveKey('writing')
+        ->and($thursday->duties)->toHaveKey('writing')
+        ->and($saturday->is_writing_day)->toBeFalse()
+        ->and($saturday->duties)->not->toHaveKey('writing');
+})->group('scenario:CO-03', 'scenario:WR-06');
 
 it('stands the weekend down to rest when she is on pace', function () {
     $student = dpcStudent();
@@ -112,7 +117,7 @@ it('requires writing on a writing day once a prompt exists', function () {
     Carbon::setTestNow(Carbon::parse('2026-08-17 09:00')); // Monday
 
     $student = dpcStudent();
-    App\Models\WritingPrompt::create([
+    WritingPrompt::create([
         'week_start_date' => Carbon::parse('2026-08-17')->startOfWeek()->toDateString(),
         'title' => 'A day at the market',
         'prompt' => 'Write about a busy morning at the market.',

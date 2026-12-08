@@ -18,6 +18,11 @@ class HomeworkNotifier
     /** HW-01: "New homework: Fractions practice — due Wednesday". */
     public function assigned(User $student, HomeworkAssignment $assignment): void
     {
+        // HW-10: a paused family is not chased with new work.
+        if ($student->isPaused()) {
+            return;
+        }
+
         $due = $assignment->due_on->englishDayOfWeek;
 
         $this->both($student, 'homework.assigned', 'New homework 📚', "New homework: {$assignment->title} — due {$due}", "New homework for {$this->first($student)}: {$assignment->title} — due {$due}");
@@ -26,6 +31,10 @@ class HomeworkNotifier
     /** HW-07: the evening before it is due, only while it is still outstanding. */
     public function reminder(User $student, HomeworkAssignment $assignment): void
     {
+        if ($student->isPaused()) {
+            return;
+        }
+
         $this->both($student, 'homework.reminder', 'Homework due tomorrow', "{$assignment->title} is due tomorrow — tap to hand it in.", "{$this->first($student)}'s homework \"{$assignment->title}\" is due tomorrow and hasn't been handed in yet.");
     }
 

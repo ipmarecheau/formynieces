@@ -23,6 +23,8 @@ class ClassSession extends Model
         'reminder_sent_at',
         'absence_checked_at',
         'summary_sent_at',
+        'cancelled_at',
+        'cancel_reason',
     ];
 
     protected function casts(): array
@@ -35,6 +37,7 @@ class ClassSession extends Model
             'reminder_sent_at' => 'datetime',
             'absence_checked_at' => 'datetime',
             'summary_sent_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 

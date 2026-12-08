@@ -51,6 +51,14 @@
             <button type="button" class="lc-btn" wire:click="saveMeetingUrl">Save link</button>
         </div>
 
+        {{-- CL-13: cancel one class; families are told and no class pushes go out for it --}}
+        <div class="lc-row" style="margin:-4px 0 14px;">
+            <span class="lc-muted">Cancel a class:</span>
+            <input class="lc-in" type="date" wire:model="cancelDate" aria-label="Date to cancel">
+            <input class="lc-in" style="width:min(240px,100%)" type="text" wire:model="cancelReason" placeholder="Reason (optional)" aria-label="Reason">
+            <button type="button" class="lc-btn" wire:click="cancelClass" wire:confirm="Cancel this class and tell every family?">Cancel class</button>
+        </div>
+
         @if ($session)
             {{-- CL-05: the whole class on one screen --}}
             <div class="lc-card">

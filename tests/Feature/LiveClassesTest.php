@@ -57,7 +57,7 @@ function clChild(int $seaYear = 2028, ?User $guardian = null, string $name = 'Av
 
 function clAt(string $utc): void
 {
-    Carbon::setTestNow(Carbon::parse($utc, 'UTC'));
+    Carbon::setTestNow(Carbon::parse($utc, 'UTC')->setTimezone(config('app.timezone')));
 }
 
 function clMeetingLinks(): void
@@ -197,7 +197,7 @@ it('records attendance when the child taps Join class, and tells the guardian of
     clAt('2026-12-14 21:16:00');
     $this->actingAs($here)->get(route('class.join'));
     $attendance = ClassAttendance::where('student_id', $here->id)->first();
-    expect($attendance)->not->toBeNull()->and($attendance->joined_at->toDateTimeString())->toBe('2026-12-14 21:16:00');
+    expect($attendance)->not->toBeNull()->and($attendance->joined_at->copy()->utc()->toDateTimeString())->toBe('2026-12-14 21:16:00');
 
     clAt('2026-12-14 21:25:00'); // 10 minutes in
     app(ClassScheduler::class)->tick();
@@ -344,7 +344,7 @@ it('launches a live question to every joined child, with a push and an optional 
 
     expect($pushes->to($joined->id, 'class.question'))->toHaveCount(1)
         ->and($pushes->to($notJoined->id))->toBeEmpty()
-        ->and($question->closes_at->toDateTimeString())->toBe('2026-12-14 21:30:30');
+        ->and($question->closes_at->copy()->utc()->toDateTimeString())->toBe('2026-12-14 21:30:30');
 
     Livewire::actingAs($joined)->test(ClassBar::class)
         ->assertSee('What is 1/2 of 10?')
@@ -482,3 +482,65 @@ it('sends each family an after-class summary, and tells a family whose child mis
         ->assertSee('Missed.')
         ->assertSee('Covered: equivalent fractions');
 })->group('scenario:CL-11');
+
+/* ───────────── CL-13 ───────────── */
+
+it('has no class on an agreed day off, and shows families the next class day instead', function () {
+    $pushes = clPushes();
+    $child = clChild(2028);
+    $timetable = app(ClassTimetable::class);
+
+    clAt('2026-12-25 21:00:00'); // Christmas Day (a Friday), 5:00 pm local
+    app(ClassScheduler::class)->tick();
+    clAt('2026-12-25 21:30:00');
+    app(ClassScheduler::class)->tick();
+
+    expect($pushes->to($child->id))->toBeEmpty()
+        ->and($timetable->occurrenceOn('foundation', Carbon::parse('2027-02-08', 'America/Port_of_Spain')))->toBeNull() // Carnival Monday
+        ->and($timetable->nextOccurrence('foundation')['starts_at']->setTimezone('America/Port_of_Spain')->toDateString())->toBe('2026-12-28');
+})->group('scenario:CL-13');
+
+it('lets the teacher cancel one class, tells every family, and sends no class pushes for it', function () {
+    $pushes = clPushes();
+    $guardian = clGuardian();
+    $child = clChild(2028, $guardian);
+    $std5 = clChild(2027);
+
+    clAt('2026-12-14 14:00:00'); // Monday, 10 am local
+    $this->actingAs(User::factory()->create(['role' => 'admin']));
+    Livewire::test(LiveClass::class)
+        ->set('group', 'foundation')
+        ->set('cancelDate', '2026-12-14')
+        ->set('cancelReason', 'teacher unwell')
+        ->call('cancelClass')
+        ->assertHasNoErrors();
+
+    expect($pushes->to($child->id, 'class.cancelled')[0]->body)->toBe("There's no class tonight (teacher unwell). See you next class!")
+        ->and($pushes->to($guardian->id, 'class.cancelled'))->toHaveCount(1)
+        ->and($pushes->to($std5->id))->toBeEmpty();
+
+    clAt('2026-12-14 21:00:00'); // when the reminder would have gone
+    app(ClassScheduler::class)->tick();
+
+    expect($pushes->to($child->id, 'class.reminder'))->toBeEmpty()
+        ->and(app(ClassTimetable::class)->isJoinable('foundation'))->toBeFalse();
+})->group('scenario:CL-13');
+
+/* ───────────── CL-14 ───────────── */
+
+it('sends no class pushes for a paused child', function () {
+    $pushes = clPushes();
+    $guardian = clGuardian();
+    $paused = clChild(2028, $guardian, 'Pia Paused');
+    $paused->update(['paused_at' => now()]);
+    $active = clChild(2028, null, 'Ava Active');
+
+    clAt('2026-12-14 21:00:00');
+    app(ClassScheduler::class)->tick();
+    clAt('2026-12-14 21:26:00');
+    app(ClassScheduler::class)->tick();
+
+    expect($pushes->to($paused->id))->toBeEmpty()
+        ->and($pushes->to($guardian->id))->toBeEmpty()
+        ->and($pushes->to($active->id, 'class.reminder'))->toHaveCount(1);
+})->group('scenario:CL-14');

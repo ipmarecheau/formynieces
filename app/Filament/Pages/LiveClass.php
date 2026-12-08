@@ -9,7 +9,9 @@ use App\Models\User;
 use App\Services\Classes\ClassTimetable;
 use App\Services\Classes\LiveClassroom;
 use App\Services\Classes\LiveQuiz;
+use App\Services\Push\Notifications\ClassNotifier;
 use BackedEnum;
+use Carbon\CarbonImmutable;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -42,6 +44,10 @@ class LiveClass extends Page
     public string $meetingUrl = '';
 
     public string $covered = '';
+
+    public string $cancelDate = '';
+
+    public string $cancelReason = '';
 
     public bool $stuckFirst = true;
 
@@ -135,6 +141,32 @@ class LiveClass extends Page
         $this->validate(['meetingUrl' => ['nullable', 'url', 'max:500']]);
         app(ClassTimetable::class)->setMeetingUrl($this->group, $this->meetingUrl);
         Notification::make()->title('Meeting link saved')->success()->send();
+    }
+
+    /** CL-13: cancel one class for this group and tell every family in it. */
+    public function cancelClass(): void
+    {
+        $this->validate(['cancelDate' => ['required', 'date', 'after_or_equal:today'], 'cancelReason' => ['nullable', 'string', 'max:120']]);
+
+        $timetable = app(ClassTimetable::class);
+        $date = CarbonImmutable::parse($this->cancelDate, $timetable->timezone());
+
+        if ($timetable->occurrenceOn($this->group, $date) === null) {
+            Notification::make()->title('There is no class on that date')->warning()->send();
+
+            return;
+        }
+
+        $session = $timetable->cancel($this->group, $date, trim($this->cancelReason) ?: null);
+        $when = $date->isSameDay(now($timetable->timezone())) ? 'tonight' : 'on '.$date->format('l j F');
+        $notifier = app(ClassNotifier::class);
+
+        foreach ($timetable->studentsIn($this->group)->get() as $student) {
+            $notifier->cancelled($student, $when, $session->cancel_reason);
+        }
+
+        $this->reset('cancelDate', 'cancelReason');
+        Notification::make()->title('Class cancelled — families told')->success()->send();
     }
 
     public function saveCovered(): void

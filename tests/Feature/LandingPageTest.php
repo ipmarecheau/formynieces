@@ -37,7 +37,9 @@ it('keeps the teacher in the loop and the AI as an assistant', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('a real SEA teacher')
-        ->assertSee('personally grades every piece of creative writing')
+        ->assertSee('its tutor marks their daily writing')
+        ->assertSee('marks homework and decides what comes next')
+        ->assertDontSee('personally grades every piece of creative writing')
         ->assertSee('The app assists.')
         ->assertSee('The teacher teaches.')
         ->assertDontSee('replaces the teacher');

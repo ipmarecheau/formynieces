@@ -5,7 +5,6 @@ namespace App\Livewire;
 use App\Models\PracticeQuestion;
 use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
-use App\Services\Motivation\WritingGate;
 use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Practice\CompetencyCheck;
 use App\Services\Practice\LearningGate;
@@ -90,18 +89,8 @@ class ModuleEntry extends Component
         $this->tourMode = auth()->user()?->onGuidedTour() ?? false;
         $this->islandSlug = app(AdventureMapBuilder::class)->islandSlugForModule(auth()->user(), $module->id);
 
-        // CO-05 / WR-07 / AM-11 — on a writing day, opening a NEW level waits for the
-        // day's writing. A kind nudge, not a wall: she is sailed back to the map
-        // (still explorable); already-started levels are never gated. The guided tour
-        // is exempt — it must be able to open this first lesson, or the tour dead-ends.
-        if (! $this->tourMode && app(WritingGate::class)->blocksNewLevel(auth()->id(), $module->id)) {
-            session()->flash('writingGate', "Finish today's writing first, Captain — then this new level opens. ✍️");
-            $this->redirect($this->islandSlug
-                ? route('student.voyage.island', $this->islandSlug)
-                : route('student.voyage'));
-
-            return;
-        }
+        // CO-05 / WR-07 / AM-11 (2026-12-08): writing is a daily duty and never gates a level,
+        // so practice the teacher sends and the study loop's introduce step always open.
 
         // Sequence-gate state for the outcome choices (LE-03/LE-06).
         $gate = app(LearningGate::class);

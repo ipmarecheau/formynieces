@@ -8,6 +8,7 @@ use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Models\WeeklyTarget;
 use App\Notifications\PaceWarningNotification;
+use App\Services\Classes\ClassTimetable;
 use App\Services\Motivation\StreakService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -116,9 +117,10 @@ class WeeklyRollover
         $currentWeek = $this->pacingClock->currentPacingWeek($student, $now);
         $weeksToExam = max(1, $this->pacingClock->weeksToExam($student, $now));
 
-        $expectedMastered = ($currentWeek - 1) * self::REQUIRED_PACE;
+        $requiredPace = $this->requiredPace($student);
+        $expectedMastered = ($currentWeek - 1) * $requiredPace;
         $deficit = max(0, $expectedMastered - $masteredCount);
-        $weeksBehind = intdiv($deficit, self::REQUIRED_PACE);
+        $weeksBehind = intdiv($deficit, $requiredPace);
 
         $remaining = $queue->count();
 
@@ -214,5 +216,17 @@ class WeeklyRollover
                 break;
             }
         }
+    }
+
+    /**
+     * WT-06: the pace yardstick for this child's class plan — the Std 5 accelerated class keeps
+     * the Std-5 yardstick; the Std 3 & 4 class is measured against its 12-month plan.
+     */
+    private function requiredPace(User $student): int
+    {
+        $group = app(ClassTimetable::class)->groupFor($student);
+        $pace = $group ? config("classes.groups.{$group}.required_pace") : null;
+
+        return max(1, (int) ($pace ?? self::REQUIRED_PACE));
     }
 }

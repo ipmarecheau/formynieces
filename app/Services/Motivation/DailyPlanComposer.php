@@ -27,8 +27,8 @@ class DailyPlanComposer
      *  covering reading + vocabulary (DR/DV presented as a single ritual). */
     private const WEEKDAY_DUTIES = ['morning_tide', 'map'];
 
-    /** ISO weekdays that carry a writing duty: Monday, Wednesday, Friday. */
-    public const WRITING_DAYS = [1, 3, 5];
+    /** ISO weekdays that carry a writing duty: every school day, Monday to Friday (WR-06). */
+    public const WRITING_DAYS = [1, 2, 3, 4, 5];
 
     /**
      * Compose (or refresh) the day's plan for a student, persisting it.

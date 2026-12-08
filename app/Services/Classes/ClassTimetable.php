@@ -89,7 +89,7 @@ class ClassTimetable
         $now = CarbonImmutable::instance($now ?? now());
         $localDay = $now->setTimezone($this->timezone())->startOfDay();
 
-        for ($offset = 0; $offset <= 7; $offset++) {
+        for ($offset = 0; $offset <= 42; $offset++) {
             $occurrence = $this->occurrenceOn($group, $localDay->addDays($offset));
 
             if ($occurrence !== null && $now->lessThan($occurrence['ends_at'])) {
@@ -109,7 +109,7 @@ class ClassTimetable
     {
         $localDate = CarbonImmutable::instance($localDate)->setTimezone($this->timezone())->startOfDay();
 
-        if (! in_array($localDate->englishDayOfWeek, $this->days(), true)) {
+        if (! in_array($localDate->englishDayOfWeek, $this->days(), true) || $this->isDayOff($group, $localDate)) {
             return null;
         }
 
@@ -118,9 +118,52 @@ class ClassTimetable
         [$endHour, $endMinute] = array_map('intval', explode(':', (string) $config['end']));
 
         return [
-            'starts_at' => $localDate->setTime($startHour, $startMinute)->utc(),
-            'ends_at' => $localDate->setTime($endHour, $endMinute)->utc(),
+            'starts_at' => $localDate->setTime($startHour, $startMinute)->setTimezone(config('app.timezone')),
+            'ends_at' => $localDate->setTime($endHour, $endMinute)->setTimezone(config('app.timezone')),
         ];
+    }
+
+    /**
+     * CL-13: no class on an agreed day off (config/classes.php days_off) or on a date the
+     * teacher cancelled for this class.
+     */
+    public function isDayOff(string $group, CarbonInterface $localDate): bool
+    {
+        $date = CarbonImmutable::instance($localDate)->setTimezone($this->timezone())->toDateString();
+
+        if (in_array($date, (array) config('classes.days_off', []), true)) {
+            return true;
+        }
+
+        return ClassSession::query()
+            ->where('class_group', $group)
+            ->whereDate('class_date', $date)
+            ->whereNotNull('cancelled_at')
+            ->exists();
+    }
+
+    /**
+     * CL-13: the teacher cancels one class. Families are told, and no reminder, absence
+     * alert or summary is sent for it.
+     */
+    public function cancel(string $group, CarbonInterface $localDate, ?string $reason = null): ClassSession
+    {
+        $date = CarbonImmutable::instance($localDate)->setTimezone($this->timezone())->startOfDay();
+        $config = $this->group($group);
+        [$startHour, $startMinute] = array_map('intval', explode(':', (string) $config['start']));
+        [$endHour, $endMinute] = array_map('intval', explode(':', (string) $config['end']));
+
+        $session = ClassSession::firstOrCreate(
+            ['class_group' => $group, 'class_date' => $date->toDateString()],
+            [
+                'starts_at' => $date->setTime($startHour, $startMinute)->setTimezone(config('app.timezone')),
+                'ends_at' => $date->setTime($endHour, $endMinute)->setTimezone(config('app.timezone')),
+            ],
+        );
+
+        $session->update(['cancelled_at' => now(), 'cancel_reason' => $reason]);
+
+        return $session;
     }
 
     /** CL-02: the Join button is open from a few minutes before the start until the end. */

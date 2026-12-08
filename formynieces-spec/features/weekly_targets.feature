@@ -75,3 +75,10 @@ Feature: Weekly targets and pacing
       When her guardian resumes her
       Then pacing is recomputed from the resume date
       And no missed-week or catch-up framing is shown to the student
+
+    @scenario:WT-06
+    Scenario: The Standards 3 & 4 class is paced on its own 12-month plan
+      Given a child in the Standards 3 & 4 class
+      When the weekly pace is checked
+      Then they are measured against that class's plan (about 2 new topics a week, at most 3)
+      And they are not warned as "behind" for missing the Standard 5 accelerated pace

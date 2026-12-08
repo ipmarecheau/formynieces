@@ -539,7 +539,7 @@
             <div class="tile"><div class="ico">🧭</div><h3>A path built for your child</h3><p>Starts from their placement, adapts as they go.</p></div>
             <div class="tile assist">
                 <h3>The app assists. The teacher teaches.</h3>
-                <p>The app helps your child practise and flags what they miss; the teacher personally grades every piece of creative writing and decides what comes next.</p>
+                <p>The app helps your child practise every day, and its tutor marks their daily writing and flags what they miss; the teacher runs the classes, marks homework and decides what comes next.</p>
             </div>
         </div>
     </div>

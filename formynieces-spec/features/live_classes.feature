@@ -114,6 +114,22 @@ Feature: Live classes — joining, the live teacher view, and live quiz mode
       And tapping it opens the class summary in the parent app
       And the guardian of a child who missed class is told what was covered and what to catch up on
 
+    @scenario:CL-13
+    Scenario: Agreed holidays have no class, and the teacher can cancel one class
+      Given the agreed days off are 25 Dec, 1 Jan, Carnival Monday, Good Friday and Easter Monday
+      When the timetable is read for one of those days
+      Then there is no class that day, no reminder and no "hasn't joined" alert
+      And the next class shown to families is the following class day
+      When the teacher cancels one class in the portal, giving an optional reason
+      Then every family in that class is told by push
+      And no class pushes are sent for the cancelled class
+
+    @scenario:CL-14
+    Scenario: A paused child gets no class pushes
+      Given a guardian has paused their child
+      When the class reminder, "hasn't joined" alert or after-class summary would be sent
+      Then nothing is sent for that child until they are resumed
+
     @roadmap @scenario:CL-12
     Scenario: An AI class assistant listens and writes the class notes
       Given the family has consented to AI-assisted class notes

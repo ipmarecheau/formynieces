@@ -31,11 +31,12 @@ Feature: Captain's Orders — the daily brief and the day's minimum
     And each item shows whether it is still to do or already done
 
   @scenario:CO-03
-  Scenario: Writing joins the orders only on Monday, Wednesday and Friday
-    Given today is a Monday, Wednesday or Friday
+  Scenario: Writing joins the orders every school day
+    Given today is a Monday, Tuesday, Wednesday, Thursday or Friday
     When she opens the Captain's Brief
     Then a writing duty appears in the day's orders
-    And on any other weekday no writing duty appears
+    And on Saturday and Sunday no writing duty appears
+    # Changed 2026-12-08: writing is daily (Isaac), marked by the app's tutor.
 
   @scenario:CO-04
   Scenario: The minimum can be completed in any order
@@ -45,14 +46,13 @@ Feature: Captain's Orders — the daily brief and the day's minimum
     And no duty is blocked behind another, except the writing gate on the map
 
   @scenario:CO-05
-  Scenario: On a writing day, sailing to a new level waits until writing is done
+  Scenario: Writing is a daily duty, never a gate on new levels
     Given today is a writing day and she has not yet done her writing
-    When she tries to open a new, not-yet-started level on the map
-    Then Smooth invites her to complete today's writing first
-    And the map stays visible and explorable, and already-started levels remain playable
-    And once her writing is done the new level opens, with no lockout language
-    # Writing is no longer a stop on the map (see writing_track, adventure_map);
-    # it is a same-day precondition for advancing, framed as a nudge, not a wall.
+    When she opens a new, not-yet-started level on the map
+    Then the level opens straight away
+    And the writing duty stays in her orders until it is done
+    # Changed 2026-12-08: with writing daily, a gate would block the practice the
+    # teacher sends from class and the app's "introduce" step, so it was removed.
 
   @scenario:CO-06
   Scenario: The evening brief shows what is left and offers a review

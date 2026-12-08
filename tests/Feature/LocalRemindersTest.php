@@ -51,16 +51,16 @@ it('schedules a Morning Muster every day', function () {
     expect($muster)->toHaveCount(7);
 })->group('scenario:LR-02');
 
-it('schedules a Writing Mission only on Mon, Wed and Fri', function () {
+it('schedules a Writing Mission on every school day and none at the weekend', function () {
     $student = User::factory()->create(['role' => 'student']);
 
     // A full week starting Monday 2026-11-16.
     $writing = array_values(array_filter(remindersFor($student, CarbonImmutable::parse('2026-11-16'), 7),
         fn ($r) => $r->type === 'writing_mission'));
 
-    expect($writing)->toHaveCount(3);
+    expect($writing)->toHaveCount(5);
     foreach ($writing as $r) {
-        expect(in_array($r->fireAt->dayOfWeekIso, [1, 3, 5], true))->toBeTrue();
+        expect(in_array($r->fireAt->dayOfWeekIso, [1, 2, 3, 4, 5], true))->toBeTrue();
         expect($r->fireAt->format('H:i'))->toBe('16:00');
     }
 })->group('scenario:LR-03');
@@ -159,3 +159,15 @@ it('each reminder carries its own time and words so it fires offline', function 
         expect($row['body'])->not->toBeEmpty();
     }
 })->group('scenario:LR-07');
+
+it('plans reminders on Trinidad & Tobago time and moves any that would land in the child\'s class', function () {
+    // Standard 5 accelerated class: Mon/Wed/Fri 6:30–8:00 pm local.
+    $student = User::factory()->create(['role' => 'student', 'target_sea_year' => 2027]);
+
+    $reminders = remindersFor($student, CarbonImmutable::parse('2026-11-16', 'America/Port_of_Spain'), 2);
+    $outstanding = array_values(array_filter($reminders, fn ($r) => $r->type === 'outstanding_tasks'));
+
+    expect($outstanding)->toHaveCount(2)
+        ->and($outstanding[0]->fireAt->toIso8601String())->toBe('2026-11-16T20:15:00-04:00') // Monday: class day, moved after class
+        ->and($outstanding[1]->fireAt->toIso8601String())->toBe('2026-11-17T19:00:00-04:00'); // Tuesday: no class
+})->group('scenario:LR-08');

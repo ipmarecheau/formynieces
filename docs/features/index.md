@@ -2,7 +2,7 @@
 
 # Feature Status
 
-Generated from `formynieces-spec/features/*.feature`. **552 scenarios** across 60 features (370 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
+Generated from `formynieces-spec/features/*.feature`. **557 scenarios** across 60 features (372 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
 
 | Feature | Tier | Scenarios |
 |---|---|---:|
@@ -20,17 +20,17 @@ Generated from `formynieces-spec/features/*.feature`. **552 scenarios** across 6
 | Daily reading and comprehension | MVP | 11 |
 | Interactive module lesson | MVP | 11 |
 | Application tour and welcome | MVP | 10 |
+| Local reminders — the day's voyage, nudged from the child's own device | MVP | 8 |
 | Mobile parent app — the calm SEA control room | MVP | 8 |
 | Self-hosted push notifications — the teacher and the parent, reached in real time | MVP | 8 |
 | Ship's Log — her story so far | MVP | 8 |
 | Student home — the Voyage is the front door | MVP | 8 |
+| Weekly targets and pacing | MVP | 8 |
 | Parallel writing track | MVP | 8 |
 | Milestone celebrations — big animated moments | MVP | 7 |
 | Guardian family management | MVP | 7 |
-| Local reminders — the day's voyage, nudged from the child's own device | MVP | 7 |
 | Mobile child app — the daily SEA habit | MVP | 7 |
 | Motivational layer | MVP | 7 |
-| Weekly targets and pacing | MVP | 7 |
 | Daily vocabulary | MVP | 6 |
 | Guardian account and billing | MVP | 6 |
 | Live chat — Smooth opens the conversation, a human finishes it | MVP | 6 |
@@ -50,10 +50,10 @@ Generated from `formynieces-spec/features/*.feature`. **552 scenarios** across 6
 | Past paper bank — printable weekly papers, sat at home, graded by AI | roadmap | 25 |
 | Question bank — import, authoring, and export | roadmap | 16 |
 | Lead magnet — the free SEA Mock and First-Choice Placement Report | roadmap | 14 |
-| Live classes — joining, the live teacher view, and live quiz mode | roadmap | 12 |
+| Live classes — joining, the live teacher view, and live quiz mode | roadmap | 14 |
 | Guided user testing — gather verdicts from non-technical testers | roadmap | 10 |
+| Homework — set in class, uploaded from the app, marked in the portal | roadmap | 10 |
 | Guided onboarding wizard | roadmap | 10 |
-| Homework — set in class, uploaded from the app, marked in the portal | roadmap | 9 |
 | XP, multipliers and weekly leagues | roadmap | 9 |
 | Quality control & observability | roadmap | 9 |
 | On-pace subscription rebate (roadmap) | roadmap | 7 |

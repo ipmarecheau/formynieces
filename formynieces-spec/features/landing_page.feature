@@ -40,7 +40,7 @@ Feature: Landing page — a parent's one-screen decision
   Scenario: The teacher is always in the loop — the AI only assists
     Given a parent reads how the teaching works
     Then it explains the app helps the child practise and flags what they miss
-    And that a real teacher grades the work, runs the classes and decides what comes next
+    And that the app's tutor marks the daily writing, while a real teacher runs the classes, marks homework and decides what comes next
     And nothing on the page claims the AI replaces the teacher
 
   @scenario:LP-05

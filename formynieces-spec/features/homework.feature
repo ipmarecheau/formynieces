@@ -74,6 +74,12 @@ Feature: Homework — set in class, uploaded from the app, marked in the portal
       And homework still missing after its due date is shown to the guardian as missing
       And the child's app never shows missing homework as a penalty or a lost reward
 
+    @scenario:HW-10
+    Scenario: A paused child is not chased for homework
+      Given a guardian has paused their child
+      When homework is set or the evening-before reminder runs
+      Then no homework push is sent to the child or their guardian
+
     @roadmap @scenario:HW-09
     Scenario: AI reads handwritten homework and suggests a mark for the teacher
       Given a child has uploaded handwritten homework

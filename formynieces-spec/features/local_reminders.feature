@@ -33,7 +33,7 @@ Feature: Local reminders — the day's voyage, nudged from the child's own devic
   @scenario:LR-03
   Scenario: Writing Mission lands only on writing days
     Given the reminder plan is built across a full week
-    Then a Writing Mission reminder appears only on writing days (Mon, Wed, Fri)
+    Then a Writing Mission reminder appears only on writing days (Monday to Friday)
     And no Writing Mission is scheduled on a non-writing day
 
   @scenario:LR-04
@@ -53,6 +53,12 @@ Feature: Local reminders — the day's voyage, nudged from the child's own devic
     Given a guardian has switched reminders off, or it is inside the child's quiet hours
     Then no reminder is scheduled that the guardian silenced
     And no reminder is ever placed inside quiet hours
+
+  @scenario:LR-08
+  Scenario: Reminders run on Trinidad & Tobago time and never land during the child's class
+    Given the reminder plan is built for a child in a live class
+    Then every reminder time is Trinidad & Tobago local time
+    And a reminder that would fire from 15 minutes before class until class ends moves to 15 minutes after class
 
   @scenario:LR-07
   Scenario: Reminders fire offline, with the app closed, no server call at fire time

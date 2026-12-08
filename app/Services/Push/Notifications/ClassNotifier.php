@@ -27,6 +27,18 @@ class ClassNotifier
         $this->toGuardian($student, 'class.reminder', 'Class starts soon', "{$this->first($student)}'s class starts at {$startsAt} — tap to open Join class.", '/guardian/dashboard#class');
     }
 
+    /** CL-13: the teacher cancelled a class — tell the child and the parent. */
+    public function cancelled(User $student, string $when, ?string $reason = null): void
+    {
+        if (! $this->allowed($student)) {
+            return;
+        }
+
+        $why = $reason ? " ({$reason})" : '';
+        $this->toChild($student, 'class.cancelled', 'No class this time', "There's no class {$when}{$why}. See you next class!");
+        $this->toGuardian($student, 'class.cancelled', 'Class cancelled', "{$this->first($student)}'s class {$when} is cancelled{$why}.", '/guardian/dashboard#class');
+    }
+
     /** CL-04: the child has not joined 10 minutes after the start. */
     public function absent(User $student): void
     {
@@ -79,7 +91,8 @@ class ClassNotifier
 
     public function allowed(User $student): bool
     {
-        if ($student->is_test || $student->class_push_opt_out) {
+        // CL-14: a paused child gets no class pushes (reminders, absence alerts, summaries).
+        if ($student->is_test || $student->class_push_opt_out || $student->isPaused()) {
             return false;
         }
 

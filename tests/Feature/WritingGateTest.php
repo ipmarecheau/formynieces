@@ -2,12 +2,10 @@
 
 use App\Livewire\CaptainsOrders;
 use App\Livewire\ModuleEntry;
-use App\Models\PracticeAttempt;
 use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Models\WritingPrompt;
 use App\Services\Motivation\DailyPlanComposer;
-use App\Services\Motivation\WritingGate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
@@ -28,36 +26,41 @@ function wgSetup(): array
     return [$student, $module];
 }
 
-// WR-07 — writing is the writing-day gate to advancing on the map.
-it('blocks a new level on a writing day until writing is done', function () {
-    [$student, $module] = wgSetup();
-
-    expect(app(WritingGate::class)->blocksNewLevel($student->id, $module->id))->toBeTrue();
-})->group('scenario:WR-07');
-
-// CO-05 — already-started levels remain playable; the gate is only for new ones.
-it('never gates an already-started level', function () {
-    [$student, $module] = wgSetup();
-    PracticeAttempt::factory()->create(['student_id' => $student->id, 'module_id' => $module->id]);
-
-    expect(app(WritingGate::class)->blocksNewLevel($student->id, $module->id))->toBeFalse();
-})->group('scenario:CO-05');
-
-// AM-11 — once the day's writing is done, the new level opens normally.
-it('lifts the gate once the day writing is done', function () {
-    [$student, $module] = wgSetup();
-    app(DailyPlanComposer::class)->markDuty($student->id, 'writing');
-
-    expect(app(WritingGate::class)->blocksNewLevel($student->id, $module->id))->toBeFalse();
-})->group('scenario:AM-11');
-
-// CO-05 — sailing to a new level sends her back to the map (still explorable), not a hard wall.
-it('sails a new level back to the map when writing is pending', function () {
+// WR-07 (changed 2026-12-08) — writing never holds back advancing on the map.
+it('opens a new level on a writing day even before the writing is done', function () {
     [$student, $module] = wgSetup();
 
     Livewire::actingAs($student)
         ->test(ModuleEntry::class, ['module' => $module])
-        ->assertRedirect();
+        ->assertNoRedirect();
+})->group('scenario:WR-07');
+
+// CO-05 (changed 2026-12-08) — the writing duty stays in the orders while the level opens.
+it('keeps the writing duty in the day orders while a new level opens', function () {
+    [$student, $module] = wgSetup();
+
+    Livewire::actingAs($student)->test(ModuleEntry::class, ['module' => $module])->assertNoRedirect();
+
+    expect(app(DailyPlanComposer::class)->forDay($student->id)->duties)->toHaveKey('writing');
+})->group('scenario:CO-05');
+
+// AM-11 (changed 2026-12-08) — the level opens normally from the map, writing done or not.
+it('opens a new level from the map without bouncing back to it', function () {
+    [$student, $module] = wgSetup();
+
+    $this->actingAs($student)
+        ->get(route('practice.enter', $module))
+        ->assertOk()
+        ->assertDontSee('vy-flash-go', false);
+})->group('scenario:AM-11');
+
+// CO-05 — opening a level on a writing day never flashes a writing-first message.
+it('never sends her back to the map with a writing-first message', function () {
+    [$student, $module] = wgSetup();
+
+    Livewire::actingAs($student)->test(ModuleEntry::class, ['module' => $module]);
+
+    expect(session('writingGate'))->toBeNull();
 })->group('scenario:CO-05');
 
 it('surfaces the writing-gate message on the voyage map, not a silent bounce', function () {
@@ -83,16 +86,17 @@ it('does not gate the first lesson while a student is on the guided tour', funct
         ->assertSet('tourMode', true);
 })->group('scenario:TR-07');
 
-// SH-05 / WR-01 — the gate must hand her the way through it, not just name it.
-it('links straight to the writing prompt when the gate sails her back', function () {
-    [$student, $module] = wgSetup();
+// SH-05 / WR-01 — the writing duty hands her the way to the prompt.
+it('links the writing duty straight to the writing prompt', function () {
+    [$student] = wgSetup();
 
     $this->actingAs($student)
-        ->followingRedirects()
-        ->get(route('practice.enter', $module))
-        ->assertOk()
-        ->assertSee('vy-flash-go', false)
-        ->assertSee(route('student.writing'), false);
+        ->get(route('student.voyage'))
+        ->assertOk();
+
+    Livewire::actingAs($student)
+        ->test(CaptainsOrders::class)
+        ->assertSeeHtml('href="'.route('student.writing').'"');
 })->group('scenario:SH-05');
 
 it('opens the writing prompt from the writing duty, with no way to tick it off unwritten', function () {
@@ -104,5 +108,5 @@ it('opens the writing prompt from the writing duty, with no way to tick it off u
         ->assertDontSee('mark done');
 
     expect(method_exists($orders->instance(), 'completeThread'))->toBeFalse()
-        ->and(app(WritingGate::class)->blocksNewLevel($student->id, SyllabusModule::first()->id))->toBeTrue();
+        ->and(app(DailyPlanComposer::class)->forDay($student->id)->duties)->toHaveKey('writing');
 })->group('scenario:SH-05');

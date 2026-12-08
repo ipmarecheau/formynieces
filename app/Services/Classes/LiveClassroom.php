@@ -259,7 +259,7 @@ class LiveClassroom
     public function homeworkSetFor(ClassSession $session): ?string
     {
         $tz = $this->timetable->timezone();
-        $dayStart = $session->starts_at->copy()->setTimezone($tz)->startOfDay()->utc();
+        $dayStart = $session->starts_at->copy()->setTimezone($tz)->startOfDay()->setTimezone(config('app.timezone'));
 
         $assignment = HomeworkAssignment::where('class_group', $session->class_group)
             ->whereBetween('created_at', [$dayStart, $dayStart->copy()->addDay()])

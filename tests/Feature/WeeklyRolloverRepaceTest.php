@@ -6,6 +6,7 @@ use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Models\WeeklyTarget;
 use App\Notifications\PaceWarningNotification;
+use App\Services\Pacing\CapResolver;
 use App\Services\Pacing\WeeklyRollover;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
@@ -51,9 +52,9 @@ function seedRepaceStudent(int $currentPacingWeek, int $weeksToExam, int $master
     ]);
 
     StudentJourney::create([
-        'student_id'    => $student->id,
+        'student_id' => $student->id,
         'journey_start' => $journeyStart->toDateString(),
-        'exam_date'     => $examDate->toDateString(),
+        'exam_date' => $examDate->toDateString(),
     ]);
 
     // Standard syllabus: 90 modules across 30 pacing weeks (3/week).
@@ -61,7 +62,7 @@ function seedRepaceStudent(int $currentPacingWeek, int $weeksToExam, int $master
     for ($week = 1; $week <= 30; $week++) {
         for ($i = 0; $i < 3; $i++) {
             $modules->push(SyllabusModule::factory()->create([
-                'pacing_week'    => $week,
+                'pacing_week' => $week,
                 'sequence_order' => (($week - 1) * 3) + $i + 1,
             ]));
         }
@@ -71,8 +72,8 @@ function seedRepaceStudent(int $currentPacingWeek, int $weeksToExam, int $master
     $modules->take($masteredCount)->each(function (SyllabusModule $module) use ($student) {
         StudentProgress::create([
             'student_id' => $student->id,
-            'module_id'  => $module->id,
-            'status'     => 'mastered',
+            'module_id' => $module->id,
+            'status' => 'mastered',
         ]);
     });
 
@@ -189,3 +190,24 @@ it('clears an existing warning once the student is back within base-cap reach', 
     expect($journey->pace_status)->toBeNull()
         ->and($journey->weeks_behind)->toBeNull();
 })->group('scenario:WT-03');
+
+it('measures a Standards 3 & 4 child against their 12-month plan, not the Standard 5 pace', function () {
+    Notification::fake();
+
+    // Week 10, 15 mastered. Against the Std 5 pace (3/week) that is 4 weeks behind and would warn;
+    // against the Std 3 & 4 plan (2/week) it is 1 week behind, so no warning.
+    [$guardian, $foundationChild] = seedRepaceStudent(currentPacingWeek: 10, weeksToExam: 60, masteredCount: 15);
+    $foundationChild->update(['target_sea_year' => 2028]);
+    [, $acceleratedChild] = seedRepaceStudent(currentPacingWeek: 10, weeksToExam: 20, masteredCount: 15);
+    $acceleratedChild->update(['target_sea_year' => 2027]);
+
+    app(WeeklyRollover::class)->runFor($foundationChild->fresh());
+    app(WeeklyRollover::class)->runFor($acceleratedChild->fresh());
+
+    expect(StudentJourney::where('student_id', $foundationChild->id)->value('pace_status'))->toBeNull()
+        ->and(StudentJourney::where('student_id', $acceleratedChild->id)->value('pace_status'))->toBe('warning')
+        ->and(app(CapResolver::class)->resolve($foundationChild->fresh()))->toBe(3)
+        ->and(app(CapResolver::class)->resolve($acceleratedChild->fresh()))->toBe(5);
+
+    Notification::assertNotSentTo($guardian, PaceWarningNotification::class);
+})->group('scenario:WT-06');

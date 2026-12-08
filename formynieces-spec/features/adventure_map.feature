@@ -50,13 +50,11 @@ Feature: Syllabus adventure map — the Voyage
     # (writing_track WR-01/WR-07, captains_orders CO-03).
 
   @scenario:AM-11
-  Scenario: On a writing day, a new level opens only after the day's writing
+  Scenario: A new level opens on any day, whether or not the writing is done
     Given today is a writing day and the student's writing is not yet done
     When she taps a new, not-yet-started level on an open island
-    Then Smooth invites her to finish today's writing first, in kind, non-alarming language
-    And the map, its islands, and already-started levels stay visible and playable
-    And once the writing is done the level opens normally
-    # The daily-ritual gate is CO-05 / WR-07; writing is not a stop on the map.
+    Then the level opens normally
+    # Changed 2026-12-08: writing is daily and no longer gates levels (CO-05 / WR-07).
 
   @roadmap @scenario:AM-05
   Scenario: This week's suggested levels carry a star, without blocking the rest

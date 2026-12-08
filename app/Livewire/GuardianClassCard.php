@@ -40,7 +40,7 @@ class GuardianClassCard extends Component
         $config = $timetable->group($group);
         $today = $timetable->sessionOn($group);
         $last = ClassSession::where('class_group', $group)->where('ends_at', '<', now())->latest('ends_at')->first();
-        $weekStart = CarbonImmutable::now($timetable->timezone())->startOfWeek()->utc();
+        $weekStart = CarbonImmutable::now($timetable->timezone())->startOfWeek()->setTimezone(config('app.timezone'));
         $weekAnswers = LiveAnswer::where('student_id', $student->id)->where('created_at', '>=', $weekStart)->get();
 
         return view('livewire.guardian-class-card', $data + [

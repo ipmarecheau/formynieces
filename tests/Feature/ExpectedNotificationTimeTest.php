@@ -15,7 +15,7 @@ it('returns today\'s occurrence when it is still ahead in the tester\'s timezone
     $when = ExpectedNotificationTime::nextOccurrence('18:30', 'Europe/London', 5, $now);
 
     expect($when->setTimezone('Europe/London')->format('Y-m-d H:i'))->toBe('2026-01-15 18:30');
-    expect($when->timezone->getName())->toBe('UTC');
+    expect($when->timezone->getName())->toBe(config('app.timezone'));
 });
 
 it('rolls to tomorrow when the time has already passed today', function () {

@@ -18,7 +18,10 @@ return [
 
     'timezone_label' => 'Trinidad & Tobago time',
 
-    /* The clock the timetable is written in (the app itself runs on UTC). */
+    /* CL-13: agreed days with no class (holidays). The teacher can also cancel one class in the portal. */
+    'days_off' => ['2026-12-25', '2027-01-01', '2027-02-08', '2027-03-26', '2027-03-29'],
+
+    /* The clock the timetable is written in (the app runs on the same clock). */
     'timezone' => 'America/Port_of_Spain',
 
     /* CL-02/03/04: the Join button opens this early; the reminder and the "hasn't joined" alert fire at these offsets. */
@@ -42,6 +45,9 @@ return [
             'end' => '18:15',
             'accelerated' => false,
             'price' => 600,
+            /* WT-06: the 12-month plan — about 2 new topics a week, at most 3 set in one week. */
+            'required_pace' => 2,
+            'weekly_cap' => 3,
         ],
 
         'accelerated' => [

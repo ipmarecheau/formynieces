@@ -31,7 +31,7 @@ Schedule::command('pace:weekly-recalculation')->weeklyOn(0, '01:00');
 
 // PN-06: nightly check that pushes the guardian of any child who has drifted away
 // (no practice for 3+ days), once, subject to the notifier's cooldown and quiet hours.
-Schedule::command('push:re-engage')->dailyAt('18:30');
+Schedule::command('push:re-engage')->dailyAt('14:30');
 
 // PA-01..03: nightly persona simulations (anxious parent + child's full day) within the
 // monthly budget, recording findings for the team to review in the admin panel.
@@ -48,5 +48,5 @@ Schedule::command('verification:flag-changes')->dailyAt('09:00');
 // CL-03/04/11: live classes — reminder 15 min before, "hasn't joined" 10 min in, summary after.
 Schedule::command('classes:tick')->everyMinute()->withoutOverlapping();
 
-// HW-07: the evening before homework is due (6 pm Trinidad & Tobago time = 22:00 UTC).
-Schedule::command('homework:remind')->dailyAt('22:00');
+// HW-07: 6 pm the evening before homework is due (the app runs on Trinidad & Tobago time).
+Schedule::command('homework:remind')->dailyAt('18:00');

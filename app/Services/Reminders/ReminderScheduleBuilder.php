@@ -4,6 +4,7 @@ namespace App\Services\Reminders;
 
 use App\Models\DailyPlan;
 use App\Models\User;
+use App\Services\Classes\ClassTimetable;
 use App\Services\Motivation\DailyPlanComposer;
 use Carbon\CarbonImmutable;
 
@@ -49,7 +50,7 @@ class ReminderScheduleBuilder
                 'Captain, your orders are ready ⚓',
                 'Today\'s voyage is plotted — hop aboard and get started!');
 
-            // LR-03: Writing Mission only on writing days (Mon/Wed/Fri).
+            // LR-03: Writing Mission on every writing day (Monday to Friday).
             if (in_array($day->dayOfWeekIso, DailyPlanComposer::WRITING_DAYS, true)) {
                 $this->push($reminders, $student, $day, 'writing_mission',
                     'Today\'s writing mission ✍️',
@@ -83,12 +84,35 @@ class ReminderScheduleBuilder
         [$h, $m] = explode(':', self::TIMES[$type]);
         $fireAt = $day->setTime((int) $h, (int) $m);
 
+        // LR-08: never nudge a child while their live class runs; slip the reminder to
+        // 15 minutes after class ends instead (the app runs on Trinidad & Tobago time).
+        $fireAt = $this->clearOfClass($student, $fireAt);
+
         // LR-06: never place a reminder inside the child's quiet hours.
         if ($student->isWithinQuietHours($fireAt)) {
             return;
         }
 
         $reminders[] = new ScheduledReminder($type, $fireAt, $title, $body, $conditional);
+    }
+
+    private function clearOfClass(User $student, CarbonImmutable $fireAt): CarbonImmutable
+    {
+        $timetable = app(ClassTimetable::class);
+        $group = $timetable->groupFor($student);
+        $occurrence = $group ? $timetable->occurrenceOn($group, $fireAt) : null;
+
+        if ($occurrence === null) {
+            return $fireAt;
+        }
+
+        $busyFrom = $occurrence['starts_at']->subMinutes((int) config('classes.reminder_minutes_before', 15));
+
+        if ($fireAt->greaterThanOrEqualTo($busyFrom) && $fireAt->lessThan($occurrence['ends_at'])) {
+            return CarbonImmutable::instance($occurrence['ends_at'])->addMinutes(15)->setTimezone($fireAt->getTimezone());
+        }
+
+        return $fireAt;
     }
 
     private function minimumMetToday(int $studentId, CarbonImmutable $today): bool

@@ -26,7 +26,7 @@ use Tests\Support\RecordingPushSender;
 beforeEach(function () {
     Storage::fake('local');
     Http::fake(); // the HW-09 reader must never reach a real vision API from a test
-    Carbon::setTestNow(Carbon::parse('2026-12-14 15:00:00', 'UTC'));
+    Carbon::setTestNow(Carbon::parse('2026-12-14 15:00:00', 'UTC')->setTimezone(config('app.timezone')));
     $this->pushes = new RecordingPushSender;
     app()->instance(PushSender::class, $this->pushes);
 });
@@ -106,7 +106,7 @@ it('lets a child add pages, reorder and remove them, preview them, and hand in',
 
     $panel->call('handIn')->assertSee('Handed in! Great work.');
     $submission->refresh();
-    expect($submission->submitted_at->toDateTimeString())->toBe('2026-12-14 15:00:00')
+    expect($submission->submitted_at->copy()->utc()->toDateTimeString())->toBe('2026-12-14 15:00:00')
         ->and($submission->uploaded_by)->toBe('student')
         ->and($submission->is_late)->toBeFalse();
 })->group('scenario:HW-02');
@@ -209,7 +209,7 @@ it('shows the teacher every child in the class as handed in, late or missing, wi
     $service->addPage(hwSubmission($in, $assignment), UploadedFile::fake()->create('a.jpg', 100, 'image/jpeg'));
     $service->submit(hwSubmission($in, $assignment), 'student');
 
-    Carbon::setTestNow(Carbon::parse('2026-12-15 15:00:00', 'UTC'));
+    Carbon::setTestNow(Carbon::parse('2026-12-15 15:00:00', 'UTC')->setTimezone(config('app.timezone')));
     $service->addPage(hwSubmission($late, $assignment), UploadedFile::fake()->create('b.jpg', 100, 'image/jpeg'));
     $service->submit(hwSubmission($late, $assignment), 'student');
 
@@ -264,7 +264,7 @@ it('reminds only children who have not handed in, at 6 pm the evening before, on
 
     expect($service->sendReminders(Carbon::parse('2026-12-15 21:30:00', 'UTC')))->toBe(0); // 5:30 pm local — too early
 
-    Carbon::setTestNow(Carbon::parse('2026-12-15 22:00:00', 'UTC')); // 6:00 pm local, the day before
+    Carbon::setTestNow(Carbon::parse('2026-12-15 22:00:00', 'UTC')->setTimezone(config('app.timezone'))); // 6:00 pm local, the day before
     $this->artisan('homework:remind')->assertSuccessful();
     $this->artisan('homework:remind')->assertSuccessful();
 
@@ -282,7 +282,7 @@ it('accepts late homework as late, shows missing work honestly to the guardian, 
     $lateOne = hwAssign('Spelling list', '2026-12-14');
     $missingOne = hwAssign('Fractions practice', '2026-12-14');
 
-    Carbon::setTestNow(Carbon::parse('2026-12-15 15:00:00', 'UTC'));
+    Carbon::setTestNow(Carbon::parse('2026-12-15 15:00:00', 'UTC')->setTimezone(config('app.timezone')));
     $submission = hwSubmission($child, $lateOne);
     app(HomeworkService::class)->addPage($submission, UploadedFile::fake()->create('a.jpg', 100, 'image/jpeg'));
     app(HomeworkService::class)->submit($submission, 'student');
@@ -327,3 +327,22 @@ it('reads handwritten homework and suggests a mark for the teacher, sending noth
         ->assertMountedActionModalSee('AI reading (check before you save)')
         ->assertActionDataSet(['mark' => '1/2', 'comment' => 'Good effort. Have another look at question 2.']);
 })->group('scenario:HW-09');
+
+/* ───────────── HW-10 ───────────── */
+
+it('sends no homework pushes for a paused child or their guardian', function () {
+    $guardian = hwGuardian();
+    $paused = hwChild($guardian, 'Pia Paused');
+    $paused->update(['paused_at' => now()]);
+    $active = hwChild(null, 'Ava Active');
+
+    hwAssign('Fractions practice', '2026-12-16');
+
+    Carbon::setTestNow(Carbon::parse('2026-12-15 22:00:00', 'UTC')->setTimezone(config('app.timezone'))); // 6 pm local, the day before
+    $this->artisan('homework:remind')->assertSuccessful();
+
+    expect($this->pushes->to($paused->id))->toBeEmpty()
+        ->and($this->pushes->to($guardian->id))->toBeEmpty()
+        ->and($this->pushes->to($active->id, 'homework.assigned'))->toHaveCount(1)
+        ->and($this->pushes->to($active->id, 'homework.reminder'))->toHaveCount(1);
+})->group('scenario:HW-10');
