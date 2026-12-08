@@ -20,7 +20,7 @@
         .va-code { flex:1 1 130px; letter-spacing:0.3em; text-align:center; font-weight:800; }
         .va-actions { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; }
         .va-link { background:none; border:0; padding:0; cursor:pointer; font-family:var(--ss-font-body); font-size:12.5px; font-weight:800; color:var(--ss-cyan); }
-        .va-link:hover { color:var(--ss-aqua); }
+        @media (hover: hover) { .va-link:hover { color:var(--ss-aqua); } }
         .va-err { color:#fca5a5; font-size:12px; font-weight:700; margin-top:6px; }
         .va-note { font-size:12px; color:var(--ss-muted); margin-top:10px; }
         .va-status { background:rgba(16,185,129,0.14); border:1.5px solid rgba(16,185,129,0.35); color:#6ee7b7; border-radius:10px; padding:9px 12px; font-size:12.5px; font-weight:700; margin-bottom:6px; }
@@ -36,7 +36,7 @@
         .va-lede, .va-target, .va-note, .va-progress { color:#475569; }
         .va-panel { background:#fbfdfc; border-color:#e7ddcd; }
         .va-link { color:#0d9488; }
-        .va-link:hover { color:#b45309; }
+        @media (hover: hover) { .va-link:hover { color:#b45309; } }
         .va-err { color:#9a2b1e; }
         /* Status colours — readable green / amber on the light card. */
         .va-check, .va-status { color:#15803d; background:rgba(21,128,61,0.10); border-color:rgba(21,128,61,0.35); }
@@ -73,7 +73,7 @@
         @unless ($user->hasVerifiedEmail())
             <p class="va-note" style="margin-top:0;">Tap the link in the email, <strong>or</strong> enter the 6-digit code:</p>
             <form wire:submit="submitEmailCode" class="va-row" style="margin-top:10px;">
-                <input type="text" inputmode="numeric" maxlength="6" class="ss-input va-code"
+                <input type="text" inputmode="numeric" maxlength="6" data-code class="ss-input va-code"
                        wire:model="emailCode" placeholder="••••••" autocomplete="one-time-code"
                        autofocus pattern="[0-9]*">
                 <button type="submit" class="ss-btn-accent" style="padding:12px 18px;">
@@ -107,7 +107,7 @@
         @unless ($user->hasVerifiedPhone())
             <p class="va-note" style="margin-top:0;">We sent a code on WhatsApp. Enter it here:</p>
             <form wire:submit="submitPhoneCode" class="va-row" style="margin-top:10px;">
-                <input type="text" inputmode="numeric" maxlength="6" class="ss-input va-code"
+                <input type="text" inputmode="numeric" maxlength="6" data-code class="ss-input va-code"
                        wire:model="phoneCode" placeholder="••••••" autocomplete="one-time-code">
                 <button type="submit" class="ss-btn-accent" style="padding:12px 18px;">Verify</button>
             </form>

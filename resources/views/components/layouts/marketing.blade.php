@@ -16,6 +16,8 @@
         * { box-sizing: border-box; }
         body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; }
     </style>
+    <x-mobile-base />
+    @livewireStyles
 </head>
 <body>
     {{ $slot }}

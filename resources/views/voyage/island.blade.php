@@ -36,7 +36,7 @@
             'badge' => match ($state) { 'mastered' => '⭐', 'review' => '⭐', 'current' => '▶', default => '🔒' },
             'status' => match ($state) { 'mastered' => 'Conquered', 'review' => 'Needs review', 'current' => 'Current', default => 'Locked' },
             'thisWeek' => in_array($level['id'], $thisWeekModuleIds ?? [], true),
-            'href' => $state === 'locked' ? '#' : route('practice.enter', $level['id']),
+            'href' => $state === 'locked' ? null : route('practice.enter', $level['id']),
             'x' => $stopCoord['x'],
             'y' => $stopCoord['y'],
         ];
@@ -75,7 +75,7 @@
             border: 1.5px solid rgba(255,255,255,0.35); color: #e6f2fb;
             background: rgba(255,255,255,0.08);
         }
-        .vy-back:hover { background: rgba(255,255,255,0.18); }
+        @media (hover: hover) { .vy-back:hover { background: rgba(255,255,255,0.18); } }
 
         .vy-wrap {
             max-width: min(94vw, 2200px); margin: 0 auto; padding: 14px 16px 18px;
@@ -122,7 +122,7 @@
             text-decoration: none; color: inherit; cursor: pointer;
             transition: transform 0.16s;
         }
-        .vy-stop:hover { transform: translate(-50%, -50%) scale(1.08); }
+        @media (hover: hover) { .vy-stop:hover { transform: translate(-50%, -50%) scale(1.08); } }
         .vy-stop.is-locked { cursor: not-allowed; }
 
         .vy-badge {
@@ -166,7 +166,9 @@
 
         /* The Writer's Log — one writing stop on every island. Amber and calm;
            links to this week's writing prompt (WR-01/SH-05). */
-        .vy-stop.is-writing { cursor: pointer; }
+        .vy-stop { z-index: 2; }
+        /* Its long label must never take the tap meant for a level beside it. */
+        .vy-stop.is-writing { cursor: pointer; z-index: 1; }
         .is-writing .vy-badge {
             border-color: rgba(251, 191, 36, 0.75);
             background: rgba(120, 66, 12, 0.72);
@@ -260,7 +262,36 @@
         .vy-legend-row.is-writing .vy-legend-status { background: rgba(251,191,36,0.2); color: #fcd34d; }
         .vy-legend-row.is-thisweek { outline: 2px solid rgba(253,224,71,0.8); }
         .vy-legend-row.is-thisweek .vy-legend-status { background: #fde047; color: #78350f; }
+        .vy-legend-row { position: relative; }
+        /* The whole row opens the stop, not just the marker on the map. */
+        .vy-legend-go { color: inherit; text-decoration: none; }
+        .vy-legend-go::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+        .vy-legend-row:has(.vy-legend-go):active { background: rgba(255,255,255,0.14); }
+        @media (max-width: 640px) {
+            .vy-nav { gap: 8px; padding: 8px 12px; }
+            .vy-brand { font-size: clamp(1rem, 4.8vw, 1.2rem); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .vy-back { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; font-size: 0.88rem; }
+            /* The island's name is already in the bar above. */
+            .vy-title { display: none; }
+            .vy-sub { font-size: 0.95rem; margin-bottom: 10px; }
+            .vy-wrap { max-width: none; padding: 10px 12px calc(96px + env(safe-area-inset-bottom)); }
+            /* A tall window, so the map opens zoomed in with stops big enough to tap. */
+            .vy-map-col { aspect-ratio: auto; height: clamp(290px, 46vh, 440px); height: clamp(290px, 46dvh, 440px); }
+            /* The page scrolls, not a small list inside it. */
+            .vy-legend-list { max-height: none; overflow: visible; gap: 8px; }
+            .vy-legend { padding: 14px 12px; }
+            .vy-legend-head { font-size: 1rem; }
+            .vy-legend-row { min-height: 52px; padding: 8px 10px; }
+            .vy-legend-name { font-size: 0.95rem; line-height: 1.3; }
+            .vy-legend-num { font-size: 0.9rem; }
+            .vy-legend-status { font-size: 0.75rem; letter-spacing: 0.02em; }
+        }
+        /* A phone on its side: keep the map within one screen so the page can still be scrolled. */
+        @media (max-height: 480px) and (max-width: 899px) {
+            .vy-map-col { aspect-ratio: auto; height: 72vh; height: 72dvh; }
+        }
     </style>
+    <x-mobile-base />
 </head>
 <body>
     @include('partials.voyage-flash')
@@ -292,7 +323,7 @@
             </svg>
 
             @foreach($stopRows as $row)
-                <a href="{{ $row['href'] }}"
+                <a @if ($row['state'] === 'locked') aria-disabled="true" @else href="{{ $row['href'] }}" @endif
                    class="vy-stop is-{{ $row['state'] }} {{ $row['thisWeek'] ? 'is-thisweek' : '' }}"
                    style="left: {{ $row['x'] }}%; top: {{ $row['y'] }}%;"
                    title="{{ $row['number'] }}. {{ $row['topic'] }}{{ $row['thisWeek'] ? ' — this week' : '' }}">
@@ -325,14 +356,14 @@
                 @foreach($stopRows as $row)
                     <li class="vy-legend-row is-{{ $row['state'] }} {{ $row['thisWeek'] ? 'is-thisweek' : '' }}">
                         <span class="vy-legend-num">{{ $row['number'] }}</span>
-                        <span class="vy-legend-name">{{ $row['topic'] }}</span>
+                        <span class="vy-legend-name">@if ($row['href'])<a class="vy-legend-go" href="{{ $row['href'] }}">{{ $row['topic'] }}</a>@else🔒 {{ $row['topic'] }}@endif</span>
                         <span class="vy-legend-status">{{ $row['thisWeek'] ? 'This week' : $row['status'] }}</span>
                     </li>
                 @endforeach
                 @if(isset($writingStop))
                     <li class="vy-legend-row is-writing">
                         <span class="vy-legend-num">✍️</span>
-                        <span class="vy-legend-name">Writer's Log</span>
+                        <span class="vy-legend-name"><a class="vy-legend-go" href="{{ route('student.writing') }}">Writer's Log</a></span>
                         <span class="vy-legend-status">Writing</span>
                     </li>
                 @endif

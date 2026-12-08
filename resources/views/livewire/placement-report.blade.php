@@ -4,19 +4,19 @@
         .pr-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
         .pr-anchor { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(155deg, var(--teal), var(--teal-deep)); color: #fff; font-size: 19px; }
         .pr-brand b { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 19px; }
-        .pr-brand span { display: block; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--teal); font-weight: 800; margin-top: -2px; }
+        .pr-brand span { display: block; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--teal); font-weight: 800; margin-top: -2px; }
         .pr-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--teal); margin: 0 0 10px; }
         .pr-h1 { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: clamp(27px, 5vw, 40px); line-height: 1.08; margin: 0 0 14px; text-wrap: balance; }
         .pr-h1 em { font-style: normal; color: var(--teal); }
         .pr-lede { font-size: clamp(15px, 2.1vw, 18px); color: var(--ink-soft); margin: 0 0 24px; }
         .pr-card { background: var(--paper-2); border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 18px 44px rgba(15,40,55,.08); }
         .pr-field { margin-bottom: 16px; }
-        .pr-field label { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
+        .pr-field label { display: block; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
         .pr-field input, .pr-field select { width: 100%; font-family: inherit; font-size: 15px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
         .pr-field .opt { font-weight: 600; color: var(--ink-soft); text-transform: none; letter-spacing: 0; }
         .pr-err { color: #c0392b; font-size: 12.5px; font-weight: 700; margin-top: 5px; }
         .pr-cta { width: 100%; background: linear-gradient(160deg, #ffd15c, #f2941f); color: #241505; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 17px; border: 0; border-radius: 12px; padding: 15px; cursor: pointer; box-shadow: 0 10px 24px rgba(242,169,0,.3); }
-        .pr-cta:hover { filter: brightness(1.03); }
+        @media (hover: hover) { .pr-cta:hover { filter: brightness(1.03); } }
         .pr-perks { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 8px; }
         .pr-perks li { font-size: 14.5px; color: var(--ink); padding-left: 26px; position: relative; }
         .pr-perks li::before { content: '✓'; position: absolute; left: 0; color: var(--teal); font-weight: 900; }

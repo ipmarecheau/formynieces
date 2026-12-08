@@ -1,8 +1,8 @@
 @props(['stage' => 'check', 'reteach' => false, 'viaCheck' => false])
 
 {{--
-  LL-08 — the learning-loop route map. A fixed board down the left of every module
-  screen showing the loop as three routes:
+  LL-08 — the learning-loop route map. A step bar across the top of every module screen
+  on a phone; on a wide screen, a board down the left showing the loop as three routes:
     • the main route      Check → Lesson → Practice → Mastered  (1→2→3→4)
     • the direct route     Check → Mastered  (1→4, when she aces the check)
     • the re-learn loopback  Practice ↺ Lesson  (between 3 and 2, on a practice miss)
@@ -62,51 +62,72 @@
 
 <aside class="lr" data-stage="{{ $stage }}" @if ($reteach) data-reteach="1" @endif aria-label="Learning loop — you are at: {{ $labels[$cur] }}">
     <style>
+        /* Phone first (LL-08): a slim step bar in the page flow, stuck to the top of the
+           screen. It takes its own height, so it can never sit over her answers. */
         .lr {
-            position: fixed; left: 16px; top: 50%; transform: translateY(-50%);
-            width: 20vw; min-width: 128px; max-width: 264px;
-            height: 46vh; min-height: 344px; z-index: 30; padding: 12px 0; pointer-events: none;
-            background: linear-gradient(180deg, rgba(8,24,40,.85), rgba(6,18,30,.85));
-            border: 1px solid rgba(120,180,220,.18); border-radius: 18px;
-            box-shadow: 0 14px 36px rgba(0,0,0,.42);
-            backdrop-filter: blur(3px); font-family: 'Nunito', sans-serif;
+            position: sticky; top: 0; z-index: 30;
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            padding: 8px clamp(12px, 4vw, 20px);
+            background: rgba(6,18,30,.96);
+            border-bottom: 1px solid rgba(120,180,220,.22);
+            font-family: 'Nunito', sans-serif; pointer-events: none;
         }
-        /* Reserve a left gutter on the module screens so their content never sits
-           under the rail (LL-08). Kept here so the rail owns its own spacing. */
-        @media (min-width: 641px) {
+        .lr-map, .lr-token { display: none; }
+        .lr-sq {
+            flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 5px;
+            color: #86a9c1; white-space: nowrap;
+            transition: border-color .35s, background .35s, box-shadow .35s, color .35s;
+        }
+        .lr-num {
+            flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+            border: 1.5px solid currentColor;
+            font-family: 'Fredoka', 'Nunito', sans-serif; font-weight: 700; font-size: .8rem; line-height: 1;
+        }
+        .lr-lbl { font-size: clamp(.72rem, 3.2vw, .84rem); font-weight: 800; }
+        .lr-sq.is-done { color: #57d6a0; }
+        .lr-sq.is-now { color: #f6b71e; }
+        .lr-sq.is-now .lr-num { background: #f6b71e; border-color: #f6b71e; color: #2b1d0b; }
+        @media (max-width: 359px) { .lr-sq:not(.is-now) .lr-lbl { display: none; } }
+
+        /* Only where there is real room beside the content does it become the side map. */
+        @media (min-width: 900px) and (min-height: 480px) {
+            .lr {
+                display: block; position: fixed; left: 16px; top: 50%; transform: translateY(-50%);
+                width: 20vw; min-width: 128px; max-width: 264px;
+                height: 46vh; min-height: 344px; padding: 12px 0;
+                background: linear-gradient(180deg, rgba(8,24,40,.85), rgba(6,18,30,.85));
+                border: 1px solid rgba(120,180,220,.18); border-radius: 18px;
+                box-shadow: 0 14px 36px rgba(0,0,0,.42);
+                backdrop-filter: blur(3px);
+            }
+            /* Reserve a left gutter on the module screens so their content never sits
+               under the rail. Kept here so the rail owns its own spacing. */
             .me-wrap, .lw-wrap, .tw-wrap, .pw-wrap { padding-left: calc(20vw + 56px) !important; }
             .rw-wrap { margin-left: calc(20vw + 56px) !important; margin-right: auto !important; }
+
+            .lr-map { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+            .lr-edge { fill: none; stroke: #33546c; stroke-width: 2.4; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
+            .lr-edge.lit { stroke-dasharray: none; stroke-width: 3.4; }
+            .lr-edge.lit.main { stroke: #57d6a0; filter: drop-shadow(0 0 3px rgba(87,214,160,.6)); }
+            .lr-edge.lit.direct { stroke: #f6b71e; filter: drop-shadow(0 0 3px rgba(246,183,30,.6)); }
+            .lr-edge.lit.loop { stroke: #c084fc; filter: drop-shadow(0 0 3px rgba(192,132,252,.6)); }
+            .lr-sq {
+                position: absolute; left: 50%; transform: translate(-50%,-50%);
+                width: 82px; min-height: 44px; padding: 6px 4px; border-radius: 13px;
+                flex-direction: column; gap: 2px;
+                background: rgba(10,26,42,.9); border: 1.5px solid #3a6a86; color: #86a9c1; z-index: 2;
+            }
+            .lr-sq.is-done { background: linear-gradient(rgba(87,214,160,.16), rgba(87,214,160,.16)), #0a1a2a; border-color: #57d6a0; }
+            .lr-sq.is-now { background: linear-gradient(rgba(246,183,30,.16), rgba(246,183,30,.16)), #0a1a2a; border-color: #f6b71e; box-shadow: 0 0 0 5px rgba(246,183,30,.16); }
+            .lr-num, .lr-sq.is-now .lr-num { width: auto; height: auto; border: 0; background: none; color: inherit; font-size: 1.05rem; font-weight: 600; }
+            .lr-lbl { font-size: .72rem; letter-spacing: .02em; }
+            .lr-token {
+                display: block; position: absolute; transform: translate(-50%,-50%);
+                font-size: 1.5rem; z-index: 4; transition: top 1s cubic-bezier(.5,1.25,.35,1), left 1s cubic-bezier(.5,1.25,.35,1);
+                filter: drop-shadow(0 2px 4px rgba(0,0,0,.5));
+            }
         }
-        .lr-map { position: absolute; inset: 0; width: 100%; height: 100%; }
-        .lr-edge { fill: none; stroke: #33546c; stroke-width: 2.4; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
-        .lr-edge.lit { stroke-dasharray: none; stroke-width: 3.4; }
-        .lr-edge.lit.main { stroke: #57d6a0; filter: drop-shadow(0 0 3px rgba(87,214,160,.6)); }
-        .lr-edge.lit.direct { stroke: #f6b71e; filter: drop-shadow(0 0 3px rgba(246,183,30,.6)); }
-        .lr-edge.lit.loop { stroke: #c084fc; filter: drop-shadow(0 0 3px rgba(192,132,252,.6)); }
-        .lr-sq {
-            position: absolute; left: 50%; transform: translate(-50%,-50%);
-            width: 82px; min-height: 44px; padding: 6px 4px; border-radius: 13px;
-            display: flex; flex-direction: column; align-items: center; gap: 2px;
-            background: rgba(10,26,42,.9); border: 1.5px solid #3a6a86; color: #6f93ad;
-            transition: border-color .35s, background .35s, box-shadow .35s, color .35s; z-index: 2;
-        }
-        .lr-sq.is-done { background: rgba(87,214,160,.16); border-color: #57d6a0; color: #57d6a0; }
-        .lr-sq.is-now { background: rgba(246,183,30,.16); border-color: #f6b71e; color: #f6b71e; box-shadow: 0 0 0 5px rgba(246,183,30,.16); }
-        .lr-num { font-family: 'Fredoka', 'Nunito', sans-serif; font-weight: 600; font-size: 1.05rem; line-height: 1; }
-        .lr-lbl { font-size: .72rem; font-weight: 800; letter-spacing: .02em; }
-        .lr-token {
-            position: absolute; transform: translate(-50%,-50%);
-            font-size: 1.5rem; z-index: 4; transition: top 1s cubic-bezier(.5,1.25,.35,1), left 1s cubic-bezier(.5,1.25,.35,1);
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,.5));
-        }
-        @media (max-width: 640px) {
-            .lr { width: 24vw; min-width: 68px; max-width: 104px; height: 42vh; left: 6px; }
-            .lr-sq { width: 54px; }
-            .lr-lbl { font-size: .56rem; }
-            .lr-token { font-size: 1.2rem; }
-            .me-wrap, .lw-wrap, .tw-wrap, .pw-wrap, .rw-wrap { padding-left: 0 !important; margin-left: auto !important; }
-        }
-        @media (prefers-reduced-motion: reduce) { .lr-token { transition: none; } }
+        @media (prefers-reduced-motion: reduce) { .lr-token, .lr-sq { transition: none; } }
     </style>
 
     {{-- Routes (drawn behind the nodes). Base edges are faint; travelled edges light up. --}}

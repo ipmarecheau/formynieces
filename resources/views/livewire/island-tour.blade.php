@@ -8,7 +8,15 @@
             .it-title { font-size: 1.08rem; font-weight: 900; }
             .it-line { font-size: 0.9rem; font-weight: 600; line-height: 1.42; color: #cfe8fb; margin: 2px 0 10px; }
             .it-handoff { text-align: center; font-size: 0.98rem; font-weight: 900; color: #fde68a; margin: 2px 0; }
-            .it-skip { display: block; margin: 9px auto 0; background: none; border: none; color: #8fb6d6; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
+            @media (max-height: 640px) {
+                /* Short screens: say less, so the glowing stop is never under the card. */
+                .it-card { padding: 10px 12px 4px; }
+                .it-avatar { width: 32px; height: 32px; }
+                .it-line { font-size: 0.85rem; line-height: 1.35; margin-bottom: 6px; }
+                .it-line:first-of-type { display: none; }
+                .it-handoff { font-size: 0.88rem; }
+            }
+            .it-skip { display: block; min-height: 44px; padding: 0 16px; margin: 2px auto 0; background: none; border: none; color: #a9cbe6; font-size: 0.88rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
         </style>
 
         {{-- Visibility is server-driven (@if) so this works on layouts that load a
@@ -24,7 +32,7 @@
                         this.hasHole = true; });
                 },
              }"
-             x-init="$nextTick(() => place())">
+             x-init="$nextTick(() => place()); setTimeout(() => place(), 400)">
             <div class="it-hole" x-show="hasHole" :style="holeStyle"></div>
             <div class="it-card">
                 <div class="it-head">

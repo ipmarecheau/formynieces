@@ -3,17 +3,17 @@
 @if($c)
 <style>
     .sg-fab { position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 60px; height: 60px; border-radius: 50%; border: 3px solid #67e8f9; background: #0c2440; padding: 4px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.35); transition: transform 0.15s; }
-    .sg-fab:hover { transform: scale(1.06); }
+    @media (hover: hover) { .sg-fab:hover { transform: scale(1.06); } }
     .sg-fab img { width: 100%; height: 100%; object-fit: contain; }
     .sg-fab-badge { position: absolute; top: -4px; right: -4px; background: #f0abfc; color: #2a0a3a; font-family: 'Fredoka One', cursive; font-size: 12px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
     .sg-overlay { position: fixed; inset: 0; z-index: 70; background: rgba(4,14,30,0.62); display: flex; align-items: center; justify-content: center; padding: 20px; animation: sgFade 0.25s ease both; }
-    .sg-card { background: #0c2440; border: 2px solid rgba(103,232,249,0.5); border-radius: 24px; padding: 26px 24px 22px; width: 100%; max-width: 420px; text-align: center; animation: sgPop 0.3s ease both; }
-    .sg-avatar { width: 104px; height: 104px; object-fit: contain; margin: -60px auto 6px; display: block; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4)); }
+    .sg-card { background: #0c2440; border: 2px solid rgba(103,232,249,0.5); border-radius: 24px; padding: clamp(18px, 5vw, 26px) clamp(16px, 5vw, 24px) 22px; width: 100%; max-width: 420px; max-height: calc(100vh - 90px); overflow-y: auto; text-align: center; animation: sgPop 0.3s ease both; }
+    .sg-avatar { width: 104px; height: 104px; object-fit: contain; margin: 0 auto 6px; display: block; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4)); }
     .sg-title { font-family: 'Fredoka One', cursive; font-size: 21px; color: #67e8f9; margin: 0 0 14px; }
     .sg-lines { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
     .sg-line { display: flex; gap: 10px; align-items: flex-start; font-size: 15.5px; line-height: 1.5; color: #e6f2fb; text-align: left; }
     .sg-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg,#0e7490,#f6b71e); color: #fff; font-family: 'Fredoka One', cursive; font-size: 13px; display: flex; align-items: center; justify-content: center; }
-    .sg-dismiss { display: block; margin: 0 auto; background: linear-gradient(135deg,#0e7490,#f6b71e); border: none; border-radius: 999px; padding: 13px 34px; color: #fff; font-family: 'Fredoka One', cursive; font-size: 16px; cursor: pointer; }
+    .sg-dismiss { display: block; min-height: 50px; margin: 0 auto; background: linear-gradient(135deg,#0e7490,#f6b71e); border: none; border-radius: 999px; padding: 13px 34px; color: #fff; font-family: 'Fredoka One', cursive; font-size: 16px; cursor: pointer; }
     @keyframes sgFade { from { opacity: 0; } to { opacity: 1; } }
     @keyframes sgPop { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
@@ -22,19 +22,25 @@
     .sg-chat-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: linear-gradient(135deg,#0e7490,#0c2440); }
     .sg-chat-head img { width: 40px; height: 40px; object-fit: contain; }
     .sg-chat-head b { font-family: 'Fredoka One', cursive; color: #67e8f9; font-size: 16px; }
-    .sg-chat-head .sg-x { margin-left: auto; background: none; border: none; color: #93b2cc; font-size: 22px; cursor: pointer; line-height: 1; }
+    .sg-chat-head .sg-x { margin-left: auto; background: none; border: none; color: #93b2cc; font-size: 26px; width: 44px; height: 44px; cursor: pointer; line-height: 1; }
     .sg-chat-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; flex: 1; }
     .sg-msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 14.5px; line-height: 1.5; }
     .sg-msg-user { align-self: flex-end; background: linear-gradient(135deg,#0e7490,#f6b71e); color: #fff; border-bottom-right-radius: 4px; }
     .sg-msg-smooth { align-self: flex-start; background: #12335a; color: #e6f2fb; border-bottom-left-radius: 4px; }
     .sg-chips { display: flex; flex-wrap: wrap; gap: 7px; }
-    .sg-chip { background: rgba(103,232,249,0.12); border: 1px solid rgba(103,232,249,0.4); color: #a5e9f5; border-radius: 999px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .sg-chip { background: rgba(103,232,249,0.12); border: 1px solid rgba(103,232,249,0.4); color: #a5e9f5; border-radius: 999px; min-height: 44px; padding: 7px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .sg-chat-foot { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid rgba(103,232,249,0.2); }
     .sg-chat-foot input { flex: 1; background: #06182e; border: 1.5px solid rgba(103,232,249,0.3); border-radius: 12px; padding: 11px 12px; color: #e6f2fb; font-family: 'Nunito', sans-serif; font-size: 15px; }
     .sg-chat-foot input:focus { outline: none; border-color: #67e8f9; }
     .sg-chat-foot button { background: linear-gradient(135deg,#0e7490,#f6b71e); border: none; border-radius: 12px; color: #fff; font-size: 18px; padding: 0 16px; cursor: pointer; }
     .sg-locked-note { padding: 16px 14px; text-align: center; color: #93b2cc; font-size: 14px; line-height: 1.5; }
-    .sg-howlink { display: block; margin: 2px 14px 12px; background: none; border: none; color: #67e8f9; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left; }
+    .sg-howlink { display: block; margin: 0 14px; min-height: 44px; background: none; border: none; color: #67e8f9; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left; }
+    @media (max-width: 640px) {
+        /* A bottom sheet, sized in dvh so the keyboard lifts the reply box instead of covering it. */
+        .sg-chat { left: 0; right: 0; bottom: 0; width: auto; border-radius: 20px 20px 0 0; border-width: 2px 0 0; max-height: 82vh; max-height: 82dvh; padding-bottom: env(safe-area-inset-bottom); }
+        .sg-chat-foot button { min-width: 48px; min-height: 48px; }
+        .sg-fab { right: 14px; bottom: 14px; width: 56px; height: 56px; }
+    }
     @media (prefers-reduced-motion: reduce) { .sg-overlay, .sg-card, .sg-chat { animation: none; } }
 </style>
 

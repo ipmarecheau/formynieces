@@ -36,6 +36,7 @@
         .forgot, .foot a { color: #0d7d8c; }
         .forgot:hover, .foot a:hover { color: #f2a900; }
     </style>
+    <x-mobile-base />
 </head>
 <body class="ss-body">
 

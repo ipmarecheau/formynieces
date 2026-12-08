@@ -2,16 +2,16 @@
     <style>
         /* ── Guardian Bridge — light editorial dashboard ── */
         .g-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
-        .g-h1 { font-size:30px; color:var(--ink); margin:0 0 3px; }
+        .g-h1 { font-size:clamp(24px,7vw,30px); overflow-wrap:anywhere; color:var(--ink); margin:0 0 3px; }
         .g-sub { font-size:14px; color:var(--ink-faint); font-weight:700; margin:0; }
         .g-updated { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--teal-deep); background:var(--teal-tint); border-radius:999px; padding:4px 11px; margin:8px 0 0; }
         .g-dot-live { width:7px; height:7px; border-radius:50%; background:var(--teal); flex-shrink:0; }
         .g-switch { display:flex; align-items:center; gap:8px; }
-        .g-switch label { font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); }
+        .g-switch label { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); }
         .g-switch select { font-family:'Nunito',sans-serif; font-size:14px; font-weight:800; color:var(--ink); border:1px solid var(--line); border-radius:11px; padding:8px 12px; background:var(--paper-2); box-shadow:var(--shadow-sm); }
 
         .card { background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; box-shadow:var(--shadow-sm); }
-        .eyebrow { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--teal); margin:0 0 12px; }
+        .eyebrow { font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--teal); margin:0 0 12px; }
         .h-sec { font-size:17px; color:var(--ink); margin:0 0 4px; }
         .p { font-size:14.5px; color:var(--ink-soft); margin:0; line-height:1.6; }
         .p.soft { color:var(--ink-faint); }
@@ -21,7 +21,7 @@
         .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:14px; }
         @media (max-width:820px){ .kpis{ grid-template-columns:repeat(2,1fr); } }
         .kpi { background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:15px 16px; box-shadow:var(--shadow-sm); }
-        .kpi-l { font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin:0; }
+        .kpi-l { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin:0; }
         .kpi-v { font-family:'Fredoka',sans-serif; font-weight:700; font-size:26px; color:var(--ink); margin:8px 0 0; line-height:1; }
         .kpi-u { font-size:14px; font-weight:800; color:var(--ink-faint); }
         .kpi-n { font-size:12px; font-weight:700; color:var(--ink-faint); margin:6px 0 0; }
@@ -51,7 +51,7 @@
         .bar-row { display:grid; grid-template-columns:118px 1fr 128px; gap:12px; align-items:center; margin-bottom:14px; }
         .bar-row:last-child { margin-bottom:0; }
         .bar-name { font-size:13.5px; font-weight:800; color:var(--ink); }
-        .bar-name small { display:block; font-size:11px; font-weight:700; color:var(--ink-faint); }
+        .bar-name small { display:block; font-size:12px; font-weight:700; color:var(--ink-faint); }
         .bar { position:relative; height:11px; border-radius:999px; background:var(--paper); overflow:hidden; border:1px solid var(--line); }
         .bar i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--teal),var(--amber)); }
         .bar-val { font-size:12px; font-weight:700; color:var(--ink-soft); text-align:right; }
@@ -61,7 +61,7 @@
         .traj { position:relative; height:16px; border-radius:999px; background:var(--paper); border:1px solid var(--line); overflow:visible; margin:6px 0 10px; }
         .traj-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--teal),var(--teal-deep)); }
         .traj-mark { position:absolute; top:-5px; width:3px; height:26px; background:var(--amber); border-radius:2px; }
-        .traj-mark::after { content:'▼'; position:absolute; top:-11px; left:-4px; font-size:10px; color:var(--amber); }
+        .traj-mark::after { content:'▼'; position:absolute; top:-11px; left:-4px; font-size:12px; color:var(--amber); }
         .traj-legend { display:flex; gap:16px; flex-wrap:wrap; }
         .traj-legend span { font-size:12px; font-weight:700; color:var(--ink-faint); display:inline-flex; align-items:center; gap:6px; }
         .sw { width:14px; height:4px; border-radius:2px; display:inline-block; }
@@ -76,15 +76,15 @@
 
         .chips { display:flex; flex-wrap:wrap; gap:8px; }
         .chip { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:8px 12px; min-width:74px; }
-        .chip-l { font-size:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); margin:0; }
+        .chip-l { font-size:12px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); margin:0; }
         .chip-v { font-family:'Fredoka',sans-serif; font-weight:700; font-size:18px; color:var(--ink); margin:3px 0 0; }
-        .chip-u { font-size:11px; font-weight:700; color:var(--ink-faint); }
+        .chip-u { font-size:12px; font-weight:700; color:var(--ink-faint); }
 
         .btns { display:flex; flex-wrap:wrap; gap:8px; }
         .btn-gold { font-family:'Nunito',sans-serif; font-size:13.5px; font-weight:800; cursor:pointer; color:#5a3d00; background:var(--amber); border:none; border-radius:11px; padding:8px 15px; }
-        .btn-gold:hover { filter:brightness(1.05); }
+        @media (hover: hover) { .btn-gold:hover { filter:brightness(1.05); } }
         .btn-out { font-family:'Nunito',sans-serif; font-size:13.5px; font-weight:800; cursor:pointer; color:var(--teal-deep); background:var(--paper-2); border:1px solid var(--line); border-radius:11px; padding:8px 15px; }
-        .btn-out:hover { border-color:var(--teal); color:var(--teal); }
+        @media (hover: hover) { .btn-out:hover { border-color:var(--teal); color:var(--teal); } }
         .ai { white-space:pre-line; min-height:1.2rem; }
         summary { cursor:pointer; }
 
@@ -93,29 +93,29 @@
         @media (max-width:640px){ .plan-grid{ grid-template-columns:1fr; } }
         .plan-item { display:flex; align-items:center; gap:9px; padding:7px 0; border-bottom:1px solid var(--line); }
         .plan-item:last-child { border-bottom:0; }
-        .plan-check { width:17px; height:17px; border-radius:6px; flex-shrink:0; display:grid; place-items:center; font-size:11px; font-weight:800; }
+        .plan-check { width:17px; height:17px; border-radius:6px; flex-shrink:0; display:grid; place-items:center; font-size:12px; font-weight:800; }
         .plan-check.done { background:var(--good-tint); color:var(--good); }
         .plan-check.todo { background:var(--paper); border:1px solid var(--line); color:transparent; }
         .plan-topic { font-size:13.5px; font-weight:700; color:var(--ink); }
         .plan-topic.done { color:var(--ink-faint); text-decoration:line-through; }
-        .plan-tag { margin-left:auto; font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); }
+        .plan-tag { margin-left:auto; font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); }
         .assign { border:1px solid var(--line); border-radius:12px; padding:11px 13px; margin-bottom:9px; background:var(--paper); }
-        .assign-k { font-size:10px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--teal); margin:0 0 3px; }
+        .assign-k { font-size:12px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--teal); margin:0 0 3px; }
         .assign-t { font-size:13.5px; font-weight:700; color:var(--ink); margin:0; }
 
         /* Pace calendar */
         .cal-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
         .cal-now { font-family:'Nunito',sans-serif; font-size:13px; font-weight:800; cursor:pointer; color:#fff; background:var(--teal); border:none; border-radius:999px; padding:7px 16px; }
-        .cal-now:hover { background:var(--teal-deep); }
+        @media (hover: hover) { .cal-now:hover { background:var(--teal-deep); } }
         .cal-legend { display:flex; gap:12px; flex-wrap:wrap; }
-        .cal-legend span { font-size:11.5px; font-weight:700; color:var(--ink-faint); display:inline-flex; align-items:center; gap:5px; }
+        .cal-legend span { font-size:12px; font-weight:700; color:var(--ink-faint); display:inline-flex; align-items:center; gap:5px; }
         .dot { width:10px; height:10px; border-radius:3px; display:inline-block; }
         .dot.mastered { background:var(--teal); } .dot.working { background:var(--amber); } .dot.review { background:#7cc3cc; } .dot.upcoming { background:var(--line); }
         .cal-month { border:1px solid var(--line); border-radius:13px; margin-bottom:9px; overflow:hidden; }
         .cal-month.current { border-color:var(--teal); }
         .cal-mhead { width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--paper-2); border:0; cursor:pointer; padding:13px 15px; font-family:'Nunito',sans-serif; text-align:left; }
         .cal-mname { font-family:'Fredoka',sans-serif; font-weight:600; font-size:15.5px; color:var(--ink); display:flex; align-items:center; gap:9px; }
-        .cal-now-chip { font-size:9.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--teal); border-radius:999px; padding:2px 8px; }
+        .cal-now-chip { font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--teal); border-radius:999px; padding:2px 8px; }
         .cal-mtally { font-size:12.5px; font-weight:800; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
         .cal-mbar { height:5px; background:var(--paper); border-radius:999px; overflow:hidden; margin:0 15px 12px; }
         .cal-mbar i { display:block; height:100%; background:var(--teal); border-radius:999px; }
@@ -124,19 +124,39 @@
         .cal-week.current { border-color:var(--teal); box-shadow:0 0 0 3px var(--teal-tint); }
         .cal-whead { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:7px; }
         .cal-wname { font-size:12.5px; font-weight:800; color:var(--ink); }
-        .cal-wtally { font-size:11px; font-weight:800; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
+        .cal-wtally { font-size:12px; font-weight:800; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
         .cal-topics { display:flex; flex-wrap:wrap; gap:6px; }
-        .cal-topic { display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:var(--ink-soft); background:var(--paper); border:1px solid var(--line); border-radius:7px; padding:4px 8px; }
+        .cal-topic { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--ink-soft); background:var(--paper); border:1px solid var(--line); border-radius:7px; padding:4px 8px; }
         .cal-toggle { font-size:12px; }
 
         /* Overview peek nav into sections */
         .peeks { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:14px; }
         @media (max-width:820px){ .peeks{ grid-template-columns:repeat(2,1fr); } }
         .peek { text-align:left; cursor:pointer; background:var(--paper-2); border:1px solid var(--line); border-radius:14px; padding:14px 15px; box-shadow:var(--shadow-sm); transition:border-color .15s, transform .1s; font-family:'Nunito',sans-serif; }
-        .peek:hover { border-color:var(--teal); transform:translateY(-1px); }
-        .peek-k { display:block; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--teal); margin:0 0 6px; }
+        @media (hover: hover) { .peek:hover { border-color:var(--teal); transform:translateY(-1px); } }
+        .peek-k { display:block; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--teal); margin:0 0 6px; }
         .peek-v { display:block; font-family:'Fredoka',sans-serif; font-weight:600; font-size:17px; color:var(--ink); }
         .peek-s { display:block; font-size:12.5px; font-weight:700; color:var(--ink-faint); margin-top:2px; }
+
+        @media (max-width:640px) {
+            .g-head { gap:10px; margin-bottom:14px; }
+            .g-switch, .g-switch select { width:100%; min-height:48px; }
+            .g-sectionnav a { min-height:44px; display:inline-flex; align-items:center; font-size:14px; }
+            .card { padding:16px; }
+            .kpis, .peeks { gap:10px; }
+            .kpi, .peek { padding:13px 14px; }
+            .kpi-l, .peek-k, .chip-l { letter-spacing:.03em; }
+            .kpi-v { font-size:clamp(20px,6vw,26px); }
+            .chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .btns > * { min-height:46px; flex:1 1 auto; font-size:14.5px; }
+            .card > details > summary { padding:13px 0; }
+            .cal-now { min-height:44px; display:inline-flex; align-items:center; }
+            .cal-now { font-size:14px; }
+            /* Name and figure share a line; the bar gets the full width beneath them. */
+            .bar-row { grid-template-columns:1fr auto; gap:6px 12px; }
+            .bar-row .bar { grid-column:1 / -1; grid-row:2; }
+            .cal-topic { font-size:13px; }
+        }
     </style>
 
     @php
@@ -172,23 +192,25 @@
         </div>
     @else
 
-    {{-- Redesign: the single next step + the always-findable student login, at the top of Home. --}}
-    @php $obNext = \App\Services\Onboarding\OnboardingWizard::for(auth()->user())->nextStep(); @endphp
-    @if ($student && $obNext && $obNext['key'] === 'credentials')
+    {{-- Redesign: the single next step, at the top of Home. --}}
+    @php
+        $obNext = \App\Services\Onboarding\OnboardingWizard::for(auth()->user())->nextStep();
+        $loginFirst = $student && $obNext && $obNext['key'] === 'credentials';
+    @endphp
+    @if ($loginFirst)
         <div style="background:linear-gradient(155deg,var(--teal),var(--teal-deep));color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:16px;">
-            <p style="font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.82;margin:0;">Next step</p>
+            <p style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.82;margin:0;">Next step</p>
             <h2 style="font-size:18px;margin:5px 0 4px;color:#fff;">{{ $student->name }} is set up — help them sign in to begin</h2>
             <p style="font-size:13px;margin:0;opacity:.92;">Give {{ $student->name }} the login below on their own device so they can sign in and start their placement check.</p>
         </div>
     @endif
 
-    @if ($student)
+    {{-- The login card leads only while signing the child in IS the next step. After that a parent
+         opens the app to see progress, so the card and the optional extras follow it on Overview. --}}
+    @if ($loginFirst)
         <div style="margin-bottom:18px;">
             <livewire:child-login-card :child-id="$student->id" :key="'clc-'.$student->id" />
         </div>
-
-        {{-- Phase 2: the skippable, just-in-time "finish your profile" wizard. --}}
-        <livewire:family-profile-wizard :key="'fpw-'.$student->id" />
     @endif
 
     {{-- Header (always) --}}
@@ -613,5 +635,15 @@
         </div>
     @endif
     </div>{{-- /rewards section --}}
+
+    @if ($student)
+        <div @style(['margin-top:14px', 'display:none' => $section !== 'overview'])>
+            {{-- Phase 2: the skippable, just-in-time "finish your profile" wizard. --}}
+            <livewire:family-profile-wizard :key="'fpw-'.$student->id" />
+            @unless ($loginFirst)
+                <livewire:child-login-card :child-id="$student->id" :key="'clc-'.$student->id" />
+            @endunless
+        </div>
+    @endif
     @endif{{-- /students empty-state --}}
 </div>

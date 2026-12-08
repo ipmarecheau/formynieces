@@ -6,9 +6,11 @@ use App\Jobs\ScoreWritingSubmission;
 use App\Models\WritingPrompt;
 use App\Models\WritingSubmission;
 use App\Services\Motivation\DailyPlanComposer;
+use App\Services\Motivation\StreakEconomyService;
 use App\Services\Motivation\StreakService;
 use App\Services\Writing\WritingScorer;
 use App\Services\Writing\WritingScoringUnavailable;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -69,6 +71,8 @@ class WritingStop extends Component
         // the writing sub-streak, regardless of how scoring resolves (WR-03).
         app(DailyPlanComposer::class)->markDuty(auth()->id(), 'writing');
         app(StreakService::class)->recordActivity(auth()->id(), 'writing');
+        // CO-07 — writing may be the last order of the day; close the day if so.
+        app(StreakEconomyService::class)->completeDailyMinimumIfMet((int) auth()->id());
 
         try {
             $submission->applyRubric($scorer->score($submission));
@@ -80,10 +84,28 @@ class WritingStop extends Component
         }
 
         $this->submission = $submission->fresh();
+        $this->dispatch('writing-sent');
     }
 
-    public function render()
+    /**
+     * True while today is a writing day and her writing is still to do (WR-06). One
+     * prompt serves the whole week, so a piece marked on Monday must not close the
+     * form on Wednesday or Friday — that would leave the map gate with no way through.
+     */
+    private function writingDueToday(): bool
     {
-        return view('livewire.writing-stop');
+        $duties = app(DailyPlanComposer::class)->forDay((int) auth()->id())->duties ?? [];
+
+        return ($duties['writing'] ?? true) === false;
+    }
+
+    public function render(): View
+    {
+        $dueToday = $this->prompt !== null && $this->writingDueToday();
+
+        return view('livewire.writing-stop', [
+            'dueToday' => $dueToday,
+            'canWrite' => $dueToday || ! $this->submission?->isScored(),
+        ]);
     }
 }

@@ -1,11 +1,11 @@
 <div>
 <style>
-    .me-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 32px 20px 48px; }
-    .me-topic { font-family: 'Fredoka One', cursive; font-size: 26px; color: #e6f2fb; text-align: center; margin-bottom: 26px; }
-    .me-card { background: #0c2440; border: 1.5px solid rgba(34,211,238,0.35); border-radius: 24px; padding: 36px 30px; width: 100%; max-width: 600px; animation: meFade 0.4s ease both; }
+    .me-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: clamp(8px, 3vw, 32px) clamp(14px, 4vw, 20px) 48px; }
+    .me-topic { font-family: 'Fredoka One', cursive; font-size: clamp(20px, 5.6vw, 26px); line-height: 1.25; color: #e6f2fb; text-align: center; margin-bottom: clamp(14px, 4vw, 26px); }
+    .me-card { background: #0c2440; border: 1.5px solid rgba(34,211,238,0.35); border-radius: 24px; padding: clamp(20px, 5.2vw, 36px) clamp(16px, 4.6vw, 30px); width: 100%; max-width: 600px; animation: meFade 0.4s ease both; }
     @keyframes meFade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     .me-head { font-family: 'Fredoka One', cursive; font-size: 20px; color: #67e8f9; margin: 0 0 16px; }
-    .me-lead { font-size: 17px; line-height: 1.7; color: rgba(243,232,255,0.92); margin-bottom: 20px; }
+    .me-lead { font-size: clamp(16px, 4.2vw, 17px); line-height: 1.6; color: rgba(243,232,255,0.92); margin-bottom: 20px; }
     .me-steps { list-style: none; padding: 0; margin: 0 0 30px; display: flex; flex-direction: column; gap: 12px; }
     .me-step { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.5; color: rgba(243,232,255,0.92); }
     .me-step b { color: #f0abfc; }
@@ -16,26 +16,30 @@
     .me-prompt p { margin: 0 0 10px; }
     .me-prompt img { max-width: 100%; height: auto; display: block; margin: 12px auto; border-radius: 12px; background: #fff; padding: 6px; }
     .me-options { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
-    .me-option { text-align: left; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(34,211,238,0.3); border-radius: 14px; padding: 14px 18px; color: #e6f2fb; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
-    .me-option:hover { background: rgba(34,211,238,0.12); border-color: rgba(34,211,238,0.6); }
+    .me-option { min-height: 52px; text-align: left; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(34,211,238,0.3); border-radius: 14px; padding: 14px 18px; color: #e6f2fb; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+    @media (hover: hover) { .me-option:hover { background: rgba(34,211,238,0.12); border-color: rgba(34,211,238,0.6); } }
     .me-checking { text-align:center; font-size:14px; font-weight:800; color:#67e8f9; margin:14px 0 0; }
     .me-smooth { display: block; width: 96px; height: 96px; object-fit: contain; margin: 0 auto 10px; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.4)); animation: meBob 2.4s ease-in-out infinite; }
     @keyframes meBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
     .me-choices { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
     .me-choice { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(34,211,238,0.3); border-radius: 16px; padding: 16px 18px; text-decoration: none; transition: background 0.15s, border-color 0.15s, transform 0.1s; }
-    .me-choice:hover { background: rgba(34,211,238,0.12); border-color: rgba(34,211,238,0.6); transform: translateY(-2px); }
+    @media (hover: hover) { .me-choice:hover { background: rgba(34,211,238,0.12); border-color: rgba(34,211,238,0.6); transform: translateY(-2px); } }
     .me-choice-emoji { font-size: 28px; flex: 0 0 auto; }
     .me-choice-text { display: flex; flex-direction: column; }
     .me-choice-text b { font-family: 'Fredoka One', cursive; font-size: 17px; color: #e6f2fb; }
-    .me-choice-text small { font-size: 13px; color: rgba(196,181,253,0.75); margin-top: 2px; }
+    .me-choice-text small { font-size: 14px; color: rgba(196,181,253,0.75); margin-top: 2px; }
     button.me-choice { width: 100%; text-align: left; font: inherit; cursor: pointer; }
     .me-choice.is-locked { background: rgba(255,255,255,0.03); border-color: rgba(148,163,184,0.25); border-style: dashed; opacity: 0.6; }
-    .me-choice.is-locked:hover { background: rgba(255,255,255,0.05); border-color: rgba(148,163,184,0.4); transform: none; }
+    @media (hover: hover) { .me-choice.is-locked:hover { background: rgba(255,255,255,0.05); border-color: rgba(148,163,184,0.4); transform: none; } }
     .me-lock-note { background: rgba(251,191,36,0.12); border: 1.5px solid rgba(251,191,36,0.45); color: #fde68a; border-radius: 14px; padding: 12px 16px; margin: 8px 0 4px; font-size: 15px; }
     .me-lock-popup { background: rgba(15,23,42,0.96); border: 1.5px solid rgba(34,211,238,0.5); border-radius: 16px; padding: 18px; margin-top: 6px; text-align: center; }
     .me-lock-popup p { color: #e6f2fb; font-size: 16px; margin: 0 0 12px; }
-    .me-lock-ok { background: linear-gradient(135deg, #22d3ee, #a855f7); color: #fff; border: none; border-radius: 12px; padding: 10px 22px; font-family: 'Fredoka One', cursive; font-size: 15px; cursor: pointer; }
+    .me-lock-ok { background: linear-gradient(135deg, #22d3ee, #a855f7); color: #fff; border: none; border-radius: 12px; min-height: 44px; padding: 10px 22px; font-family: 'Fredoka One', cursive; font-size: 15px; cursor: pointer; }
     [x-cloak] { display: none !important; }
+    @media (max-width: 640px) {
+        /* The button that moves her on is always under her thumb, however long the card. */
+        .me-card > .me-start { position: sticky; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; width: 100%; max-width: none; min-height: 54px; display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 0 10px #0c2440, 0 -10px 18px 6px #0c2440; }
+    }
     @media (prefers-reduced-motion: reduce) { .me-smooth { animation: none; } }
     @media (prefers-reduced-motion: reduce) { .me-card { animation: none; } }
 </style>

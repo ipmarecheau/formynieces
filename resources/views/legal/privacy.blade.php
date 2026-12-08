@@ -35,6 +35,7 @@
         .highlight p { color:#6b4e12; margin:0; }
         .highlight strong { color:#5a3d00; }
     </style>
+    <x-mobile-base />
 </head>
 <body>
     <div class="wrap">

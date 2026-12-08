@@ -29,6 +29,7 @@
         .card { background:var(--paper-2); border:1px solid var(--line); border-radius:18px; padding:26px 28px; box-shadow:0 1px 2px rgba(18,34,46,.06),0 4px 12px rgba(18,34,46,.05); }
         a { color:var(--teal); }
     </style>
+    <x-mobile-base />
 </head>
 <body>
     <div class="wrap">

@@ -15,6 +15,30 @@ document.addEventListener('alpine:init', () => {
         return;
     }
 
+    // ── Writing draft: phones close apps in the background without warning, so what she has
+    // typed is kept on the device until it is sent. Storage can be unavailable; then it is
+    // simply not kept, and writing still works. ──
+    A.data('writingDraft', (key) => ({
+        init() {
+            const draft = this.stored();
+            if (draft && !this.$el.value) {
+                this.$nextTick(() => {
+                    this.$el.value = draft;
+                    this.$el.dispatchEvent(new Event('input', { bubbles: true }));
+                });
+            }
+        },
+        stored() {
+            try { return localStorage.getItem(key); } catch { return null; }
+        },
+        keep() {
+            try { localStorage.setItem(key, this.$el.value); } catch { /* not kept */ }
+        },
+        clear() {
+            try { localStorage.removeItem(key); } catch { /* nothing kept */ }
+        },
+    }));
+
     const svgNS = 'http://www.w3.org/2000/svg';
     const el = (name, attrs = {}) => {
         const n = document.createElementNS(svgNS, name);
@@ -64,8 +88,8 @@ document.addEventListener('alpine:init', () => {
             }
             this.handH = el('line', { class: 'clk-hand-h' });
             this.handM = el('line', { class: 'clk-hand-m' });
-            this.grabH = el('circle', { r: 9, class: 'clk-grab' });
-            this.grabM = el('circle', { r: 8, class: 'clk-grab' });
+            this.grabH = el('circle', { r: 14, class: 'clk-grab' });
+            this.grabM = el('circle', { r: 13, class: 'clk-grab' });
             svg.append(this.handH, this.handM, this.grabH, this.grabM);
             svg.appendChild(el('circle', { cx: C, cy: C, r: 5, class: 'clk-cap' }));
             const angleOf = (cx, cy) => { const p = svgPoint(svg, cx, cy); let a = Math.atan2(p.x - C, -(p.y - C)) * 180 / Math.PI; if (a < 0) a += 360; return a; };
@@ -206,7 +230,7 @@ document.addEventListener('alpine:init', () => {
             });
             this.arc = el('path', { class: 'ang-arc' });
             this.ray = el('line', { class: 'ang-ray' });
-            this.grab = el('circle', { r: 9, class: 'clk-grab' });
+            this.grab = el('circle', { r: 14, class: 'clk-grab' });
             this.lab = el('text', { class: 'ang-lab' });
             svg.append(this.arc, this.ray, el('circle', { cx: V.x, cy: V.y, r: 5, class: 'clk-cap' }), this.grab, this.lab);
             this.V = V; this.L = L;

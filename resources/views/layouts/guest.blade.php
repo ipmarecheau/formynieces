@@ -44,6 +44,7 @@
             .guest-card a { color: #0d9488; font-weight: 700; }
             .guest-card a:hover { color: #b45309; }
         </style>
+        <x-mobile-base />
     </head>
     <body class="ss-body">
         <x-brand.sea :compass="false" />

@@ -23,10 +23,35 @@
         .sy-prog i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, #0d7d8c, #f2a900); }
         .sy-status { font-size: 0.68rem; font-weight: 800; color: #64748b; display: block; margin-top: 3px; }
         .sy-go { font-size: 0.72rem; font-weight: 800; color: #0e7490; text-decoration: none; white-space: nowrap; }
-        .sy-go:hover { text-decoration: underline; }
+        @media (hover: hover) { .sy-go:hover { text-decoration: underline; } }
+        /* The child's copy sits on the dark sea, where the teal headings disappear. */
+        .is-sea .sy-h1 { color: #fde68a; } .is-sea .sy-sub { color: #bcd3e6; } .is-sea .sy-subject { color: #67e8f9; }
+        @media (max-width: 720px) {
+            /* Seven columns cannot fit a phone: each objective becomes its own small card. */
+            .sy-wrap { padding: 8px clamp(12px, 3.8vw, 16px) 60px; }
+            .sy-card { padding: 14px; }
+            .sy-strand { font-size: 1.05rem; }
+            table.sy, table.sy tbody { display: block; }
+            table.sy thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            table.sy tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 0; border-top: 1px solid #e6eef5; }
+            table.sy td { padding: 0; border: 0; }
+            table.sy td.sy-topic { order: -1; flex: 1 1 100%; font-size: 1rem; font-weight: 700; line-height: 1.35; }
+            .sy-code { font-size: 0.8rem; }
+            .sy-kar { width: 22px; height: 22px; font-size: 0.75rem; line-height: 22px; }
+            .sy-lz, .sy-status { font-size: 0.8rem; }
+            .sy-q { font-size: 0.8rem; }
+            .sy-q::after { content: ' questions'; font-family: 'Nunito', sans-serif; }
+            table.sy td.sy-prog-cell { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; }
+            .sy-prog { flex: 1; }
+            .sy-status { margin: 0; }
+            .sy-go { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.95rem; }
+        }
     </style>
 
-    <div class="sy-wrap">
+    <div class="sy-wrap {{ $isGuardian ? '' : 'is-sea' }}">
+        @unless ($isGuardian)
+            @include('partials.voyage-crumb')
+        @endunless
         <h1 class="sy-h1">Syllabus coverage</h1>
         <p class="sy-sub">
             {{ $isGuardian && $student ? $student->name."'s progress" : 'Your progress' }}
@@ -48,11 +73,11 @@
                         @foreach ($rows as $r)
                             <tr>
                                 <td class="sy-code">{{ $r['code'] }}</td>
-                                <td>{{ $r['topic'] }}</td>
+                                <td class="sy-topic">{{ $r['topic'] }}</td>
                                 <td>@foreach ($r['kar'] as $d)<span class="sy-kar {{ strtolower($d) }}">{{ $d }}</span>@endforeach</td>
                                 <td>@if ($r['has_lesson'])<span class="sy-lz yes">lesson</span>@else<span class="sy-lz no">planned</span>@endif</td>
                                 <td class="sy-q">{{ $r['questions'] }}</td>
-                                <td>
+                                <td class="sy-prog-cell">
                                     <div class="sy-prog"><i style="width: {{ $r['progress'] }}%"></i></div>
                                     <span class="sy-status">{{ $r['status_label'] }}</span>
                                 </td>

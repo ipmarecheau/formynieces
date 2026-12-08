@@ -18,7 +18,7 @@
         .wa-dot.is-on { background: #fde68a; }
 
         .wa-btn { display: inline-block; background: linear-gradient(135deg, #f97316, #f6b71e); color: #241a0a; font-size: 1.05rem; font-weight: 900; padding: 14px 36px; border: none; border-radius: 999px; text-decoration: none; box-shadow: 0 8px 22px rgba(246,183,30,0.35); cursor: pointer; }
-        .wa-btn:hover { filter: brightness(1.05); }
+        @media (hover: hover) { .wa-btn:hover { filter: brightness(1.05); } }
         @media (prefers-reduced-motion: reduce) { .wa-avatar, .wa-card { animation: none; } }
     </style>
 

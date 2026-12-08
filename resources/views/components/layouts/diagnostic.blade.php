@@ -51,6 +51,10 @@
 
         .dx-content { position: relative; z-index: 1; }
     </style>
+    {{-- Printing the scripts by hand below turns off Livewire's own asset injection, so the
+         styles must be printed too: they are what keep wire:loading messages hidden. --}}
+    @livewireStyles
+    <x-mobile-base />
 </head>
 <body>
     <div class="dx-stars" id="dx-stars"></div>

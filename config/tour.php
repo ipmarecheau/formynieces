@@ -22,7 +22,7 @@ return [
             ],
         ],
         [
-            'key' => 'map', 'title' => 'Your Voyage map', 'pose' => 'chart', 'target' => '.vy-map', 'interactive' => false,
+            'key' => 'map', 'title' => 'Your Voyage map', 'pose' => 'chart', 'target' => '.vy-map-col', 'interactive' => false,
             'lines' => [
                 'This is your sea! Every island is a skill, and every stop on it is something to learn.',
                 'The glowing islands are where to sail this week.',

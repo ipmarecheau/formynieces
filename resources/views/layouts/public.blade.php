@@ -160,6 +160,7 @@
         }
     </style>
     @yield('styles')
+    <x-mobile-base />
 </head>
 <body>
 <div class="orb orb-1"></div>

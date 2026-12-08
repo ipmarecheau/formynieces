@@ -17,15 +17,15 @@
         [x-cloak] { display: none !important; }
         .cc-fab { position: fixed; z-index: 80; right: 20px; bottom: 20px; width: 66px; height: 66px; border-radius: 50%; border: 3px solid #67e8f9; background: #0c2440; padding: 4px; cursor: grab; touch-action: none; box-shadow: 0 8px 22px rgba(0,0,0,0.4); }
         .cc-fab:active { cursor: grabbing; }
-        .cc-fab:hover { transform: scale(1.06); }
+        @media (hover: hover) { .cc-fab:hover { transform: scale(1.06); } }
         .cc-fab img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
         .cc-fab-grip { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; background: #67e8f9; color: #0c2440; font-size: 12px; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
         .cc-fab-badge { position: absolute; top: -3px; left: -3px; background: #f0abfc; border-radius: 50%; min-width: 22px; height: 22px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
         .cc-backdrop { position: fixed; inset: 0; z-index: 79; background: rgba(4,14,30,0.62); }
         .cc-widget { position: fixed; z-index: 80; right: 20px; bottom: 20px; width: 400px; max-width: calc(100vw - 40px); height: 70vh; max-height: 640px; }
-        @media (max-width: 560px) { .cc-widget { right: 0; left: 0; bottom: 0; top: 0; width: 100%; height: 100%; max-height: none; } }
-        .cc-min { margin-left: auto; background: rgba(255,255,255,0.08); border: none; color: #e6f2fb; width: 32px; height: 32px; border-radius: 50%; font-size: 22px; line-height: 1; cursor: pointer; }
-        .cc-min:hover { background: rgba(255,255,255,0.16); }
+        @media (max-width: 560px) { .cc-widget { right: 0; left: 0; bottom: 0; top: 0; width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; } .cc-widget .cc-panel { border-radius: 0; border-width: 0; } .cc-fab { right: 14px; bottom: 14px; width: 58px; height: 58px; } }
+        .cc-min { margin-left: auto; background: rgba(255,255,255,0.08); border: none; color: #e6f2fb; width: 44px; height: 44px; border-radius: 50%; font-size: 22px; line-height: 1; cursor: pointer; }
+        @media (hover: hover) { .cc-min:hover { background: rgba(255,255,255,0.16); } }
         .cc-panel { display: flex; flex-direction: column; height: 100%; background: #0a1f38; border: 2px solid rgba(34,211,238,0.3); border-radius: 20px; overflow: hidden; transition: border-color 0.2s; box-shadow: 0 12px 40px rgba(0,0,0,0.45); }
         .cc-panel.is-glowing { border-color: #f87171; animation: ccRedGlow 1.3s ease-in-out infinite; }
         .cc-panel.is-shaking { animation: ccShake 0.6s ease-in-out; }
@@ -41,7 +41,7 @@
         .cc-empty { margin: auto; text-align: center; color: rgba(230,242,251,0.9); font-size: 17px; line-height: 1.6; padding: 0 6px; }
         .cc-chips { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
         .cc-chip { background: rgba(34,211,238,0.12); border: 2px solid rgba(34,211,238,0.4); border-radius: 999px; padding: 12px 16px; color: #67e8f9; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.15s, transform 0.1s; }
-        .cc-chip:hover { background: rgba(34,211,238,0.22); transform: translateY(-1px); }
+        @media (hover: hover) { .cc-chip:hover { background: rgba(34,211,238,0.22); transform: translateY(-1px); } }
         .cc-msg { max-width: 88%; padding: 13px 16px; border-radius: 16px; font-size: 17.5px; line-height: 1.6; animation: ccFade 0.32s ease both; }
         @keyframes ccFade { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
         .cc-msg.user { align-self: flex-end; background: linear-gradient(135deg,#0e7490,#f6b71e); color: #fff; border-bottom-right-radius: 5px; }
@@ -59,7 +59,7 @@
         .cc-warmup-q { font-size: 16.5px; font-weight: 700; color: #eaf9ff; line-height: 1.5; margin: 0 0 12px; }
         .cc-warmup-opts { display: flex; flex-direction: column; gap: 8px; }
         .cc-warmup-opt { text-align: left; background: rgba(255,255,255,0.06); border: 2px solid rgba(246,183,30,0.35); border-radius: 12px; padding: 11px 14px; color: #eaf9ff; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.1s; }
-        .cc-warmup-opt:hover { background: rgba(246,183,30,0.16); transform: translateY(-1px); }
+        @media (hover: hover) { .cc-warmup-opt:hover { background: rgba(246,183,30,0.16); transform: translateY(-1px); } }
         .cc-warmup-opt:disabled { opacity: 0.6; cursor: default; }
         .cc-worked { font-size: 15.5px; line-height: 1.6; color: #eaf9ff; background: rgba(255,255,255,0.05); border-left: 3px solid #67e8f9; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
     </style>

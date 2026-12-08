@@ -8,14 +8,14 @@
 
         .cl-card { background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; box-shadow:var(--shadow-sm); margin-bottom:16px; }
         .cl-card h2 { font-family:'Fredoka','Nunito',sans-serif; font-weight:600; font-size:19px; color:var(--ink); margin:0 0 14px; }
-        .cl-k { display:block; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:5px; }
+        .cl-k { display:block; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:5px; }
         .cl-email { font-weight:800; color:var(--ink); font-size:16px; word-break:break-all; margin-bottom:14px; }
 
         .cl-pw { background:var(--teal-tint); border:1px solid var(--teal); border-radius:12px; padding:12px 16px; margin-bottom:14px; }
         .cl-pw .v { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:19px; font-weight:800; color:var(--teal-deep); }
 
         .cl-actions { display:flex; gap:10px; flex-wrap:wrap; }
-        .cl-btn { font-family:'Nunito',sans-serif; font-weight:800; font-size:13.5px; border:0; border-radius:11px; padding:9px 16px; cursor:pointer; }
+        .cl-btn { min-height:46px; font-family:'Nunito',sans-serif; font-weight:800; font-size:13.5px; border:0; border-radius:11px; padding:9px 16px; cursor:pointer; }
         .cl-btn-reveal { background:var(--paper-2); color:var(--teal-deep); border:1px solid var(--line); }
         .cl-btn-reveal:hover { border-color:var(--teal); color:var(--teal); }
         .cl-btn-reset { background:var(--amber); color:#5a3d00; }
