@@ -1,0 +1,194 @@
+<?php
+
+namespace App\Services\Classes;
+
+use App\Models\ClassSession;
+use App\Models\Setting;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * The live class timetable as the app understands it (CL-01..04): which class a child is
+ * in, when that class next runs (the timetable is written in Trinidad & Tobago time, the
+ * app runs on UTC), whether the Join button is open, and each evening's session row.
+ * Everything reads config/classes.php, so the public timetable and the app never disagree.
+ */
+class ClassTimetable
+{
+    /** @return array<int, string> the class keys, e.g. ['foundation', 'accelerated'] */
+    public function groups(): array
+    {
+        return array_keys((array) config('classes.groups', []));
+    }
+
+    public function exists(?string $group): bool
+    {
+        return $group !== null && in_array($group, $this->groups(), true);
+    }
+
+    /** @return array<string, mixed> */
+    public function group(string $group): array
+    {
+        return (array) config("classes.groups.{$group}", []);
+    }
+
+    public function name(string $group): string
+    {
+        return (string) ($this->group($group)['name'] ?? $group);
+    }
+
+    /**
+     * CL-01: the teacher's placement wins; otherwise a child sitting SEA in the accelerated
+     * year (or earlier) is in the accelerated class and everyone later is in foundation.
+     */
+    public function groupFor(User $student): ?string
+    {
+        if ($this->exists($student->class_group)) {
+            return $student->class_group;
+        }
+
+        if ($student->target_sea_year === null) {
+            return null;
+        }
+
+        return (int) $student->target_sea_year <= $this->acceleratedSeaYear() ? 'accelerated' : 'foundation';
+    }
+
+    /** Every student in a class, applying the same placement rule as groupFor(). */
+    public function studentsIn(string $group): Builder
+    {
+        $acceleratedYear = $this->acceleratedSeaYear();
+
+        return User::query()
+            ->where('role', 'student')
+            ->where(function (Builder $query) use ($group, $acceleratedYear): void {
+                $query->where('class_group', $group)
+                    ->orWhere(function (Builder $unplaced) use ($group, $acceleratedYear): void {
+                        $unplaced->where(fn (Builder $q) => $q->whereNull('class_group')->orWhereNotIn('class_group', $this->groups()))
+                            ->whereNotNull('target_sea_year')
+                            ->where('target_sea_year', $group === 'accelerated' ? '<=' : '>', $acceleratedYear);
+                    });
+            });
+    }
+
+    /** @return array<int, string> e.g. ['Monday', 'Wednesday', 'Friday'] */
+    public function days(): array
+    {
+        return (array) config('classes.days', []);
+    }
+
+    /**
+     * The class that is running now, or the next one to start (UTC instants).
+     *
+     * @return array{starts_at: CarbonImmutable, ends_at: CarbonImmutable}
+     */
+    public function nextOccurrence(string $group, ?CarbonInterface $now = null): array
+    {
+        $now = CarbonImmutable::instance($now ?? now());
+        $localDay = $now->setTimezone($this->timezone())->startOfDay();
+
+        for ($offset = 0; $offset <= 7; $offset++) {
+            $occurrence = $this->occurrenceOn($group, $localDay->addDays($offset));
+
+            if ($occurrence !== null && $now->lessThan($occurrence['ends_at'])) {
+                return $occurrence;
+            }
+        }
+
+        throw new \RuntimeException("Class {$group} has no days in config/classes.php.");
+    }
+
+    /**
+     * The class on a given local date, if that date is a class day.
+     *
+     * @return array{starts_at: CarbonImmutable, ends_at: CarbonImmutable}|null
+     */
+    public function occurrenceOn(string $group, CarbonInterface $localDate): ?array
+    {
+        $localDate = CarbonImmutable::instance($localDate)->setTimezone($this->timezone())->startOfDay();
+
+        if (! in_array($localDate->englishDayOfWeek, $this->days(), true)) {
+            return null;
+        }
+
+        $config = $this->group($group);
+        [$startHour, $startMinute] = array_map('intval', explode(':', (string) $config['start']));
+        [$endHour, $endMinute] = array_map('intval', explode(':', (string) $config['end']));
+
+        return [
+            'starts_at' => $localDate->setTime($startHour, $startMinute)->utc(),
+            'ends_at' => $localDate->setTime($endHour, $endMinute)->utc(),
+        ];
+    }
+
+    /** CL-02: the Join button is open from a few minutes before the start until the end. */
+    public function isJoinable(string $group, ?CarbonInterface $now = null): bool
+    {
+        $now = CarbonImmutable::instance($now ?? now());
+        $next = $this->nextOccurrence($group, $now);
+
+        return $now->greaterThanOrEqualTo($next['starts_at']->subMinutes((int) config('classes.join_opens_minutes_before', 10)));
+    }
+
+    /** The session row for this group's class on the local day of $now (created on demand), or null on a non-class day. */
+    public function sessionOn(string $group, ?CarbonInterface $now = null): ?ClassSession
+    {
+        $now = CarbonImmutable::instance($now ?? now());
+        $occurrence = $this->occurrenceOn($group, $now->setTimezone($this->timezone()));
+
+        if ($occurrence === null) {
+            return null;
+        }
+
+        return ClassSession::firstOrCreate(
+            ['class_group' => $group, 'class_date' => $occurrence['starts_at']->setTimezone($this->timezone())->toDateString()],
+            ['starts_at' => $occurrence['starts_at'], 'ends_at' => $occurrence['ends_at']],
+        );
+    }
+
+    /** The session a child can be in right now (join window open), or null. */
+    public function joinableSession(string $group, ?CarbonInterface $now = null): ?ClassSession
+    {
+        return $this->isJoinable($group, $now) ? $this->sessionOn($group, $now) : null;
+    }
+
+    /** CL-02: the meeting link the teacher set in the portal, falling back to config. */
+    public function meetingUrl(string $group): ?string
+    {
+        $url = Setting::get("class_meeting_url_{$group}") ?: ($this->group($group)['meeting_url'] ?? null);
+
+        return $url !== null && $url !== '' ? (string) $url : null;
+    }
+
+    public function setMeetingUrl(string $group, ?string $url): void
+    {
+        Setting::put("class_meeting_url_{$group}", (string) $url);
+    }
+
+    /** "5:15 pm" in the timetable's own clock. */
+    public function localTime(CarbonInterface $instant): string
+    {
+        return CarbonImmutable::instance($instant)->setTimezone($this->timezone())->format('g:i a');
+    }
+
+    /** "Monday 5:15 pm" / "Today 5:15 pm" in the timetable's own clock. */
+    public function localDayAndTime(CarbonInterface $instant, ?CarbonInterface $now = null): string
+    {
+        $local = CarbonImmutable::instance($instant)->setTimezone($this->timezone());
+        $today = CarbonImmutable::instance($now ?? now())->setTimezone($this->timezone())->toDateString();
+
+        return ($local->toDateString() === $today ? 'Today' : $local->englishDayOfWeek).' '.$local->format('g:i a');
+    }
+
+    public function timezone(): string
+    {
+        return (string) config('classes.timezone', 'America/Port_of_Spain');
+    }
+
+    private function acceleratedSeaYear(): int
+    {
+        return (int) config('classes.groups.accelerated.sea_year', 2027);
+    }
+}

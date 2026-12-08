@@ -44,3 +44,9 @@ Schedule::command('verification:send-reminders')->everyFiveMinutes();
 // /user-testing: once a day, email testers to re-test any scenario whose BDD definition or
 // implementation changed since their verdict. Daily, so a busy day of commits never floods them.
 Schedule::command('verification:flag-changes')->dailyAt('09:00');
+
+// CL-03/04/11: live classes — reminder 15 min before, "hasn't joined" 10 min in, summary after.
+Schedule::command('classes:tick')->everyMinute()->withoutOverlapping();
+
+// HW-07: the evening before homework is due (6 pm Trinidad & Tobago time = 22:00 UTC).
+Schedule::command('homework:remind')->dailyAt('22:00');

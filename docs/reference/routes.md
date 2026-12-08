@@ -13,6 +13,9 @@
 | GET | `/admin/chat-conversations` | filament.admin.resources.chat-conversations.index |
 | GET | `/admin/contact-messages` | filament.admin.resources.contact-messages.index |
 | GET | `/admin/content-audit` | filament.admin.pages.content-audit |
+| GET | `/admin/homework-assignments` | filament.admin.resources.homework-assignments.index |
+| GET | `/admin/homework-assignments/create` | filament.admin.resources.homework-assignments.create |
+| GET | `/admin/homework-assignments/{record}/edit` | filament.admin.resources.homework-assignments.edit |
 | GET | `/admin/import-questions` | filament.admin.pages.import-questions |
 | GET | `/admin/leads` | filament.admin.resources.leads.index |
 | GET | `/admin/leads/create` | filament.admin.resources.leads.create |
@@ -24,6 +27,7 @@
 | GET | `/admin/lessons/{module}/preview` | admin.lessons.preview |
 | GET | `/admin/lessons/{module}/preview-reteach` | admin.lessons.preview-reteach |
 | GET | `/admin/lessons/{record}/edit` | filament.admin.resources.lessons.edit |
+| GET | `/admin/live-class` | filament.admin.pages.live-class |
 | GET | `/admin/login` | filament.admin.auth.login |
 | POST | `/admin/logout` | filament.admin.auth.logout |
 | GET | `/admin/onboarding-calls` | filament.admin.resources.onboarding-calls.index |
@@ -74,6 +78,7 @@
 | POST | `/chat/session` | chat.start |
 | GET | `/child-setup` | child.setup |
 | POST | `/child-setup` | child.store |
+| GET | `/class/join` | class.join |
 | GET | `/confirm-password` | password.confirm |
 | POST | `/confirm-password` |  |
 | GET | `/contact` | contact |
@@ -101,6 +106,7 @@
 | GET | `/guardian/progress` | guardian.progress |
 | POST | `/guardian/reconciliation/{student}/keep` | guardian.reconciliation.keep |
 | POST | `/guardian/reconciliation/{student}/proceed` | guardian.reconciliation.proceed |
+| GET | `/guardian/students/{student}/homework` | guardian.homework |
 | GET | `/guardian/students/{student}/journal` | guardian.journal |
 | GET | `/guardian/students/{student}/past-papers` | guardian.past-papers |
 | POST | `/guardian/students/{student}/past-papers` | guardian.past-papers.store |
@@ -113,6 +119,9 @@
 | POST | `/guardian/students/{student}/resume` | guardian.resume |
 | POST | `/guided-time/beat` | guided-time.beat |
 | POST | `/help/ticket` | support.ticket |
+| GET | `/homework` | student.homework |
+| GET | `/homework/pages/{page}` | homework.page |
+| GET | `/homework/{assignment}/worksheet` | homework.worksheet |
 | GET | `/journal` | student.journal |
 | GET | `/lesson-bank/export/{lesson}` | lessons.export |
 | GET | `/livewire/livewire.js` |  |

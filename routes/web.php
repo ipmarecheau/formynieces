@@ -3,6 +3,8 @@
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ChildSetupController;
+use App\Http\Controllers\Classes\ClassJoinController;
+use App\Http\Controllers\Classes\HomeworkFileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceTokenController;
 use App\Http\Controllers\GuardianChildrenController;
@@ -23,6 +25,7 @@ use App\Livewire\GuardianAccount;
 use App\Livewire\GuardianDashboard;
 use App\Livewire\GuardianFamily;
 use App\Livewire\GuardianProgress;
+use App\Livewire\HomeworkPanel;
 use App\Livewire\LessonWalk;
 use App\Livewire\ModuleEntry;
 use App\Livewire\MorningTide;
@@ -97,6 +100,12 @@ Route::post('/push/token', [DeviceTokenController::class, 'store'])
 Route::get('/reminders/feed', ReminderFeedController::class)
     ->middleware(['auth', 'throttle:60,1'])->name('reminders.feed');
 
+// HW-04/05: homework files from the private disk — authorised per file in the controller.
+Route::middleware('auth')->group(function () {
+    Route::get('/homework/pages/{page}', [HomeworkFileController::class, 'page'])->name('homework.page');
+    Route::get('/homework/{assignment}/worksheet', [HomeworkFileController::class, 'worksheet'])->name('homework.worksheet');
+});
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
@@ -141,6 +150,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('guardian.resume');
 
         // School journal (SJ-01..09) — the guardian's honest-layer view.
+        // HW-03: the guardian's view of their child's homework — status, upload, marks.
+        Route::get('/guardian/students/{student}/homework', HomeworkPanel::class)
+            ->name('guardian.homework');
         Route::get('/guardian/students/{student}/journal', SchoolJournal::class)
             ->name('guardian.journal');
 
@@ -183,6 +195,12 @@ Route::middleware('auth')->group(function () {
 
         // School journal — the student's own, score-free filing view (SJ-01/SJ-06).
         Route::get('/journal', StudentSchoolJournal::class)->name('student.journal');
+
+        // CL-02/04: Join class — records attendance, then opens the class meeting.
+        Route::get('/class/join', ClassJoinController::class)->name('class.join');
+
+        // HW-02: the child's homework — upload pages, hand in, see marks.
+        Route::get('/homework', HomeworkPanel::class)->name('student.homework');
 
         Route::get('/practice/{module}', PracticeWalk::class)
             ->name('practice.walk');

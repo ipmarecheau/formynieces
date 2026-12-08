@@ -297,6 +297,8 @@
     </nav>
 
     <div class="vy-wrap">
+        {{-- CL-02: the live class — next class, then a big Join class button from 10 minutes before. --}}
+        <livewire:class-bar placement="home" wire:key="class-bar" />
         <livewire:captains-orders wire:key="captains-orders" />
         {{-- TR-02: the full first-run tour supersedes the single "how to sail" guide;
              show that guide only once the tour has been seen, so two full-screen

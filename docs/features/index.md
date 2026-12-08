@@ -2,13 +2,14 @@
 
 # Feature Status
 
-Generated from `formynieces-spec/features/*.feature`. **526 scenarios** across 58 features (365 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
+Generated from `formynieces-spec/features/*.feature`. **552 scenarios** across 60 features (370 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
 
 | Feature | Tier | Scenarios |
 |---|---|---:|
 | Module learning loop | MVP | 34 |
 | Adaptive diagnostic | MVP | 18 |
 | Guardian account and child setup | MVP | 18 |
+| Landing page — a parent's one-screen decision | MVP | 16 |
 | Streaks — pace and celebration | MVP | 16 |
 | AI governance — cost, time and tailoring guardrails | MVP | 15 |
 | Guardian dashboard — the honest layer | MVP | 15 |
@@ -17,7 +18,6 @@ Generated from `formynieces-spec/features/*.feature`. **526 scenarios** across 5
 | Syllabus adventure map — the Voyage | MVP | 12 |
 | Captain's Orders — the daily brief and the day's minimum | MVP | 12 |
 | Daily reading and comprehension | MVP | 11 |
-| Landing page — a parent's one-screen decision | MVP | 11 |
 | Interactive module lesson | MVP | 11 |
 | Application tour and welcome | MVP | 10 |
 | Mobile parent app — the calm SEA control room | MVP | 8 |
@@ -50,8 +50,10 @@ Generated from `formynieces-spec/features/*.feature`. **526 scenarios** across 5
 | Past paper bank — printable weekly papers, sat at home, graded by AI | roadmap | 25 |
 | Question bank — import, authoring, and export | roadmap | 16 |
 | Lead magnet — the free SEA Mock and First-Choice Placement Report | roadmap | 14 |
+| Live classes — joining, the live teacher view, and live quiz mode | roadmap | 12 |
 | Guided user testing — gather verdicts from non-technical testers | roadmap | 10 |
 | Guided onboarding wizard | roadmap | 10 |
+| Homework — set in class, uploaded from the app, marked in the portal | roadmap | 9 |
 | XP, multipliers and weekly leagues | roadmap | 9 |
 | Quality control & observability | roadmap | 9 |
 | On-pace subscription rebate (roadmap) | roadmap | 7 |

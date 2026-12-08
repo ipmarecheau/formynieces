@@ -272,6 +272,13 @@
         </div>
     @endif
 
+    {{-- CL-01/11 + HW-03: the live class and homework [overview] --}}
+    @if ($student)
+        <div @style(['display:none' => $section !== 'overview'])>
+            <livewire:guardian-class-card :student-id="$student->id" :key="'gcc-'.$student->id" />
+        </div>
+    @endif
+
     {{-- KPI band [overview] — the free plan sees only the bare mastery count (FP-15). --}}
     <div class="kpis" @style(['display:none' => $section !== 'overview'])>
             <div class="kpi">
