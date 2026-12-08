@@ -5,7 +5,6 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ChildSetupController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceTokenController;
-use App\Http\Controllers\ExamAgentController;
 use App\Http\Controllers\GuardianChildrenController;
 use App\Http\Controllers\GuardianPauseController;
 use App\Http\Controllers\GuardianReconciliationController;
@@ -112,7 +111,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('guardian.account');
         Route::get('/family', GuardianFamily::class)
             ->name('guardian.family');
-        Route::get('/exam-agent', [ExamAgentController::class, 'index'])
+        // The old three-subject exam-agent page is superseded by Progress; keep the
+        // address working for bookmarks and old emails.
+        Route::redirect('/exam-agent', '/guardian/progress')
             ->name('exam-agent');
         Route::get('/child-setup', [ChildSetupController::class, 'create'])
             ->name('child.setup');

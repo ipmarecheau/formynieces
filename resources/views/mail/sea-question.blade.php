@@ -14,10 +14,10 @@
 **Answer:** {{ chr(65 + $correct) }}) {{ $options[$correct] ?? '' }}@if ($question->explanation) — {{ strip_tags((string) $question->explanation) }}@endif
 </x-mail::panel>
 
-Want a full plan around exactly what your child needs? Start free.
+Want a full plan built around exactly what your child needs? Book a free placement call and we'll chart it with you.
 
-<x-mail::button :url="route('placement-report')">
-Start your free month
+<x-mail::button :url="route('book.call')">
+Book a free placement call
 </x-mail::button>
 
 Smooth 🐢<br>

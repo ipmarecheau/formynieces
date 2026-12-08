@@ -536,13 +536,6 @@
             </div>
         </div>
 
-        {{-- EXAM AGENT --}}
-        <div style="margin-bottom:1.25rem;">
-            <a href="{{ route('exam-agent') }}" class="fmn-btn fmn-btn-primary">
-                🤖 View Exam Agent Report
-            </a>
-        </div>
-
         {{-- WEEKLY TARGET --}}
         <p class="fmn-section-title">🎯 This Week's Target</p>
         @if($weeklyTarget)

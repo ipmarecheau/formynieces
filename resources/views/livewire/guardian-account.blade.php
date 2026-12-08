@@ -103,7 +103,7 @@
     {{-- Billing --}}
     <div class="ac-card">
         <h2>Billing</h2>
-        <p class="ac-note">SmoothSeas is free during launch — you won't be charged until the first bill date below.</p>
+        <p class="ac-note">Your SmoothSeas plan is billed monthly by our team. Questions about a bill? <a href="{{ route('contact') }}">Contact us</a>.</p>
         <div class="ac-rows">
             <div class="ac-row">
                 <span class="k">Plan</span>
@@ -111,7 +111,7 @@
             </div>
             <div class="ac-row">
                 <span class="k">Status</span>
-                <span class="v">Active — no charges yet</span>
+                <span class="v">Active</span>
             </div>
             <div class="ac-row">
                 <span class="k">First bill date</span>
@@ -128,7 +128,7 @@
     <div class="ac-card">
         <h2>Billing history</h2>
         @if ($invoices->isEmpty())
-            <p class="ac-empty">No invoices yet — SmoothSeas is free during launch.</p>
+            <p class="ac-empty">No invoices yet.</p>
         @else
             <table class="ac-table">
                 <thead>

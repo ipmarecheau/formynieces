@@ -43,7 +43,7 @@
             <b id="scMonths">0</b><span class="u">mo</span><b id="scWeeks">0</b><span class="u">wk</span><b id="scDays">0</b><span class="u">d</span><b id="scHours">0</b><span class="u">h</span><b id="scMins">0</b><span class="u">m</span><b id="scSecs">0</b><span class="u">s</span>
         </span>
     </div>
-    <a class="sb-cta" href="{{ route('register') }}">Start free →</a>
+    <a class="sb-cta" href="{{ route('book.call') }}">Book a free call →</a>
 </div>
 
 <script>

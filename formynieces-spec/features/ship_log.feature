@@ -40,23 +40,26 @@ Feature: Ship's Log — her story so far
     Then the milestone is celebrated
     And after a gap, the log welcomes her back without referencing what was missed
 
-  @scenario:SL-05
+  @retired @scenario:SL-05
   Scenario: The Captain's Locker shows the rewards she holds
+    # RETIRED (2026-12-08): the streak reward economy (Locker, perks, protection, banking) was removed for the $500 TTD lessons + tutor offer. Kept for history.
     Given she has earned one or more rewards
     When she opens the Captain's Locker in her Ship's Log
     Then she sees each reward she holds and how many — Shore Leave, Anchor, Tailwind and Lifebuoy
     And each reward explains, in child-kind words, what it does
 
-  @scenario:SL-06
+  @retired @scenario:SL-06
   Scenario: She can use a reward from her Locker
+    # RETIRED (2026-12-08): the streak reward economy (Locker, perks, protection, banking) was removed for the $500 TTD lessons + tutor offer. Kept for history.
     Given she holds at least one usable reward
     When she uses it from the Captain's Locker
     Then the reward is applied and its count decreases
     And the Ship's Log reflects the change
     # What each reward does, and when it may be used, is defined in streak_economy (SE-*).
 
-  @scenario:SL-08
+  @retired @scenario:SL-08
   Scenario: The Locker shows how rewards are earned, and never deflates when empty
+    # RETIRED (2026-12-08): the streak reward economy (Locker, perks, protection, banking) was removed for the $500 TTD lessons + tutor offer. Kept for history.
     Given a student opens her Captain's Locker
     When she has not yet earned a given reward
     Then each reward tells her, in child-kind words, how she can earn it

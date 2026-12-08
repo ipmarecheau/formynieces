@@ -1,7 +1,7 @@
 @roadmap @guardian @marketing @monetization
 Feature: Lead magnet — the free SEA Mock and First-Choice Placement Report
   The top-of-funnel offer that turns anonymous traffic into named, segmented leads and
-  routes them toward a trial. It is built on the words this market already uses — a
+  routes them toward a free placement call. It is built on the words this market already uses — a
   "mock", a "first-choice" placement, "extra lessons", "built for the T&T SEA syllabus" —
   and on the one asset no free competitor gives away: a personalised projection of whether
   a child will make their first-choice school.
@@ -14,9 +14,9 @@ Feature: Lead magnet — the free SEA Mock and First-Choice Placement Report
   single next step — the honest-layer value, delivered before they ever pay. Delivery to
   the parent is by EMAIL. The report ends with a shareable "SEA-Ready" score card the
   PARENT can share (e.g. to WhatsApp status), so the funnel spreads parent-to-parent at no
-  send cost, and with a call to action offering a FULL MONTH FREE (double the category-norm
-  seven-day trial) plus a downloadable AI Practice Pack — 30 fresh, past-paper-style
-  questions with worked solutions, as a PDF.
+  send cost, and with a call to action to book a FREE PLACEMENT CALL, plus a downloadable
+  AI Practice Pack — 30 fresh, past-paper-style questions with worked solutions, as a PDF.
+  (The free-month trial offer was retired on 2026-12-08 with the free tier.)
 
   Every captured lead lands in an admin-visible list with its placement snapshot, is
   segmented by the child's weak strands for targeted follow-up, and may opt in to a weekly
@@ -97,14 +97,15 @@ Feature: Lead magnet — the free SEA Mock and First-Choice Placement Report
   # --------------------------------------------------- the offer
 
   @scenario:LG-07
-  Scenario: The report's call to action offers a full month free and the practice pack
+  Scenario: The report's call to action invites an enrolment enquiry and the practice pack
     When the parent finishes the report
-    Then the primary call to action offers a FULL MONTH free of the platform
-    And it highlights that this is double the usual seven-day trial
+    Then the primary call to action invites them to enquire about enrolling their child
+    And the team follows up to arrange a free placement call
     And it offers a downloadable AI Practice Pack as an immediate bonus
 
-  @scenario:LG-08
+  @retired @scenario:LG-08
   Scenario: Claiming the offer provisions a one-month trial that falls back to free
+    # RETIRED (2026-12-08): the free tier and trial were removed; every family is on the single paid plan. Kept for history.
     When the parent claims the offer
     Then a one-month paid trial account is provisioned for them and the child
     And when the trial ends without payment the account falls back to the free plan
@@ -125,7 +126,7 @@ Feature: Lead magnet — the free SEA Mock and First-Choice Placement Report
     Then the lead is added to the weekly nurture list
     And each week they receive one AI past-paper-style question EMAIL with a worked
       solution and the SEA countdown
-    And every email offers a one-tap path to start the free month
+    And every email offers a one-tap path to book a free placement call
 
   @scenario:LG-11
   Scenario: Leads are segmented by the child's weak strands
@@ -139,4 +140,4 @@ Feature: Lead magnet — the free SEA Mock and First-Choice Placement Report
     Given captured leads with completed reports
     When an admin opens the leads panel
     Then they see each lead's email, WhatsApp, child level and placement snapshot
-    And they can see which leads converted to a trial
+    And they can see which leads asked to enrol

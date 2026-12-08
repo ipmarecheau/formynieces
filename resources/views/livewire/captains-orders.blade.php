@@ -215,7 +215,7 @@
                         @if ($isRestDay)
                             <div class="co-rest">
                                 <div class="co-rest-ico">⚓</div>
-                                <p class="co-rest-txt">Shore leave, first mate! The seas are calm — rest and enjoy your weekend. Your streak sails on.</p>
+                                <p class="co-rest-txt">Calm seas, first mate! It's the weekend — rest and enjoy it. Your streak sails on.</p>
                             </div>
                         @else
                             <p class="co-lead">
@@ -297,7 +297,7 @@
                                     <li>
                                         <span class="co-log-date">{{ $log['date'] }}</span>
                                         @if ($log['rest'])
-                                            <span class="co-log-badge co-log-rest">shore leave</span>
+                                            <span class="co-log-badge co-log-rest">rest day</span>
                                         @elseif ($log['done'])
                                             <span class="co-log-badge co-log-done">✓ cleared</span>
                                         @else

@@ -41,12 +41,11 @@ Feature: Landing page — a parent's one-screen decision
     And nothing on the page claims the AI replaces the teacher
 
   @scenario:LP-05
-  Scenario: One plan, two clear prices
+  Scenario: One plan, one clear price
     Given a parent reads the pricing
-    Then it states $450 TTD per month for all three subjects — Math, ELA and Writing
-    And $200 TTD per month for a single subject
-    And it is clear the classes are live and the plan can be cancelled anytime
-    And there is no free-tier or trial offer competing for her attention
+    Then it states $500 TTD per month for all three subjects — Math, ELA and Writing
+    And it is clear the classes are live and the tutor app and past-paper booklets are included
+    And there is no free-tier, trial or refund offer competing for her attention
 
   @scenario:LP-06
   Scenario: A clear 12-month route to exam day

@@ -1,4 +1,5 @@
-@roadmap @student @guardian @monetization
+# RETIRED (2026-12-08): the free tier and trial were removed; every family is on the single paid plan. Kept for history.
+@retired @roadmap @student @guardian @monetization
 Feature: Free plan — the map and mastery quizzes, with teaching behind the wall
   A permanently-free plan is the top of the funnel — it neutralises the competitor's
   "free forever" tier while deliberately withholding the product's crown jewels so the

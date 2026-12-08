@@ -6,8 +6,8 @@ Feature: Guardian dashboard — the honest layer
   the latest writing feedback), and the heavier functions live in their own
   sidebar sections: This week (topics + reading + writing), Pace (per-subject
   bars, trajectory, and a collapsible year → month → week calendar), Progress
-  (the drill-down buckets), Estimator (projected SEA placement), and Rewards &
-  controls (perks, granting a reward, pause/resume, retake, pause history).
+  (the drill-down buckets), Estimator (projected SEA placement), and Controls
+  (pause/resume, retake, pause history).
   Pace is measured against the STUDENT's own journey (PacingClock, journey_start),
   never a global calendar, and is recalculated once a week and dated on screen.
   Every figure is labelled so it cannot be misread; the honest layer never
@@ -66,10 +66,9 @@ Feature: Guardian dashboard — the honest layer
     Given a guardian whose student has an active roadmap
     When she opens the guardian dashboard
     Then she can pause or resume the journey from here
-    And she can grant a reward to her student from here
     And she can request a diagnostic retake from here
     And these controls live in the honest layer and are never shown to the child
-    # Pause/resume is weekly_targets WT-04/05; granting a reward is streak_economy SE-15.
+    # Pause/resume is weekly_targets WT-04/05. (Granting a reward, SE-15, was retired 2026-12-08.)
 
   @scenario:GD-10
   Scenario: A pending reconciliation is surfaced for decision, not left waiting
@@ -118,7 +117,7 @@ Feature: Guardian dashboard — the honest layer
     Given a guardian whose student has an active roadmap
     When she opens the guardian dashboard
     Then the Overview shows a high-level summary and cards that jump into each function
-    And the sidebar carries This week, Pace, Progress, Estimator, and Rewards & controls
+    And the sidebar carries This week, Pace, Progress, Estimator, and Controls
     And selecting a section shows only that function's content
     And a pending reconciliation stays surfaced across every section
 

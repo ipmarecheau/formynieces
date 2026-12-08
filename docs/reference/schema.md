@@ -38,6 +38,10 @@
 
 `id`, `student_id`, `passage_id`, `date`, `answers`, `resume_position`, `started_at`, `completed_at`, `comprehension_score`, `words_per_minute`, `created_at`, `updated_at`, `vocab_sentences`, `comprehension_feedback`
 
+### `device_tokens`
+
+`id`, `user_id`, `platform`, `token`, `last_seen_at`, `created_at`, `updated_at`
+
 ### `diagnostic_responses`
 
 `id`, `diagnostic_session_id`, `anchor_question_id`, `chosen_index`, `is_correct`, `misconception`, `created_at`, `updated_at`
@@ -61,10 +65,6 @@
 ### `misconceptions`
 
 `id`, `module_id`, `key`, `label`, `worked_example`, `created_at`, `updated_at`
-
-### `mobile_practice_sessions`
-
-`id`, `student_id`, `module_id`, `question_ids`, `position`, `answers`, `finished_at`, `created_at`, `updated_at`
 
 ### `module_prerequisites`
 
@@ -98,9 +98,13 @@
 
 `id`, `title`, `subject`, `provenance`, `source_ref`, `is_published`, `created_at`, `updated_at`
 
-### `personal_access_tokens`
+### `persona_findings`
 
-`id`, `tokenable_type`, `tokenable_id`, `name`, `token`, `abilities`, `last_used_at`, `expires_at`, `created_at`, `updated_at`
+`id`, `persona_run_id`, `severity`, `area`, `observation`, `suggestion`, `admin_verdict`, `admin_notes`, `created_at`, `updated_at`
+
+### `persona_runs`
+
+`id`, `persona`, `status`, `summary`, `cost_usd`, `started_at`, `finished_at`, `created_at`, `updated_at`
 
 ### `practice_attempts`
 
@@ -109,6 +113,14 @@
 ### `practice_questions`
 
 `id`, `module_id`, `subject`, `sea_section`, `strand`, `difficulty`, `sequence_order`, `prompt`, `options`, `correct_index`, `hint`, `explanation`, `is_active`, `created_at`, `updated_at`, `source_ref`, `content_hash`, `distractor_notes`
+
+### `push_deliveries`
+
+`id`, `user_id`, `type`, `criticality`, `platform`, `outcome`, `reason`, `detail`, `created_at`, `updated_at`
+
+### `qa_reports`
+
+`id`, `scenario`, `outcome`, `summary`, `detail`, `actor`, `screenshot_url`, `meta`, `created_at`, `updated_at`
 
 ### `question_bank_backups`
 
@@ -182,13 +194,21 @@
 
 `id`, `student_id`, `type`, `count`, `last_activity_date`, `created_at`, `updated_at`, `restarted_at`, `previous_count`, `celebrated_count`
 
+### `support_tickets`
+
+`id`, `user_id`, `role`, `student_id`, `kind`, `message`, `audio_path`, `transcript`, `url`, `user_agent`, `context`, `status`, `admin_notes`, `created_at`, `updated_at`
+
 ### `syllabus_modules`
 
 `id`, `subject`, `topic`, `sea_section`, `sequence_order`, `created_at`, `updated_at`, `pacing_week`, `description`, `resources`, `code`
 
 ### `users`
 
-`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `role`, `parent_id`, `age_attested_at`, `onboarding_completed_at`, `target_sea_year`, `known_weak_areas`, `weekly_module_cap_override`, `guardian_reconciled_at`, `paused_at`, `seen_guides`, `learning_profile`, `reading_level`, `welcomed_at`, `tour_stage`, `phone`, `phone_verified_at`, `email_verification_code`, `email_verification_code_expires_at`, `terms_accepted_at`, `terms_version`, `plan`, `first_bill_at`, `child_password_enc`, `birth_year`, `current_school`, `trial_ends_at`, `social_provider`, `social_id`
+`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `role`, `parent_id`, `age_attested_at`, `onboarding_completed_at`, `target_sea_year`, `known_weak_areas`, `weekly_module_cap_override`, `guardian_reconciled_at`, `paused_at`, `seen_guides`, `learning_profile`, `reading_level`, `welcomed_at`, `tour_stage`, `phone`, `phone_verified_at`, `email_verification_code`, `email_verification_code_expires_at`, `terms_accepted_at`, `terms_version`, `plan`, `first_bill_at`, `child_password_enc`, `birth_year`, `current_school`, `trial_ends_at`, `social_provider`, `social_id`, `is_test`, `push_opt_out`, `quiet_hours_start`, `quiet_hours_end`, `reminders_opt_out`
+
+### `verification_runs`
+
+`id`, `tester_name`, `feature`, `scenario_id`, `result`, `notes`, `screenshot_path`, `created_at`, `updated_at`, `tester_email`, `tester_timezone`, `expected_at`, `first_reminder_sent_at`, `second_reminder_sent_at`, `spec_hash`, `impl_hash`, `verified_commit`, `change_notified_hash`
 
 ### `vocabulary_reviews`
 

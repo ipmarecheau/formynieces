@@ -16,11 +16,11 @@ Thanks for taking the free SEA mock. Here's where **{{ $lead->child_level ?? 'yo
 
 **Your one next step:** {{ $lead->next_step }}
 
-<x-mail::button :url="route('placement-report')">
-Start your free month
+<x-mail::button :url="route('book.call')">
+Book a free placement call
 </x-mail::button>
 
-A full month free — no card to begin — plus your AI practice pack. Built for the T&T SEA syllabus.
+On the call we'll walk you through your child's plan: 3 live classes a week with a real SEA teacher, the smart tutor app for daily practice, and the past-paper booklets. Built for the T&T SEA syllabus.
 
 Smooth 🐢<br>
 {{ config('app.name') }}

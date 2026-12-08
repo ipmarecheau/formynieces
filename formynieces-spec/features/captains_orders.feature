@@ -71,7 +71,7 @@ Feature: Captain's Orders — the daily brief and the day's minimum
     # The streak mechanics live in streak_economy (SE-*).
 
   @scenario:CO-08
-  Scenario: A weekend is shore leave when she is on pace
+  Scenario: A weekend is a rest day when she is on pace
     Given it is Saturday or Sunday and she is on pace
     When she opens the Captain's Brief
     Then the brief stands her down for the weekend with no required orders

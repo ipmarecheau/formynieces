@@ -1,4 +1,5 @@
-@mvp @student
+# RETIRED (2026-12-08): the streak reward economy (Locker, perks, protection, banking) was removed for the $500 TTD lessons + tutor offer. Smooth's Chest was never built and is not planned. Kept for history.
+@retired @student
 Feature: Smooth's Chest — the cosmetic marketplace
   A purely cosmetic reward economy sits alongside — and never on top of — the
   protective streak economy and the honest pace layer. The child earns a

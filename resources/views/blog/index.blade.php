@@ -62,7 +62,7 @@
     <header class="wrap">
         <div class="top">
             <a href="{{ url('/') }}" class="brand"><span class="brand-mark">⚓</span><span class="brand-name">SmoothSeas</span></a>
-            <a href="{{ route('register') }}" class="nav-cta">Start free</a>
+            <a href="{{ route('book.call') }}" class="nav-cta">Book a free call</a>
         </div>
     </header>
 

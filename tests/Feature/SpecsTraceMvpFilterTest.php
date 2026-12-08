@@ -40,3 +40,18 @@ it('composes --mvp with --only-problems', function () {
     expect($problems)->toContain('GD-06');
     expect($mvpProblems)->not->toContain('GD-06');
 });
+
+it('treats @retired scenarios as resolved, at scenario and feature level', function () {
+    // SE-08 (Anchor) is retired on its scenario line; FP-01 inherits @retired from the
+    // free-tier Feature line; GO-06 was retired earlier. None needs a test or a verify.
+    Artisan::call('specs:trace');
+    $all = Artisan::output();
+    expect($all)->toMatch('/SE-08\s*\|.*- retired/')
+        ->and($all)->toMatch('/FP-01\s*\|.*- retired/');
+
+    Artisan::call('specs:trace', ['--only-problems' => true]);
+    $problems = Artisan::output();
+    expect($problems)->not->toContain('SE-08')
+        ->and($problems)->not->toContain('FP-01')
+        ->and($problems)->not->toContain('GO-06');
+});

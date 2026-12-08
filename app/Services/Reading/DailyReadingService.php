@@ -10,10 +10,10 @@ use Illuminate\Support\Carbon;
 
 /**
  * DailyReadingService — serves the daily passage, scores comprehension, tracks
- * reading pace, adapts the reading level, and rewards progress (DR).
+ * reading pace, adapts the reading level, and celebrates progress (DR).
  *
  * Comprehension is scored and kept (DR-07), tracked toward a 95% goal and a
- * healthy pace (DR-08). Reaching the goal earns a perk (DR-09); the numbers are
+ * healthy pace (DR-08). Progress is celebrated, never a gate (DR-09); the numbers are
  * an honest-layer signal and never a gate or a grade shown to the child.
  */
 class DailyReadingService
@@ -81,8 +81,7 @@ class DailyReadingService
     /**
      * Grade the comprehension answers, keep the score, compute reading pace, and
      * mark the day complete (DR-07). MC questions are graded; written responses are
-     * writing practice, never scored (DR-03). Advances the reading streak and grants
-     * a perk when she hits the goal (DR-09).
+     * writing practice, never scored (DR-03). Advances the reading streak (DR-09).
      *
      * @param  array<int,int>  $answers  question index => chosen option index
      */

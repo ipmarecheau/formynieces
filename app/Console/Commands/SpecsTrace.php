@@ -117,6 +117,18 @@ class SpecsTrace extends Command
         $hasTest = isset($groups[$id]);
         $auto = $hasTest ? "{$groups[$id]} test(s)" : 'no tests';
 
+        // A @retired scenario describes a removed feature, kept in the spec for history.
+        // It needs no test or verification, so it is never a problem to act on.
+        if (in_array('retired', $this->scenarioTags[$id] ?? [], true)) {
+            return [
+                'scenario' => $id,
+                'auto' => $auto,
+                'manual' => '—',
+                'status' => '- retired',
+                'ok' => true,
+            ];
+        }
+
         $v = $verifications[$id] ?? null;
 
         if ($v === null) {

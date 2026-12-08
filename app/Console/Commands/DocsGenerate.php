@@ -46,14 +46,16 @@ class DocsGenerate extends Command
         foreach (File::glob($dir.'/*.feature') ?: [] as $path) {
             $text = (string) File::get($path);
             $name = preg_match('/^Feature:\s*(.+)$/m', $text, $m) ? trim($m[1]) : basename($path, '.feature');
-            $isMvp = str_contains(substr($text, 0, 200), '@mvp');
+            $header = preg_match('/^((?:\s*(?:#.*|@.*)?\n)*)\s*Feature:/', $text, $h) ? $h[1] : '';
+            $isRetired = str_contains($header, '@retired');
+            $isMvp = ! $isRetired && str_contains($header, '@mvp');
             $scenarios = preg_match_all('/^\s*Scenario(?: Outline)?:/m', $text);
-            $rows[] = ['name' => $name, 'mvp' => $isMvp, 'scenarios' => $scenarios];
+            $rows[] = ['name' => $name, 'mvp' => $isMvp, 'retired' => $isRetired, 'scenarios' => $scenarios];
             $total += $scenarios;
             $mvp += $isMvp ? $scenarios : 0;
         }
 
-        usort($rows, fn ($a, $b) => [$b['mvp'], $b['scenarios']] <=> [$a['mvp'], $a['scenarios']]);
+        usort($rows, fn ($a, $b) => [$a['retired'], $b['mvp'], $b['scenarios']] <=> [$b['retired'], $a['mvp'], $a['scenarios']]);
 
         $out = self::STAMP."# Feature Status\n\n";
         $out .= 'Generated from `formynieces-spec/features/*.feature`. ';
@@ -61,7 +63,7 @@ class DocsGenerate extends Command
         $out .= "For built/tested/verified detail run `php artisan specs:trace`.\n\n";
         $out .= "| Feature | Tier | Scenarios |\n|---|---|---:|\n";
         foreach ($rows as $r) {
-            $tier = $r['mvp'] ? 'MVP' : 'roadmap';
+            $tier = $r['retired'] ? 'retired' : ($r['mvp'] ? 'MVP' : 'roadmap');
             $out .= "| {$r['name']} | {$tier} | {$r['scenarios']} |\n";
         }
 

@@ -27,7 +27,7 @@ it('carries Organization and WebSite structured data on the landing page', funct
 
 it('gives each public page a unique title and meta description', function () {
     $pages = [
-        '/' => 'SmoothSeas — SEA exam prep, sailed with a turtle named Smooth',
+        '/' => 'SmoothSeas — chart your child&#039;s 12-month voyage to SEA',
         '/about' => 'About SmoothSeas — SEA prep built for Caribbean families',
         '/faq' => 'SmoothSeas FAQ — SEA exam prep questions, answered',
         '/contact' => 'Contact SmoothSeas — SEA prep support for parents',

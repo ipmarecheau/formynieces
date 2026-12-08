@@ -5,9 +5,17 @@ use App\Models\User;
 it('shows guest CTAs on the landing page for visitors', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('Sign In')
-        ->assertSee('Sign up free')
-        ->assertSee('Book a free call');
+        ->assertSee('Book a free placement call')
+        ->assertSee('Reserve a place')
+        ->assertSee(route('login'))           // parent sign in
+        ->assertSee(route('student.login')); // student sign in
+});
+
+it('builds every landing-page link from the app URL, never a hard-coded domain', function () {
+    // A pasted, pre-rendered page once sent production visitors to the private dev site.
+    expect(file_get_contents(resource_path('views/welcome.blade.php')))
+        ->not->toContain('dev.smoothseas.org')
+        ->not->toContain('https://smoothseas.org');
 });
 
 it('shows the user greeting and a logout on the landing page when authenticated', function () {
@@ -22,7 +30,9 @@ it('shows the user greeting and a logout on the landing page when authenticated'
         ->assertSee('Aaliyah')          // greeting shows her first name
         ->assertSee('Log out')
         ->assertSee('My Dashboard')
-        ->assertDontSeeText('Book a free 15-minute call') // guest hero CTA hidden
+        ->assertSee('Go to your dashboard')
+        ->assertDontSeeText('Book a free placement call') // guest hero CTA hidden
+        ->assertDontSeeText('Reserve a place')
         ->assertDontSeeText('Create an account')           // no signup prompt when logged in
         ->assertDontSeeText('Sign In');                    // no sign-in prompt when logged in
 });

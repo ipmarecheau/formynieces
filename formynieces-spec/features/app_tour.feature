@@ -1,9 +1,9 @@
 @mvp @student
 Feature: Application tour and welcome
   A new voyager's very first arrival is a warm welcome, not a cold map. Smooth greets
-  her aboard, gives her a joining gift of one of every perk, and then walks her through
+  her aboard and then walks her through
   what she does each day — a short, chaptered, interactive tour of her ship that she
-  drives at her own pace and can replay any time. The welcome and the gift happen once;
+  drives at her own pace and can replay any time. The welcome happens once;
   the tour never nags once she has seen it.
 
   Background:
@@ -15,8 +15,9 @@ Feature: Application tour and welcome
     Then she lands on the welcome page before her Voyage
     And she is greeted aboard by Smooth by name
 
-  @scenario:TR-05
+  @retired @scenario:TR-05
   Scenario: Joining the crew grants one of every perk
+    # RETIRED (2026-12-08): the streak reward economy (Locker, perks, protection, banking) was removed for the $500 TTD lessons + tutor offer. Kept for history.
     When she is welcomed aboard
     Then one of each streak perk is placed in her Captain's Locker as a joining bonus
     And the bonus is granted only once, no matter how often she returns
@@ -57,7 +58,7 @@ Feature: Application tour and welcome
   Scenario: The tour walks her through each of the Captain's Orders tabs
     Given the overworld tour has her open her Captain's Orders
     When the tour continues through the Orders panel
-    Then it opens and explains each tab in turn — Orders, Locker, Journal, and Logs
+    Then it opens and explains each tab in turn — Orders, Journal, and Logs
     And each tab is shown on screen as Smooth describes it
 
   @scenario:TR-09

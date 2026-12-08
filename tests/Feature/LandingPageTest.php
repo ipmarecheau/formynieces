@@ -2,55 +2,70 @@
 
 use App\Models\User;
 
-it('shows the restored SEA coach hero with guest CTAs', function () {
+/** LP-01..11 — the landing page: SEA prep run by a real teacher, supported by the app, $500 TTD a month. */
+it('answers who, what, teacher and price in the hero, with one call to book', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('what to practise next')
-        ->assertSee('No worksheet')
-        ->assertSee('/images/voyage/companion/smooth.webp')
-        ->assertSee('Sign up free')
-        ->assertSee('Book a free call')
-        ->assertSee('Sign In')
-        ->assertSee(route('register'));
+        ->assertSeeText('Standards 3, 4 & 5')
+        ->assertSee('Live classes with a real teacher, a smart daily tutor app')
+        ->assertSee('$500 TTD')
+        ->assertSee('Book a free placement call')
+        ->assertSee(route('book.call'));
 })->group('scenario:LP-01');
 
-it('offers a signed-in visitor her dashboard instead of the sales pitch', function () {
-    $this->actingAs(User::factory()->create(['role' => 'student']))
+it('offers a signed-in visitor their dashboard instead of the sales pitch', function () {
+    $this->actingAs(User::factory()->create(['role' => 'guardian']))
         ->get('/')
         ->assertOk()
-        ->assertSee('Go to your dashboard');
-})->group('scenario:LP-01');
-
-it('keeps Smooth as the guide and re-teacher', function () {
-    $this->get('/')
-        ->assertOk()
-        ->assertSee('a turtle named Smooth')
-        ->assertSee('He shows them the way')
-        ->assertSee('never scolds')
-        ->assertSee('He celebrates');
+        ->assertSee('Go to your dashboard')
+        ->assertSee(route('dashboard'))
+        ->assertDontSee('Book a free placement call')
+        ->assertDontSee('Reserve a place');
 })->group('scenario:LP-02');
 
-it('promises parent visibility and actions', function () {
+it('states everything the one plan includes', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('Parent Portal')
-        ->assertSee('re-teach')
-        ->assertSee('parent actions');
+        ->assertSee('Everything aboard in one plan')
+        ->assertSee('3 live classes a week')
+        ->assertSee('Smart tutor app')
+        ->assertSee('Free past-paper booklets')
+        ->assertSee('A path built for your child');
 })->group('scenario:LP-03');
 
-it('promises a daily SEA plan', function () {
+it('keeps the teacher in the loop and the AI as an assistant', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('Daily 10-minute plan')
-        ->assertSee('A clear next step every day');
+        ->assertSee('A real SEA teacher')
+        ->assertSee('personally grades every piece of creative writing')
+        ->assertSee('The app assists.')
+        ->assertSee('The teacher teaches.')
+        ->assertDontSee('replaces the teacher');
 })->group('scenario:LP-04');
 
-it('promises enjoyment through the voyage map with streaks', function () {
+it('shows one price for all three subjects and no free tier or trial', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('voyage map')
-        ->assertSee('streaks');
+        ->assertSee('All-Inclusive Pass')
+        ->assertSee('$500 TTD')
+        ->assertSee('All 3 SEA subjects covered')
+        ->assertDontSee('Free forever')
+        ->assertDontSee('Sign up free')
+        ->assertDontSee('free trial')
+        ->assertDontSee('free month')
+        ->assertDontSee('money-back');
 })->group('scenario:LP-05');
+
+it('charts a 12-month route with an accelerated Standard 5 track', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('From today to SEA day')
+        ->assertSee('A free call &amp; baseline placement', false)
+        ->assertSee('3 live classes + daily smart practice')
+        ->assertSee('Weekly feedback you can actually see')
+        ->assertSee('Calm, rehearsed, and SEA-ready')
+        ->assertSee('Accelerated track for Standard 5');
+})->group('scenario:LP-06');
 
 it('promises SEA coverage', function () {
     $this->get('/')
@@ -61,13 +76,36 @@ it('promises SEA coverage', function () {
         ->assertSee('SEA');
 })->group('scenario:LP-07');
 
-it('leads with one clear hero and no old carousel', function () {
+it('offers the booking call from the hero and the close, with a quieter reserve option', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect(substr_count($html, 'href="'.route('book.call').'"'))->toBeGreaterThanOrEqual(2)
+        ->and($html)->toContain("Set your child's course for SEA.")
+        ->and($html)->toContain('href="'.route('register').'"');
+})->group('scenario:LP-08');
+
+it('gives parents and children separate, obvious doors', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('what to practise next')
-        ->assertSee('Sign up free')
-        ->assertSee('Book a free call')
-        ->assertDontSee('jumbo-dot');
+        ->assertSee(route('login'))
+        ->assertSee(route('student.login'))
+        ->assertSee('Parent sign in')
+        ->assertSee('Student sign in')
+        ->assertSee('Children sign in through Student sign in');
+})->group('scenario:LP-09');
+
+it('carries the same SmoothSeas navigation across the public site', function (string $path) {
+    $this->get($path)
+        ->assertOk()
+        ->assertSee('ss-nav', false)
+        ->assertSee(route('book.call'));
+})->with(['/', '/about', '/faq', '/contact'])->group('scenario:LP-10');
+
+it('never autoplays video and stills motion for reduced-motion visitors', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertDontSee('autoplay', false)
+        ->assertSee('prefers-reduced-motion', false);
 })->group('scenario:LP-11');
 
 it('speaks to parents of both boys and girls', function () {
@@ -77,46 +115,4 @@ it('speaks to parents of both boys and girls', function () {
         ->assertSee('your child')
         ->assertDontSee('daughter')
         ->assertDontSee(' girls');
-})->group('scenario:LP-12');
-
-it('prices with the restored SEA pricing anchors', function () {
-    $this->get('/')
-        ->assertOk()
-        ->assertSee('Free forever')
-        ->assertSee('$0')
-        ->assertSee('$79')
-        ->assertSee('suggested launch price')
-        ->assertSee('14-day money-back guarantee')
-        ->assertSee('Math, ELA, Writing and Vocabulary');
-})->group('scenario:LP-13');
-
-it('shows the hero demo tabs from the restored version', function () {
-    $this->get('/')
-        ->assertOk()
-        ->assertSee('demo-pane-child')
-        ->assertSee('demo-pane-parent')
-        ->assertSee('For your child')
-        ->assertSee('For parents');
-})->group('scenario:LP-14');
-
-it('lists the restored SEA-specific feature set', function () {
-    $this->get('/')
-        ->assertOk()
-        ->assertSee('What SmoothSeas owns')
-        ->assertSee('Diagnostic first')
-        ->assertSee('Daily 10-minute plan')
-        ->assertSee('Verified explanations')
-        ->assertSee('SEA writing feedback')
-        ->assertSee('Parent action dashboard')
-        ->assertSee('Readiness and school planning')
-        ->assertDontSee('Built testing 50+ AI models')
-        ->assertDontSee('Roadmap features included');
-})->group('scenario:LP-05');
-
-it('keeps the old long-page section menu hidden', function () {
-    $this->get('/')
-        ->assertOk()
-        ->assertSee('pageNav', false)
-        ->assertSee('hidden', false)
-        ->assertDontSee('data-sec="see-it"', false);
-})->group('scenario:LP-01');
+}); // gender-neutral copy guard — no scenario of its own; left untagged

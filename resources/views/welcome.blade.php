@@ -3,23 +3,63 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmoothSeas — chart your child's 12-month voyage to SEA</title>
-    <meta name="description" content="SEA prep for Standards 3–5, all in one place: live classes with a real teacher, a smart tutor app, and free past-paper booklets — a clear 12-month route to exam day for $500 TTD a month.">
-    <link rel="canonical" href="https://dev.smoothseas.org">
+    @php
+        $homeUrl = auth()->check()
+            ? (auth()->user()->isStudent() ? route('student.voyage') : route('dashboard'))
+            : route('login');
+        $seoTitle = "SmoothSeas — chart your child's 12-month voyage to SEA";
+        $seoDesc = 'SEA prep for Standards 3–5, all in one place: live classes with a real teacher, a smart tutor app, and free past-paper booklets — a clear 12-month route to exam day for $500 TTD a month.';
+        $seoImage = asset('reels/child-reel-poster.png');
+        $canonical = url('/');
+        // Build @-prefixed schema.org keys via a variable so Blade never sees a literal
+        // "@context"/"@type" token (it would treat them as directives).
+        $k = '@';
+        $ld = [
+            $k.'context' => 'https://schema.org',
+            $k.'graph' => [
+                [
+                    $k.'type' => 'Organization',
+                    $k.'id' => $canonical.'#organization',
+                    'name' => 'SmoothSeas',
+                    'url' => $canonical,
+                    'logo' => asset('images/voyage/companion/smooth.webp'),
+                    'description' => 'SEA exam preparation for Trinidad & Tobago primary-school children.',
+                    'areaServed' => 'TT',
+                    'email' => config('legal.contact_email'),
+                ],
+                [
+                    $k.'type' => 'WebSite',
+                    $k.'id' => $canonical.'#website',
+                    'name' => 'SmoothSeas',
+                    'url' => $canonical,
+                    'publisher' => [$k.'id' => $canonical.'#organization'],
+                    'inLanguage' => 'en',
+                ],
+                [
+                    $k.'type' => 'EducationalOrganization',
+                    'name' => 'SmoothSeas',
+                    'url' => $canonical,
+                    'description' => 'SEA (Secondary Entrance Assessment) preparation for Trinidad & Tobago primary-school children (Standards 3–5): live teacher-led classes in Mathematics, English Language Arts and Writing, supported by a smart tutor app.',
+                    'areaServed' => 'TT',
+                ],
+            ],
+        ];
+    @endphp
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDesc }}">
+    <link rel="canonical" href="{{ $canonical }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="SmoothSeas">
-    <meta property="og:title" content="SmoothSeas — chart your child's 12-month voyage to SEA">
-    <meta property="og:description" content="SEA prep for Standards 3–5, all in one place: live classes with a real teacher, a smart tutor app, and free past-paper booklets — a clear 12-month route to exam day for $500 TTD a month.">
-    <meta property="og:url" content="https://dev.smoothseas.org">
-    <meta property="og:image" content="https://dev.smoothseas.org/reels/child-reel-poster.png">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDesc }}">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:image" content="{{ $seoImage }}">
     <meta property="og:locale" content="en_TT">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="SmoothSeas — chart your child's 12-month voyage to SEA">
-    <meta name="twitter:description" content="SEA prep for Standards 3–5, all in one place: live classes with a real teacher, a smart tutor app, and free past-paper booklets — a clear 12-month route to exam day for $500 TTD a month.">
-    <meta name="twitter:image" content="https://dev.smoothseas.org/reels/child-reel-poster.png">
-    @verbatim
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","@id":"https://dev.smoothseas.org#organization","name":"SmoothSeas","url":"https://dev.smoothseas.org","logo":"https://dev.smoothseas.org/images/voyage/companion/smooth.webp","description":"SEA (Secondary Entrance Assessment) preparation for Trinidad & Tobago primary-school children (Standards 3–5): live teacher-led classes in Mathematics, English Language Arts and Writing, supported by a smart tutor app.","areaServed":"TT","email":"hello@smoothseas.org"}]}</script>
-    @endverbatim
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDesc }}">
+    <meta name="twitter:image" content="{{ $seoImage }}">
+    <script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -914,11 +954,15 @@
             </div>
 
             <div class="hero-cta">
-                <a class="btn btn-primary btn-lg" href="https://dev.smoothseas.org/book-a-call">
-                    Book a free placement call
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                </a>
-                <a class="btn btn-ghost btn-lg" href="https://dev.smoothseas.org/register">Reserve a place</a>
+                @auth
+                    <a class="btn btn-primary btn-lg" href="{{ $homeUrl }}">Go to your dashboard →</a>
+                @else
+                    <a class="btn btn-primary btn-lg" href="{{ route('book.call') }}">
+                        Book a free placement call
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                    <a class="btn btn-ghost btn-lg" href="{{ route('register') }}">Reserve a place</a>
+                @endauth
             </div>
 
             <div class="hero-sub">
@@ -981,7 +1025,7 @@
                     </g>
 
                     <!-- Mascot Companion -->
-                    <image href="https://dev.smoothseas.org/images/voyage/companion/smooth.webp" x="8" y="122" width="38" height="38"/>
+                    <image href="{{ asset('images/voyage/companion/smooth.webp') }}" x="8" y="122" width="38" height="38"/>
                 </svg>
             </div>
 
@@ -1265,7 +1309,11 @@
                         </li>
                     </ul>
                 </div>
-                <a class="btn btn-primary" style="width:100%;" href="https://dev.smoothseas.org/book-a-call">Book a free call →</a>
+                @auth
+                    <a class="btn btn-primary" style="width:100%;" href="{{ $homeUrl }}">Go to your dashboard →</a>
+                @else
+                    <a class="btn btn-primary" style="width:100%;" href="{{ route('book.call') }}">Book a free call →</a>
+                @endauth
             </div>
         </div>
     </div>
@@ -1276,12 +1324,20 @@
     <div class="wrap narrow">
         <div class="final in" data-reveal="">
             <h2>Set your child's course for SEA.</h2>
-            <p>Book a free 15-minute call and we'll chart exactly how the 12-month voyage works for your child's current Standard.</p>
-            <div class="final-actions">
-                <a class="btn btn-primary btn-lg" href="https://dev.smoothseas.org/book-a-call">Book a free call →</a>
-                <a class="btn btn-ghost btn-lg" href="https://dev.smoothseas.org/register">Reserve a place</a>
-            </div>
-            <p class="sub">Have questions first? <a href="https://dev.smoothseas.org/faq">Read the Parent FAQ</a> or <a href="https://dev.smoothseas.org/contact">message our team</a>.</p>
+            @auth
+                <p>Your child's voyage is already under way.</p>
+                <div class="final-actions">
+                    <a class="btn btn-primary btn-lg" href="{{ $homeUrl }}">Go to your dashboard →</a>
+                </div>
+            @else
+                <p>Book a free 15-minute call and we'll chart exactly how the 12-month voyage works for your child's current Standard.</p>
+                <div class="final-actions">
+                    <a class="btn btn-primary btn-lg" href="{{ route('book.call') }}">Book a free call →</a>
+                    <a class="btn btn-ghost btn-lg" href="{{ route('register') }}">Reserve a place</a>
+                </div>
+            @endauth
+            <p class="sub">Children sign in through Student sign in, with the login their parent sets up after enrolment.</p>
+            <p class="sub">Have questions first? <a href="{{ route('faq') }}">Read the Parent FAQ</a> or <a href="{{ route('contact') }}">message our team</a>.</p>
         </div>
     </div>
 </section>
@@ -1290,15 +1346,15 @@
 <footer class="site">
     <div class="wrap footer-inner">
         <div class="footer-brand">
-            <img src="https://dev.smoothseas.org/images/voyage/companion/smooth.webp" alt="" width="26" height="26">
-            <span>© 2026 SmoothSeas · Built with ❤️ in Trinidad &amp; Tobago</span>
+            <img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="" width="26" height="26">
+            <span>© {{ date('Y') }} SmoothSeas · Built with ❤️ in Trinidad &amp; Tobago</span>
         </div>
         <div class="footer-links">
-            <a href="https://dev.smoothseas.org/about">About</a>
-            <a href="https://dev.smoothseas.org/faq">FAQ</a>
-            <a href="https://dev.smoothseas.org/contact">Contact</a>
-            <a href="https://dev.smoothseas.org/login">Parent sign in</a>
-            <a href="https://dev.smoothseas.org/go">Student sign in</a>
+            <a href="{{ route('about') }}">About</a>
+            <a href="{{ route('faq') }}">FAQ</a>
+            <a href="{{ route('contact') }}">Contact</a>
+            <a href="{{ route('login') }}">Parent sign in</a>
+            <a href="{{ route('student.login') }}">Student sign in</a>
         </div>
     </div>
 </footer>
@@ -1334,6 +1390,8 @@
         document.querySelectorAll('[data-reveal]').forEach(function (el) { io.observe(el); });
     })();
 </script>
+
+@include('partials.chat-widget')
 
 </body>
 </html>

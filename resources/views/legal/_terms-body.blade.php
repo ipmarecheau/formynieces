@@ -18,7 +18,7 @@
 
     <h2>3. What SmoothSeas is — and is not</h2>
     <p>SmoothSeas is a supplementary educational tool that helps children prepare for the Secondary Entrance Assessment (SEA) and build study habits. It provides lessons, practice, diagnostics, pacing, progress reporting, and motivational features.</p>
-    <p><strong>SmoothSeas is a study aid only. It is not a school, a tutor, an examination body, or a guarantee of any result.</strong> We do not promise, warrant, or guarantee any particular SEA score, placement, grade, academic outcome, or admission to any school. Estimates, projections, and "readiness" indicators are informational only, are based on the limited information available to us, and must not be relied upon as a prediction of actual examination results.</p>
+    <p><strong>SmoothSeas is an SEA preparation service. It is not an examination body, and it is not a guarantee of any result.</strong> We do not promise, warrant, or guarantee any particular SEA score, placement, grade, academic outcome, or admission to any school. Estimates, projections, and "readiness" indicators are informational only, are based on the limited information available to us, and must not be relied upon as a prediction of actual examination results.</p>
 
     <h2>4. Accounts and security</h2>
     <ul>
@@ -51,11 +51,11 @@
     <h2>7. Fees, subscriptions, and payments</h2>
     <p>Some features of the Service may be free and others may require a paid subscription or one-off payment. Where fees apply, the price, billing period, and renewal terms will be shown to you before you pay. Unless required by law or stated otherwise at the point of sale, payments are non-refundable, and you authorise us and our payment processors to charge the payment method you provide. We may change our fees on reasonable notice; changes will not affect a billing period you have already paid for.</p>
 
-    <h2>8. Virtual items and in-app rewards</h2>
-    <p>The Service includes motivational features such as streaks, perks, ranks, and a cosmetic economy using an in-app currency ("Doubloons") and cosmetic items. You acknowledge that:</p>
+    <h2>8. Streaks and celebrations</h2>
+    <p>The Service includes motivational features such as streaks and celebrations. You acknowledge that:</p>
     <ul>
-        <li>Doubloons, perks, ranks, and cosmetic items have no monetary value, are not property, and cannot be exchanged for cash or transferred outside the Service;</li>
-        <li>they are licensed to you for use within the Service only, are non-refundable, and may be adjusted, expired, or discontinued at our discretion;</li>
+        <li>they have no monetary value, are not property, and cannot be exchanged for cash or transferred outside the Service;</li>
+        <li>they may be adjusted or discontinued at our discretion;</li>
         <li>they are earned through use of the Service and are never sold for real money.</li>
     </ul>
 

@@ -2,7 +2,19 @@
 
 @if (! empty($socialProviders))
     @php($consent = $consent ?? false)
+    {{-- Inside the SmoothSeas iPhone/Android apps, social sign-in would open the phone's
+         browser and leave the app signed out, so the apps lead with email instead.
+         Capacitor injects window.Capacitor into the page; later builds also tag the user agent. --}}
+    <script>
+        (function () {
+            var cap = window.Capacitor;
+            var inApp = (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform())
+                || /SmoothSeas(Dev)?App/.test(navigator.userAgent);
+            if (inApp) { document.documentElement.classList.add('ss-in-app'); }
+        })();
+    </script>
     <style>
+        .ss-in-app .soc-btns, .ss-in-app .soc-divider, .ss-in-app .or-line, .ss-in-app .soc-consent { display:none !important; }
         .soc-divider { display:flex; align-items:center; gap:12px; margin:20px 0 16px; color:var(--muted,#94a3b8); font-size:13px; font-weight:700; }
         .soc-divider::before, .soc-divider::after { content:""; flex:1; height:1px; background:currentColor; opacity:.3; }
         .soc-btns { display:flex; flex-direction:column; gap:10px; }

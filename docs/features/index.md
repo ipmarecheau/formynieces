@@ -2,50 +2,55 @@
 
 # Feature Status
 
-Generated from `formynieces-spec/features/*.feature`. **491 scenarios** across 52 features (350 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
+Generated from `formynieces-spec/features/*.feature`. **526 scenarios** across 58 features (365 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
 
 | Feature | Tier | Scenarios |
 |---|---|---:|
 | Module learning loop | MVP | 34 |
 | Adaptive diagnostic | MVP | 18 |
 | Guardian account and child setup | MVP | 18 |
-| Streaks — daily voyage streak + milestone celebration | MVP | 6 |
+| Streaks — pace and celebration | MVP | 16 |
 | AI governance — cost, time and tailoring guardrails | MVP | 15 |
 | Guardian dashboard — the honest layer | MVP | 15 |
-| Landing page — speak to Caribbean parents | MVP | 14 |
 | Reveal and roadmap seeding | MVP | 13 |
 | School journal — assessments from the classroom | MVP | 13 |
 | Syllabus adventure map — the Voyage | MVP | 12 |
 | Captain's Orders — the daily brief and the day's minimum | MVP | 12 |
 | Daily reading and comprehension | MVP | 11 |
+| Landing page — a parent's one-screen decision | MVP | 11 |
 | Interactive module lesson | MVP | 11 |
 | Application tour and welcome | MVP | 10 |
-| Smooth's Chest — the cosmetic marketplace | MVP | 10 |
 | Mobile parent app — the calm SEA control room | MVP | 8 |
+| Self-hosted push notifications — the teacher and the parent, reached in real time | MVP | 8 |
 | Ship's Log — her story so far | MVP | 8 |
 | Student home — the Voyage is the front door | MVP | 8 |
 | Parallel writing track | MVP | 8 |
 | Milestone celebrations — big animated moments | MVP | 7 |
 | Guardian family management | MVP | 7 |
+| Local reminders — the day's voyage, nudged from the child's own device | MVP | 7 |
 | Mobile child app — the daily SEA habit | MVP | 7 |
 | Motivational layer | MVP | 7 |
 | Weekly targets and pacing | MVP | 7 |
 | Daily vocabulary | MVP | 6 |
 | Guardian account and billing | MVP | 6 |
 | Live chat — Smooth opens the conversation, a human finishes it | MVP | 6 |
+| Persona-simulation agent — the app walked nightly by stand-in users | MVP | 6 |
 | Blog / resources library | MVP | 5 |
 | FAQ page — answer the questions parents actually ask | MVP | 5 |
+| In-app help — a cry for help from anywhere, caught early | MVP | 5 |
 | Lesson bank import and export | MVP | 5 |
-| Parent onboarding call — book 15 minutes with the founder | MVP | 5 |
 | Discoverability — technical / on-page SEO | MVP | 5 |
 | Smooth's guide — contextual how-to coaching | MVP | 5 |
 | About page — why SmoothSeas exists | MVP | 4 |
 | Admin content and pacing settings | MVP | 4 |
+| Parent onboarding call — book 15 minutes with the founder | MVP | 4 |
 | Contact us — a message reaches a human | MVP | 3 |
+| Per-student activity log — one child's journey at a glance | MVP | 3 |
 | Parent daily task notifications | MVP | 2 |
 | Past paper bank — printable weekly papers, sat at home, graded by AI | roadmap | 25 |
 | Question bank — import, authoring, and export | roadmap | 16 |
 | Lead magnet — the free SEA Mock and First-Choice Placement Report | roadmap | 14 |
+| Guided user testing — gather verdicts from non-technical testers | roadmap | 10 |
 | Guided onboarding wizard | roadmap | 10 |
 | XP, multipliers and weekly leagues | roadmap | 9 |
 | Quality control & observability | roadmap | 9 |
@@ -57,3 +62,5 @@ Generated from `formynieces-spec/features/*.feature`. **491 scenarios** across 5
 | The Voyage companion — a warm voice over honest data | roadmap | 5 |
 | Writing prompt bank | roadmap | 4 |
 | Exam readiness mode | roadmap | 3 |
+| Free plan — the map and mastery quizzes, with teaching behind the wall | retired | 17 |
+| Smooth's Chest — the cosmetic marketplace | retired | 10 |

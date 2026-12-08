@@ -37,16 +37,22 @@
 | GET | `/admin/past-papers` | filament.admin.resources.past-papers.index |
 | GET | `/admin/past-papers/create` | filament.admin.resources.past-papers.create |
 | GET | `/admin/past-papers/{record}/edit` | filament.admin.resources.past-papers.edit |
+| GET | `/admin/persona-findings` | filament.admin.resources.persona-findings.index |
+| GET | `/admin/persona-runs` | filament.admin.resources.persona-runs.index |
 | GET | `/admin/practice-questions` | filament.admin.resources.practice-questions.index |
 | GET | `/admin/practice-questions/create` | filament.admin.resources.practice-questions.create |
 | GET | `/admin/practice-questions/{record}/edit` | filament.admin.resources.practice-questions.edit |
+| GET | `/admin/push-deliveries` | filament.admin.resources.push-deliveries.index |
 | GET | `/admin/question-bank-backups` | filament.admin.resources.question-bank-backups.index |
 | GET | `/admin/reading-passages` | filament.admin.resources.reading-passages.index |
 | GET | `/admin/reading-passages/create` | filament.admin.resources.reading-passages.create |
 | GET | `/admin/reading-passages/{record}/edit` | filament.admin.resources.reading-passages.edit |
+| GET | `/admin/student-logs` | filament.admin.pages.student-logs |
 | GET | `/admin/student-progress` | filament.admin.resources.student-progress.index |
 | GET | `/admin/student-progress/create` | filament.admin.resources.student-progress.create |
 | GET | `/admin/student-progress/{record}/edit` | filament.admin.resources.student-progress.edit |
+| GET | `/admin/support-tickets` | filament.admin.resources.support-tickets.index |
+| GET | `/admin/support/{ticket}/audio` | support.audio |
 | GET | `/admin/syllabus-modules` | filament.admin.resources.syllabus-modules.index |
 | GET | `/admin/syllabus-modules/create` | filament.admin.resources.syllabus-modules.create |
 | GET | `/admin/syllabus-modules/{record}/edit` | filament.admin.resources.syllabus-modules.edit |
@@ -77,7 +83,7 @@
 | GET | `/diagnostic/start` | diagnostic.start |
 | GET | `/diagnostic/walk` | diagnostic.walk |
 | POST | `/email/verification-notification` | verification.send |
-| GET | `/exam-agent` | exam-agent |
+| GET, POST, PUT, PATCH, DELETE, OPTIONS | `/exam-agent` | exam-agent |
 | GET | `/family` | guardian.family |
 | GET | `/faq` | faq |
 | GET | `/filament/exports/{export}/download` | filament.exports.download |
@@ -106,6 +112,7 @@
 | POST | `/guardian/students/{student}/pause` | guardian.pause |
 | POST | `/guardian/students/{student}/resume` | guardian.resume |
 | POST | `/guided-time/beat` | guided-time.beat |
+| POST | `/help/ticket` | support.ticket |
 | GET | `/journal` | student.journal |
 | GET | `/lesson-bank/export/{lesson}` | lessons.export |
 | GET | `/livewire/livewire.js` |  |
@@ -126,12 +133,14 @@
 | GET | `/practice/{module}/reteach` | practice.reteach |
 | GET | `/practice/{module}/tutorial` | practice.tutorial |
 | GET | `/privacy` | privacy |
+| POST | `/push/token` | push.token |
 | GET | `/qa/manifest` | qa.manifest |
 | POST | `/qa/report` | qa.report |
 | GET | `/qa/reports` | qa.reports |
 | GET | `/register` | register |
 | POST | `/register` |  |
 | POST | `/register/check-email` | register.check-email |
+| GET | `/reminders/feed` | reminders.feed |
 | POST | `/reset-password` | password.store |
 | GET | `/reset-password/{token}` | password.reset |
 | GET | `/sanctum/csrf-cookie` | sanctum.csrf-cookie |
@@ -140,7 +149,9 @@
 | PUT | `/storage/{path}` | storage.local.upload |
 | GET | `/syllabus` | syllabus |
 | GET | `/terms` | terms |
-| GET | `/upgrade` | upgrade |
+| GET | `/user-testing` | user-testing |
+| GET | `/user-testing/enter/{scenario}` | user-testing.enter |
+| GET | `/user-testing/{feature}` | user-testing.feature |
 | GET | `/verify-email` | verification.notice |
 | GET | `/verify-email/{id}/{hash}` | verification.verify |
 | GET | `/version` | version |

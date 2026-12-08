@@ -118,7 +118,7 @@
             </details>
             <details data-reveal>
                 <summary>What equipment do we need? <span class="chev">+</span></summary>
-                <div class="faq-a">Any modern browser — a tablet, laptop or desktop — and an internet connection. No apps to install, no special devices.</div>
+                <div class="faq-a">A phone, tablet or computer with a modern browser and an internet connection — no special devices. SmoothSeas Parent and SmoothSeas Kids apps for iPhone and Android are on the way.</div>
             </details>
             <details data-reveal>
                 <summary>Is my child safe on the platform — and what about the AI? <span class="chev">+</span></summary>

@@ -79,7 +79,7 @@
     <header>
         <div class="top">
             <a href="{{ url('/') }}" class="brand"><span class="brand-mark">⚓</span><span class="brand-name">SmoothSeas</span></a>
-            <a href="{{ route('register') }}" class="nav-cta">Start free</a>
+            <a href="{{ route('book.call') }}" class="nav-cta">Book a free call</a>
         </div>
     </header>
 
@@ -98,7 +98,7 @@
             <div class="cta">
                 <h3>See your child's real progress — in one place</h3>
                 <p>SmoothSeas builds an adaptive daily plan for Math, ELA and Writing, re-teaches what your child misses, and gives you an honest parent view. No overclaiming — just the data.</p>
-                <a class="btn" href="{{ route('register') }}">Start free</a>
+                <a class="btn" href="{{ route('book.call') }}">Book a free call</a>
             </div>
         </article>
 

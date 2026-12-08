@@ -7,7 +7,7 @@ Feature: Daily reading and comprehension
   generated in real time; the day's vocabulary is drawn from the same passage so words are met
   and tested in context. Comprehension IS scored and the score is KEPT: the platform tracks
   each student toward a 95% comprehension goal and a healthy reading pace for her age band.
-  This progress is a KIND signal — it earns perks and never becomes a letter grade, a
+  This progress is a KIND signal — it is celebrated and never becomes a letter grade, a
   pass/fail, or a gate, and never changes module mastery. The child sees only warm
   encouragement; the numbers live with the system and the guardian.
   # For now the LLM helps carry content, scoring and examples; a curated,
@@ -85,10 +85,10 @@ Feature: Daily reading and comprehension
     And both trends are available in the guardian/honest layer over time
 
   @scenario:DR-09
-  Scenario: Strong reading progress earns perks, never a gate
+  Scenario: Reading progress is celebrated, never a gate
     Given she reaches or holds the 95% comprehension goal, or improves her reading pace
     When her progress is tallied
-    Then she earns a perk for it (a streak reward or XP)
+    Then her reading streak advances and the progress is celebrated
     And falling short of the goal never blocks the map, breaks a streak, or shames her
 
   @scenario:DR-10
