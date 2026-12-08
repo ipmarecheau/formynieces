@@ -30,7 +30,7 @@ Feature: FAQ page — answer the questions parents actually ask
   @scenario:FQ-04
   Scenario: The money and safety questions are answered
     Given a visitor reads the FAQ page
-    Then it states the price — $500 TTD per month, live classes and the tutor app included
+    Then it states the price — $600 TTD per month for Standards 3 and 4, $800 TTD for the Standard 5 accelerated class, live classes and the tutor app included
     And it offers a free placement call before paying, and says fees are not refundable
     And it explains how the AI companion is governed and that data is never sold
 

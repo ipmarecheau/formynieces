@@ -33,7 +33,9 @@ it('answers the parent questions', function () {
 it('answers the money and safety questions', function () {
     $this->get(route('faq'))
         ->assertOk()
-        ->assertSee('$500 TTD per month')
+        ->assertSee('$600 TTD per month')
+        ->assertSee('$800 TTD per month')
+        ->assertDontSee('$500')
         ->assertSee('free placement call')
         ->assertSee('not refundable')
         ->assertDontSee('$200')

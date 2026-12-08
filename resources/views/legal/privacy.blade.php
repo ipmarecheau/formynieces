@@ -1,50 +1,33 @@
 {{-- MAINTAINER NOTE: Thorough good-faith draft, NOT legal advice. Have it reviewed
      by an attorney licensed in Trinidad & Tobago (and, if you serve users abroad,
      a data-protection specialist) before relying on it. --}}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <x-seo title="Privacy Policy — SmoothSeas"
-           description="How SmoothSeas collects, uses, and protects personal information — with special protections for children's data." />
+@extends('layouts.public')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root { --ink:#12222e; --ink-soft:#40566a; --ink-faint:#6b8199; --paper:#fbf8f2; --paper-2:#fff; --line:#e7ddcd; --teal:#0d7d8c; --teal-deep:#0a5c68; --amber-tint:#fdf1d6; }
-        * { box-sizing:border-box; margin:0; padding:0; }
-        body { background:var(--paper); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; line-height:1.6; }
-        .wrap { max-width:760px; margin:0 auto; padding:40px 22px 80px; }
-        .top { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; }
-        .brand { display:flex; align-items:center; gap:10px; text-decoration:none; }
-        .brand-mark { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,var(--teal),var(--teal-deep)); display:flex; align-items:center; justify-content:center; font-size:18px; }
-        .brand-name { font-family:'Fredoka',sans-serif; font-weight:700; font-size:19px; color:var(--ink); }
-        .back { font-size:14px; font-weight:800; color:var(--teal); text-decoration:none; }
-        h1 { font-family:'Fredoka',sans-serif; font-weight:700; font-size:30px; margin-bottom:6px; letter-spacing:-.01em; }
-        .meta { font-size:13px; font-weight:700; color:var(--ink-faint); margin-bottom:20px; }
-        h2 { font-family:'Fredoka',sans-serif; font-weight:600; font-size:19px; color:var(--ink); margin:26px 0 8px; }
-        p { font-size:15px; color:var(--ink-soft); margin-bottom:10px; }
-        ul { margin:0 0 12px 20px; }
-        li { font-size:15px; color:var(--ink-soft); margin-bottom:6px; }
-        strong { color:var(--ink); }
-        a { color:var(--teal); }
-        .card { background:var(--paper-2); border:1px solid var(--line); border-radius:18px; padding:26px 28px; box-shadow:0 1px 2px rgba(18,34,46,.06),0 4px 12px rgba(18,34,46,.05); }
-        .highlight { background:var(--amber-tint); border:1px solid #f2d69a; border-radius:14px; padding:16px 18px; margin:14px 0; }
-        .highlight p { color:#6b4e12; margin:0; }
-        .highlight strong { color:#5a3d00; }
-    </style>
-    <x-mobile-base />
-</head>
-<body>
-    <div class="wrap">
-        <div class="top">
-            <a href="{{ url('/') }}" class="brand"><span class="brand-mark">⚓</span><span class="brand-name">SmoothSeas</span></a>
-            <a href="{{ url()->previous() !== url()->current() ? url()->previous() : url('/') }}" class="back">← Back</a>
-        </div>
-        <div class="card">
+@section('title', 'Privacy Policy — SmoothSeas')
+@section('description', "How SmoothSeas collects, uses, and protects personal information — with special protections for children's data.")
+@section('no_cta_bar', true)
+@section('no_signup_band', true)
+
+@section('styles')
+<style>
+    .meta { font-size: .88rem; font-weight: 700; color: var(--muted); }
+    .highlight { background: #fdf3d8; border: 1px solid #f2d69a; border-radius: 16px; padding: 16px 18px; }
+    .highlight p { color: #6b4e12; }
+    .highlight strong { color: #5a3d00; }
+</style>
+@endsection
+
+@section('content')
+    <section class="ui-hero">
+        <div class="ui-wrap ui-narrow">
+            <span class="ui-eyebrow">Legal</span>
             <h1>Privacy Policy</h1>
+        </div>
+    </section>
+
+    <section class="ui-band">
+        <div class="ui-wrap ui-narrow">
+            <div class="ui-card ui-lift ui-prose">
             <p class="meta">Version {{ config('legal.privacy_version') }} · Last updated {{ \Illuminate\Support\Carbon::parse(config('legal.privacy_version'))->isoFormat('D MMMM YYYY') }}</p>
 
             <p>SmoothSeas is a study aid that helps children prepare for the Secondary Entrance Assessment (SEA). Because our users include children, protecting their information is central to how we operate. This Policy explains what we collect, why, how we protect it, and the choices you have. It forms part of our <a href="{{ route('terms') }}">Terms &amp; Conditions</a>.</p>
@@ -128,7 +111,7 @@
 
             <h2>14. Contact</h2>
             <p>Questions or requests about privacy? Contact 64-Bit Software Solutions at <a href="mailto:{{ config('legal.contact_email') }}">{{ config('legal.contact_email') }}</a>.</p>
+            </div>
         </div>
-    </div>
-</body>
-</html>
+    </section>
+@endsection

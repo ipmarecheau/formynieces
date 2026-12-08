@@ -5,8 +5,9 @@ use App\Models\User;
 it('shows guest CTAs on the landing page for visitors', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('Book a free placement call')
-        ->assertSee('Reserve a place')
+        ->assertSee('Create your account')
+        ->assertSee(route('register'))
+        ->assertSee('Book a free call')
         ->assertSee(route('login'))           // parent sign in
         ->assertSee(route('student.login')); // student sign in
 });
@@ -31,8 +32,8 @@ it('shows the user greeting and a logout on the landing page when authenticated'
         ->assertSee('Log out')
         ->assertSee('My Dashboard')
         ->assertSee('Go to your dashboard')
-        ->assertDontSeeText('Book a free placement call') // guest hero CTA hidden
-        ->assertDontSeeText('Reserve a place')
+        ->assertDontSee('href="'.route('register').'"', false) // guest sign-up CTAs hidden
+        ->assertDontSeeText('Prefer to talk first')
         ->assertDontSeeText('Create an account')           // no signup prompt when logged in
         ->assertDontSeeText('Sign In');                    // no sign-in prompt when logged in
 });

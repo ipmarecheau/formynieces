@@ -6,47 +6,26 @@
     <title>Sign In — {{ config('app.name', 'SmoothSeas') }}</title>
     <x-brand.head />
     <style>
-        body { display: flex; align-items: center; justify-content: center; }
-        .login-card { width: 100%; max-width: 430px; margin: 20px; padding: 44px 40px;
-            animation: ss-fade 0.5s ease both; }
-        @keyframes ss-fade { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-        .login-brand { text-align: center; margin-bottom: 30px; }
-        .login-brand .ss-logo { justify-content: center; }
-        .login-tag { color: var(--ss-muted); font-size: 14px; margin-top: 10px; }
-        .meta-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; font-size: 14px; }
-        .remember { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--ss-muted); }
-        .remember input { width: 16px; height: 16px; border-radius: 5px; accent-color: var(--ss-cyan); }
-        .forgot { color: var(--ss-cyan); text-decoration: none; font-weight: 700; }
-        .forgot:hover { color: var(--ss-aqua); }
-        .foot { text-align: center; margin-top: 24px; font-size: 14px; color: var(--ss-muted); }
-        .foot a { color: var(--ss-cyan); font-weight: 800; text-decoration: none; }
-        .foot a:hover { color: var(--ss-aqua); }
-
-        /* Parent login wears the light landing palette (the dark sea theme is for students). */
-        .ss-sea { display: none !important; }
-        body.ss-body { background: #fbf8f2; color: #12222e; }
-        .ss-card { background: #ffffff; border-color: #e7ddcd;
-            box-shadow: 0 1px 2px rgba(18,34,46,.05), 0 18px 40px -22px rgba(18,34,46,.26); }
-        .ss-logo-word { color: #12222e; }
-        .ss-label { color: #40566a; }
-        .ss-input { background: #f6faf9; border-color: rgba(13,125,140,.35); color: #12222e; }
-        .ss-input::placeholder { color: #9aabb5; }
-        .ss-input:focus { border-color: #0d7d8c; box-shadow: 0 0 0 3px rgba(13,125,140,.2); }
-        .login-tag, .remember, .foot { color: #40566a; }
-        .forgot, .foot a { color: #0d7d8c; }
-        .forgot:hover, .foot a:hover { color: #f2a900; }
+        .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 8px; font-size: .92rem; }
+        .remember { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+        .remember input { width: 18px; height: 18px; accent-color: var(--teal); }
     </style>
+    @include('partials.auth-shell')
     <x-mobile-base />
 </head>
 <body class="ss-body">
 
-<x-brand.sea />
+<header class="auth-top">
+    <a class="auth-brand" href="{{ url('/') }}"><img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="" width="32" height="32">SmoothSeas</a>
+    <nav class="auth-switch" aria-label="Parent or student">
+        <a class="is-on" href="{{ route('login') }}">Parents</a>
+        <a href="{{ route('student.login') }}">Students</a>
+    </nav>
+</header>
 
 <div class="ss-card login-card">
-    <div class="login-brand">
-        <x-brand.logo />
-        <p class="login-tag">Welcome back aboard — chart your course.</p>
-    </div>
+    <h1>Welcome back</h1>
+    <p class="login-tag">Sign in to follow your child's voyage.</p>
 
     @if (session('status'))
         <div class="ss-status">{{ session('status') }}</div>
@@ -93,7 +72,7 @@
             @endif
         </div>
 
-        <button type="submit" class="ss-btn" style="width: 100%;">Set sail ⛵</button>
+        <button type="submit" class="ss-btn">Sign in</button>
     </form>
 
     <div class="soc-divider">or</div>
@@ -102,7 +81,7 @@
 
     @if (Route::has('register'))
         <p class="foot">
-            New here? <a href="{{ route('register') }}">Create an account</a>
+            New here? <a href="{{ route('register') }}">Create your account</a> — about 2 minutes
         </p>
     @endif
     <p class="foot" style="margin-top:10px;">

@@ -7,7 +7,7 @@ use App\Models\PracticeQuestion;
 use App\Models\User;
 
 /**
- * The $500 TTD lessons + tutor-app offer: no free tier, trial, free month, refund,
+ * The lessons + tutor-app offer ($600 / $800 TTD a month): no free tier, trial, free month, refund,
  * "free during launch" billing or reward-economy wording survives on the surfaces
  * the browser sweep does not reach (emails, billing, Terms, blog).
  */

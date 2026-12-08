@@ -7,17 +7,25 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} — SmoothSeas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: linear-gradient(180deg, #06182e, #0e4d6e); color: #e6f2fb; font-family: 'Nunito', system-ui, sans-serif; text-align: center; }
+        body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; position: relative; isolation: isolate;
+            background: #071d27; color: #fff; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; text-align: center; }
+        body::before { content: ''; position: fixed; inset: 0; z-index: -1;
+            background: radial-gradient(60% 40% at 15% 0%, rgba(13,135,150,.55), transparent 70%),
+                        radial-gradient(70% 50% at 50% 110%, rgba(19,163,180,.35), transparent 70%); }
         main { width: 100%; max-width: 420px; }
-        img { width: 112px; height: 112px; object-fit: contain; }
-        h1 { font-size: clamp(1.4rem, 6.5vw, 1.8rem); line-height: 1.25; margin: 14px 0 10px; color: #fde68a; }
-        p { font-size: 1.05rem; line-height: 1.55; color: #cfe3f3; }
-        a, button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; margin-top: 12px; border-radius: 999px; border: 0; font: 800 1.05rem 'Nunito', system-ui, sans-serif; text-decoration: none; cursor: pointer; }
-        a { margin-top: 24px; background: #f6b71e; color: #2b1d0b; }
-        button { background: transparent; color: #e6f2fb; border: 1.5px solid rgba(230,242,251,.4); }
-        small { display: block; margin-top: 20px; color: #93b2cc; }
+        img { width: 112px; height: 112px; object-fit: contain; margin: 0 auto; }
+        h1 { font-size: clamp(1.5rem, 6.5vw, 2rem); line-height: 1.15; letter-spacing: -.025em; font-weight: 800; margin: 16px 0 10px; }
+        p { font-size: 1.05rem; line-height: 1.55; color: #b9cdd4; }
+        a, button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; margin-top: 12px; border-radius: 16px; border: 0;
+            font: 800 1.02rem 'Plus Jakarta Sans', system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+        a { margin-top: 26px; background: #f5b301; color: #2d2100; }
+        button { background: rgba(255,255,255,.1); color: #fff; border: 1.5px solid rgba(255,255,255,.22); }
+        a:focus-visible, button:focus-visible { outline: 3px solid #f5b301; outline-offset: 3px; }
+        small { display: block; margin-top: 20px; color: #8fa7b0; }
     </style>
 </head>
 <body>

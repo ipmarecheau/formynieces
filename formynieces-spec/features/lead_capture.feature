@@ -97,10 +97,10 @@ Feature: Lead magnet — the free SEA Mock and First-Choice Placement Report
   # --------------------------------------------------- the offer
 
   @scenario:LG-07
-  Scenario: The report's call to action invites an enrolment enquiry and the practice pack
+  Scenario: The report's call to action invites sign-up, with an enrolment enquiry beside it
     When the parent finishes the report
-    Then the primary call to action invites them to enquire about enrolling their child
-    And the team follows up to arrange a free placement call
+    Then the primary call to action invites them to create their account so the child can start today
+    And a quieter option sends an enrolment enquiry, and the team follows up to arrange a free placement call
     And it offers a downloadable AI Practice Pack as an immediate bonus
 
   @retired @scenario:LG-08

@@ -2,15 +2,15 @@
 
 use App\Models\User;
 
-/** LP-01..11 — the landing page: SEA prep run by a real teacher, supported by the app, $500 TTD a month. */
-it('answers who, what, teacher and price in the hero, with one call to book', function () {
+/** LP-01..16 — the landing page: SEA prep run by a real teacher, supported by the app, from $600 TTD a month. */
+it('answers who, what, teacher and price in the hero, with one tap to sign up and the apps beside it', function () {
     $this->get('/')
         ->assertOk()
         ->assertSeeText('Standards 3, 4 & 5')
         ->assertSee('Live classes with a real teacher, a smart daily tutor app')
-        ->assertSee('$500 TTD')
-        ->assertSee('Book a free placement call')
-        ->assertSee(route('book.call'));
+        ->assertSee('From $600 TTD a month')
+        ->assertSeeInOrder(['Create your account', 'or get the app', 'Download for', 'Android'])
+        ->assertSee('href="'.route('register').'"', false);
 })->group('scenario:LP-01');
 
 it('offers a signed-in visitor their dashboard instead of the sales pitch', function () {
@@ -19,8 +19,8 @@ it('offers a signed-in visitor their dashboard instead of the sales pitch', func
         ->assertOk()
         ->assertSee('Go to your dashboard')
         ->assertSee(route('dashboard'))
-        ->assertDontSee('Book a free placement call')
-        ->assertDontSee('Reserve a place');
+        ->assertDontSee('href="'.route('register').'"', false)   // no sign-up CTAs
+        ->assertDontSee('class="cta-bar"', false);
 })->group('scenario:LP-02');
 
 it('states everything the one plan includes', function () {
@@ -36,18 +36,19 @@ it('states everything the one plan includes', function () {
 it('keeps the teacher in the loop and the AI as an assistant', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('A real SEA teacher')
+        ->assertSee('a real SEA teacher')
         ->assertSee('personally grades every piece of creative writing')
         ->assertSee('The app assists.')
         ->assertSee('The teacher teaches.')
         ->assertDontSee('replaces the teacher');
 })->group('scenario:LP-04');
 
-it('shows one price for all three subjects and no free tier or trial', function () {
+it('shows a price per class for all three subjects and no free tier or trial', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('All-Inclusive Pass')
-        ->assertSee('$500 TTD')
+        ->assertSeeInOrder(['Standards 3 &amp; 4', '$600 TTD', 'Standard 5 — Accelerated', '$800 TTD'], false)
+        ->assertDontSee('$500')
         ->assertSee('All 3 SEA subjects covered')
         ->assertDontSee('Free forever')
         ->assertDontSee('Sign up free')
@@ -59,12 +60,9 @@ it('shows one price for all three subjects and no free tier or trial', function 
 it('charts a 12-month route with an accelerated Standard 5 track', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('From today to SEA day')
-        ->assertSee('A free call &amp; baseline placement', false)
-        ->assertSee('3 live classes + daily smart practice')
-        ->assertSee('Weekly feedback you can actually see')
-        ->assertSee('Calm, rehearsed, and SEA-ready')
-        ->assertSee('Accelerated track for Standard 5');
+        ->assertSee('12-month route to SEA day')
+        ->assertSee('live classes each week, daily practice in the app, and teacher feedback you can see')
+        ->assertSee('accelerated track for Standard 5');
 })->group('scenario:LP-06');
 
 it('promises SEA coverage', function () {
@@ -76,12 +74,14 @@ it('promises SEA coverage', function () {
         ->assertSee('SEA');
 })->group('scenario:LP-07');
 
-it('offers the booking call from the hero and the close, with a quieter reserve option', function () {
+it('offers sign-up from the hero to the close, a phone action bar, and a quieter call option', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
-    expect(substr_count($html, 'href="'.route('book.call').'"'))->toBeGreaterThanOrEqual(2)
+    expect(substr_count($html, 'href="'.route('register').'"'))->toBeGreaterThanOrEqual(5) // nav, hero, step 1, plan, close (+ bar)
+        ->and($html)->toContain('data-cta-bar')
         ->and($html)->toContain("Set your child's course for SEA.")
-        ->and($html)->toContain('href="'.route('register').'"');
+        ->and($html)->toContain('Prefer to talk first?')
+        ->and($html)->toContain('href="'.route('book.call').'"');
 })->group('scenario:LP-08');
 
 it('gives parents and children separate, obvious doors', function () {
@@ -116,3 +116,76 @@ it('speaks to parents of both boys and girls', function () {
         ->assertDontSee('daughter')
         ->assertDontSee(' girls');
 }); // gender-neutral copy guard — no scenario of its own; left untagged
+
+it('shows a two-tab showcase: the app on phone, tablet and laptop, and live classes', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('role="tablist"')
+        ->toContain('aria-controls="slide-app"')
+        ->toContain('aria-controls="slide-live"')
+        ->toContain('SmoothSeas on a laptop, a tablet and a phone')
+        ->toContain('A teacher leading a live class')
+        ->toContain('scroll-snap-type: x mandatory')   // swipe between the two tabs
+        ->toContain('ArrowRight');                     // and switch by keyboard
+})->group('scenario:LP-12');
+
+it('offers a short video tour of a child\'s day and the parent view, played on tap', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)
+        ->toContain(asset('reels/child-reel.mp4'))
+        ->toContain(asset('reels/parent-reel.mp4'))
+        ->toContain('preload="none"')
+        ->toContain('poster="'.asset('reels/child-reel-poster.png').'"')
+        ->not->toContain('autoplay');
+})->group('scenario:LP-13');
+
+it('shows three numbered steps to start, the first starting sign-up', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Up and running in 3 steps')
+        ->assertSeeInOrder(['Create your account', '2 min', route('register'), 'Add your child', 'Get the apps'], false);
+})->group('scenario:LP-14');
+
+it('explains how to get both apps on Android and iPhone, marking unreleased stores as coming soon', function () {
+    config()->set('apps.parent.app_store', null);
+    config()->set('apps.kids.app_store', null);
+    config()->set('apps.parent.play_store', null);
+    config()->set('apps.parent.apk', 'https://apps.example.test/parent.apk');
+    config()->set('apps.kids.play_store', 'https://play.example.test/kids');
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('SmoothSeas Parent')->toContain('SmoothSeas Kids')
+        ->toContain('Android')->toContain('iPhone')
+        ->toContain('href="https://apps.example.test/parent.apk"')
+        ->toContain('href="https://play.example.test/kids"')
+        ->toContain('Coming soon')                      // App Store not live yet: no dead link
+        ->toContain('Add to Home Screen')
+        ->toContain('any device can use SmoothSeas in the web browser');
+})->group('scenario:LP-15');
+
+it('links the App Store once a listing exists', function () {
+    config()->set('apps.parent.app_store', 'https://apps.apple.example.test/parent');
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('href="https://apps.apple.example.test/parent"', false);
+})->group('scenario:LP-15');
+
+it('shows the live class timetable on the landing page and in the FAQ', function (string $path) {
+    $this->get($path)
+        ->assertOk()
+        ->assertSeeInOrder(['Standards 3 &amp; 4', 'Sitting SEA in 2028 or later', '5:15–6:15', 'Monday', 'Wednesday', 'Friday'], false)
+        ->assertSeeInOrder(['Standard 5 — Accelerated', 'Sitting SEA in 2027', '6:30–8:00', 'Monday', 'Wednesday', 'Friday'], false)
+        ->assertSee('Trinidad &amp; Tobago time', false);
+})->with(['/', '/faq'])->group('scenario:LP-16');
+
+it('renders the timetable from config, so a time change is a one-line edit', function () {
+    config()->set('classes.groups.foundation.start', '16:45');
+    config()->set('classes.groups.foundation.end', '17:45');
+
+    $this->get('/')->assertOk()->assertSee('4:45–5:45');
+})->group('scenario:LP-16');

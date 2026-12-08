@@ -68,7 +68,8 @@ it('shows the report with a shareable SEA-Ready card and the offer (LG-04/06/07)
         ->assertSee('SEA-Ready score')
         ->assertSee('78%')
         ->assertSee('Share our SEA-Ready score')
-        ->assertSee('Enquire about enrolling');
+        ->assertSeeInOrder(['Create your account', 'Enquire about enrolling'])   // sign-up leads, the enquiry is the quieter option
+        ->assertSee(route('register'));
 })->group('scenario:LG-04')->group('scenario:LG-06')->group('scenario:LG-07');
 
 it('computes bands and weakest strands correctly', function () {

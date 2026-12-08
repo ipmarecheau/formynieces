@@ -8,7 +8,7 @@
             ? (auth()->user()->isStudent() ? route('student.voyage') : route('dashboard'))
             : route('login');
         $seoTitle = "SmoothSeas — chart your child's 12-month voyage to SEA";
-        $seoDesc = 'SEA prep for Standards 3–5, all in one place: live classes with a real teacher, a smart tutor app, and free past-paper booklets — a clear 12-month route to exam day for $500 TTD a month.';
+        $seoDesc = 'SEA prep for Standards 3–5, all in one place: live classes with a real teacher, a smart tutor app, and free past-paper booklets — a clear 12-month route to exam day, from $'.config('classes.groups.foundation.price').' TTD a month.';
         $seoImage = asset('reels/child-reel-poster.png');
         $canonical = url('/');
         // Build @-prefixed schema.org keys via a variable so Blade never sees a literal
@@ -60,1334 +60,591 @@
     <meta name="twitter:description" content="{{ $seoDesc }}">
     <meta name="twitter:image" content="{{ $seoImage }}">
     <script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @include('partials.theme')
+    @php
+        $signUpUrl = route('register');
+        $parentAndroid = config('apps.parent.play_store') ?: config('apps.parent.apk');
+        $parentIos = config('apps.parent.app_store');
+        $downloadQr = (new \chillerlan\QRCode\QRCode(new \chillerlan\QRCode\QROptions([
+            'eccLevel' => \chillerlan\QRCode\Common\EccLevel::L,
+            'scale' => 5,
+            'addQuietzone' => false,
+        ])))->render(url('/').'#get-the-app');
+    @endphp
     <style>
+        /* Mobile-first: base rules are for a 320px phone; min-width queries only add. */
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
         :root {
-            --ink: #0c1f2c;
-            --ink-soft: #3b5366;
-            --ink-faint: #688094;
-            --paper: #faf6ee;
-            --paper-2: #ffffff;
-            --paper-warm: #f3ece0;
-            --line: #e4d9c5;
-            --teal: #0d7d8c;
-            --teal-deep: #074752;
-            --teal-bright: #16a1b5;
-            --teal-tint: #e3f3f5;
-            --amber: #f5a600;
-            --amber-soft: #ffbe2e;
-            --amber-dark: #382500;
-            --amber-tint: #fef3d6;
-            --coral: #e0533c;
-            --coral-tint: #fdeae6;
-            --deep-1: #04242e;
-            --deep-2: #084352;
-            --deep-3: #0d6e7d;
-            --radius-lg: 24px;
-            --radius-md: 16px;
-            --shadow-soft: 0 12px 32px -8px rgba(12, 31, 44, 0.07);
-            --shadow-hover: 0 20px 40px -12px rgba(13, 125, 140, 0.16);
+            --ink: #0b1b24; --muted: #56697a; --line: #e6e1d7; --paper: #f7f5f0; --card: #fff;
+            --teal: #0d8796; --teal-deep: #086773; --teal-soft: #e3f3f5; --sea: #071d27; --sea-2: #0b3443;
+            --gold: #f5b301; --gold-ink: #2d2100; --live: #e0413a; --screen: #f4f8f9; --frame: #16232d;
+            --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            --gutter: 18px; --r: 22px;
         }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+        body { font-family: var(--font); color: var(--ink); background: var(--paper); line-height: 1.55; font-size: 16px;
+            -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        img, video { display: block; max-width: 100%; }
+        a { color: var(--teal); }
+        h1, h2, h3 { font-weight: 800; line-height: 1.08; letter-spacing: -.025em; }
+        h2 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.6rem); }
+        .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 var(--gutter); }
+        .band { padding: 60px 0; }
+        section[id], details[id] { scroll-margin-top: 76px; }
+        .eyebrow { display: inline-block; font-weight: 800; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); margin-bottom: 12px; }
+        .lede { color: var(--muted); font-size: 1.05rem; margin-top: 12px; }
+        .head { text-align: center; max-width: 40rem; margin: 0 auto 30px; }
 
-        html { scroll-behavior: smooth; }
-        body {
-            background: var(--paper);
-            color: var(--ink);
-            font-family: 'Nunito', system-ui, -apple-system, sans-serif;
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-            overflow-x: hidden;
+        /* Buttons: full-width, thumb-sized on phones; content-width from 600px. */
+        .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 12px 24px;
+            border-radius: 16px; font-family: var(--font); font-weight: 800; font-size: 1.02rem; text-decoration: none;
+            border: 1.5px solid transparent; cursor: pointer; transition: transform .16s, background .16s, box-shadow .16s, border-color .16s; }
+        .btn-primary { background: var(--gold); color: var(--gold-ink); box-shadow: 0 10px 24px -10px rgba(245,179,1,.7); }
+        .btn-dark { background: var(--ink); color: #fff; }
+        .btn-line { background: transparent; color: var(--ink); border-color: var(--line); }
+        .btn-glass { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.22); }
+        @media (hover: hover) {
+            .btn-primary:hover { background: #ffc21a; transform: translateY(-1px); }
+            .btn-dark:hover, .btn-line:hover, .btn-glass:hover { transform: translateY(-1px); }
+            .btn-line:hover { border-color: var(--teal); color: var(--teal); }
         }
-        h1, h2, h3, h4 {
-            font-family: 'Fredoka', 'Nunito', sans-serif;
-            line-height: 1.12;
-            letter-spacing: -0.015em;
-        }
-        a { color: inherit; text-decoration: none; }
-        .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-        .narrow { max-width: 820px; }
+        a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
-        /* ── BUTTONS ── */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 600;
-            font-size: 16px;
-            padding: 15px 28px;
-            border-radius: 14px;
-            border: 2px solid transparent;
-            cursor: pointer;
-            transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s, box-shadow 0.2s, border-color 0.2s;
-            white-space: nowrap;
-        }
-        .btn-primary {
-            background: linear-gradient(180deg, var(--amber-soft) 0%, var(--amber) 100%);
-            color: var(--amber-dark);
-            box-shadow: 0 10px 24px -4px rgba(245, 166, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-        }
-        .btn-primary:hover {
-            background: var(--amber-soft);
-            transform: translateY(-2px);
-            box-shadow: 0 14px 30px -4px rgba(245, 166, 0, 0.6);
-        }
-        .btn-ghost {
-            background: rgba(255, 255, 255, 0.08);
-            color: #fff;
-            border-color: rgba(255, 255, 255, 0.35);
-            backdrop-filter: blur(8px);
-        }
-        .btn-ghost:hover {
-            border-color: #fff;
-            background: rgba(255, 255, 255, 0.16);
-            transform: translateY(-2px);
-        }
-        .btn-teal {
-            background: var(--teal);
-            color: #fff;
-            box-shadow: 0 10px 24px -4px rgba(13, 125, 140, 0.35);
-        }
-        .btn-teal:hover {
-            background: var(--teal-deep);
-            transform: translateY(-2px);
-        }
-        .btn-lg { font-size: 17px; padding: 17px 32px; }
+        /* Store-style download badges */
+        .badges { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 380px) { .badges { grid-template-columns: 1fr 1fr; } }
+        .badge-store { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 14px; border-radius: 14px;
+            background: #000; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.18); line-height: 1.15; }
+        .badge-store svg { flex: none; width: 24px; height: 24px; }
+        .badge-store small { display: block; font-size: .68rem; font-weight: 600; opacity: .78; }
+        .badge-store strong { font-size: .95rem; font-weight: 800; white-space: nowrap; }
+        .badge-store > span { min-width: 0; }
+        .badge-store.soon { background: transparent; border-style: dashed; }
+        @media (hover: hover) { a.badge-store:hover { border-color: var(--gold); } }
 
-        /* ── STICKY TOPBAR ── */
-        .topbar {
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            z-index: 50;
-            transition: background 0.25s ease, padding 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-            border-bottom: 1px solid transparent;
-        }
-        .topbar.scrolled {
-            background: rgba(4, 36, 46, 0.88);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom-color: rgba(255, 255, 255, 0.1);
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
-        }
-        .topbar-inner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            padding: 16px 0;
-        }
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 700;
-            font-size: 22px;
-            color: #fff;
-            letter-spacing: -0.02em;
-        }
-        .brand-logo-wrap {
-            width: 42px; height: 42px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            display: grid;
-            place-items: center;
-            padding: 4px;
-        }
-        .brand img { width: 32px; height: 32px; object-fit: contain; }
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 26px;
-            font-family: 'Fredoka', sans-serif;
-            font-size: 15px;
-            font-weight: 500;
-            color: rgba(255, 255, 255, 0.82);
-        }
-        .nav-links a:hover { color: var(--amber-soft); }
-        .entry-toggle {
-            display: inline-flex;
-            background: rgba(0, 0, 0, 0.25);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            border-radius: 999px;
-            padding: 4px;
-            gap: 4px;
-        }
-        .entry-toggle a {
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 600;
-            font-size: 13px;
-            color: rgba(255, 255, 255, 0.85);
-            padding: 7px 16px;
-            border-radius: 999px;
-            transition: all 0.18s ease;
-        }
-        .entry-toggle a:hover { color: #fff; }
-        .entry-toggle a.is-on {
-            background: #fff;
-            color: var(--deep-1);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-        }
+        /* ── Hero (dark) ── */
+        .hero { position: relative; color: #fff; background: var(--sea); overflow: hidden; padding: 30px 0 52px; isolation: isolate; }
+        .hero::before { content: ''; position: absolute; inset: -20% -40% auto; height: 120%; z-index: -1;
+            background: radial-gradient(40% 40% at 20% 10%, rgba(13,135,150,.55), transparent 70%),
+                        radial-gradient(35% 35% at 90% 30%, rgba(245,179,1,.22), transparent 70%),
+                        radial-gradient(50% 50% at 60% 100%, rgba(19,163,180,.35), transparent 70%); }
+        .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700;
+            background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); color: #d7e8ec; }
+        .chip .pulse { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 4px rgba(61,220,132,.2); }
+        .hero h1 { font-size: clamp(2.3rem, 1.6rem + 3.6vw, 4rem); margin-top: 16px; }
+        .hero h1 .hl { background: linear-gradient(90deg, #ffd25e, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero .lede { color: #b9cdd4; }
+        .hero-cta { display: grid; gap: 12px; margin-top: 24px; }
+        .micro { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; color: #a9bec6; font-weight: 600; }
+        .micro span::before { content: '✓ '; color: #3ddc84; font-weight: 800; }
+        .hero-or { font-size: .8rem; color: #8fa7b0; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; margin-top: 6px; }
+        .hero-doors { margin-top: 18px; font-size: .9rem; color: #a9bec6; }
+        .hero-doors a { color: #fff; font-weight: 700; }
 
-        /* ── HERO ── */
-        .hero {
-            position: relative;
-            background:
-                radial-gradient(circle at 82% 18%, rgba(245, 166, 0, 0.22), transparent 42%),
-                radial-gradient(circle at 18% 80%, rgba(22, 161, 181, 0.28), transparent 48%),
-                linear-gradient(165deg, var(--deep-1) 0%, var(--deep-2) 52%, var(--deep-3) 100%);
-            color: #fff;
-            padding: clamp(120px, 14vw, 165px) 0 clamp(100px, 13vw, 145px);
-            overflow: hidden;
-        }
-        /* Subtle nautical coordinate grid */
-        .hero::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image:
-                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-            background-size: 48px 48px;
-            mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
-            -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
-            pointer-events: none;
-        }
-        .hero-grid {
-            position: relative;
-            z-index: 2;
-            display: grid;
-            grid-template-columns: 1.08fr 0.92fr;
-            gap: clamp(32px, 5vw, 56px);
-            align-items: center;
-        }
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 600;
-            font-size: 13px;
-            letter-spacing: 0.03em;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            padding: 8px 16px;
-            border-radius: 999px;
-            margin-bottom: 22px;
-            backdrop-filter: blur(6px);
-        }
-        .hero-badge .pulse {
-            width: 8px; height: 8px;
-            border-radius: 50%;
-            background: var(--amber-soft);
-            box-shadow: 0 0 0 4px rgba(245, 166, 0, 0.25);
-        }
-        .hero h1 {
-            font-size: clamp(36px, 5.4vw, 60px);
-            font-weight: 700;
-            margin-bottom: 18px;
-            line-height: 1.06;
-        }
-        .hero h1 .mark {
-            color: var(--amber-soft);
-            position: relative;
-            display: inline-block;
-        }
-        .hero h1 .mark::after {
-            content: "";
-            position: absolute;
-            left: 0; right: 0; bottom: 2px;
-            height: 6px;
-            background: rgba(245, 166, 0, 0.28);
-            border-radius: 99px;
-            z-index: -1;
-        }
-        .hero-lede {
-            font-size: clamp(17px, 2.1vw, 20px);
-            color: rgba(255, 255, 255, 0.86);
-            max-width: 520px;
-            margin-bottom: 26px;
-            font-weight: 500;
-        }
-        .hero-meta-strip {
-            display: inline-flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 14px;
-            background: rgba(4, 36, 46, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 16px;
-            padding: 12px 20px;
-            margin-bottom: 28px;
-            backdrop-filter: blur(8px);
-        }
-        .hero-meta-strip .amt {
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 700;
-            font-size: 28px;
-            color: var(--amber-soft);
-            line-height: 1;
-        }
-        .hero-meta-strip .divider {
-            width: 1px;
-            height: 24px;
-            background: rgba(255, 255, 255, 0.22);
-        }
-        .hero-meta-strip .per {
-            font-size: 14px;
-            color: rgba(255, 255, 255, 0.88);
-            line-height: 1.3;
-        }
-        .hero-meta-strip .per strong {
-            display: block;
-            color: #fff;
-            font-weight: 700;
-        }
-        .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; }
-        .hero-sub {
-            margin-top: 20px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 14px;
-            font-size: 14px;
-            color: rgba(255, 255, 255, 0.72);
-            font-weight: 600;
-        }
-        .hero-sub span {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .hero-sub svg { color: var(--amber-soft); flex: none; }
+        /* ── Two-tab showcase (LP-12): swipeable track + tabs that follow it ── */
+        .showcase { margin-top: 36px; }
+        .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; max-width: 360px; margin: 0 auto 14px;
+            background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+        .tab { min-height: 44px; border: 0; border-radius: 11px; background: transparent; color: #c6d7dc; font-family: var(--font);
+            font-weight: 800; font-size: .92rem; cursor: pointer; transition: background .2s, color .2s; }
+        .tab[aria-selected="true"] { background: #fff; color: var(--ink); }
+        .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+        .track::-webkit-scrollbar { display: none; }
+        .slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; padding: 8px 30px 30px; }
+        .slide-caption { text-align: center; color: #b9cdd4; font-size: .92rem; margin: 14px auto 0; max-width: 28rem; }
+        .slide-caption strong { color: #fff; }
 
-        /* ── UPGRADED CHART CARD ── */
-        .chart-card {
-            position: relative;
-            background: linear-gradient(160deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            border-radius: 26px;
-            padding: 26px;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            box-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-        }
-        .chart-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-        }
-        .chart-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 600;
-            font-size: 15px;
-            color: #fff;
-        }
-        .chart-pill {
-            font-family: 'Fredoka', sans-serif;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--amber-dark);
-            background: var(--amber-soft);
-            padding: 4px 12px;
-            border-radius: 999px;
-        }
-        .chart-canvas {
-            position: relative;
-            background: rgba(4, 36, 46, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 18px;
-            padding: 18px 14px 12px;
-            overflow: hidden;
-        }
-        .chart-canvas svg { width: 100%; height: auto; display: block; overflow: visible; }
-        .path-dash { stroke-dasharray: 7 9; animation: sail 20s linear infinite; }
-        @keyframes sail { to { stroke-dashoffset: -320; } }
-        .chart-legend {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-top: 16px;
-        }
-        .legend-item {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 10px 12px;
-        }
-        .legend-item .lbl {
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: rgba(255, 255, 255, 0.6);
-            font-weight: 700;
-        }
-        .legend-item .val {
-            font-family: 'Fredoka', sans-serif;
-            font-size: 14px;
-            font-weight: 600;
-            color: #fff;
-            margin-top: 2px;
-        }
+        /* Device mockups — pure CSS; text sizes follow the stage width (cqw). */
+        .stage { position: relative; container-type: inline-size; aspect-ratio: 10 / 7.4; max-width: 600px; margin: 0 auto; font-family: var(--font); color: var(--ink); }
+        .scr { position: absolute; inset: 0; overflow: hidden; background: var(--screen); font-size: 2.1cqw; line-height: 1.3; }
+        .laptop { position: absolute; left: 6%; top: 0; width: 76%; }
+        .laptop .lid { position: relative; aspect-ratio: 16 / 10; border: 1.4cqw solid var(--frame); border-radius: 2cqw 2cqw 0 0; background: var(--frame); }
+        .laptop .lid .scr { border-radius: .6cqw; }
+        .laptop .base { height: 2.2cqw; margin: 0 -7%; background: linear-gradient(#d5dce1, #8f9ba5); border-radius: 0 0 2.4cqw 2.4cqw; }
+        .tablet { position: absolute; right: 0; top: 20%; width: 34%; aspect-ratio: 3 / 4; border: 1.3cqw solid var(--frame); border-radius: 3cqw;
+            background: var(--frame); box-shadow: 0 3cqw 6cqw rgba(0,0,0,.35); }
+        .tablet .scr { border-radius: 1.6cqw; }
+        .phone { position: absolute; left: 0; bottom: 0; width: 22%; aspect-ratio: 9 / 18.5; border: 1.1cqw solid var(--frame); border-radius: 3.6cqw;
+            background: var(--frame); box-shadow: 0 3cqw 6cqw rgba(0,0,0,.4); }
+        .phone .scr { border-radius: 2.6cqw; font-size: 1.55cqw; }
+        .bar { display: flex; align-items: center; gap: 1cqw; padding: 1.4cqw 1.8cqw; background: #fff; border-bottom: 1px solid #e3eaee; font-weight: 800; }
+        .dot { width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: var(--teal); flex: none; }
+        .pad { padding: 1.6cqw 1.8cqw; display: grid; gap: 1.2cqw; }
+        .card { background: #fff; border-radius: 1.2cqw; padding: 1.2cqw 1.4cqw; border: 1px solid #e3eaee; }
+        .meter { height: 1.1cqw; border-radius: 1cqw; background: #e3eaee; overflow: hidden; margin-top: .6cqw; }
+        .meter i { display: block; height: 100%; background: var(--teal); border-radius: inherit; }
+        .meter.gold i { background: var(--gold); }
+        .row { display: flex; justify-content: space-between; gap: 1cqw; font-weight: 700; }
+        .muted { color: var(--muted); font-weight: 600; }
+        .map { position: absolute; inset: 0; background: url('{{ asset('images/voyage/overworld.webp') }}') 38% center / cover; }
+        .map-chip { position: absolute; left: 6%; right: 6%; bottom: 6%; background: rgba(255,255,255,.95); border-radius: 1.4cqw; padding: 1.2cqw;
+            font-weight: 800; font-size: 1.8cqw; text-align: center; }
+        .task { display: flex; align-items: center; gap: .8cqw; background: #fff; border-radius: 1cqw; padding: .9cqw; font-weight: 700; border: 1px solid #e3eaee; }
+        .tick { width: 2cqw; height: 2cqw; border-radius: 50%; flex: none; border: .35cqw solid var(--teal); }
+        .tick.done { background: var(--teal); }
+        .mascot { width: 7cqw; margin: .6cqw auto 0; }
+        .stage.wide .laptop { left: 3%; width: 94%; }
+        .call { position: absolute; inset: 0; background: #0f1b24; display: grid; grid-template-columns: 3fr 1fr; grid-template-rows: 1fr auto;
+            gap: 1cqw; padding: 1.2cqw; font-size: 1.7cqw; color: #fff; }
+        .board { position: relative; border-radius: 1.2cqw; background: #fdfcf8; color: var(--ink); display: grid; place-items: center; font-size: 6cqw; font-weight: 800; }
+        .board small { position: absolute; top: 1.4cqw; left: 1.6cqw; font-size: 1.6cqw; font-weight: 800; color: var(--muted); }
+        .teacher { position: absolute; right: 1.4cqw; bottom: 1.4cqw; width: 26%; aspect-ratio: 4 / 3; border-radius: 1cqw;
+            background: linear-gradient(160deg, #2b8a96, #0a5f6b); display: grid; place-items: center; border: .35cqw solid #fff; }
+        .face { width: 38%; aspect-ratio: 1; border-radius: 50%; background: #c98d5d; box-shadow: 0 2.4cqw 0 .6cqw #23404d; }
+        .who { position: absolute; left: .8cqw; bottom: .6cqw; font-size: 1.3cqw; font-weight: 800; color: #fff; }
+        .live { position: absolute; top: 1.4cqw; right: 1.6cqw; display: inline-flex; align-items: center; gap: .6cqw; padding: .4cqw 1cqw;
+            border-radius: 1cqw; background: var(--live); color: #fff; font-size: 1.4cqw; font-weight: 800; }
+        .live::before { content: ''; width: 1cqw; height: 1cqw; border-radius: 50%; background: #fff; }
+        .kids { display: grid; gap: 1cqw; grid-template-rows: repeat(4, 1fr); }
+        .kid { position: relative; border-radius: 1cqw; display: grid; place-items: center; font-weight: 800; font-size: 2.2cqw; }
+        .kid:nth-child(1) { background: #335c81; } .kid:nth-child(2) { background: #7a4f9a; }
+        .kid:nth-child(3) { background: #2f7d5b; } .kid:nth-child(4) { background: #9a5b2f; }
+        .hand { position: absolute; top: .5cqw; right: .6cqw; font-size: 1.8cqw; }
+        .controls { grid-column: 1 / -1; display: flex; justify-content: center; gap: 1.4cqw; padding: .4cqw 0; }
+        .controls i { width: 3.4cqw; height: 3.4cqw; border-radius: 50%; background: #2a3a46; }
+        .controls i.end { background: var(--live); width: 5cqw; border-radius: 2cqw; }
 
-        /* Multi-layered wave divider */
-        .waves {
-            position: absolute;
-            left: 0; right: 0; bottom: -1px;
-            z-index: 3;
-            line-height: 0;
-            pointer-events: none;
-        }
-        .waves svg { width: 100%; height: clamp(50px, 7vw, 85px); display: block; }
+        /* ── Steps (LP-14): a vertical timeline on phones, three columns from 760px ── */
+        .steps { list-style: none; display: grid; gap: 14px; counter-reset: step; }
+        .step { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 20px 18px 20px 68px; }
+        .step::before { counter-increment: step; content: counter(step); position: absolute; left: 18px; top: 18px; width: 34px; height: 34px;
+            border-radius: 11px; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 800; }
+        .step h3 { font-size: 1.15rem; letter-spacing: -.01em; }
+        .step p { color: var(--muted); margin-top: 4px; font-size: .97rem; }
+        .step .btn { margin-top: 14px; min-height: 48px; font-size: .95rem; }
+        .step .time { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--teal-soft); color: var(--teal-deep);
+            font-size: .72rem; font-weight: 800; vertical-align: middle; letter-spacing: 0; }
 
-        /* ── GENERIC BANDS ── */
-        .band { padding: clamp(64px, 9vw, 104px) 0; position: relative; }
-        .band.tint {
-            background: var(--paper-2);
-            border-top: 1px solid var(--line);
-            border-bottom: 1px solid var(--line);
-        }
-        .section-head {
-            text-align: center;
-            max-width: 650px;
-            margin: 0 auto clamp(40px, 6vw, 56px);
-        }
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 600;
-            font-size: 13px;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            color: var(--teal);
-            background: var(--teal-tint);
-            border: 1px solid rgba(13, 125, 140, 0.2);
-            padding: 6px 15px;
-            border-radius: 999px;
-            margin-bottom: 16px;
-        }
-        .section-head h2 {
-            font-size: clamp(28px, 4.5vw, 44px);
-            font-weight: 700;
-            margin-bottom: 12px;
-            color: var(--ink);
-        }
-        .section-head p {
-            color: var(--ink-soft);
-            font-size: clamp(16px, 2vw, 18px);
-        }
+        /* ── Get the apps (LP-15) ── */
+        .apps { display: grid; gap: 14px; }
+        .app { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 20px 18px; }
+        .app-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .app-icon { width: 48px; height: 48px; border-radius: 13px; flex: none; display: grid; place-items: center; background: var(--sea); }
+        .app-icon img { width: 34px; height: 34px; }
+        .app-icon.kids { background: var(--gold); }
+        .app h3 { font-size: 1.1rem; letter-spacing: -.01em; }
+        .app-top p { color: var(--muted); font-size: .88rem; }
+        .app .badges .badge-store { background: var(--ink); }
+        .app .badges .badge-store.soon { background: transparent; color: var(--muted); border-color: #cfc8ba; }
+        .how { margin-top: 18px; display: grid; gap: 8px; }
+        .how details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+        .how summary { list-style: none; cursor: pointer; min-height: 52px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; font-weight: 800; }
+        .how summary::-webkit-details-marker { display: none; }
+        .how summary::after { content: '+'; font-size: 1.3rem; color: var(--teal); }
+        .how details[open] summary::after { content: '–'; }
+        .how ol { padding: 0 16px 16px 36px; color: var(--muted); display: grid; gap: 4px; font-size: .95rem; }
+        .how strong { color: var(--ink); }
+        .qr { display: none; }
+        .web-note { margin-top: 16px; text-align: center; color: var(--muted); font-size: .92rem; }
 
-        /* ── CONTRAST SECTION: SCATTERED VS CHARTED ── */
-        .contrast-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
-            align-items: stretch;
-        }
-        .contrast-card {
-            border-radius: var(--radius-lg);
-            padding: clamp(26px, 4vw, 36px);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-        .contrast-card.old {
-            background: var(--paper-warm);
-            border: 1px dashed #cbbba0;
-            color: var(--ink-soft);
-        }
-        .contrast-card.new {
-            background: var(--paper-2);
-            border: 2px solid var(--teal);
-            box-shadow: var(--shadow-hover);
-            position: relative;
-        }
-        .contrast-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-family: 'Fredoka', sans-serif;
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            padding: 5px 12px;
-            border-radius: 999px;
-            width: fit-content;
-            margin-bottom: 16px;
-        }
-        .contrast-card.old .contrast-tag {
-            background: var(--coral-tint);
-            color: var(--coral);
-        }
-        .contrast-card.new .contrast-tag {
-            background: var(--teal-tint);
-            color: var(--teal-deep);
-        }
-        .contrast-card h3 {
-            font-size: clamp(22px, 3vw, 27px);
-            margin-bottom: 16px;
-            color: var(--ink);
-        }
-        .contrast-list {
-            list-style: none;
-            display: grid;
-            gap: 12px;
-            font-size: 16px;
-        }
-        .contrast-list li {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-        }
-        .contrast-list li svg { flex: none; margin-top: 3px; }
+        /* ── Bento: one plan ── */
+        .bento { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+        .tile.price, .tile.assist { grid-column: 1 / -1; }
+        .tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 16px; }
+        .tile h3 { font-size: 1rem; }
+        .tile h3 { letter-spacing: -.01em; }
+        .tile p { color: var(--muted); font-size: .95rem; margin-top: 6px; }
+        .tile .ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--teal-soft); font-size: 1.2rem; margin-bottom: 12px; }
+        .tile.price { background: var(--sea); color: #fff; border-color: var(--sea); position: relative; overflow: hidden; isolation: isolate; }
+        .tile.price::before { content: ''; position: absolute; inset: auto -30% -50% auto; width: 80%; aspect-ratio: 1; z-index: -1;
+            background: radial-gradient(circle, rgba(13,135,150,.6), transparent 65%); }
+        .tile.price .name { font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #7fd3dd; }
+        .tile.price .amt { font-size: 2.6rem; font-weight: 800; letter-spacing: -.03em; margin-top: 6px; }
+        .tile.price .prices { display: grid; gap: 10px; margin-top: 12px; }
+        .tile.price .price-row { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+        .tile.price .price-row span { font-size: .85rem; font-weight: 700; color: #a9bec6; }
+        .tile.price .price-row strong { font-size: 1.7rem; font-weight: 800; letter-spacing: -.03em; }
+        .tile.price .price-row small { font-size: .9rem; font-weight: 700; color: #a9bec6; letter-spacing: 0; }
+        .tile.price .amt span { font-size: 1rem; font-weight: 700; color: #a9bec6; letter-spacing: 0; }
+        .tile.price p { color: #b9cdd4; }
+        .tile.price .btn { margin-top: 18px; }
+        .tile.assist { background: var(--teal-soft); border-color: #cbe7eb; }
+        .tile.assist h3 { color: var(--teal-deep); }
 
-        /* ── THE CREW — THREE ROLES ── */
-        .crew {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-        }
-        .crew-card {
-            background: var(--paper);
-            border: 1px solid var(--line);
-            border-radius: var(--radius-lg);
-            padding: 34px 26px;
-            position: relative;
-            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-            display: flex;
-            flex-direction: column;
-        }
-        .crew-card:hover {
-            transform: translateY(-6px);
-            box-shadow: var(--shadow-hover);
-            border-color: var(--teal);
-        }
-        .crew-card.captain {
-            background: linear-gradient(180deg, #fffdf8 0%, var(--paper) 100%);
-            border-top: 4px solid var(--amber);
-        }
-        .crew-card.ship {
-            background: linear-gradient(180deg, #f7fcfd 0%, var(--paper) 100%);
-            border-top: 4px solid var(--teal);
-        }
-        .crew-card.harbour {
-            background: linear-gradient(180deg, #f9fbfd 0%, var(--paper) 100%);
-            border-top: 4px solid var(--deep-2);
-        }
-        .crew-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20px;
-        }
-        .role-ico {
-            width: 60px; height: 60px;
-            border-radius: 18px;
-            display: grid;
-            place-items: center;
-        }
-        .crew-card.captain .role-ico { background: var(--amber-tint); color: #b87800; }
-        .crew-card.ship .role-ico { background: var(--teal-tint); color: var(--teal); }
-        .crew-card.harbour .role-ico { background: #e3ecf2; color: var(--deep-2); }
-        .role-tag {
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 600;
-            font-size: 12px;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            padding: 5px 12px;
-            border-radius: 999px;
-            background: var(--paper-2);
-            border: 1px solid var(--line);
-            color: var(--ink-soft);
-        }
-        .crew-card h3 { font-size: 23px; font-weight: 700; margin-bottom: 10px; }
-        .crew-card p { color: var(--ink-soft); font-size: 15.5px; flex: 1; }
-        .crew-highlight {
-            margin-top: 20px;
-            padding-top: 16px;
-            border-top: 1px dashed var(--line);
-            font-size: 13.5px;
-            font-weight: 700;
-            color: var(--ink);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .crew-banner {
-            margin-top: 32px;
-            background: var(--deep-1);
-            color: #fff;
-            border-radius: 18px;
-            padding: 18px 26px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-        }
-        .crew-banner p {
-            font-family: 'Fredoka', sans-serif;
-            font-size: 19px;
-            font-weight: 600;
-        }
-        .crew-banner p span { color: var(--amber-soft); }
-        .crew-banner .pill {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--teal-tint);
-            background: rgba(255, 255, 255, 0.1);
-            padding: 8px 14px;
-            border-radius: 999px;
-        }
+        /* ── Video (LP-13) ── */
+        .reel { border-radius: var(--r); overflow: hidden; background: var(--sea); aspect-ratio: 16 / 10; box-shadow: 0 24px 50px -20px rgba(7,29,39,.45); }
+        .reel video { width: 100%; height: 100%; object-fit: cover; }
+        .reel-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+        .reel-pick { min-height: 48px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+            font-family: var(--font); font-weight: 800; font-size: .9rem; cursor: pointer; padding: 8px 10px; }
+        .reel-pick[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
 
-        /* ── VOYAGE WAYPOINTS ── */
-        .voyage {
-            display: grid;
-            gap: 0;
-            max-width: 760px;
-            margin: 0 auto;
-        }
-        .waypoint {
-            display: grid;
-            grid-template-columns: 56px 1fr;
-            gap: 22px;
-        }
-        .wp-rail {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .wp-dot {
-            width: 48px; height: 48px;
-            border-radius: 16px;
-            background: var(--teal);
-            color: #fff;
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 700;
-            font-size: 19px;
-            display: grid;
-            place-items: center;
-            flex: none;
-            box-shadow: 0 8px 18px rgba(13, 125, 140, 0.28);
-            border: 3px solid var(--paper);
-        }
-        .waypoint:last-child .wp-dot {
-            background: var(--amber);
-            color: var(--amber-dark);
-            box-shadow: 0 8px 20px rgba(245, 166, 0, 0.4);
-        }
-        .wp-line {
-            width: 3px;
-            flex: 1;
-            background: repeating-linear-gradient(to bottom, var(--teal) 0 8px, transparent 8px 16px);
-            min-height: 28px;
-            margin: 4px 0;
-        }
-        .waypoint:last-child .wp-line { display: none; }
-        .wp-card {
-            background: var(--paper-2);
-            border: 1px solid var(--line);
-            border-radius: 20px;
-            padding: 22px 26px;
-            margin-bottom: 22px;
-            box-shadow: var(--shadow-soft);
-            transition: border-color 0.2s ease, transform 0.2s ease;
-        }
-        .wp-card:hover {
-            border-color: var(--teal);
-            transform: translateX(4px);
-        }
-        .wp-meta {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 6px;
-        }
-        .wp-card .when {
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 600;
-            font-size: 12.5px;
-            color: var(--teal);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-        .wp-card .badge {
-            font-size: 12px;
-            font-weight: 700;
-            background: var(--amber-tint);
-            color: #946000;
-            padding: 3px 10px;
-            border-radius: 999px;
-        }
-        .wp-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
-        .wp-card p { color: var(--ink-soft); font-size: 15.5px; }
+        /* ── Close ── */
+        .close { background: var(--sea); color: #fff; text-align: center; position: relative; overflow: hidden; isolation: isolate; }
+        .close::before { content: ''; position: absolute; inset: 0; z-index: -1;
+            background: radial-gradient(50% 70% at 50% 0%, rgba(13,135,150,.5), transparent 70%); }
+        .close .lede { color: #b9cdd4; }
+        .close .hero-cta { max-width: 420px; margin-inline: auto; }
+        .close .sub { color: #a9bec6; font-size: .9rem; margin-top: 16px; }
+        .close .sub a { color: #fff; font-weight: 700; }
 
-        /* ── MANIFEST / BOARDING PASS BUNDLE ── */
-        .boarding-pass {
-            background: var(--paper);
-            border: 2px solid var(--line);
-            border-radius: 28px;
-            overflow: hidden;
-            box-shadow: var(--shadow-soft);
-            display: grid;
-            grid-template-columns: 1.35fr 0.65fr;
-        }
-        .pass-main {
-            padding: clamp(28px, 4vw, 44px);
-        }
-        .manifest {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-        }
-        .m-item {
-            display: flex;
-            gap: 14px;
-            background: var(--paper-2);
-            border: 1px solid var(--line);
-            border-radius: 18px;
-            padding: 20px;
-            transition: border-color 0.2s;
-        }
-        .m-item:hover { border-color: var(--teal); }
-        .m-ico {
-            width: 46px; height: 46px;
-            border-radius: 12px;
-            background: var(--teal-tint);
-            color: var(--teal);
-            display: grid;
-            place-items: center;
-            flex: none;
-        }
-        .m-item h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
-        .m-item p { color: var(--ink-soft); font-size: 14.5px; line-height: 1.45; }
 
-        .pass-stub {
-            background: linear-gradient(165deg, var(--deep-1) 0%, var(--deep-2) 100%);
-            color: #fff;
-            padding: clamp(28px, 4vw, 44px);
-            border-left: 2px dashed rgba(255, 255, 255, 0.22);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
+        /* ── Wider screens build up from the phone layout ── */
+        @media (min-width: 600px) {
+            :root { --gutter: 28px; }
+            .band { padding: 80px 0; }
+            .hero-cta { grid-template-columns: auto; justify-content: start; }
+            .badges { max-width: 400px; }
+            .apps { grid-template-columns: 1fr 1fr; }
+            .bento { gap: 12px; }
+            .tile { padding: 22px 20px; }
+            .tile h3 { font-size: 1.12rem; }
+            .close .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; max-width: none; }
         }
-        .stub-top .tag {
-            display: inline-block;
-            font-family: 'Fredoka', sans-serif;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--amber-soft);
-            background: rgba(245, 166, 0, 0.14);
-            border: 1px solid rgba(245, 166, 0, 0.3);
-            padding: 4px 12px;
-            border-radius: 999px;
-            margin-bottom: 14px;
+        @media (min-width: 760px) {
+            .steps { grid-template-columns: repeat(3, 1fr); }
+            .step { padding: 70px 20px 22px; display: flex; flex-direction: column; }
+            .step .btn { margin-top: auto; align-self: flex-start; }
+            .step p { margin-bottom: 14px; }
         }
-        .stub-price {
-            font-family: 'Fredoka', sans-serif;
-            font-size: clamp(38px, 4.5vw, 50px);
-            font-weight: 700;
-            line-height: 1;
-            color: #fff;
+        @media (min-width: 960px) {
+            .hero { padding: 64px 0 84px; }
+            .hero-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; }
+            .showcase { margin-top: 0; }
+            .bento { grid-template-columns: repeat(3, 1fr); }
+            .tile.price { grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; }
+            .tile.price .btn { margin-top: auto; }
+            .tile.assist { grid-column: 2 / -1; }
+            .apps-grid { display: grid; grid-template-columns: 1fr 1fr 240px; gap: 14px; align-items: stretch; }
+            .apps { grid-column: 1 / 3; }
+            .qr { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center;
+                background: var(--sea); color: #fff; border-radius: var(--r); padding: 20px; }
+            .qr img { width: 150px; height: 150px; background: #fff; padding: 10px; border-radius: 14px; }
+            .qr p { font-size: .88rem; color: #b9cdd4; }
+            .qr strong { font-size: 1rem; }
+            .reel-wrap { max-width: 820px; margin: 0 auto; }
         }
-        .stub-price span {
-            font-size: 16px;
-            font-weight: 500;
-            color: rgba(255, 255, 255, 0.72);
-        }
-        .stub-perks {
-            list-style: none;
-            margin: 22px 0 28px;
-            display: grid;
-            gap: 10px;
-            font-size: 14.5px;
-            color: rgba(255, 255, 255, 0.86);
-        }
-        .stub-perks li {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .stub-perks svg { color: var(--amber-soft); flex: none; }
-
-        /* ── FINAL CTA ── */
-        .final {
-            position: relative;
-            background:
-                radial-gradient(circle at 85% 20%, rgba(245, 166, 0, 0.22), transparent 45%),
-                linear-gradient(155deg, var(--deep-1) 0%, var(--deep-2) 55%, var(--deep-3) 100%);
-            color: #fff;
-            border-radius: 30px;
-            text-align: center;
-            padding: clamp(48px, 7vw, 76px) 28px;
-            box-shadow: 0 26px 50px -12px rgba(4, 36, 46, 0.35);
-            overflow: hidden;
-        }
-        .final h2 {
-            font-size: clamp(30px, 4.8vw, 46px);
-            font-weight: 700;
-            margin-bottom: 14px;
-        }
-        .final p {
-            color: rgba(255, 255, 255, 0.85);
-            font-size: 18px;
-            max-width: 520px;
-            margin: 0 auto 30px;
-        }
-        .final-actions {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 14px;
-        }
-        .final .sub {
-            margin-top: 20px;
-            font-size: 14px;
-            color: rgba(255, 255, 255, 0.72);
-            margin-bottom: 0;
-        }
-        .final .sub a {
-            color: var(--amber-soft);
-            font-weight: 700;
-            text-decoration: underline;
-            text-underline-offset: 3px;
-        }
-
-        /* ── FOOTER ── */
-        footer.site {
-            padding: 36px 0 44px;
-            font-size: 14px;
-            color: var(--ink-faint);
-            border-top: 1px solid var(--line);
-        }
-        .footer-inner {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-        }
-        .footer-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 600;
-            color: var(--ink);
-        }
-        .footer-brand img { width: 26px; height: 26px; }
-        .footer-links { display: flex; flex-wrap: wrap; gap: 22px; font-weight: 600; }
-        .footer-links a { color: var(--ink-soft); transition: color 0.16s; }
-        .footer-links a:hover { color: var(--teal); }
-
-        /* ── REVEAL ANIMATION ── */
-        [data-reveal] {
-            opacity: 0;
-            transform: translateY(18px);
-            transition: opacity 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
-        [data-reveal].in { opacity: 1; transform: none; }
         @media (prefers-reduced-motion: reduce) {
-            [data-reveal] { opacity: 1; transform: none; }
-            .path-dash { animation: none; }
-        }
-
-        /* ── RESPONSIVE ── */
-        @media (max-width: 920px) {
-            .hero-grid { grid-template-columns: 1fr; }
-            .nav-links { display: none; }
-            .contrast-grid { grid-template-columns: 1fr; }
-            .crew { grid-template-columns: 1fr; }
-            .boarding-pass { grid-template-columns: 1fr; }
-            .pass-stub { border-left: none; border-top: 2px dashed rgba(255, 255, 255, 0.22); }
-        }
-        @media (max-width: 600px) {
-            .manifest { grid-template-columns: 1fr; }
-            .chart-legend { grid-template-columns: 1fr; }
-            .waypoint { grid-template-columns: 42px 1fr; gap: 14px; }
-            .wp-dot { width: 40px; height: 40px; font-size: 16px; border-radius: 12px; }
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { transition: none !important; animation: none !important; }
         }
     </style>
 </head>
 <body>
 
-<!-- ══ STICKY TOPBAR (shared across the whole site) ══ -->
 @include('partials.site-nav')
 
-<!-- ══ HERO ══ -->
+<main>
+<!-- ══ HERO: sign up first, the app right beside it ══ -->
 <section class="hero">
     <div class="wrap hero-grid">
-        <div class="hero-lead in" data-reveal="">
-            <span class="hero-badge">
-                <span class="pulse" aria-hidden="true"></span>
-                🇹🇹 Trinidad &amp; Tobago SEA Prep · Standards 3, 4 &amp; 5
-            </span>
-            <h1>Chart your child's <span class="mark">12-month voyage</span> to SEA.</h1>
-            <p class="hero-lede">Live classes with a real teacher, a smart daily tutor app, and every past-paper booklet — one clear, guided route from where they stand today to exam day.</p>
+        <div>
+            <span class="chip"><span class="pulse" aria-hidden="true"></span>SEA prep · Standards 3, 4 &amp; 5 · 🇹🇹</span>
+            <h1>Your child's SEA prep, <span class="hl">ready tonight.</span></h1>
+            <p class="lede">Live classes with a real teacher, a smart daily tutor app on any device, and every past-paper booklet. Sign up in about 2 minutes and your child can start today.</p>
 
-            <div class="hero-meta-strip">
-                <span class="amt">$500 TTD</span>
-                <span class="divider" aria-hidden="true"></span>
-                <span class="per">
-                    <strong>Per month · All 3 subjects included</strong>
-                    Mathematics, ELA &amp; Creative Writing
-                </span>
-            </div>
-
-            <div class="hero-cta">
+            <div class="hero-cta" data-hero-cta>
                 @auth
-                    <a class="btn btn-primary btn-lg" href="{{ $homeUrl }}">Go to your dashboard →</a>
+                    <a class="btn btn-primary" href="{{ $homeUrl }}">Go to your dashboard →</a>
                 @else
-                    <a class="btn btn-primary btn-lg" href="{{ route('book.call') }}">
-                        Book a free placement call
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                    </a>
-                    <a class="btn btn-ghost btn-lg" href="{{ route('register') }}">Reserve a place</a>
+                    <a class="btn btn-primary" href="{{ $signUpUrl }}">Create your account →</a>
+                    <div class="micro"><span>About 2 minutes</span><span>Google, Facebook or email</span><span>From ${{ config('classes.groups.foundation.price') }} TTD a month, all 3 subjects</span></div>
+                    <p class="hero-or">or get the app</p>
+                    <div class="badges">
+                        @include('partials.landing-store-badges', ['url' => $parentAndroid, 'store' => 'android'])
+                        @include('partials.landing-store-badges', ['url' => $parentIos, 'store' => 'ios'])
+                    </div>
                 @endauth
             </div>
-
-            <div class="hero-sub">
-                <span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    3 live classes weekly
-                </span>
-                <span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    Accelerated track for Standard 5
-                </span>
-            </div>
+            @guest
+                <p class="hero-doors">Already have an account? <a href="{{ route('login') }}">Parent sign in</a> · <a href="{{ route('student.login') }}">Student sign in</a></p>
+            @endguest
         </div>
 
-        <!-- Upgraded Interactive Chart Card -->
-        <div class="chart-card in" data-reveal="">
-            <div class="chart-top">
-                <div class="chart-title">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffbe2e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-                    Your Child's 12-Month SEA Route
-                </div>
-                <span class="chart-pill">Live + Adaptive</span>
+        <!-- Two-tab showcase: the app on every device / live classes -->
+        <div class="showcase" data-showcase>
+            <div class="tabs" role="tablist" aria-label="What your child gets">
+                <button class="tab" role="tab" id="tab-app" aria-controls="slide-app" aria-selected="true" tabindex="0">📱 The app</button>
+                <button class="tab" role="tab" id="tab-live" aria-controls="slide-live" aria-selected="false" tabindex="-1">🎥 Live classes</button>
             </div>
-
-            <div class="chart-canvas">
-                <svg viewBox="0 0 420 210" fill="none" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="routeGlow" x1="0" y1="1" x2="1" y2="0">
-                            <stop offset="0%" stop-color="#ffbe2e" stop-opacity="0.35"/>
-                            <stop offset="100%" stop-color="#16a1b5" stop-opacity="0.05"/>
-                        </linearGradient>
-                    </defs>
-                    <!-- Soft elevation fill under path -->
-                    <path d="M26,165 C95,165 110,95 175,95 S275,125 325,70 L392,36 L392,195 L26,195 Z" fill="url(#routeGlow)"/>
-
-                    <!-- Animated dashed route line -->
-                    <path class="path-dash" d="M26,165 C95,165 110,95 175,95 S275,125 325,70 L392,36" stroke="#ffbe2e" stroke-width="3.5" stroke-linecap="round"/>
-
-                    <!-- Waypoint 1: Start -->
-                    <circle cx="26" cy="165" r="9" fill="#ffbe2e" fill-opacity="0.25"/>
-                    <circle cx="26" cy="165" r="5" fill="#ffbe2e"/>
-
-                    <!-- Waypoint 2: Foundations -->
-                    <circle cx="175" cy="95" r="10" fill="#ffffff" fill-opacity="0.16"/>
-                    <circle cx="175" cy="95" r="5.5" fill="#ffffff"/>
-                    <rect x="128" y="56" width="94" height="24" rx="6" fill="rgba(4,36,46,0.85)" stroke="rgba(255,255,255,0.2)"/>
-                    <text x="175" y="72" text-anchor="middle" fill="#fff" font-family="Fredoka, sans-serif" font-size="11" font-weight="600">Topic Mastery</text>
-
-                    <!-- Waypoint 3: Past Papers -->
-                    <circle cx="325" cy="70" r="10" fill="#ffffff" fill-opacity="0.16"/>
-                    <circle cx="325" cy="70" r="5.5" fill="#ffffff"/>
-                    <rect x="273" y="84" width="104" height="24" rx="6" fill="rgba(4,36,46,0.85)" stroke="rgba(255,255,255,0.2)"/>
-                    <text x="325" y="100" text-anchor="middle" fill="#fff" font-family="Fredoka, sans-serif" font-size="11" font-weight="600">Past-Paper Drills</text>
-
-                    <!-- Flag at SEA Day -->
-                    <g transform="translate(384, 12)">
-                        <circle cx="8" cy="24" r="6" fill="#ffbe2e"/>
-                        <rect x="7" y="2" width="2.5" height="22" fill="#fff"/>
-                        <path d="M9.5,2 L25,7.5 L9.5,13 Z" fill="#ffbe2e"/>
-                    </g>
-
-                    <!-- Mascot Companion -->
-                    <image href="{{ asset('images/voyage/companion/smooth.webp') }}" x="8" y="122" width="38" height="38"/>
-                </svg>
-            </div>
-
-            <div class="chart-legend">
-                <div class="legend-item">
-                    <div class="lbl">Start Point</div>
-                    <div class="val">1-on-1 Placement</div>
+            <div class="track" data-track>
+                <div class="slide" role="tabpanel" id="slide-app" aria-labelledby="tab-app">
+                    <div class="stage" role="img" aria-label="SmoothSeas on a laptop, a tablet and a phone">
+                        <div class="laptop">
+                            <div class="lid"><div class="scr">
+                                <div class="bar"><span class="dot"></span>SmoothSeas Parent <span class="muted" style="margin-left:auto">This week</span></div>
+                                <div class="pad">
+                                    <div class="card"><div class="row"><span>Math</span><span>72%</span></div><div class="meter"><i style="width:72%"></i></div></div>
+                                    <div class="card"><div class="row"><span>ELA</span><span>64%</span></div><div class="meter"><i style="width:64%"></i></div></div>
+                                    <div class="card"><div class="row"><span>Writing</span><span>58%</span></div><div class="meter gold"><i style="width:58%"></i></div></div>
+                                    <div class="card"><strong>Teacher's note</strong> <span class="muted">— Strong fractions this week. Next: word problems.</span></div>
+                                </div>
+                            </div></div>
+                            <div class="base"></div>
+                        </div>
+                        <div class="tablet"><div class="scr">
+                            <div class="map"></div>
+                            <div class="map-chip">Day 12 · Coral Reef 🐢</div>
+                        </div></div>
+                        <div class="phone"><div class="scr">
+                            <div class="bar" style="font-size:1.5cqw">Today's orders</div>
+                            <div class="pad" style="gap:.8cqw;padding:1cqw">
+                                <div class="task"><span class="tick done"></span>Reading</div>
+                                <div class="task"><span class="tick done"></span>Fractions</div>
+                                <div class="task"><span class="tick"></span>Writing</div>
+                                <img class="mascot" src="{{ asset('images/voyage/companion/smooth-cheer.webp') }}" alt="" loading="lazy">
+                            </div>
+                        </div></div>
+                    </div>
+                    <p class="slide-caption"><strong>Phone, tablet or laptop.</strong> Daily practice for your child, a clear progress view for you.</p>
                 </div>
-                <div class="legend-item">
-                    <div class="lbl">Weekly Rhythm</div>
-                    <div class="val">3 Classes + Daily App</div>
-                </div>
-                <div class="legend-item">
-                    <div class="lbl">Destination</div>
-                    <div class="val" style="color: var(--amber-soft);">SEA Exam Ready ⚑</div>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <div class="waves" aria-hidden="true">
-        <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
-            <path d="M0,35 C320,85 620,-10 960,40 C1200,75 1350,20 1440,35 L1440,80 L0,80 Z" fill="rgba(250, 246, 238, 0.35)"></path>
-            <path d="M0,50 C260,90 520,10 840,45 C1120,75 1300,30 1440,55 L1440,80 L0,80 Z" fill="#faf6ee"></path>
-        </svg>
-    </div>
-</section>
-
-<!-- ══ THE PROBLEM VS SOLUTION ══ -->
-<section class="band">
-    <div class="wrap narrow">
-        <div class="section-head in" data-reveal="">
-            <span class="eyebrow">Why parents switch to SmoothSeas</span>
-            <h2>Stop juggling scattered SEA prep.</h2>
-            <p>When lessons, practice apps, and past papers don't talk to each other, weak topics slip through the cracks.</p>
-        </div>
-
-        <div class="contrast-grid">
-            <div class="contrast-card old in" data-reveal="">
-                <div>
-                    <span class="contrast-tag">The Usual Scramble</span>
-                    <h3>Disconnected &amp; exhausting</h3>
-                    <ul class="contrast-list">
-                        <li>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e0533c" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                            <span>Extra lessons in one place with zero visibility into daily homework.</span>
-                        </li>
-                        <li>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e0533c" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                            <span>Generic quiz apps that test kids without re-teaching what they got wrong.</span>
-                        </li>
-                        <li>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e0533c" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                            <span>Stacks of past-paper booklets piling up on the dining table unmarked.</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="contrast-card new in" data-reveal="">
-                <div>
-                    <span class="contrast-tag">The SmoothSeas Way</span>
-                    <h3>One coordinated 12-month voyage</h3>
-                    <ul class="contrast-list">
-                        <li>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d7d8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                            <span><strong>Live teacher leads the week:</strong> 3 classes covering Math, ELA, and Writing.</span>
-                        </li>
-                        <li>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d7d8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                            <span><strong>Smart app bridges the days:</strong> Spots weak areas between classes and re-teaches them.</span>
-                        </li>
-                        <li>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d7d8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                            <span><strong>Parents see the exact compass:</strong> Weekly readiness reports and graded writing.</span>
-                        </li>
-                    </ul>
+                <div class="slide" role="tabpanel" id="slide-live" aria-labelledby="tab-live" aria-hidden="true">
+                    <div class="stage wide" role="img" aria-label="A teacher leading a live class, shown on a laptop">
+                        <div class="laptop">
+                            <div class="lid"><div class="scr"><div class="call">
+                                <div class="board">
+                                    <small>Live class · Fractions</small>
+                                    ¾ + ⅛ = ?
+                                    <span class="live">LIVE</span>
+                                    <div class="teacher"><span class="face"></span><span class="who">Teacher</span></div>
+                                </div>
+                                <div class="kids">
+                                    <div class="kid">AT<span class="hand">✋</span></div>
+                                    <div class="kid">JR</div>
+                                    <div class="kid">KM</div>
+                                    <div class="kid">DS</div>
+                                </div>
+                                <div class="controls"><i></i><i></i><i></i><i class="end"></i></div>
+                            </div></div></div>
+                            <div class="base"></div>
+                        </div>
+                    </div>
+                    <p class="slide-caption"><strong>3 live classes a week</strong> — Monday, Wednesday and Friday evenings — with a real SEA teacher, who grades the work and decides what comes next. <a href="#timetable" style="color:#fff">See the timetable</a></p>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ══ THE CREW ══ -->
-<section class="band tint" id="the-crew">
+<!-- ══ STEPS ══ -->
+<section class="band" id="start">
     <div class="wrap">
-        <div class="section-head in" data-reveal="">
-            <span class="eyebrow">Your child never sails alone</span>
-            <h2>Meet the crew</h2>
-            <p>Three working together in lockstep — with a real teacher always at the helm.</p>
+        <div class="head">
+            <span class="eyebrow">Getting started</span>
+            <h2>Up and running in 3 steps</h2>
         </div>
-
-        <div class="crew">
-            <!-- Captain -->
-            <div class="crew-card captain in" data-reveal="">
-                <div class="crew-head">
-                    <div class="role-ico" aria-hidden="true">
-                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                    </div>
-                    <span class="role-tag">The Captain</span>
-                </div>
-                <h3>A real SEA teacher</h3>
-                <p>Runs 3 live classes a week, personally grades every piece of creative writing, and sets your child's next milestone. The human in the loop — always.</p>
-                <div class="crew-highlight">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f5a600" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    Small, interactive online classes
-                </div>
-            </div>
-
-            <!-- Ship -->
-            <div class="crew-card ship in" data-reveal="">
-                <div class="crew-head">
-                    <div class="role-ico" aria-hidden="true">
-                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                    </div>
-                    <span class="role-tag">The Ship</span>
-                </div>
-                <h3>The smart tutor app</h3>
-                <p>Carries your child between classes — bite-sized daily practice that detects tricky topics and re-teaches them step-by-step, so no day is wasted.</p>
-                <div class="crew-highlight">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d7d8c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                    Adapts automatically to every answer
-                </div>
-            </div>
-
-            <!-- Harbour -->
-            <div class="crew-card harbour in" data-reveal="">
-                <div class="crew-head">
-                    <div class="role-ico" aria-hidden="true">
-                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                    </div>
-                    <span class="role-tag">The Harbour</span>
-                </div>
-                <h3>You (The Parent)</h3>
-                <p>See exactly how exam-ready your child is at a glance — clear weekly progress updates and direct teacher feedback without having to nag or guess.</p>
-                <div class="crew-highlight">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#084352" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                    Weekly readiness &amp; score tracking
-                </div>
-            </div>
-        </div>
-
-        <div class="crew-banner in" data-reveal="">
-            <p>The app assists. <span>The teacher teaches.</span></p>
-            <span class="pill">Human-led · Technology-supported</span>
-        </div>
+        <ol class="steps">
+            <li class="step">
+                <h3>Create your account <span class="time">2 min</span></h3>
+                <p>Sign up with Google, Facebook, Microsoft or your email.</p>
+                @guest<a class="btn btn-primary" href="{{ $signUpUrl }}">Create your account</a>@endguest
+            </li>
+            <li class="step">
+                <h3>Add your child <span class="time">1 min</span></h3>
+                <p>Tell us their Standard and exam year. We create their own login, and a short placement finds where they stand.</p>
+            </li>
+            <li class="step">
+                <h3>Get the apps</h3>
+                <p>SmoothSeas Parent for you, SmoothSeas Kids for your child — or just use the website.</p>
+                <a class="btn btn-line" href="#get-the-app">See download options ↓</a>
+            </li>
+        </ol>
+        <p class="lede" style="text-align:center;font-size:.95rem;margin-top:22px">From there it's a 12-month route to SEA day: live classes each week, daily practice in the app, and teacher feedback you can see — with an accelerated track for Standard 5.</p>
     </div>
 </section>
 
-<!-- ══ THE VOYAGE ══ -->
-<section class="band" id="the-voyage">
+<!-- ══ CLASS TIMETABLE (LP-16) ══ -->
+<section class="band" id="timetable" style="padding-top:0">
     <div class="wrap">
-        <div class="section-head in" data-reveal="">
-            <span class="eyebrow">The route, charted</span>
-            <h2>From today to SEA day</h2>
-            <p>One straightforward path — designed to build calm confidence month by month.</p>
+        <div class="head">
+            <span class="eyebrow">Live classes</span>
+            <h2>The class timetable</h2>
+            <p class="lede">Two classes, three evenings a week, with a real SEA teacher.</p>
         </div>
-
-        <div class="voyage">
-            <div class="waypoint in" data-reveal="">
-                <div class="wp-rail"><div class="wp-dot">1</div><div class="wp-line"></div></div>
-                <div class="wp-card">
-                    <div class="wp-meta">
-                        <span class="when">Week 1 · Set Sail</span>
-                        <span class="badge">Free Diagnostic</span>
-                    </div>
-                    <h3>A free call &amp; baseline placement</h3>
-                    <p>We meet with you, identify exactly where your child stands across Math, ELA, and Writing, and place them on the right track for their Standard.</p>
-                </div>
-            </div>
-
-            <div class="waypoint in" data-reveal="">
-                <div class="wp-rail"><div class="wp-dot">2</div><div class="wp-line"></div></div>
-                <div class="wp-card">
-                    <div class="wp-meta">
-                        <span class="when">Every Week · Sail On</span>
-                        <span class="badge">Core Rhythm</span>
-                    </div>
-                    <h3>3 live classes + daily smart practice</h3>
-                    <p>Interactive live sessions with their teacher cover the syllabus, while short 15-minute daily app missions lock in retention between classes.</p>
-                </div>
-            </div>
-
-            <div class="waypoint in" data-reveal="">
-                <div class="wp-rail"><div class="wp-dot">3</div><div class="wp-line"></div></div>
-                <div class="wp-card">
-                    <div class="wp-meta">
-                        <span class="when">Ongoing · Check the Compass</span>
-                        <span class="badge">Parent Dashboard</span>
-                    </div>
-                    <h3>Weekly feedback you can actually see</h3>
-                    <p>The teacher marks written compositions and monitors app accuracy; you get clear updates showing which topics are mastered and what's next.</p>
-                </div>
-            </div>
-
-            <div class="waypoint in" data-reveal="">
-                <div class="wp-rail"><div class="wp-dot">⚑</div></div>
-                <div class="wp-card">
-                    <div class="wp-meta">
-                        <span class="when">Month 12 · Landfall</span>
-                        <span class="badge">Exam Day</span>
-                    </div>
-                    <h3>Calm, rehearsed, and SEA-ready</h3>
-                    <p>Every syllabus objective covered and timed past papers thoroughly rehearsed — with a dedicated accelerated route for Standard 5 students.</p>
-                </div>
-            </div>
-        </div>
+        @include('partials.class-timetable')
     </div>
 </section>
 
-<!-- ══ WHAT'S ABOARD (BOARDING PASS) ══ -->
-<section class="band tint" id="whats-aboard">
+<!-- ══ GET THE APPS ══ -->
+<section class="band" id="get-the-app" style="padding-top:0">
     <div class="wrap">
-        <div class="section-head in" data-reveal="">
-            <span class="eyebrow">Simple, transparent tuition</span>
+        <div class="head">
+            <span class="eyebrow">Download</span>
+            <h2>Get SmoothSeas on Android &amp; iPhone</h2>
+        </div>
+        <div class="apps-grid">
+            <div class="apps">
+                @foreach (['parent' => 'For you — progress, teacher notes and your child\'s login.', 'kids' => 'For your child — daily practice, lessons and their voyage map.'] as $app => $blurb)
+                    <div class="app">
+                        <div class="app-top">
+                            <span class="app-icon {{ $app }}"><img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt=""></span>
+                            <div><h3>{{ config("apps.$app.name") }}</h3><p>{{ $blurb }}</p></div>
+                        </div>
+                        <div class="badges">
+                            @include('partials.landing-store-badges', ['url' => config("apps.$app.play_store") ?: config("apps.$app.apk"), 'store' => 'android'])
+                            @include('partials.landing-store-badges', ['url' => config("apps.$app.app_store"), 'store' => 'ios'])
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            <div class="qr" aria-hidden="true">
+                <img src="{{ $downloadQr }}" alt="" width="150" height="150">
+                <strong>On your computer?</strong>
+                <p>Scan with your phone's camera to get the apps.</p>
+            </div>
+        </div>
+        <div class="how">
+            @unless (config('apps.parent.play_store'))
+                <details data-platform="android">
+                    <summary>How to install on Android</summary>
+                    <ol>
+                        <li>Tap <strong>Android</strong> above on your phone or tablet.</li>
+                        <li>Open the downloaded file. If asked, allow <strong>Install from this source</strong>.</li>
+                        <li>Open SmoothSeas and sign in. Google Play listing coming soon.</li>
+                    </ol>
+                </details>
+            @endunless
+            @unless (config('apps.parent.app_store'))
+                <details data-platform="ios" id="ios">
+                    <summary>iPhone &amp; iPad — App Store coming soon</summary>
+                    <ol>
+                        <li>Open <strong>{{ parse_url(url('/'), PHP_URL_HOST) }}</strong> in Safari.</li>
+                        <li>Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</li>
+                        <li>Open SmoothSeas from your home screen and sign in.</li>
+                    </ol>
+                </details>
+            @endunless
+        </div>
+        <p class="web-note">On a laptop or computer? Nothing to install — any device can use SmoothSeas in the web browser.</p>
+    </div>
+</section>
+
+<!-- ══ ONE PLAN (bento) ══ -->
+<section class="band" id="plan" style="padding-top:0">
+    <div class="wrap">
+        <div class="head">
+            <span class="eyebrow">One plan</span>
             <h2>Everything aboard in one plan</h2>
-            <p>No hidden add-ons, no confusing tiers. One monthly price covers the entire crew and curriculum.</p>
         </div>
-
-        <div class="boarding-pass in" data-reveal="">
-            <div class="pass-main">
-                <div class="manifest">
-                    <div class="m-item">
-                        <div class="m-ico" aria-hidden="true">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        </div>
-                        <div>
-                            <h3>3 live classes a week</h3>
-                            <p>Small online classes with a dedicated SEA teacher covering Math, ELA, and Writing.</p>
-                        </div>
-                    </div>
-
-                    <div class="m-item">
-                        <div class="m-ico" aria-hidden="true">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                        </div>
-                        <div>
-                            <h3>Smart tutor app</h3>
-                            <p>24/7 adaptive daily practice that automatically re-teaches whatever your child misses.</p>
-                        </div>
-                    </div>
-
-                    <div class="m-item">
-                        <div class="m-ico" aria-hidden="true">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                        </div>
-                        <div>
-                            <h3>Free past-paper booklets</h3>
-                            <p>Full SEA past papers for timed exam-day simulation — included at no extra cost.</p>
-                        </div>
-                    </div>
-
-                    <div class="m-item">
-                        <div class="m-ico" aria-hidden="true">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-                        </div>
-                        <div>
-                            <h3>A path built for your child</h3>
-                            <p>An individualized learning plan matched to their Standard and adjusted weekly.</p>
-                        </div>
-                    </div>
+        <div class="bento">
+            <div class="tile price">
+                <div class="name">All-Inclusive Pass</div>
+                <div class="prices">
+                    @foreach (config('classes.groups') as $group)
+                        <div class="price-row"><span>{{ $group['name'] }}</span><strong>${{ $group['price'] }} {{ config('classes.currency') }} <small>/ month</small></strong></div>
+                    @endforeach
                 </div>
-            </div>
-
-            <div class="pass-stub">
-                <div class="stub-top">
-                    <span class="tag">All-Inclusive Pass</span>
-                    <div class="stub-price">$500 TTD <span>/ month</span></div>
-                    <ul class="stub-perks">
-                        <li>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                            Standards 3, 4 &amp; 5 tracks
-                        </li>
-                        <li>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                            All 3 SEA subjects covered
-                        </li>
-                        <li>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                            Free placement call first
-                        </li>
-                    </ul>
-                </div>
+                <p>All 3 SEA subjects covered — Math, ELA &amp; Writing. Billed monthly by our team.</p>
                 @auth
-                    <a class="btn btn-primary" style="width:100%;" href="{{ $homeUrl }}">Go to your dashboard →</a>
+                    <a class="btn btn-primary" href="{{ $homeUrl }}">Go to your dashboard →</a>
                 @else
-                    <a class="btn btn-primary" style="width:100%;" href="{{ route('book.call') }}">Book a free call →</a>
+                    <a class="btn btn-primary" href="{{ $signUpUrl }}">Create your account →</a>
                 @endauth
             </div>
+            <div class="tile"><div class="ico">🎥</div><h3>3 live classes a week</h3><p>Taught by a real SEA teacher.</p></div>
+            <div class="tile"><div class="ico">📱</div><h3>Smart tutor app</h3><p>Daily practice between classes, on any device.</p></div>
+            <div class="tile"><div class="ico">📚</div><h3>Free past-paper booklets</h3><p>Real exam practice, included.</p></div>
+            <div class="tile"><div class="ico">🧭</div><h3>A path built for your child</h3><p>Starts from their placement, adapts as they go.</p></div>
+            <div class="tile assist">
+                <h3>The app assists. The teacher teaches.</h3>
+                <p>The app helps your child practise and flags what they miss; the teacher personally grades every piece of creative writing and decides what comes next.</p>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- ══ FINAL CTA ══ -->
-<section class="band">
-    <div class="wrap narrow">
-        <div class="final in" data-reveal="">
-            <h2>Set your child's course for SEA.</h2>
-            @auth
-                <p>Your child's voyage is already under way.</p>
-                <div class="final-actions">
-                    <a class="btn btn-primary btn-lg" href="{{ $homeUrl }}">Go to your dashboard →</a>
-                </div>
-            @else
-                <p>Book a free 15-minute call and we'll chart exactly how the 12-month voyage works for your child's current Standard.</p>
-                <div class="final-actions">
-                    <a class="btn btn-primary btn-lg" href="{{ route('book.call') }}">Book a free call →</a>
-                    <a class="btn btn-ghost btn-lg" href="{{ route('register') }}">Reserve a place</a>
-                </div>
-            @endauth
-            <p class="sub">Children sign in through Student sign in, with the login their parent sets up after enrolment.</p>
-            <p class="sub">Have questions first? <a href="{{ route('faq') }}">Read the Parent FAQ</a> or <a href="{{ route('contact') }}">message our team</a>.</p>
+<!-- ══ VIDEO ══ -->
+<section class="band" id="tour" style="padding-top:0">
+    <div class="wrap reel-wrap">
+        <div class="head">
+            <span class="eyebrow">See it in action</span>
+            <h2>A 40-second tour</h2>
+        </div>
+        <div class="reel">
+            <video controls playsinline preload="none" poster="{{ asset('reels/child-reel-poster.png') }}" data-reel>
+                <source src="{{ asset('reels/child-reel.webm') }}" type="video/webm">
+                <source src="{{ asset('reels/child-reel.mp4') }}" type="video/mp4">
+            </video>
+        </div>
+        <div class="reel-picks" role="group" aria-label="Choose a tour">
+            <button class="reel-pick" type="button" aria-pressed="true"
+                data-poster="{{ asset('reels/child-reel-poster.png') }}" data-webm="{{ asset('reels/child-reel.webm') }}" data-mp4="{{ asset('reels/child-reel.mp4') }}" data-reel-pick>▶ Your child's day</button>
+            <button class="reel-pick" type="button" aria-pressed="false"
+                data-poster="{{ asset('reels/parent-reel-poster.png') }}" data-webm="{{ asset('reels/parent-reel.webm') }}" data-mp4="{{ asset('reels/parent-reel.mp4') }}" data-reel-pick>▶ Your parent view</button>
         </div>
     </div>
 </section>
 
-<!-- ══ FOOTER ══ -->
-<footer class="site">
-    <div class="wrap footer-inner">
-        <div class="footer-brand">
-            <img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="" width="26" height="26">
-            <span>© {{ date('Y') }} SmoothSeas · Built with ❤️ in Trinidad &amp; Tobago</span>
-        </div>
-        <div class="footer-links">
-            <a href="{{ route('about') }}">About</a>
-            <a href="{{ route('faq') }}">FAQ</a>
-            <a href="{{ route('contact') }}">Contact</a>
-            <a href="{{ route('login') }}">Parent sign in</a>
-            <a href="{{ route('student.login') }}">Student sign in</a>
-        </div>
+<!-- ══ CLOSE ══ -->
+<section class="band close">
+    <div class="wrap">
+        <h2>Set your child's course for SEA.</h2>
+        @auth
+            <p class="lede">Your child's voyage is already under way.</p>
+            <div class="hero-cta"><a class="btn btn-primary" href="{{ $homeUrl }}">Go to your dashboard →</a></div>
+        @else
+            <p class="lede">Create your account now — your child can be practising tonight.</p>
+            <div class="hero-cta">
+                <a class="btn btn-primary" href="{{ $signUpUrl }}">Create your account →</a>
+                <a class="btn btn-glass" href="#get-the-app">Get the app</a>
+            </div>
+            <p class="sub">Prefer to talk first? <a href="{{ route('book.call') }}">Book a free call</a> — 15 minutes with our team.</p>
+        @endauth
+        <p class="sub">Children sign in through Student sign in, with the login their parent sets up.</p>
+        <p class="sub">Questions? <a href="{{ route('faq') }}">Read the Parent FAQ</a> or <a href="{{ route('contact') }}">message our team</a>.</p>
     </div>
-</footer>
+</section>
+</main>
+
+@include('partials.site-footer')
+
+@include('partials.cta-bar')
 
 <script>
     (function () {
-        // Sticky header glass transition
-        var topbar = document.getElementById('topbar');
-        function onScroll() {
-            if (!topbar) { return; }
-            if (window.scrollY > 24) {
-                topbar.classList.add('scrolled');
-            } else {
-                topbar.classList.remove('scrolled');
-            }
+        // LP-15: lead with the visitor's own platform's download help.
+        var ua = navigator.userAgent;
+        var platform = /android/i.test(ua) ? 'android' : (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'ios' : '';
+        if (platform) {
+            var help = document.querySelector('.how details[data-platform="' + platform + '"]');
+            if (help) { help.open = true; help.parentNode.prepend(help); }
         }
-        window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
 
-        // Scroll reveal animations
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('in'); });
-            return;
-        }
-        var io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (e) {
-                if (e.isIntersecting) {
-                    e.target.classList.add('in');
-                    io.unobserve(e.target);
-                }
+        // LP-12 showcase: the track scrolls (swipe), the tabs follow it; tabs and arrow keys move it.
+        var root = document.querySelector('[data-showcase]');
+        if (root) {
+            var track = root.querySelector('[data-track]');
+            var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+            var slides = Array.prototype.slice.call(track.children);
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var mark = function (i) {
+                tabs.forEach(function (t, n) { t.setAttribute('aria-selected', n === i ? 'true' : 'false'); t.tabIndex = n === i ? 0 : -1; });
+                slides.forEach(function (s, n) { s.setAttribute('aria-hidden', n === i ? 'false' : 'true'); });
+            };
+            var go = function (i, focus) {
+                track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+                mark(i);
+                if (focus) { tabs[i].focus(); }
+            };
+            tabs.forEach(function (t, i) {
+                t.addEventListener('click', function () { go(i, false); });
+                t.addEventListener('keydown', function (e) {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        go((i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length, true);
+                    }
+                });
             });
-        }, { threshold: 0.12 });
-        document.querySelectorAll('[data-reveal]').forEach(function (el) { io.observe(el); });
+            var tick;
+            track.addEventListener('scroll', function () {
+                clearTimeout(tick);
+                tick = setTimeout(function () { mark(Math.round(track.scrollLeft / track.clientWidth)); }, 60);
+            }, { passive: true });
+        }
+
+        // LP-13 tour: swap reels; nothing starts until the visitor presses play.
+        var video = document.querySelector('[data-reel]');
+        document.querySelectorAll('[data-reel-pick]').forEach(function (b, _, all) {
+            b.addEventListener('click', function () {
+                all.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+                video.pause();
+                video.setAttribute('poster', b.dataset.poster);
+                video.innerHTML = '<source src="' + b.dataset.webm + '" type="video/webm"><source src="' + b.dataset.mp4 + '" type="video/mp4">';
+                video.load();
+            });
+        });
     })();
 </script>
 

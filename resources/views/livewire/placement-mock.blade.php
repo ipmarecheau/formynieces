@@ -2,9 +2,9 @@
     <style>
         .pm-prog { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin-bottom: 18px; }
         .pm-prog i { display: block; height: 100%; background: var(--teal); border-radius: 999px; transition: width .3s ease; }
-        .pm-count { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 10px; }
-        .pm-q { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px; line-height: 1.3; margin: 0 0 18px; }
-        .pm-opt { display: block; width: 100%; text-align: left; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; }
+        .pm-count { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+        .pm-q { font-weight: 800; letter-spacing: -.015em; font-size: 20px; line-height: 1.3; margin: 0 0 18px; }
+        .pm-opt { display: block; width: 100%; text-align: left; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 14px; min-height: 52px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; }
         @media (hover: hover) { .pm-opt:hover { border-color: var(--teal); } }
     </style>
 

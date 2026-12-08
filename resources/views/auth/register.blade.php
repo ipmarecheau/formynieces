@@ -181,6 +181,18 @@
     @if (config('services.turnstile.site_key'))
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     @endif
+    <style>
+        body > .card .brand { text-align: left; margin-bottom: 18px; }
+        body > .card .brand p { color: var(--muted); font-size: .95rem; margin-top: 6px; }
+        .reg-lead { text-align: left !important; margin: 0 0 16px !important; }
+        .consent { background: #fbfaf7 !important; border-color: var(--line) !important; border-radius: 14px !important; }
+        .consent input { accent-color: var(--teal) !important; }
+        .consent a, .email-toggle, .exists-notice a { color: var(--teal) !important; }
+        .email-toggle { min-height: 44px; }
+        .exists-notice { border-radius: 14px; }
+        .exists-notice a { background: var(--ink) !important; color: #fff !important; border-radius: 12px !important; }
+    </style>
+    @include('partials.auth-shell')
     <x-mobile-base />
 </head>
 <body>
@@ -189,11 +201,15 @@
 <div class="orb orb-1"></div>
 <div class="orb orb-2"></div>
 
+<header class="auth-top">
+    <a class="auth-brand" href="{{ url('/') }}"><img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="" width="32" height="32">SmoothSeas</a>
+    <a class="forgot" style="color:#fff" href="{{ route('login') }}">Sign in</a>
+</header>
+
 <div class="card">
     <div class="brand">
-        <div class="brand-icon">🌟</div>
-        <h1>SmoothSeas</h1>
-        <p>Join your SEA journey today</p>
+        <h1>Create your account</h1>
+        <p>About 2 minutes — your child can start today.</p>
     </div>
 
     @include('partials.setup-stepper', ['current' => 1])

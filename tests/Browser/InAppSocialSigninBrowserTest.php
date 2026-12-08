@@ -25,6 +25,6 @@ it('hides social sign-in inside the apps and keeps email sign-in', function (str
         ->assertSee($emailButton)
         ->assertNoJavascriptErrors();
 })->with([
-    ['/login', 'Set sail'],
+    ['/login', 'Welcome back'],
     ['/register', 'Create Account'],
 ]);

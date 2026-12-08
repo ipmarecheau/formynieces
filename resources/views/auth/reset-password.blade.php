@@ -1,4 +1,6 @@
 <x-guest-layout>
+    <h1>Choose a new password</h1>
+    <p class="auth-sub">At least 8 characters — then sign in with it.</p>
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
 
@@ -32,7 +34,7 @@
 
         <div class="flex items-center justify-end mt-4">
             <x-primary-button>
-                {{ __('Reset Password') }}
+                Save new password
             </x-primary-button>
         </div>
     </form>
