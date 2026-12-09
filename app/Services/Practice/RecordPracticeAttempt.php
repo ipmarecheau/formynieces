@@ -58,7 +58,7 @@ class RecordPracticeAttempt
         $isCorrect = $chosenIndex === $question->correct_index;
         $isFirstTry = $attempt <= 1;
 
-        [$progress, $wasMasteredBefore] = DB::transaction(function () use ($studentId, $question, $isCorrect, $isFirstTry, $attempt) {
+        [$progress, $wasMasteredBefore] = DB::transaction(function () use ($studentId, $question, $isCorrect, $isFirstTry, $attempt, $chosenIndex) {
             // 1. Diary: always record the raw attempt (with which try it was — hard-miss detection).
             PracticeAttempt::create([
                 'student_id' => $studentId,
@@ -67,6 +67,7 @@ class RecordPracticeAttempt
                 'difficulty' => $question->difficulty,
                 'attempt' => max(1, $attempt),
                 'is_correct' => $isCorrect,
+                'chosen_index' => $chosenIndex, // CL-18: the teacher's brief names the commonest wrong answers
             ]);
 
             // 2. Load (or start) the projection row.

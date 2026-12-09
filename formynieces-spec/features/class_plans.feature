@@ -54,3 +54,19 @@ Feature: Class plans and the study loop — the app sets the plan, the class and
       Given the child has homework due in the next two days that is not handed in
       Then Captain's Orders lists it with a link to hand it in
       And the orders never tell the child to finish writing before opening a level
+
+  Rule: Parents see the loop topic by topic
+
+    @scenario:CP-07
+    Scenario: A parent sees one line per plan topic
+      Given the child's class plan has recent topics
+      When the parent opens the child's live class card
+      Then each topic shows whether it was introduced, clarified in class, tested and mastered
+      And the topic's homework mark when there is one
+
+    @scenario:CP-08
+    Scenario: The teacher writes a weekly note for each child
+      Given the teacher writes this week's note on a child in the gradebook
+      When the parent opens the child's live class card
+      Then the note sits on top of the card
+      And last week's note shows until a new one is written

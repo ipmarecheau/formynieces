@@ -72,6 +72,9 @@ class LessonWalk extends Component
      */
     public ?string $previewMode = null;
 
+    /** CL-19: the teacher is presenting this lesson in class (screen share) — no admin banner. */
+    public bool $presenting = false;
+
     /** In a re-teach: true once she has missed ANY interaction (kept for record/telemetry). */
     public bool $hadFailure = false;
 
@@ -108,6 +111,7 @@ class LessonWalk extends Component
     public function mount(SyllabusModule $module, ?string $mode = null): void
     {
         $this->previewMode = in_array($mode, ['student', 'reteach'], true) ? $mode : null;
+        $this->presenting = $this->previewMode === 'student' && request()->boolean('present');
 
         $this->moduleId = $module->id;
         $this->topic = $module->topic;

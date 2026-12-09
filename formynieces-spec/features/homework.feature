@@ -86,3 +86,23 @@ Feature: Homework — set in class, uploaded from the app, marked in the portal
       When the reading pipeline processes it (as for the school journal, SJ-07)
       Then the teacher sees the child's answers typed out, with a suggested mark and comment
       And nothing is sent to the child or guardian until the teacher confirms or changes it
+
+  Rule: Homework is tied to the plan's topics
+
+    @scenario:HW-11
+    Scenario: Homework is set on a topic, as paper or in the app
+      Given the teacher sets homework on a plan topic
+      When they choose app homework
+      Then each child's to-do list sends them to a drill on that topic
+      And once they have answered the set number of questions the app hands it in and marks it
+      And the teacher has nothing to mark
+      When they choose paper homework instead
+      Then children upload photos as before, and the mark counts for that topic
+
+    @scenario:HW-12
+    Scenario: Paper homework waits in one marking inbox
+      Given children have handed in paper homework
+      When the teacher opens the marking inbox
+      Then the handed-in work is listed oldest first, with any AI draft mark and comment filled in
+      And nothing reaches the child or parent until the teacher approves or edits and sends it
+      And app homework and writing are never in the inbox

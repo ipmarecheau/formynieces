@@ -59,6 +59,51 @@
             <button type="button" class="lc-btn" wire:click="cancelClass" wire:confirm="Cancel this class and tell every family?">Cancel class</button>
         </div>
 
+        {{-- CL-18: the teacher's brief; CL-19: present each topic's app lesson in class --}}
+        @php
+            $brief = $this->brief();
+        @endphp
+        <details class="lc-card" @if (! $session?->isRunning()) open @endif>
+            <summary class="lc-h" style="cursor:pointer;">Brief for {{ $brief['date']->setTimezone(app(\App\Services\Classes\ClassTimetable::class)->timezone())->format('l j M') }}</summary>
+            @forelse ($brief['topics'] as $row)
+                <div style="border-top:1px solid #e5e7eb;padding-top:10px;margin-top:10px;">
+                    <div class="lc-row">
+                        <b>{{ $row['topic']->module->topic }}</b>
+                        <span style="flex:1"></span>
+                        <a class="lc-btn lc-btn--go" href="{{ route('admin.lessons.preview', $row['topic']->syllabus_module_id) }}?present=1" target="_blank" rel="noopener">Present lesson</a>
+                    </div>
+                    <p><span class="lc-muted">Did the introduce step:</span> {{ $row['introduced'] ? implode(', ', $row['introduced']) : 'nobody yet' }}</p>
+                    <p><span class="lc-muted">Not yet:</span> {{ $row['not_introduced'] ? implode(', ', $row['not_introduced']) : 'everyone has' }}</p>
+                    <p><span class="lc-muted">Already mastered:</span> {{ $row['mastered'] ? implode(', ', $row['mastered']) : 'nobody yet' }}</p>
+                    @if ($row['stuck'])
+                        <p><span class="lc-badge red">Still stuck after re-teach</span> {{ implode(', ', $row['stuck']) }}</p>
+                    @endif
+                    @if ($row['wrong_answers'])
+                        <p class="lc-muted" style="margin-top:6px;">Commonest wrong answers in the app</p>
+                        <ul style="margin:2px 0 0 18px;list-style:disc;">
+                            @foreach ($row['wrong_answers'] as $wrong)
+                                <li>{{ \Illuminate\Support\Str::limit($wrong['prompt'], 90) }} — chose “{{ $wrong['answer'] }}” ({{ $wrong['count'] }}×){{ $wrong['misconception'] ? ' · '.$wrong['misconception'] : '' }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            @empty
+                <p class="lc-muted">No plan topics for this class yet — build the plan in Class plans.</p>
+            @endforelse
+            <div style="border-top:1px solid #e5e7eb;padding-top:10px;margin-top:10px;">
+                <p><span class="lc-muted">Homework not handed in:</span>
+                    {{ $brief['homework_missing'] ? collect($brief['homework_missing'])->map(fn ($h) => $h['name'].' ('.$h['title'].')')->implode(', ') : 'none' }}</p>
+                @if ($brief['drill_missed']->isNotEmpty())
+                    <p class="lc-muted" style="margin-top:6px;">Last exam drill — weakest questions</p>
+                    <ul style="margin:2px 0 0 18px;list-style:disc;">
+                        @foreach ($brief['drill_missed'] as $missed)
+                            <li>{{ $missed['wrong'] }} of {{ $missed['sat'] }} missed: {{ \Illuminate\Support\Str::limit($missed['question']->prompt, 90) }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </details>
+
         @if ($session)
             {{-- CL-05: the whole class on one screen --}}
             <div class="lc-card">

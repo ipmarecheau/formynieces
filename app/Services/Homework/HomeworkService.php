@@ -5,6 +5,7 @@ namespace App\Services\Homework;
 use App\Models\HomeworkAssignment;
 use App\Models\HomeworkPage;
 use App\Models\HomeworkSubmission;
+use App\Models\PracticeAttempt;
 use App\Models\User;
 use App\Services\Classes\ClassTimetable;
 use App\Services\Push\Notifications\HomeworkNotifier;
@@ -12,6 +13,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -38,7 +40,7 @@ class HomeworkService
      * HW-01: set homework for a class — a submission row for every child in it, and a push
      * to each child and guardian.
      *
-     * @param  array{class_group: string, title: string, instructions?: ?string, due_on: string, worksheet_path?: ?string}  $data
+     * @param  array{class_group: string, syllabus_module_id?: ?int, kind?: string, questions?: int, title: string, instructions?: ?string, due_on: string, worksheet_path?: ?string}  $data
      */
     public function assign(array $data): HomeworkAssignment
     {
@@ -156,6 +158,62 @@ class HomeworkService
             });
 
         return $sent;
+    }
+
+    /**
+     * HW-11: app homework marks itself. Once the child has answered the set number of questions
+     * on the topic since it was set, it is handed in and marked with their score on those
+     * questions — no marking for the teacher. Returns how many were settled.
+     */
+    public function settleAppHomework(User $student): int
+    {
+        $settled = 0;
+
+        HomeworkSubmission::with('assignment')
+            ->where('student_id', $student->id)
+            ->whereNull('marked_at')
+            ->whereHas('assignment', fn ($q) => $q->where('kind', HomeworkAssignment::KIND_APP)->whereNotNull('syllabus_module_id'))
+            ->get()
+            ->each(function (HomeworkSubmission $submission) use ($student, &$settled): void {
+                $assignment = $submission->assignment;
+                $answers = $this->appAnswers($submission);
+
+                if ($answers->count() < $assignment->questions) {
+                    return;
+                }
+
+                $right = $answers->where('is_correct', true)->count();
+                $submission->update([
+                    'submitted_at' => now(),
+                    'is_late' => now()->greaterThan($assignment->dueAt()),
+                    'uploaded_by' => 'app',
+                    'mark' => "{$right}/{$assignment->questions}",
+                    'comment' => 'Marked by the app.',
+                    'marked_at' => now(),
+                ]);
+                $this->notifier->marked($student, $assignment);
+                $settled++;
+            });
+
+        return $settled;
+    }
+
+    /**
+     * HW-11: the child's answers that count towards app homework — the first N on the topic
+     * since the homework was set.
+     *
+     * @return Collection<int, PracticeAttempt>
+     */
+    public function appAnswers(HomeworkSubmission $submission): Collection
+    {
+        $assignment = $submission->assignment;
+
+        return PracticeAttempt::where('student_id', $submission->student_id)
+            ->where('module_id', $assignment->syllabus_module_id)
+            ->where('created_at', '>=', $assignment->created_at)
+            ->orderBy('id')
+            ->limit($assignment->questions)
+            ->get();
     }
 
     /** HW-04: the child, their guardian (or co-parent) and the teacher — nobody else. */

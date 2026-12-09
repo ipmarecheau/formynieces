@@ -17,6 +17,7 @@ class PracticeAttempt extends Model
         'difficulty',
         'attempt',
         'is_correct',
+        'chosen_index',
     ];
 
     protected $casts = [

@@ -26,6 +26,32 @@
         <p class="gcc-muted">{{ $times }} · Trinidad &amp; Tobago time · next class {{ $next }}</p>
         <div class="gcc-days">@foreach ($days as $day)<span>{{ $day }}</span>@endforeach</div>
 
+        @if ($teacherNote)
+            {{-- CP-08: the teacher's weekly note sits on top --}}
+            <div class="gcc-sec">
+                <p class="gcc-label">Teacher's note · week of {{ $teacherNote->week_start->format('j M') }}</p>
+                <p>{{ $teacherNote->body }}</p>
+            </div>
+        @endif
+
+        @if ($topicLines->isNotEmpty())
+            {{-- CP-07: one line per plan topic --}}
+            <div class="gcc-sec">
+                <p class="gcc-label">Topics</p>
+                @foreach ($topicLines as $line)
+                    <div class="gcc-hw">
+                        <span>{{ $line['topic'] }} <span class="gcc-muted">· class {{ $line['class_date']->format('D j M') }}</span></span>
+                        <span class="gcc-muted" style="text-align:right;">
+                            {{ $line['introduced'] ? '✓ introduced' : '○ introduced' }} ·
+                            {{ $line['clarified'] ? '✓ in class' : '○ in class' }} ·
+                            {{ $line['tested'] ? '✓ tested' : '○ tested' }} ·
+                            {{ $line['mastered'] ? '✓ mastered' : '○ mastered' }}{{ $line['homework'] ? ' · homework '.$line['homework'] : '' }}
+                        </span>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
         @if ($tonight !== false)
             <div class="gcc-sec">
                 <p class="gcc-label">Tonight</p>

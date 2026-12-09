@@ -7,6 +7,7 @@ use App\Models\LiveQuestion;
 use App\Models\PracticeQuestion;
 use App\Models\SyllabusModule;
 use App\Models\User;
+use App\Services\Classes\ClassBrief;
 use App\Services\Classes\ClassPlan;
 use App\Services\Classes\ClassTimetable;
 use App\Services\Classes\LiveClassroom;
@@ -109,6 +110,16 @@ class LiveClass extends Page
         $timetable = app(ClassTimetable::class);
 
         return $timetable->localDayAndTime($timetable->nextOccurrence($this->group)['starts_at']);
+    }
+
+    /**
+     * CL-18: the brief for the class's next (or current) session's topics.
+     *
+     * @return array<string, mixed>
+     */
+    public function brief(): array
+    {
+        return app(ClassBrief::class)->for($this->group);
     }
 
     /** @return Collection<int, array<string, mixed>> */

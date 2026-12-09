@@ -59,10 +59,10 @@ it('shows a price per class for all three subjects and no free tier or trial', f
         ->assertDontSee('money-back');
 })->group('scenario:LP-05');
 
-it('charts a 12-month route with an accelerated Standard 5 track', function () {
+it('charts a clear route with an accelerated Standard 5 track', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('12-month route to SEA day')
+        ->assertSee('clear route to SEA day')
         ->assertSee('live classes each week, daily practice in the app, and teacher feedback you can see')
         ->assertSee('accelerated track for Standard 5');
 })->group('scenario:LP-06');

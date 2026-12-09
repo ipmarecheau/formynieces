@@ -52,43 +52,62 @@
             @endif
         </div>
 
-        <div class="hw-card">
-            <strong>{{ $current->submitted_at ? 'What was handed in' : 'Your pages' }}</strong>
-            @if ($current->pages->isEmpty())
-                <p class="hw-muted" style="margin-top:6px;">Take a photo of each page, or pick photos or a PDF.</p>
-            @endif
-            <div class="hw-pages">
-                @foreach ($current->pages as $page)
-                    <div class="hw-page" wire:key="pg-{{ $page->id }}">
-                        @if ($page->isImage())
-                            <a href="{{ route('homework.page', $page) }}" target="_blank" rel="noopener"><img src="{{ route('homework.page', $page) }}" alt="Page {{ $loop->iteration }}"></a>
-                        @else
-                            <a class="pdf" href="{{ route('homework.page', $page) }}" target="_blank" rel="noopener">PDF · page {{ $loop->iteration }}</a>
-                        @endif
-                        @unless ($current->submitted_at)
-                            <div class="hw-page-tools">
-                                <button type="button" aria-label="Move page {{ $loop->iteration }} earlier" wire:click="movePage({{ $page->id }}, -1)" @disabled($loop->first)>◀</button>
-                                <button type="button" aria-label="Remove page {{ $loop->iteration }}" wire:click="removePage({{ $page->id }})">🗑</button>
-                                <button type="button" aria-label="Move page {{ $loop->iteration }} later" wire:click="movePage({{ $page->id }}, 1)" @disabled($loop->last)>▶</button>
-                            </div>
-                        @endunless
-                    </div>
-                @endforeach
+        @if ($current->assignment->isApp())
+            {{-- HW-11: app homework is a drill on the topic, marked by the app. --}}
+            @php
+                $answered = app(\App\Services\Homework\HomeworkService::class)->appAnswers($current)->count();
+            @endphp
+            <div class="hw-card">
+                <strong>App homework{{ $current->assignment->module ? ': '.$current->assignment->module->topic : '' }}</strong>
+                <p class="hw-muted" style="margin-top:6px;">Answer {{ $current->assignment->questions }} questions on this topic in the app. The app marks it for you.</p>
+                @if ($current->marked_at)
+                    <p class="hw-muted">Done — handed in {{ $current->submitted_at->diffForHumans() }}.</p>
+                @else
+                    <p class="hw-muted">{{ min($answered, $current->assignment->questions) }} of {{ $current->assignment->questions }} answered.</p>
+                    @unless ($asGuardian)
+                        <a class="hw-primary" style="display:inline-block;text-align:center;text-decoration:none;" href="{{ route('practice.enter', $current->assignment->syllabus_module_id) }}">Start the drill</a>
+                    @endunless
+                @endif
             </div>
+        @else
+            <div class="hw-card">
+                <strong>{{ $current->submitted_at ? 'What was handed in' : 'Your pages' }}</strong>
+                @if ($current->pages->isEmpty())
+                    <p class="hw-muted" style="margin-top:6px;">Take a photo of each page, or pick photos or a PDF.</p>
+                @endif
+                <div class="hw-pages">
+                    @foreach ($current->pages as $page)
+                        <div class="hw-page" wire:key="pg-{{ $page->id }}">
+                            @if ($page->isImage())
+                                <a href="{{ route('homework.page', $page) }}" target="_blank" rel="noopener"><img src="{{ route('homework.page', $page) }}" alt="Page {{ $loop->iteration }}"></a>
+                            @else
+                                <a class="pdf" href="{{ route('homework.page', $page) }}" target="_blank" rel="noopener">PDF · page {{ $loop->iteration }}</a>
+                            @endif
+                            @unless ($current->submitted_at)
+                                <div class="hw-page-tools">
+                                    <button type="button" aria-label="Move page {{ $loop->iteration }} earlier" wire:click="movePage({{ $page->id }}, -1)" @disabled($loop->first)>◀</button>
+                                    <button type="button" aria-label="Remove page {{ $loop->iteration }}" wire:click="removePage({{ $page->id }})">🗑</button>
+                                    <button type="button" aria-label="Move page {{ $loop->iteration }} later" wire:click="movePage({{ $page->id }}, 1)" @disabled($loop->last)>▶</button>
+                                </div>
+                            @endunless
+                        </div>
+                    @endforeach
+                </div>
 
-            @unless ($current->submitted_at)
-                <label class="hw-add">
-                    <span wire:loading.remove wire:target="uploads">📷 Add pages</span>
-                    <span wire:loading wire:target="uploads">Uploading…</span>
-                    <input type="file" wire:model="uploads" multiple accept="image/*,application/pdf">
-                </label>
-                @error('uploads.*') <p class="hw-err">{{ $message }}</p> @enderror
-                @error('uploads') <p class="hw-err">{{ $message }}</p> @enderror
-                <button type="button" class="hw-primary" wire:click="handIn" @disabled($current->pages->isEmpty())>Hand it in</button>
-            @else
-                <p class="hw-muted">Handed in {{ $current->submitted_at->diffForHumans() }}{{ $asGuardian && $current->uploaded_by === 'guardian' ? ' by you' : '' }}.</p>
-            @endunless
-        </div>
+                @unless ($current->submitted_at)
+                    <label class="hw-add">
+                        <span wire:loading.remove wire:target="uploads">📷 Add pages</span>
+                        <span wire:loading wire:target="uploads">Uploading…</span>
+                        <input type="file" wire:model="uploads" multiple accept="image/*,application/pdf">
+                    </label>
+                    @error('uploads.*') <p class="hw-err">{{ $message }}</p> @enderror
+                    @error('uploads') <p class="hw-err">{{ $message }}</p> @enderror
+                    <button type="button" class="hw-primary" wire:click="handIn" @disabled($current->pages->isEmpty())>Hand it in</button>
+                @else
+                    <p class="hw-muted">Handed in {{ $current->submitted_at->diffForHumans() }}{{ $asGuardian && $current->uploaded_by === 'guardian' ? ' by you' : '' }}.</p>
+                @endunless
+            </div>
+        @endif
     @else
         @if ($asGuardian)
             <a class="hw-back" href="{{ route('guardian.dashboard') }}">← Back</a>

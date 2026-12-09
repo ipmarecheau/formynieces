@@ -158,3 +158,21 @@ Feature: Live classes — joining, the live teacher view, and live quiz mode
       Then the assistant receives the class audio and transcript from the meeting platform without joining as a participant
       And it gives only the teacher live prompts — who hasn't spoken, questions to follow up
       And after class it drafts the summary, attendance and homework for the teacher to approve before anything is sent
+
+  Rule: The teacher teaches from the app
+
+    @scenario:CL-18
+    Scenario: The teacher reads a brief before each class
+      Given the class plan pins topics to the next class
+      When the teacher opens the Live class page before class
+      Then for each topic they see who did the introduce step and who did not
+      And who has already mastered it, and who the AI re-teach could not get unstuck
+      And the three commonest wrong answers in the app, with the misconception behind each
+      And homework not handed in, and the last exam drill's weakest questions
+
+    @scenario:CL-19
+    Scenario: The teacher presents the app's lesson in class
+      Given tonight's topic has a lesson in the app
+      When the teacher presses Present lesson
+      Then the lesson opens exactly as the child sees it, ready to share on Zoom
+      And no teacher-only banner shows on the shared screen

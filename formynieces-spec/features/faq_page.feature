@@ -17,7 +17,7 @@ Feature: FAQ page — answer the questions parents actually ask
   Scenario: The child-experience questions are answered
     Given a visitor reads the FAQ page
     Then it answers what happens when a child is behind — catch-up pacing without shame
-    And how much time it takes each day — as little as 20 minutes, up to two hours, unlimited practice
+    And how much time it takes each day — the class plus a short app minimum on class nights, the app only on other days, unlimited practice
     And what a re-teach looks like when a rule is missed
 
   @scenario:FQ-03
@@ -38,3 +38,11 @@ Feature: FAQ page — answer the questions parents actually ask
   Scenario: The FAQ funnels to a conversation
     Given a visitor reaches the end of the FAQ page
     Then the page invites them to book a parent onboarding call for anything unanswered
+
+  @scenario:FQ-06
+  Scenario: The FAQ describes classes and the app as one product
+    Given a visitor reads the FAQ
+    Then "What exactly is SmoothSeas?" leads with live classes three evenings a week and the study loop
+    And SmoothSeas is described as the extra lessons, alongside school
+    And daily time covers class nights and app-only days
+    And the equipment answer names the Zoom app

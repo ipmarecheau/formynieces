@@ -6,10 +6,12 @@ use App\Models\ClassAttendance;
 use App\Models\ClassSession;
 use App\Models\HomeworkSubmission;
 use App\Models\LiveAnswer;
+use App\Models\TeacherNote;
 use App\Models\User;
 use App\Services\Classes\ClassPlan;
 use App\Services\Classes\ClassTimetable;
 use App\Services\Classes\ExamDrills;
+use App\Services\Classes\TopicProgress;
 use Carbon\CarbonImmutable;
 use Livewire\Component;
 
@@ -54,6 +56,12 @@ class GuardianClassCard extends Component
             'last' => $last,
             // CL-16: what the last class clarified, from the class plan.
             'lastTopics' => $last ? app(ClassPlan::class)->topicsOn($last->class_group, $last->starts_at)->map(fn ($t) => $t->module->topic)->all() : [],
+            // CP-07: one line per plan topic — introduced, clarified, tested, mastered, homework.
+            'topicLines' => app(TopicProgress::class)->for($student),
+            // CP-08: the teacher's note for this week (or last week's, until a new one is written).
+            'teacherNote' => TeacherNote::where('student_id', $student->id)
+                ->where('week_start', '>=', CarbonImmutable::now($timetable->timezone())->startOfWeek()->subWeek()->toDateString())
+                ->latest('week_start')->first(),
             // ED-04: this child's grades (drills + homework marks).
             'grades' => app(ExamDrills::class)->gradesFor($student)->take(6),
             'lastAttended' => $last ? ClassAttendance::where('class_session_id', $last->id)->where('student_id', $student->id)->exists() : null,

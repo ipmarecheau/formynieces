@@ -118,6 +118,7 @@ class HomeworkPanel extends Component
     public function render()
     {
         $student = User::findOrFail($this->studentId);
+        app(HomeworkService::class)->settleAppHomework($student); // HW-11: app homework marks itself
         $submissions = HomeworkSubmission::query()
             ->where('student_id', $this->studentId)
             ->with(['assignment', 'pages'])

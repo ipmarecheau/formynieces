@@ -54,5 +54,19 @@
                 <p class="gb-muted">No drill results yet.</p>
             @endforelse
         </div>
+
+        {{-- CP-08: a short note on each child this week, shown on top of the parent's class view --}}
+        <div class="gb-card">
+            <p style="font-weight:700;margin-bottom:8px;">This week's notes to parents</p>
+            @forelse ($this->noteStudents() as $student)
+                <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;" wire:key="note-{{ $student->id }}">
+                    <span style="width:140px;flex:none;padding-top:7px;">{{ $student->name }}</span>
+                    <textarea class="gb-in" style="flex:1" rows="2" wire:model="notes.{{ $student->id }}" placeholder="Strong week on fractions — keep drilling word problems."></textarea>
+                    <button type="button" class="gb-in" style="cursor:pointer;font-weight:600;" wire:click="saveNote({{ $student->id }})">Save</button>
+                </div>
+            @empty
+                <p class="gb-muted">No children in this class yet.</p>
+            @endforelse
+        </div>
     </div>
 </x-filament-panels::page>

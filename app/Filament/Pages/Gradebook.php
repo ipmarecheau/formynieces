@@ -6,9 +6,13 @@ use App\Models\ExamDrill;
 use App\Models\ExamDrillAttempt;
 use App\Models\HomeworkSubmission;
 use App\Models\PracticeQuestion;
+use App\Models\TeacherNote;
+use App\Models\User;
 use App\Services\Classes\ClassTimetable;
 use App\Services\Classes\ExamDrills;
 use BackedEnum;
+use Carbon\CarbonImmutable;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
@@ -17,6 +21,7 @@ use UnitEnum;
 /**
  * ED-03/04 — the class gradebook: every child's exam-drill scores and homework marks in one
  * table, and for the latest drill the questions most children got wrong, to review next class.
+ * CP-08 — the teacher's weekly note on each child, shown to the parent.
  */
 class Gradebook extends Page
 {
@@ -33,6 +38,60 @@ class Gradebook extends Page
     protected string $view = 'filament.pages.gradebook';
 
     public string $group = 'foundation';
+
+    /** @var array<int, string> CP-08: this week's note per child, keyed by student id */
+    public array $notes = [];
+
+    public function mount(): void
+    {
+        $this->loadNotes();
+    }
+
+    public function updatedGroup(): void
+    {
+        $this->loadNotes();
+    }
+
+    /** @return Collection<int, User> the class's children, for the weekly notes */
+    public function noteStudents(): Collection
+    {
+        return app(ClassTimetable::class)->studentsIn($this->group)->orderBy('name')->get();
+    }
+
+    /** CP-08: save one child's note for this week; it shows on top of the parent's class view. */
+    public function saveNote(int $studentId): void
+    {
+        if (! $this->noteStudents()->contains('id', $studentId)) {
+            return;
+        }
+
+        $body = trim($this->notes[$studentId] ?? '');
+        $week = $this->weekStart();
+
+        if ($body === '') {
+            TeacherNote::where('student_id', $studentId)->where('week_start', $week)->delete();
+        } else {
+            TeacherNote::updateOrCreate(
+                ['student_id' => $studentId, 'week_start' => $week],
+                ['body' => $body, 'author_id' => auth()->id()],
+            );
+        }
+
+        Notification::make()->title('Note saved')->success()->send();
+    }
+
+    public function weekStart(): string
+    {
+        return CarbonImmutable::now(app(ClassTimetable::class)->timezone())->startOfWeek()->toDateString();
+    }
+
+    private function loadNotes(): void
+    {
+        $this->notes = TeacherNote::whereIn('student_id', $this->noteStudents()->pluck('id'))
+            ->where('week_start', $this->weekStart())
+            ->pluck('body', 'student_id')
+            ->all();
+    }
 
     /** @return array<string, string> */
     public function classOptions(): array

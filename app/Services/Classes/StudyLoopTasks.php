@@ -7,6 +7,7 @@ use App\Models\HomeworkSubmission;
 use App\Models\ModuleStageCompletion;
 use App\Models\StudentProgress;
 use App\Models\User;
+use App\Services\Homework\HomeworkService;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
@@ -22,6 +23,7 @@ class StudyLoopTasks
         private readonly ClassTimetable $timetable,
         private readonly ClassPlan $plan,
         private readonly ExamDrills $drills,
+        private readonly HomeworkService $homework,
     ) {}
 
     /**
@@ -88,19 +90,22 @@ class StudyLoopTasks
             ];
         }
 
-        // CP-06: homework due in the next two days, not yet handed in.
-        HomeworkSubmission::with('assignment')
+        // CP-06: homework due in the next two days, not yet handed in. HW-11: app homework is a
+        // drill on its topic and marks itself once enough questions are answered.
+        $this->homework->settleAppHomework($student);
+        HomeworkSubmission::with('assignment.module')
             ->where('student_id', $student->id)
             ->whereNull('submitted_at')
             ->whereHas('assignment', fn ($q) => $q->whereBetween('due_on', [$local->toDateString(), $local->addDays(2)->toDateString()]))
             ->get()
             ->each(function (HomeworkSubmission $submission) use (&$tasks): void {
+                $assignment = $submission->assignment;
                 $tasks[] = [
                     'kind' => 'homework',
-                    'label' => "Homework: {$submission->assignment->title} — due {$submission->assignment->due_on->englishDayOfWeek}",
+                    'label' => "Homework: {$assignment->title} — due {$assignment->due_on->englishDayOfWeek}",
                     'done' => false,
-                    'url' => route('student.homework'),
-                    'note' => 'hand in',
+                    'url' => $assignment->isApp() ? route('practice.enter', $assignment->syllabus_module_id) : route('student.homework'),
+                    'note' => $assignment->isApp() ? 'start' : 'hand in',
                 ];
             });
 

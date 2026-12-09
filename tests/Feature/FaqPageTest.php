@@ -17,7 +17,7 @@ it('answers the child-experience questions', function () {
         ->assertSee('My child is behind. Will this make them feel bad?')
         ->assertSee('How much time does it take each day?')
         ->assertSee('What does a re-teach actually look like?')
-        ->assertSee('as little as 20 minutes or as much as two full hours')
+        ->assertSee('class nights', false)
         ->assertSee('unlimited');
 })->group('scenario:FQ-02');
 

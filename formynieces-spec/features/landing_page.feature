@@ -51,9 +51,9 @@ Feature: Landing page — a parent's one-screen decision
     And there is no free-tier, trial or refund offer competing for her attention
 
   @scenario:LP-06
-  Scenario: A clear 12-month route to exam day
+  Scenario: A clear route to exam day
     Given a parent reads how her child gets ready
-    Then it shows the route: a free call and placement, then weekly live classes with daily app practice, then weekly teacher feedback, then SEA-ready in twelve months
+    Then it shows the route: a free call and placement, then weekly live classes with daily app practice, then weekly teacher feedback, then SEA-ready
     And it notes an accelerated route for a Standard 5 child
 
   @scenario:LP-07
@@ -130,3 +130,10 @@ Feature: Landing page — a parent's one-screen decision
     And the 6:30–8:00 pm class is the accelerated class for Standard 5, sitting SEA in 2027
     And the times are stated in Trinidad & Tobago time
     And the FAQ answers when the classes are, from the same timetable
+
+  @scenario:LP-17
+  Scenario: The landing page shows the study loop
+    Given a visitor opens the landing page
+    Then a strip shows the loop: the app introduces each topic, the class clarifies it, the app tests and drills it
+    And the parent sees every step, with a weekly teacher's note
+    And the route to exam day is not called a 12-month route

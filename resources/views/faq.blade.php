@@ -33,7 +33,7 @@
                 </details>
                 <details class="ui-acc">
                     <summary>What exactly is SmoothSeas?</summary>
-                    <div>An online SEA preparation companion for Caribbean children. It plans a personalised study journey across <strong>Math, English Language Arts and Writing</strong>, adjusts that plan every single day to how your child is doing, teaches through interactive lessons and gamified practice, and reports to you — the parent — every week. The captain is <strong>Smooth</strong>, a patient turtle who guides your child through every screen.</div>
+                    <div>SEA preparation built around <strong>live classes three evenings a week</strong> with a real teacher, and a tutor app your child uses between them. Every topic goes round one loop: the app <strong>introduces</strong> it before class, the class <strong>clarifies</strong> it, then the app <strong>tests and drills</strong> it until it sticks — across <strong>Math, English Language Arts and Writing</strong>. You see every step, and a weekly note from the teacher. The app's captain is <strong>Smooth</strong>, a patient turtle who guides your child through every screen.</div>
                 </details>
                 <details class="ui-acc">
                     <summary>Who is it for?</summary>
@@ -49,7 +49,7 @@
                 </details>
                 <details class="ui-acc">
                     <summary>Does it replace school or extra lessons?</summary>
-                    <div>No — it <strong>works with them</strong>. School teaches; SmoothSeas plans, personalises and reinforces. Many families use it instead of juggling workbooks and extra lessons; others keep lessons and use SmoothSeas as the daily structure between them. What it replaces is the guessing: what to do today, and whether it is working.</div>
+                    <div>SmoothSeas <strong>is the extra lessons</strong>, and it works alongside school. School teaches the syllabus; our live classes and the tutor app follow one SEA plan, so there is no need to juggle workbooks and separate lessons. What it replaces is the guessing: what to do today, and whether it is working.</div>
                 </details>
             </div>
             <h2 class="faq-group">Learning &amp; progress</h2>
@@ -68,7 +68,7 @@
                 </details>
                 <details class="ui-acc">
                     <summary>How much time does it take each day?</summary>
-                    <div>The daily plan is <strong>flexible: as little as 20 minutes or as much as two full hours</strong> of guided learning — you choose the pace that fits your family. Practice time is always <strong>unlimited</strong> for children who want more. The morning ritual — a short vocabulary session and a reading assignment — anchors the day.</div>
+                    <div>On <strong>class nights</strong> (Monday, Wednesday and Friday): the live class — <strong>1 hour</strong> for Standards 3 &amp; 4, <strong>1½ hours</strong> for Standard 5 — plus a short app minimum. On <strong>other days</strong>, the app only: a short morning reading and vocabulary, the day's writing and the day's practice, usually 20–45 minutes. Practice is always <strong>unlimited</strong> for children who want more.</div>
                 </details>
                 <details class="ui-acc">
                     <summary>What does a re-teach actually look like?</summary>
@@ -106,7 +106,7 @@
                 </details>
                 <details class="ui-acc">
                     <summary>What equipment do we need?</summary>
-                    <div>A phone, tablet or computer with a modern browser and an internet connection — no special devices. The <strong>SmoothSeas Parent</strong> and <strong>SmoothSeas Kids</strong> apps are available for Android now, and coming soon to the App Store; on iPhone and iPad you can add the website to your home screen meanwhile. <a href="{{ url('/') }}#get-the-app">Get the apps</a>.</div>
+                    <div>The <strong>Zoom app</strong> for live classes, and SmoothSeas on a phone, tablet or computer. Best: Zoom on a laptop or TV and SmoothSeas on a phone, so your child can answer the class quizzes without leaving the video. One device works too, but the video pauses while they answer. The <strong>SmoothSeas Parent</strong> and <strong>SmoothSeas Kids</strong> apps are available for Android now, and coming soon to the App Store; on iPhone and iPad you can add the website to your home screen meanwhile. <a href="{{ url('/') }}#get-the-app">Get the apps</a>.</div>
                 </details>
                 <details class="ui-acc">
                     <summary>Is my child safe on the platform — and what about the AI?</summary>

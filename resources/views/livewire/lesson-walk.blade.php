@@ -1,5 +1,9 @@
 <div>
-@if ($previewMode)
+@if ($presenting)
+    {{-- CL-19: presenting in class — the children see the lesson exactly as in the app. --}}
+    <button type="button" onclick="document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()"
+        style="position:fixed;top:10px;right:10px;z-index:60;border:0;border-radius:999px;padding:8px 14px;font:800 13px Nunito,sans-serif;background:rgba(15,23,42,.7);color:#fff;cursor:pointer;">⛶ Full screen</button>
+@elseif ($previewMode)
     <div style="position:fixed;top:0;left:0;right:0;z-index:60;background:#7c3aed;color:#fff;font-family:'Nunito',sans-serif;font-size:13.5px;font-weight:800;text-align:center;padding:7px 12px;letter-spacing:.02em;box-shadow:0 2px 8px rgba(0,0,0,.3);">
         🛠️ ADMIN PREVIEW — {{ $previewMode === 'reteach' ? 're-teach mode' : 'student mode' }}. Nothing is saved. Reload to restart · <a href="{{ url()->previous() }}" style="color:#fde68a;text-decoration:underline;">close</a>
     </div>

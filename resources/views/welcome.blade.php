@@ -7,8 +7,8 @@
         $homeUrl = auth()->check()
             ? (auth()->user()->isStudent() ? route('student.voyage') : route('dashboard'))
             : route('login');
-        $seoTitle = "SmoothSeas — chart your child's 12-month voyage to SEA";
-        $seoDesc = 'SEA prep for Standards 3–5, all in one place: live classes with a real teacher, a smart tutor app, and free past-paper booklets — a clear 12-month route to exam day, from $'.config('classes.groups.foundation.price').' TTD a month.';
+        $seoTitle = "SmoothSeas — chart your child's voyage to SEA";
+        $seoDesc = 'SEA prep for Standards 3–5, all in one place: live classes with a real teacher, a smart tutor app, and free past-paper booklets — a clear route to exam day, from $'.config('classes.groups.foundation.price').' TTD a month.';
         $seoImage = asset('reels/child-reel-poster.png');
         $canonical = url('/');
         // Build @-prefixed schema.org keys via a variable so Blade never sees a literal
@@ -140,6 +140,12 @@
         .hero-or { font-size: .8rem; color: #8fa7b0; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; margin-top: 6px; }
         .hero-doors { margin-top: 18px; font-size: .9rem; color: #a9bec6; }
         .hero-doors a { color: #fff; font-weight: 700; }
+
+        /* ── The study loop strip: app introduces, class clarifies, app tests and drills ── */
+        .loop { margin: 30px auto 0; max-width: 880px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); list-style: none; padding: 0; }
+        .loop li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: .92rem; color: var(--muted); }
+        .loop b { display: block; color: var(--ink); font-size: .98rem; }
+        .loop .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--teal-soft); color: var(--teal-deep); font-weight: 800; font-size: .78rem; margin-right: 6px; }
 
         /* ── Two-tab showcase (LP-12): swipeable track + tabs that follow it ── */
         .showcase { margin-top: 36px; }
@@ -352,6 +358,14 @@
             @endguest
         </div>
 
+        <!-- One study loop: the app and the class are one product -->
+        <ol class="loop" aria-label="How every topic is learned">
+            <li><b><span class="n">1</span>The app introduces it</b>Before class, a short lesson and first questions.</li>
+            <li><b><span class="n">2</span>The class clarifies it</b>Live with the teacher, the same night.</li>
+            <li><b><span class="n">3</span>The app tests and drills it</b>Until it sticks, with a re-teach when it doesn't.</li>
+            <li><b><span class="n">4</span>You see every step</b>Topic by topic, with a weekly teacher's note.</li>
+        </ol>
+
         <!-- Two-tab showcase: the app on every device / live classes -->
         <div class="showcase" data-showcase>
             <div class="tabs" role="tablist" aria-label="What your child gets">
@@ -441,7 +455,7 @@
                 <a class="btn btn-line" href="#get-the-app">See download options ↓</a>
             </li>
         </ol>
-        <p class="lede" style="text-align:center;font-size:.95rem;margin-top:22px">From there it's a 12-month route to SEA day: live classes each week, daily practice in the app, and teacher feedback you can see — with an accelerated track for Standard 5.</p>
+        <p class="lede" style="text-align:center;font-size:.95rem;margin-top:22px">From there it's a clear route to SEA day: live classes each week, daily practice in the app, and teacher feedback you can see — with an accelerated track for Standard 5.</p>
     </div>
 </section>
 
