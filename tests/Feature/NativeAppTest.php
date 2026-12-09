@@ -213,3 +213,16 @@ it('only registers push on platforms the server can send to', function () {
     $this->actingAs(nativeGuardian())->get(route('guardian.dashboard'), ['User-Agent' => PARENT_UA])
         ->assertSee('data-push-platforms=""', false);
 })->group('scenario:NA-09');
+
+it('hides the Parents/Students switch and the logo link home from the first paint inside an app', function () {
+    // A build the server cannot recognise yet still hides them on the device itself.
+    $this->get('/go')->assertOk()
+        ->assertSee('class="auth-switch ss-web-only"', false)
+        ->assertSee('.ss-in-app .ss-web-only { display: none !important; }', false)
+        ->assertSee("classList.add('ss-in-app')", false);
+
+    // A recognised app gets neither the switch nor a link to the website.
+    $this->get('/go', ['User-Agent' => KIDS_UA])->assertOk()
+        ->assertDontSee('aria-label="Parent or student"', false)
+        ->assertDontSee('class="auth-brand" href=', false);
+})->group('scenario:NA-03');

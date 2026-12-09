@@ -17,9 +17,9 @@
 @php($inApp = \App\Support\NativeApp::for(request())->isApp())
 
 <header class="auth-top">
-    <a class="auth-brand" href="{{ url('/') }}"><img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="" width="32" height="32">SmoothSeas</a>
+    <a class="auth-brand" @unless ($inApp) href="{{ url('/') }}" @endunless><img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="" width="32" height="32">SmoothSeas</a>
     @unless ($inApp)
-        <nav class="auth-switch" aria-label="Parent or student">
+        <nav class="auth-switch ss-web-only" aria-label="Parent or student">
             <a class="is-on" href="{{ route('login') }}">Parents</a>
             <a href="{{ route('student.login') }}">Students</a>
         </nav>
@@ -88,7 +88,7 @@
         </p>
     @endif
     @unless ($inApp)
-        <p class="foot" style="margin-top:10px;">
+        <p class="foot ss-web-only" style="margin-top:10px;">
             Are you a student? <a href="{{ route('student.login') }}">Sign in here 🐢</a>
         </p>
     @endunless
