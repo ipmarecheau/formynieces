@@ -58,12 +58,17 @@
             </button>
         @endif
 
-        <p class="clc-hint">🧭 {{ $child->name }} signs in with this — not you. On their own device, go to <strong>smoothseas.org/go</strong>. Sharing this device? Hand it over below.</p>
+        @if (\App\Support\NativeApp::for(request())->isApp())
+            {{-- NA-03: the Parent app never signs a child in — the child uses the Kids app. --}}
+            <p class="clc-hint">🧭 {{ $child->name }} signs in with this — not you. Open the <strong>SmoothSeas Kids</strong> app on their device and enter this login.</p>
+        @else
+            <p class="clc-hint">🧭 {{ $child->name }} signs in with this — not you. On their own device, go to <strong>smoothseas.org/go</strong>. Sharing this device? Hand it over below.</p>
 
-        <div class="clc-foot">
-            <a href="{{ route('student.handoff', $child) }}" class="clc-solid">📱 Log in {{ $child->name }} on this device</a>
-            <button type="button" wire:click="toggleOtherDevice">🖥 Log in {{ $child->name }} on another device</button>
-        </div>
+            <div class="clc-foot">
+                <a href="{{ route('student.handoff', $child) }}" class="clc-solid">📱 Log in {{ $child->name }} on this device</a>
+                <button type="button" wire:click="toggleOtherDevice">🖥 Log in {{ $child->name }} on another device</button>
+            </div>
+        @endif
         <p style="text-align:center;margin:9px 0 0;"><a href="{{ route('guardian.children') }}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-size:13.5px;font-weight:800;color:var(--teal-deep);text-decoration:none;">Reset password</a></p>
 
         @if ($showOtherDevice)

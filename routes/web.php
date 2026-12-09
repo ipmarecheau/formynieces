@@ -59,6 +59,16 @@ Route::get('/sitemap.xml', [PublicPageController::class, 'sitemap'])->name('site
 
 // Build-info — the commit SHA baked into the image (version.txt), so prod and staging
 // can be asserted to run identical code. Public + tiny; used by the deploy parity check.
+// NA-06: the apps check this on waking — is the session alive, and has a new version shipped?
+Route::get('/app/ping', function () {
+    $path = base_path('version.txt');
+
+    return response()->json([
+        'signed_in' => auth()->check(),
+        'version' => is_file($path) ? trim((string) file_get_contents($path)) : 'dev',
+    ]);
+})->middleware('throttle:60,1')->name('app.ping');
+
 Route::get('/version', function () {
     $path = base_path('version.txt');
 

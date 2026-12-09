@@ -2,6 +2,7 @@
 
 namespace App\Services\Push\Transports;
 
+use App\Models\User;
 use App\Services\Push\Contracts\PushTransport;
 use App\Services\Push\PushMessage;
 use App\Services\Push\PushResult;
@@ -45,7 +46,7 @@ class ApnsTransport implements PushTransport
 
         $response = Http::withHeaders([
             'authorization' => "bearer {$jwt}",
-            'apns-topic' => $config['bundle_id'] ?? '',
+            'apns-topic' => $this->topicFor($message, $config),
             'apns-push-type' => 'alert',
         ])->withOptions(['version' => 2.0])
             ->post("{$host}/3/device/{$token}", [
@@ -113,5 +114,18 @@ class ApnsTransport implements PushTransport
         $s = ltrim(substr($der, $offset, $sLength), "\x00");
 
         return str_pad($r, 32, "\x00", STR_PAD_LEFT).str_pad($s, 32, "\x00", STR_PAD_LEFT);
+    }
+
+    /**
+     * A child's token belongs to the Kids app, everyone else's to the Parent app — APNs rejects a
+     * push whose topic is not the bundle that issued the token (NA-09).
+     *
+     * @param  array<string, mixed>  $config
+     */
+    private function topicFor(PushMessage $message, array $config): string
+    {
+        $isChild = User::whereKey($message->userId)->value('role') === 'student';
+
+        return (string) ($isChild ? ($config['kids_bundle_id'] ?? '') : ($config['bundle_id'] ?? ''));
     }
 }

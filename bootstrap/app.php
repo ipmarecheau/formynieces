@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\NativeAppScreens;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // The QA report inbox is called by an external agent (token-gated), so it is
         // exempt from CSRF — it carries no session token.
         $middleware->validateCsrfTokens(except: ['qa/report']);
+
+        // NA-03..10: keeps each SmoothSeas app on its own screens and adds the native bridge.
+        $middleware->web(append: [NativeAppScreens::class]);
+        $middleware->encryptCookies(except: ['ss_native']);
 
         // Behind Caddy (TLS terminates at the reverse proxy, app runs on plain HTTP :8080).
         // Trust the proxy's forwarded headers so Laravel knows the original request was HTTPS

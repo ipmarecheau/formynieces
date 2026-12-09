@@ -31,8 +31,9 @@
 
     async function sync() {
         try {
-            var perm = await LocalNotifications.requestPermissions();
-            if (perm && perm.display && perm.display !== 'granted') { return; }
+            // NA-10: never prompt here — the app's notifications card asks first, with a reason.
+            var perm = await LocalNotifications.checkPermissions();
+            if (!perm || perm.display !== 'granted') { return; }
 
             var res = await fetch(FEED, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
             if (!res.ok) { return; }

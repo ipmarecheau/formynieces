@@ -18,12 +18,15 @@
     <x-mobile-base />
 </head>
 <body>
+    @php($inApp = \App\Support\NativeApp::for(request())->isApp())
     <header class="auth-top">
         <a class="auth-brand" href="{{ url('/') }}"><img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="" width="32" height="32">SmoothSeas</a>
-        <nav class="auth-switch" aria-label="Parent or student">
-            <a href="{{ route('login') }}">Parents</a>
-            <a class="is-on" href="{{ route('student.login') }}">Students</a>
-        </nav>
+        @unless ($inApp)
+            <nav class="auth-switch" aria-label="Parent or student">
+                <a href="{{ route('login') }}">Parents</a>
+                <a class="is-on" href="{{ route('student.login') }}">Students</a>
+            </nav>
+        @endunless
     </header>
 
     <div class="card">
@@ -45,6 +48,10 @@
             @endif
         @endauth
 
+        @if (session('status'))
+            <div class="err">{{ session('status') }}</div>
+        @endif
+
         @if ($errors->any())
             <div class="err">Hmm, that login didn't work. Check it with your parent and try again.</div>
         @endif
@@ -65,7 +72,9 @@
             <button type="submit" class="btn">Set sail →</button>
         </form>
 
-        <p class="foot">Are you a parent? <a href="{{ route('login') }}">Sign in here</a></p>
+        @unless ($inApp)
+            <p class="foot">Are you a parent? <a href="{{ route('login') }}">Sign in here</a></p>
+        @endunless
     </div>
 </body>
 </html>

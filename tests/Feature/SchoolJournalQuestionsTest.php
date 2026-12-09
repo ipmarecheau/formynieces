@@ -170,7 +170,7 @@ it('serves the clip image to the owning guardian only', function () {
 
     $this->actingAs($this->student)
         ->get(route('guardian.journal.clip', $question))
-        ->assertForbidden();                                                   // honest layer only
+        ->assertRedirect();                                                    // honest layer only: sent home (NA-03)
 })->group('scenario:SJ-12');
 
 /** SJ-13 — reasoning notes exist for the guardian, never the child; wrong answers steer precisely. */

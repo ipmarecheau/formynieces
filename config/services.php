@@ -170,7 +170,8 @@ return [
     'apns' => [
         'key_id' => env('APNS_KEY_ID'),
         'team_id' => env('APNS_TEAM_ID'),
-        'bundle_id' => env('APNS_BUNDLE_ID'),
+        'bundle_id' => env('APNS_BUNDLE_ID', 'org.smoothseas.app'),          // the Parent app
+        'kids_bundle_id' => env('APNS_KIDS_BUNDLE_ID', 'org.smoothseas.child'), // the Kids app (children's tokens)
         'private_key' => env('APNS_PRIVATE_KEY'), // PEM contents or a path to the .p8
         'production' => (bool) env('APNS_PRODUCTION', false),
     ],

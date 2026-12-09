@@ -14,13 +14,16 @@
     <x-mobile-base />
 </head>
 <body class="ss-body">
+@php($inApp = \App\Support\NativeApp::for(request())->isApp())
 
 <header class="auth-top">
     <a class="auth-brand" href="{{ url('/') }}"><img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="" width="32" height="32">SmoothSeas</a>
-    <nav class="auth-switch" aria-label="Parent or student">
-        <a class="is-on" href="{{ route('login') }}">Parents</a>
-        <a href="{{ route('student.login') }}">Students</a>
-    </nav>
+    @unless ($inApp)
+        <nav class="auth-switch" aria-label="Parent or student">
+            <a class="is-on" href="{{ route('login') }}">Parents</a>
+            <a href="{{ route('student.login') }}">Students</a>
+        </nav>
+    @endunless
 </header>
 
 <div class="ss-card login-card">
@@ -84,9 +87,11 @@
             New here? <a href="{{ route('register') }}">Create your account</a> — about 2 minutes
         </p>
     @endif
-    <p class="foot" style="margin-top:10px;">
-        Are you a student? <a href="{{ route('student.login') }}">Sign in here 🐢</a>
-    </p>
+    @unless ($inApp)
+        <p class="foot" style="margin-top:10px;">
+            Are you a student? <a href="{{ route('student.login') }}">Sign in here 🐢</a>
+        </p>
+    @endunless
 </div>
 
 </body>

@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
-use App\Models\StudentStreak;
+use App\Services\Auth\HomeRoute;
 use App\Services\Motivation\StreakService;
-use Filament\Facades\Filament;
+use App\Support\NativeApp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -55,47 +55,7 @@ class AuthenticatedSessionController extends Controller
      */
     private function redirectTo($user): string
     {
-        // A student who hasn't finished onboarding goes to the diagnostic. She is
-        // never held waiting on a guardian decision — the child always proceeds, and
-        // any guardian disagreement is reconciled later from the guardian's dashboard.
-        if ($user->isStudent() && ! $user->hasCompletedOnboarding()) {
-            return route('diagnostic.intro');
-        }
-
-        // A guardian goes to her dashboard (the Guardian Bridge). With no child
-        // yet, the dashboard shows an "Add child" empty state rather than forcing
-        // the child-setup screen — she is never re-asked to verify her email.
-        // (First-run onboarding still funnels through child-setup straight after
-        // email verification; see VerifyAccount / VerifyEmailController.)
-        if ($user->isGuardian()) {
-            return route('dashboard');
-        }
-
-        // An onboarded student lands on a streak-celebration splash when she has
-        // at least one active streak, otherwise she goes straight to her Voyage —
-        // her one home (SH-01). The splash then flows on to the Voyage too (SH-06).
-        if ($user->isStudent()) {
-            // First arrival after onboarding: welcome her aboard and grant the
-            // joining bonus, then she flows on to her Voyage where the tour runs (TR-01).
-            if (! $user->hasBeenWelcomed()) {
-                return route('student.welcome');
-            }
-
-            $hasActiveStreak = StudentStreak::where('student_id', $user->id)
-                ->where('count', '>', 0)
-                ->exists();
-
-            return $hasActiveStreak
-                ? route('student.splash')
-                : route('student.voyage');
-        }
-
-        // An admin belongs in the Filament panel, not the student/guardian app dashboard.
-        if ($user->isAdmin()) {
-            return Filament::getPanel('admin')->getUrl();
-        }
-
-        return route('dashboard');
+        return app(HomeRoute::class)->for($user);
     }
 
     /**
@@ -108,6 +68,12 @@ class AuthenticatedSessionController extends Controller
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
+
+        // NA-02: inside an app, logging out opens that app's own sign-in, never the website.
+        $app = NativeApp::for($request);
+        if ($app->isApp()) {
+            return redirect()->to($app->startUrl());
+        }
 
         return redirect('/');
     }
