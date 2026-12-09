@@ -1,3 +1,82 @@
+# Session Handoff — 2026-12-09 · Classes×app integration shipped, native fixes, friction fixes, jobs panel NEXT
+
+Latest session on top. This section supersedes older ones where they conflict.
+
+## 2026-12-09 — READ THIS FIRST
+
+**Live on prod (smoothseas.org @ 76944ed, deployed 2026-12-08 23:17 AST after a backup):**
+phases 1–4 of the classes×app integration, native-app fixes NA-01..10, and the in-app
+Parents/Students toggle fix. All Dec-8 migrations ran on prod (time shift checked: -4h).
+Isaac's browser checks + `specs:verify` are still outstanding for NA, CL-18..20, HW-11/12,
+CP-07/08, XP-10..13, CR-01..05, FQ-06, LP-17.
+
+**Committed, NOT pushed (pushing to main deploys to prod):**
+- `landing/simple-devices` **9eac514** — FR-01..14 friction fixes (spec
+  `formynieces-spec/features/friction.feature`, tests `tests/Feature/FrictionFixesTest.php`):
+  - FR-01: `[program:scheduler]` in `docker/supervisord.conf`. Prod had NO scheduler until
+    now; staging is skipped via an early return in `routes/console.php`.
+  - FR-05: 6-digit single-use Kids app codes (15 min). `AppPairing` service, `AppPairController`,
+    `/go/pair`, and a "Get a Kids app code" button on `ChildLoginCard`. A code is also issued at
+    child setup. The same-phone button is `smoothseaskids://pair?code=`.
+  - FR-04: bare username sign-in. FR-09: students are remembered on the web.
+  - FR-08: register goes to child-setup first; email verification is required from the
+    2nd child onward. FR-12: a single password field with a Show button.
+  - FR-03: tapping a push or local reminder opens its deep link. FR-06: Kids app links come
+    from `config/apps.php`.
+  - FR-10: the daily summary is scheduled for production only, and also sent as a Parent push.
+  - Migration `2026_12_09_074642_create_app_pair_codes_table` has not been run on the dev DB.
+- `capacitor-shell` **adad783** (+ 7e37e14 v1.0.2). The Kids app URL scheme `smoothseaskids`
+  is registered for iOS and Android. Pushing this triggers the TestFlight build.
+
+**Warn Isaac before the first prod push with the scheduler:**
+- Every scheduled job starts on prod for the first time, including `personas:run`
+  (spends AI credit) and `funnel:weekly-question`.
+- The dev cron (`/root/dev/formynieces`, `MAIL_MAILER=resend`) sends real email from the
+  dev DB.
+
+**NEXT TASK (Isaac asked; build before pushing): admin "Scheduled jobs" panel.**
+- A Filament page listing every scheduled job plus the queued job `ScoreWritingSubmission`.
+- Columns: AI cost, CPU, memory, estimated duration (average of recent runs), last run duration.
+- An on/off switch per job.
+- Design agreed so far:
+  - `job_runs` table, recorded from `CommandStarting`/`CommandFinished` events inside the
+    command's own process. Measure `microtime`, `memory_get_peak_usage`, and `getrusage`
+    utime+stime.
+  - AI cost = a new in-process meter that `LlmService::meter()` adds to for every call (it
+    currently meters only when a studentId is set), plus `PersonaRun.cost_usd` created during
+    the run.
+  - Switches are `Setting` rows (`job_enabled:<command>`), applied via `->skip()` on the
+    schedule events in `routes/console.php`.
+  - AI-spending jobs default OFF: `personas:run`, and `ScoreWritingSubmission` (essay marking,
+    no non-AI fallback). When essay marking is off, the job leaves essays unscored. Switching
+    it back on re-dispatches every unscored submission. Tell Isaac that children's essays wait
+    for feedback while it's off.
+  - No other scheduled job uses AI (checked).
+
+**Isaac's question, answered:**
+- Isaac asked: use Firebase for Apple too?
+- Answer: possible (FCM relays to APNs), but not simpler.
+  - You still create the Apple .p8 key and upload it to Firebase.
+  - You still need the Push capability.
+  - The iOS app would need the Firebase SDK, so APNs-token code would change to FCM tokens.
+- Direct APNs is already built and wired. Recommendation: Firebase for Android only.
+
+**Isaac's to-dos:**
+- Switch on Push for both App IDs.
+- Set `APNS_*` + `APNS_PRODUCTION=true` on prod.
+- Set up Firebase (Android).
+- Set `APP_KIDS_APP_STORE_URL` when the listing exists.
+- Set `APP_NAME=SmoothSeas` on prod.
+- Not built:
+  - native Google/Apple sign-in (needs keys + plugins)
+  - diagnostic split (FR-15, his call)
+  - QR code (needs a library; the code covers same-device)
+
+Audit docs: native https://claude.ai/artifact/AUcHG5wRNqUgSrwEupoiQa ·
+friction https://claude.ai/artifact/93h4Xrju4EmssYSX9pNHeu
+
+---
+
 # Session Handoff — 2026-09-13 · Flutter-ui rewrite + shared repo-state system
 
 Latest session on top. This section supersedes older ones where they conflict.
