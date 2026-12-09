@@ -71,7 +71,7 @@ class NativeAppScreens
 
         $otherSignIn = $kind === NativeApp::KIDS
             ? $request->is('login', 'register', 'forgot-password', 'reset-password/*')
-            : $request->is('go', 'go/handoff/*');
+            : $request->is('go', 'go/handoff/*', 'go/pair');
 
         if ($path === '' || $request->is(...self::WEBSITE_PAGES) || $otherSignIn) {
             return redirect()->to($user !== null ? $this->home->for($user) : $app->startUrl($kind));

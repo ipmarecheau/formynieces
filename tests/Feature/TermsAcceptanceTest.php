@@ -30,7 +30,7 @@ it('requires accepting the terms to register', function () {
 
 it('records when and which version of the terms was accepted', function () {
     post(route('register'), termsRegistrationPayload())
-        ->assertRedirect(route('verification.notice'));
+        ->assertRedirect(route('child.setup'));
 
     $user = User::where('email', 'terms@example.com')->first();
 

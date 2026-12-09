@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use App\Support\NativeApp;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -19,6 +20,18 @@ class LoginRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /** FR-04: children's logins all end in @smoothseas.org, so a bare username is enough. */
+    public const STUDENT_DOMAIN = '@smoothseas.org';
+
+    protected function prepareForValidation(): void
+    {
+        $login = trim((string) $this->input('email'));
+
+        if ($login !== '' && ! str_contains($login, '@')) {
+            $this->merge(['email' => mb_strtolower($login).self::STUDENT_DOMAIN]);
+        }
     }
 
     /**
@@ -44,7 +57,10 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         // NA-05: inside an app, every sign-in is remembered — apps don't ask "remember me".
-        $remember = $this->boolean('remember') || NativeApp::for($this)->isApp();
+        // FR-09: so is every child's, on the web too — their sign-in has no remember box.
+        $remember = $this->boolean('remember')
+            || NativeApp::for($this)->isApp()
+            || User::where('email', $this->input('email'))->where('role', 'student')->exists();
 
         if (! Auth::attempt($this->only('email', 'password'), $remember)) {
             RateLimiter::hit($this->throttleKey());

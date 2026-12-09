@@ -272,13 +272,41 @@
             <div class="cred-hero"><span class="k">Login ID (email)</span><span class="v">{{ $c['login_id'] }}</span></div>
             <div class="cred-row"><span class="k">Username</span><span class="v">{{ $c['username'] }}</span></div>
             <div class="cred-row"><span class="k">Password</span><span class="v">{{ $c['password'] }}</span></div>
+            @if (! empty($c['pair_code']))
+                @php
+                    $kidsApp = config('apps.kids');
+                    $inParentApp = \App\Support\NativeApp::for(request())->isApp();
+                @endphp
+                {{-- FR-05/06: the easy way into the Kids app — a code, plus where to get the app. --}}
+                <div class="pair-box" style="margin-top:16px;border:1.5px solid var(--teal);border-radius:14px;padding:14px;text-align:center;">
+                    <span class="k" style="display:block;font-weight:800;">Easier: a Kids app code</span>
+                    <span style="display:block;font-size:32px;font-weight:800;letter-spacing:.3em;margin:6px 0 2px;">{{ $c['pair_code'] }}</span>
+                    <span style="display:block;font-size:13px;color:var(--muted);">Type it into the SmoothSeas Kids app under “or use a code”. Works once, until {{ $c['pair_until'] }} — get a new one anytime from your dashboard.</span>
+                    @if ($inParentApp)
+                        <a href="smoothseaskids://pair?code={{ $c['pair_code'] }}" class="btn-submit" style="display:block;margin-top:12px;">Open the Kids app on this phone</a>
+                    @endif
+                    @if ($kidsApp['app_store'] || $kidsApp['play_store'] || $kidsApp['apk'])
+                        <span style="display:block;font-size:13px;margin-top:10px;">Get the app:
+                            @if ($kidsApp['app_store'])<a href="{{ $kidsApp['app_store'] }}" rel="noopener">iPhone / iPad</a>@endif
+                            @if ($kidsApp['app_store'] && ($kidsApp['play_store'] || $kidsApp['apk'])) · @endif
+                            @if ($kidsApp['play_store'])<a href="{{ $kidsApp['play_store'] }}" rel="noopener">Google Play</a>@elseif ($kidsApp['apk'])<a href="{{ $kidsApp['apk'] }}" rel="noopener">Android</a>@endif
+                        </span>
+                    @endif
+                </div>
+            @endif
             <p class="warn" style="color:var(--muted);margin-top:14px;">🔑 You can reveal or reset the password anytime from your dashboard — no need to write it down.</p>
 
             <label class="ack" for="saved-ack">
                 <input type="checkbox" id="saved-ack">
                 <span>I've saved {{ $c['name'] }}'s login (or I know it's on my dashboard).</span>
             </label>
-            <a href="{{ route('guardian.dashboard') }}" id="to-dashboard" class="btn-submit ack-btn">Go to my dashboard →</a>
+            @if (auth()->user()->hasVerifiedEmail())
+                <a href="{{ route('guardian.dashboard') }}" id="to-dashboard" class="btn-submit ack-btn">Go to my dashboard →</a>
+            @else
+                {{-- FR-08: the child is set up; the parent confirms their email next. --}}
+                <p class="warn" style="margin-top:14px;">📧 Last step for you: enter the 6-digit code we emailed to {{ auth()->user()->email }}. {{ $c['name'] }} can start sailing meanwhile.</p>
+                <a href="{{ route('verification.notice') }}" id="to-dashboard" class="btn-submit ack-btn">Confirm my email →</a>
+            @endif
             <a href="{{ route('child.setup') }}" class="creds-secondary">Set up another child →</a>
         </div>
     @else
@@ -329,7 +357,9 @@
             <div class="rw-step" data-step="2">
                 <div class="field">
                     <label class="lbl">Target SEA Year</label>
-                    @php($years = range(now()->year, now()->year + 4))
+                    @php
+                        $years = range(now()->year, now()->year + 4);
+                    @endphp
                     <div class="year-chips">
                         @foreach ($years as $y)
                             <label class="year-chip">

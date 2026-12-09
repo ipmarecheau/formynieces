@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\AppPairController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\DeviceHandoffController;
@@ -17,6 +18,10 @@ use Illuminate\Support\Facades\Route;
 // in — so an authenticated parent on a shared device is NOT bounced to their dashboard;
 // the page itself explains the parent-vs-child options. It posts to the shared /login.
 Route::view('go', 'auth.student-login')->name('student.login');
+
+// FR-05: a child signs in with a 6-digit code from their parent (typed, or handed over by the Parent app).
+Route::get('go/pair', [AppPairController::class, 'show'])->name('student.pair');
+Route::post('go/pair', [AppPairController::class, 'store'])->middleware('throttle:10,1')->name('student.pair.store');
 
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])

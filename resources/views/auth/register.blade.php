@@ -287,18 +287,17 @@
                    required autocomplete="username">
         </div>
 
+        {{-- FR-12: one password field with Show, instead of typing it twice. --}}
         <div class="field">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password"
-                   placeholder="At least 8 characters"
-                   required autocomplete="new-password">
-        </div>
-
-        <div class="field">
-            <label for="password_confirmation">Confirm Password</label>
-            <input type="password" id="password_confirmation" name="password_confirmation"
-                   placeholder="Repeat your password"
-                   required autocomplete="new-password">
+            <div style="position:relative;">
+                <input type="password" id="password" name="password"
+                       placeholder="At least 8 characters" style="padding-right:72px;"
+                       required autocomplete="new-password">
+                <button type="button" id="pw-show" aria-controls="password" aria-pressed="false"
+                        style="position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:40px;padding:0 12px;border:0;border-radius:9px;background:rgba(148,163,184,.18);color:inherit;font-weight:800;cursor:pointer;"
+                        onclick="var i=document.getElementById('password'),on=i.type==='password';i.type=on?'text':'password';this.textContent=on?'Hide':'Show';this.setAttribute('aria-pressed',on);">Show</button>
+            </div>
         </div>
 
         @if (config('services.turnstile.site_key'))

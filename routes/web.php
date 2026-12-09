@@ -44,6 +44,7 @@ use App\Livewire\WritingStop;
 use App\Services\Diagnostic\DiagnosticReconciliation;
 use App\Services\Diagnostic\SessionLifecycle;
 use App\Services\GuidedTime;
+use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -136,9 +137,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // address working for bookmarks and old emails.
         Route::redirect('/exam-agent', '/guardian/progress')
             ->name('exam-agent');
+        // FR-08: a new parent may add their first child before verifying their email —
+        // the controller sends them to verify once a child exists.
         Route::get('/child-setup', [ChildSetupController::class, 'create'])
+            ->withoutMiddleware(EnsureEmailIsVerified::class)
             ->name('child.setup');
         Route::post('/child-setup', [ChildSetupController::class, 'store'])
+            ->withoutMiddleware(EnsureEmailIsVerified::class)
             ->name('child.store');
 
         // Parent Portal — manage children's logins (reveal / reset password on demand).

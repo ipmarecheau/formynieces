@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\ChildAccountCreated;
 use App\Models\SyllabusModule;
 use App\Models\User;
+use App\Services\Auth\AppPairing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -19,6 +20,10 @@ class ChildSetupController extends Controller
     public function create(): View|RedirectResponse
     {
         if ($guard = $this->requirePhoneVerification()) {
+            return $guard;
+        }
+
+        if (! session()->has('student_credentials') && ($guard = $this->requireEmailAfterFirstChild())) {
             return $guard;
         }
 
@@ -40,9 +45,28 @@ class ChildSetupController extends Controller
         return null;
     }
 
+    /**
+     * FR-08: the first child can be added before the parent verifies their email, so the
+     * family can start straight away; any further child waits for verification.
+     */
+    private function requireEmailAfterFirstChild(): ?RedirectResponse
+    {
+        $guardian = auth()->user();
+
+        if (! $guardian->hasVerifiedEmail() && $guardian->students()->exists()) {
+            return redirect()->route('verification.notice');
+        }
+
+        return null;
+    }
+
     public function store(Request $request): RedirectResponse
     {
         if ($guard = $this->requirePhoneVerification()) {
+            return $guard;
+        }
+
+        if ($guard = $this->requireEmailAfterFirstChild()) {
             return $guard;
         }
 
@@ -82,6 +106,9 @@ class ChildSetupController extends Controller
             report($e); // never block account creation on mail delivery
         }
 
+        // FR-05: a Kids app code too, so the child can sign in without typing the login.
+        $pair = app(AppPairing::class)->issue($student, $request->user());
+
         // Show the child's login details to the guardian once.
         return redirect()
             ->route('child.setup')
@@ -90,6 +117,8 @@ class ChildSetupController extends Controller
                 'username' => $username,
                 'login_id' => $email,
                 'password' => $password,
+                'pair_code' => $pair->code,
+                'pair_until' => $pair->expires_at->format('g:i a'),
             ]);
     }
 

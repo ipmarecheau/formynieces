@@ -8,6 +8,12 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+// FR-01: staging runs the production image (and so the scheduler) on a copy of production
+// data, device tokens included — it must never send real pushes or emails, so it schedules nothing.
+if (app()->environment('staging')) {
+    return;
+}
+
 // RR-10: sweep for guardian reconciliations left unanswered for three days and
 // auto-proceed them so a student's progress is never halted by an absent guardian.
 Schedule::command('reconciliation:auto-proceed')->daily();
@@ -50,3 +56,7 @@ Schedule::command('classes:tick')->everyMinute()->withoutOverlapping();
 
 // HW-07: 6 pm the evening before homework is due (the app runs on Trinidad & Tobago time).
 Schedule::command('homework:remind')->dailyAt('18:00');
+
+// PN-01/02, FR-10: tell each guardian how today went — once the plan is done, or once the child
+// has gone quiet with work left. At most once a day per child; email plus a Parent app push.
+Schedule::command('students:daily-summary')->everyTenMinutes()->between('15:00', '21:00')->environments(['production']);

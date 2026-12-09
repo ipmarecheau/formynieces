@@ -6,6 +6,8 @@ use App\Models\StudentGuidedTime;
 use App\Models\User;
 use App\Notifications\DailyTasksSummaryNotification;
 use App\Services\Motivation\DailyPlanComposer;
+use App\Services\Push\PushMessage;
+use App\Services\Push\PushSender;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
@@ -22,7 +24,7 @@ class SendDailyTaskSummaries extends Command
 
     protected $description = 'Email guardians a summary of the day\'s paced tasks (on completion or inactivity)';
 
-    public function handle(DailyPlanComposer $composer): int
+    public function handle(DailyPlanComposer $composer, PushSender $push): int
     {
         $today = Carbon::today();
         $inactiveMinutes = (int) $this->option('inactive-minutes');
@@ -63,6 +65,20 @@ class SendDailyTaskSummaries extends Command
                 openTopics: $openTopics,
                 reason: $reason,
             ));
+
+            // FR-10: the same news as a Parent app push, so parents needn't open their email.
+            if (! $student->is_test) {
+                $first = explode(' ', trim($student->name))[0];
+                $push->send(PushMessage::standard(
+                    userId: $guardian->id,
+                    type: 'daily.summary',
+                    title: $reason === 'done' ? "{$first} finished today's plan 🎉" : "{$first} stopped for today",
+                    body: $reason === 'done'
+                        ? 'Tap to see what they worked on.'
+                        : count($openTopics).' '.(count($openTopics) === 1 ? 'topic' : 'topics').' still open — tap to see.',
+                    data: ['deep_link' => '/dashboard', 'student_id' => $student->id],
+                ));
+            }
 
             $plan->forceFill(['parent_summary_sent_at' => now()])->save();
             $sent++;

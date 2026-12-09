@@ -9,7 +9,7 @@
         (function () {
             var cap = window.Capacitor;
             var inApp = (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform())
-                || /SmoothSeas(Dev)?App/.test(navigator.userAgent);
+                || /SmoothSeas(Kids|Parent|App|DevApp)\b/.test(navigator.userAgent);
             if (inApp) { document.documentElement.classList.add('ss-in-app'); }
         })();
     </script>

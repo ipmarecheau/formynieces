@@ -132,6 +132,37 @@
         });
     }
 
+    // FR-03 — tapping a push or a reminder opens the screen it is about (same-site paths only).
+    function openPath(p) {
+        if (typeof p === 'string' && p.charAt(0) === '/' && p.charAt(1) !== '/' && p !== location.pathname) { location.href = p; }
+    }
+    if (plugins.PushNotifications && plugins.PushNotifications.addListener) {
+        plugins.PushNotifications.addListener('pushNotificationActionPerformed', function (a) {
+            var d = (a && a.notification && a.notification.data) || {};
+            openPath(d.deep_link || (d.data && d.data.deep_link));
+        });
+    }
+    if (plugins.LocalNotifications && plugins.LocalNotifications.addListener) {
+        plugins.LocalNotifications.addListener('localNotificationActionPerformed', function (a) {
+            openPath(a && a.notification && a.notification.extra && a.notification.extra.url);
+        });
+    }
+
+    // FR-05 — the Parent app hands a sign-in code to the Kids app on the same phone:
+    // smoothseaskids://pair?code=123456 opens the Kids app, which signs the child in.
+    function pairFrom(url) {
+        var m = /^smoothseaskids:\/\/pair\b.*[?&]code=(\d{6})/i.exec(url || '');
+        if (!m || sessionStorage.getItem('ss_paired') === m[1]) { return; }
+        sessionStorage.setItem('ss_paired', m[1]);
+        location.href = '/go/pair?code=' + m[1];
+    }
+    if (plugins.App && plugins.App.addListener) {
+        plugins.App.addListener('appUrlOpen', function (e) { pairFrom(e && e.url); });
+        if (typeof plugins.App.getLaunchUrl === 'function') {
+            plugins.App.getLaunchUrl().then(function (r) { pairFrom(r && r.url); }).catch(function () {});
+        }
+    }
+
     // NA-09/10 — notifications: explain first, then ask; once allowed, register for push.
     if (cfg.signedIn !== '1') { return; }
     var Push = plugins.PushNotifications, Local = plugins.LocalNotifications;

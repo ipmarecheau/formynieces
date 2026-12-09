@@ -25,7 +25,7 @@
             title: r.title,
             body: r.body,
             schedule: { at: new Date(r.at), allowWhileIdle: true },
-            extra: { type: r.type, conditional: !!r.conditional },
+            extra: { type: r.type, conditional: !!r.conditional, url: r.url || '/' },
         };
     }
 

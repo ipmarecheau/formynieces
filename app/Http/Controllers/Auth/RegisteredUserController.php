@@ -55,7 +55,7 @@ class RegisteredUserController extends Controller
             'name' => ['nullable', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'phone' => ['nullable', 'string', 'regex:/^\+[1-9]\d{7,14}$/'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => ['required', Rules\Password::defaults()],
             'age_attestation' => ['accepted'],
             'terms' => ['accepted'],
             'cf-turnstile-response' => [new Turnstile($request->ip())],
@@ -94,6 +94,10 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('verification.notice'));
+        // FR-08: straight on to adding a child; the emailed code is entered afterwards.
+        // A phone that needs checking still goes to verification first.
+        return $user->needsPhoneVerification()
+            ? redirect(route('verification.notice'))
+            : redirect(route('child.setup'));
     }
 }

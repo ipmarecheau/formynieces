@@ -20,7 +20,7 @@ it('a guardian can register with an 18+ attestation', function () {
         'terms' => '1',
     ]);
 
-    $response->assertRedirect(route('verification.notice'));
+    $response->assertRedirect(route('child.setup'));
 
     assertDatabaseHas(User::class, [
         'email' => $email,
@@ -41,7 +41,7 @@ it('a guardian can register without a phone number (deferred to the wizard)', fu
         'password_confirmation' => 'password123!',
         'age_attestation' => '1',
         'terms' => '1',
-    ])->assertRedirect(route('verification.notice'));
+    ])->assertRedirect(route('child.setup'));
 
     assertDatabaseHas(User::class, ['email' => $email, 'role' => 'guardian', 'phone' => null]);
 })->group('scenario:GO-01');

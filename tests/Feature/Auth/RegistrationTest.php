@@ -22,7 +22,7 @@ test('new users can register', function () {
 
     // Registration logs the new guardian in, then sends them to verify their email.
     $this->assertAuthenticated();
-    $response->assertRedirect(route('verification.notice'));
+    $response->assertRedirect(route('child.setup'));
 
     // The registrant is created as an unverified guardian who has attested their age.
     $this->assertDatabaseHas('users', [

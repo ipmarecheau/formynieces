@@ -18,6 +18,12 @@
         .clc-od p{margin:0;}
         .clc-od-t{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-deep);margin:0 0 7px;}
         .clc-od-url{font-size:15px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;word-break:break-all;background:var(--paper-2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+        .clc-pair{margin-top:12px;border:1.5px solid var(--teal);border-radius:14px;padding:13px 14px;background:var(--paper-2);}
+        .clc-pair-code{font-size:32px;font-weight:800;letter-spacing:.3em;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;margin:4px 0 2px;}
+        .clc-pair p{margin:0;font-size:13px;line-height:1.5;color:var(--ink-soft);font-weight:700;}
+        .clc-pair a.clc-open,.clc-pair button{display:block;width:100%;text-align:center;text-decoration:none;font-size:14px;font-weight:800;border-radius:11px;padding:12px 10px;margin-top:10px;border:0;background:var(--teal);color:#fff;cursor:pointer;}
+        .clc-get{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+        .clc-get a{flex:1 1 30%;text-align:center;font-size:12.5px;font-weight:800;color:var(--teal-deep);background:var(--teal-tint);border-radius:9px;padding:9px 6px;text-decoration:none;}
         .clc-od ol{margin:9px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink-soft);font-weight:700;line-height:1.6;}
     </style>
 
@@ -58,9 +64,39 @@
             </button>
         @endif
 
-        @if (\App\Support\NativeApp::for(request())->isApp())
+        @php
+            $inParentApp = \App\Support\NativeApp::for(request())->isApp();
+            $kidsApp = config('apps.kids');
+        @endphp
+
+        {{-- FR-05/06: the easy way in — a 6-digit code, on another device or this same phone. --}}
+        <div class="clc-pair">
+            <p class="clc-od-t">📱 SmoothSeas Kids app</p>
+            @if ($pairCode)
+                <div class="clc-pair-code" aria-label="Code {{ implode(' ', str_split($pairCode)) }}">{{ $pairCode }}</div>
+                <p style="text-align:center;">Works once, until {{ $pairExpiresAt }}.</p>
+                @if ($inParentApp)
+                    <a class="clc-open" href="smoothseaskids://pair?code={{ $pairCode }}">Open the Kids app on this phone</a>
+                    <p style="margin-top:8px;">On another phone or tablet, open SmoothSeas Kids and type the code.</p>
+                @else
+                    <p style="margin-top:6px;">Open SmoothSeas Kids (or <strong>smoothseas.org/go</strong>) on {{ $child->name }}'s device and type the code under <strong>“or use a code”</strong>.</p>
+                @endif
+            @else
+                <p>Sign {{ $child->name }} in without typing the login: get a code, then type it into the Kids app.</p>
+                <button type="button" wire:click="makePairCode">Get a Kids app code</button>
+            @endif
+            @if ($kidsApp['app_store'] || $kidsApp['play_store'] || $kidsApp['apk'])
+                <p style="margin-top:10px;">Don't have the app yet?</p>
+                <div class="clc-get">
+                    @if ($kidsApp['app_store'])<a href="{{ $kidsApp['app_store'] }}" rel="noopener">iPhone / iPad</a>@endif
+                    @if ($kidsApp['play_store'])<a href="{{ $kidsApp['play_store'] }}" rel="noopener">Google Play</a>@elseif ($kidsApp['apk'])<a href="{{ $kidsApp['apk'] }}" rel="noopener">Android</a>@endif
+                </div>
+            @endif
+        </div>
+
+        @if ($inParentApp)
             {{-- NA-03: the Parent app never signs a child in — the child uses the Kids app. --}}
-            <p class="clc-hint">🧭 {{ $child->name }} signs in with this — not you. Open the <strong>SmoothSeas Kids</strong> app on their device and enter this login.</p>
+            <p class="clc-hint">🧭 {{ $child->name }} signs in with the code or this login — not you — in the <strong>SmoothSeas Kids</strong> app.</p>
         @else
             <p class="clc-hint">🧭 {{ $child->name }} signs in with this — not you. On their own device, go to <strong>smoothseas.org/go</strong>. Sharing this device? Hand it over below.</p>
 

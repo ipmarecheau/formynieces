@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\User;
+use App\Services\Auth\AppPairing;
 use Livewire\Component;
 
 /**
@@ -20,6 +21,11 @@ class ChildLoginCard extends Component
 
     public bool $showOtherDevice = false;
 
+    /** FR-05: the latest Kids app code shown on this card, and when it stops working. */
+    public ?string $pairCode = null;
+
+    public ?string $pairExpiresAt = null;
+
     public function mount(int $childId): void
     {
         $this->childId = $childId;
@@ -35,12 +41,26 @@ class ChildLoginCard extends Component
         $this->showOtherDevice = ! $this->showOtherDevice;
     }
 
-    public function render()
+    /** FR-05: a single-use 6-digit code the child types (or the Parent app hands) to the Kids app. */
+    public function makePairCode(AppPairing $pairing): void
     {
-        $child = User::query()
+        $pair = $pairing->issue($this->child(), auth()->user());
+
+        $this->pairCode = $pair->code;
+        $this->pairExpiresAt = $pair->expires_at->format('g:i a');
+    }
+
+    private function child(): User
+    {
+        return User::query()
             ->where('id', $this->childId)
             ->where('parent_id', auth()->id())
             ->firstOrFail();
+    }
+
+    public function render()
+    {
+        $child = $this->child();
 
         return view('livewire.child-login-card', [
             'child' => $child,

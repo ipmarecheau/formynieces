@@ -23,7 +23,7 @@ it('allows registration without a phone number (now optional, deferred to the wi
         'age_attestation' => '1',
         'terms' => '1',
     ])->assertSessionHasNoErrors()
-        ->assertRedirect(route('verification.notice'));
+        ->assertRedirect(route('child.setup'));
 })->group('scenario:GO-12');
 
 it('rejects a non international phone number', function () {
@@ -204,7 +204,7 @@ it('at the free launch captures the phone but does not verify it', function () {
         'password_confirmation' => 'password123!',
         'age_attestation' => '1',
         'terms' => '1',
-    ])->assertRedirect(route('verification.notice'));
+    ])->assertRedirect(route('child.setup'));
 
     expect(app(StubPhoneVerifier::class)->lastChannel('+18685551234'))->toBeNull();
 

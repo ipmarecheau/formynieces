@@ -13,12 +13,17 @@
         body > .card form label { margin-bottom: 6px; }
         .handoff { background: #fdf3d8; border-radius: 14px; padding: 12px 14px; margin-bottom: 18px; text-align: left; font-size: .9rem; color: #6b4e12; font-weight: 700; line-height: 1.5; }
         .handoff a { color: var(--teal-deep); font-weight: 800; }
+        .or-code { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; color: #94a3b8; font-size: 13px; font-weight: 800; }
+        .or-code::before, .or-code::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .35; }
+        .pair-code { text-align: center; font-size: 28px !important; font-weight: 800; letter-spacing: .35em; font-variant-numeric: tabular-nums; }
     </style>
     @include('partials.auth-shell')
     <x-mobile-base />
 </head>
 <body>
-    @php($inApp = \App\Support\NativeApp::for(request())->isApp())
+    @php
+        $inApp = \App\Support\NativeApp::for(request())->isApp();
+    @endphp
     <header class="auth-top">
         <a class="auth-brand" @unless ($inApp) href="{{ url('/') }}" @endunless><img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="" width="32" height="32">SmoothSeas</a>
         @unless ($inApp)
@@ -36,7 +41,9 @@
 
         @auth
             @if (auth()->user()->isGuardian())
-                @php($firstChild = auth()->user()->students()->orderBy('id')->first())
+                @php
+                    $firstChild = auth()->user()->students()->orderBy('id')->first();
+                @endphp
                 <div class="handoff">
                     You're signed in as a parent.
                     @if ($firstChild)
@@ -62,7 +69,7 @@
                 <label for="email">Your login</label>
                 <input type="text" id="email" name="email" value="{{ old('email', request('login')) }}"
                        required autofocus autocomplete="username" autocapitalize="none" spellcheck="false"
-                       placeholder="name@smoothseas.org">
+                       placeholder="e.g. aali">
             </div>
             <div>
                 <label for="password">Password</label>
@@ -71,6 +78,28 @@
             </div>
             <button type="submit" class="btn">Set sail →</button>
         </form>
+
+        {{-- FR-05: or sign in with the 6-digit code from the parent's dashboard or Parent app. --}}
+        <p class="or-code">or use a code</p>
+        @php
+            $pairCode = $pairCode ?? old('code');
+            $pairError = $errors->getBag('pair')->first('code');
+        @endphp
+        @if ($pairError)
+            <div class="err">{{ $pairError }}</div>
+        @endif
+        <form method="POST" action="{{ route('student.pair.store') }}" id="pair-form">
+            @csrf
+            <div>
+                <label for="code">Code from your grown-up</label>
+                <input type="text" id="code" name="code" value="{{ $pairCode }}" inputmode="numeric" pattern="[0-9 ]*"
+                       maxlength="7" autocomplete="one-time-code" class="pair-code" placeholder="000000" required>
+            </div>
+            <button type="submit" class="btn">Use code →</button>
+        </form>
+        @if (! $pairError && strlen((string) $pairCode) === 6)
+            <script>document.getElementById('pair-form').submit();</script>
+        @endif
 
         @unless ($inApp)
             <p class="foot ss-web-only">Are you a parent? <a href="{{ route('login') }}">Sign in here</a></p>

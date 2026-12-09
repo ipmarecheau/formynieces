@@ -7,6 +7,8 @@ use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Models\WeeklyTarget;
 use App\Notifications\DailyTasksSummaryNotification;
+use App\Services\Push\PushMessage;
+use App\Services\Push\PushSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
@@ -94,3 +96,19 @@ it('PN-02: stays quiet while the student is still active and not done', function
 
     Notification::assertNothingSent();
 })->group('scenario:PN-02');
+
+it('FR-10: also pushes the day\'s news to the guardian\'s Parent app, opening their dashboard', function () {
+    Notification::fake();
+    [$guardian, $student] = pdsPair();
+    $student->update(['name' => 'Ava Ali']);
+    pdsTarget($student, 'Fractions', 'mastered');
+    pdsCompleteMinimum($student);
+
+    $this->mock(PushSender::class)->shouldReceive('send')->once()
+        ->withArgs(fn (PushMessage $m) => $m->userId === $guardian->id
+            && $m->title === "Ava finished today's plan 🎉"
+            && $m->data['deep_link'] === '/dashboard')
+        ->andReturn([]);
+
+    $this->artisan('students:daily-summary')->assertSuccessful();
+})->group('scenario:FR-10');
