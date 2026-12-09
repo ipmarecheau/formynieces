@@ -100,10 +100,18 @@ Feature: Live classes — joining, the live teacher view, and live quiz mode
       And no child sees another child's name, answer or rank
 
     @scenario:CL-10
-    Scenario: Live quiz answers count as practice evidence
+    Scenario: Live quiz answers are evidence, not mastery
       When a live quiz closes
-      Then each child's answers are recorded as practice on that topic and feed their mastery
+      Then each child's answers are kept as evidence on that question's topic, for the teacher and the parent
+      And they never move the child's mastery climb — the app's own practice does that
       And the guardian's weekly report includes how the child did in class quizzes
+      # Changed 2026-12-08 (Isaac): class quiz answers are evidence only.
+
+    @scenario:CL-15
+    Scenario: A typed quick question can be tagged with a topic
+      When the teacher types a quick question and picks the topic it checks
+      Then the answers are kept as evidence on that topic, as for a bank question
+      And a quick question with no topic is still kept, just not linked to a topic
 
   Rule: After class, the family sees what happened
 
@@ -113,6 +121,19 @@ Feature: Live classes — joining, the live teacher view, and live quiz mode
       Then each attending child's guardian receives a push summary: attended, quiz result, and any homework set
       And tapping it opens the class summary in the parent app
       And the guardian of a child who missed class is told what was covered and what to catch up on
+
+    @scenario:CL-16
+    Scenario: A family whose child missed class gets a link straight to the catch-up
+      Given a child missed a class that clarified a topic in the class plan
+      When the after-class message is sent
+      Then the child gets a push that opens that topic's lesson
+      And the guardian's class card names the topic to catch up on
+
+    @scenario:CL-17
+    Scenario: The app is the only way into class
+      Then the class meeting link never appears on any page of the child or parent app
+      And it is only opened through Join class, by a child of that class, during the join window
+      And a paused child, a guardian or a child of another class cannot use Join class to open it
 
     @scenario:CL-13
     Scenario: Agreed holidays have no class, and the teacher can cancel one class

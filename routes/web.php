@@ -21,6 +21,7 @@ use App\Http\Controllers\SupportTicketController;
 use App\Http\Controllers\UserTestingController;
 use App\Http\Controllers\VoyageController;
 use App\Livewire\DiagnosticWalk;
+use App\Livewire\ExamDrillPanel;
 use App\Livewire\GuardianAccount;
 use App\Livewire\GuardianDashboard;
 use App\Livewire\GuardianFamily;
@@ -198,6 +199,9 @@ Route::middleware('auth')->group(function () {
 
         // CL-02/04: Join class — records attendance, then opens the class meeting.
         Route::get('/class/join', ClassJoinController::class)->name('class.join');
+
+        // ED-02: the fortnightly exam drill, sat in the app during class.
+        Route::get('/exam-drill/{drill}', ExamDrillPanel::class)->name('student.exam-drill');
 
         // HW-02: the child's homework — upload pages, hand in, see marks.
         Route::get('/homework', HomeworkPanel::class)->name('student.homework');

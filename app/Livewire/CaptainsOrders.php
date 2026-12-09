@@ -5,6 +5,8 @@ namespace App\Livewire;
 use App\Models\DailyPlan;
 use App\Models\StudentStreak;
 use App\Models\WeeklyTarget;
+use App\Services\Classes\ExamDrills;
+use App\Services\Classes\StudyLoopTasks;
 use App\Services\Motivation\DailyPlanComposer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
@@ -144,7 +146,17 @@ class CaptainsOrders extends Component
                 'done' => $p->isMinimumMet(),
             ]);
 
+        // CP-03..06: the class side of the one to-do list (class, introduce, drill, homework).
+        $student = auth()->user();
+        $classTasks = app(StudyLoopTasks::class)->for($student, $this->asOf ? Carbon::parse($this->asOf)->setTimeFrom(now()) : null);
+
+        // ED-04: the child's own grades, framed kindly — never anyone else's, never a ranking.
+        $grades = app(ExamDrills::class)->gradesFor($student)->take(5)
+            ->map(fn (array $g) => $g + ['kind_word' => ExamDrills::kindWord($g['percent'])]);
+
         return view('livewire.captains-orders', [
+            'classTasks' => $classTasks,
+            'grades' => $grades,
             'duties' => $duties,
             'lessonTasks' => $lessonTasks,
             'writingDay' => $plan->is_writing_day,

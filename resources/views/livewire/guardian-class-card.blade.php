@@ -37,6 +37,18 @@
             <div class="gcc-sec">
                 <p class="gcc-label">Last class · {{ $last->starts_at->setTimezone($tz)->format('l j M') }}</p>
                 <p>{{ $lastAttended ? 'Attended.' : 'Missed.' }} @if ($last->covered) Covered: {{ $last->covered }}. @endif</p>
+                @if (! $lastAttended && $lastTopics)
+                    <p class="gcc-muted">To catch up: {{ implode(', ', $lastTopics) }} — it's waiting in {{ explode(' ', trim($student->name))[0] }}'s app.</p>
+                @endif
+            </div>
+        @endif
+
+        @if ($grades->isNotEmpty())
+            <div class="gcc-sec">
+                <p class="gcc-label">Grades</p>
+                @foreach ($grades as $grade)
+                    <div class="gcc-hw"><span>{{ $grade['title'] }} · {{ \Carbon\Carbon::parse($grade['date'])->format('j M') }}</span><span class="gcc-pill marked">{{ $grade['grade'] }}</span></div>
+                @endforeach
             </div>
         @endif
 

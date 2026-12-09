@@ -89,6 +89,16 @@ class ClassNotifier
         $this->toGuardian($student, 'class.missed', "{$this->first($student)} missed tonight's class", $body, '/guardian/dashboard#class');
     }
 
+    /** CL-16: the child missed class — a push that opens the topic's lesson. */
+    public function catchUp(User $student, string $topic, string $deepLink): void
+    {
+        if (! $this->allowed($student)) {
+            return;
+        }
+
+        $this->toChild($student, 'class.catch_up', 'You missed class — catch up ⛵', "Tap to learn {$topic} in the app.", $deepLink);
+    }
+
     public function allowed(User $student): bool
     {
         // CL-14: a paused child gets no class pushes (reminders, absence alerts, summaries).

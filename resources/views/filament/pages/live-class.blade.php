@@ -126,6 +126,13 @@
                     </div>
                     <p class="lc-muted" style="margin:10px 0 4px;">…or type a quick one (tick the right answer):</p>
                     <input class="lc-in" style="width:100%" wire:model="quickPrompt" placeholder="Question">
+                    {{-- CL-15: tag the topic it checks, so the answers are evidence on that topic --}}
+                    <select class="lc-in" style="width:100%;margin-top:6px;" wire:model="quickModuleId" aria-label="Topic this question checks">
+                        <option value="">Topic it checks (optional)</option>
+                        @foreach ($this->topicOptions() as $id => $label)
+                            <option value="{{ $id }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
                     @foreach ($quickOptions as $i => $option)
                         <label class="lc-row" style="margin-top:6px;">
                             <input type="radio" wire:model="quickCorrect" value="{{ $i }}">

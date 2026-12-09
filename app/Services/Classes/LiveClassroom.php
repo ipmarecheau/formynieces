@@ -12,6 +12,7 @@ use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Services\Push\Notifications\ClassNotifier;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
@@ -238,7 +239,10 @@ class LiveClassroom
                 continue;
             }
 
-            $covered = trim((string) $session->covered) !== '' ? trim((string) $session->covered) : 'the class topics';
+            // CL-16: the class plan names what was clarified, and the child gets a link straight to it.
+            $planTopics = app(ClassPlan::class)->topicsOn($session->class_group, CarbonImmutable::parse($session->class_date->toDateString(), $this->timetable->timezone()));
+            $planNames = $planTopics->map(fn ($t) => $t->module->topic)->implode(', ');
+            $covered = trim((string) $session->covered) !== '' ? trim((string) $session->covered) : ($planNames !== '' ? $planNames : 'the class topics');
             $catchUp = ClassMessage::where('class_session_id', $session->id)->where('kind', ClassMessage::KIND_PRACTICE)
                 ->distinct()->pluck('body')->filter()->implode(', ');
             $parts = ["Tonight we covered {$covered}."];
@@ -249,6 +253,10 @@ class LiveClassroom
             }
 
             $this->notifier->missed($student, implode(' ', $parts));
+
+            if ($first = $planTopics->first()) {
+                $this->notifier->catchUp($student, $first->module->topic, route('practice.enter', $first->syllabus_module_id, false));
+            }
             $counts[1]++;
         }
 

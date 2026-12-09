@@ -7,7 +7,9 @@ use App\Models\ClassSession;
 use App\Models\HomeworkSubmission;
 use App\Models\LiveAnswer;
 use App\Models\User;
+use App\Services\Classes\ClassPlan;
 use App\Services\Classes\ClassTimetable;
+use App\Services\Classes\ExamDrills;
 use Carbon\CarbonImmutable;
 use Livewire\Component;
 
@@ -50,6 +52,10 @@ class GuardianClassCard extends Component
             'next' => $timetable->localDayAndTime($timetable->nextOccurrence($group)['starts_at']),
             'tonight' => $today && $timetable->isJoinable($group) ? ClassAttendance::where('class_session_id', $today->id)->where('student_id', $student->id)->first() : false,
             'last' => $last,
+            // CL-16: what the last class clarified, from the class plan.
+            'lastTopics' => $last ? app(ClassPlan::class)->topicsOn($last->class_group, $last->starts_at)->map(fn ($t) => $t->module->topic)->all() : [],
+            // ED-04: this child's grades (drills + homework marks).
+            'grades' => app(ExamDrills::class)->gradesFor($student)->take(6),
             'lastAttended' => $last ? ClassAttendance::where('class_session_id', $last->id)->where('student_id', $student->id)->exists() : null,
             'weekQuiz' => ['right' => $weekAnswers->where('is_correct', true)->count(), 'total' => $weekAnswers->count()],
             'homework' => HomeworkSubmission::where('student_id', $student->id)->with('assignment')->latest('id')->limit(5)->get(),

@@ -2,7 +2,7 @@
 
 # Feature Status
 
-Generated from `formynieces-spec/features/*.feature`. **557 scenarios** across 60 features (372 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
+Generated from `formynieces-spec/features/*.feature`. **570 scenarios** across 62 features (372 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
 
 | Feature | Tier | Scenarios |
 |---|---|---:|
@@ -48,20 +48,22 @@ Generated from `formynieces-spec/features/*.feature`. **557 scenarios** across 6
 | Per-student activity log — one child's journey at a glance | MVP | 3 |
 | Parent daily task notifications | MVP | 2 |
 | Past paper bank — printable weekly papers, sat at home, graded by AI | roadmap | 25 |
+| Live classes — joining, the live teacher view, and live quiz mode | roadmap | 17 |
 | Question bank — import, authoring, and export | roadmap | 16 |
 | Lead magnet — the free SEA Mock and First-Choice Placement Report | roadmap | 14 |
-| Live classes — joining, the live teacher view, and live quiz mode | roadmap | 14 |
 | Guided user testing — gather verdicts from non-technical testers | roadmap | 10 |
 | Homework — set in class, uploaded from the app, marked in the portal | roadmap | 10 |
 | Guided onboarding wizard | roadmap | 10 |
 | XP, multipliers and weekly leagues | roadmap | 9 |
 | Quality control & observability | roadmap | 9 |
 | On-pace subscription rebate (roadmap) | roadmap | 7 |
+| Class plans and the study loop — the app sets the plan, the class and the app follow it | roadmap | 6 |
 | Content audit — recommend what to bank before AI has to improvise | roadmap | 6 |
 | Content feedback — a light reaction from the people who use it | roadmap | 6 |
 | Essay & word banks — curated, syllabus-aligned content | roadmap | 5 |
 | Focus timer — Pomodoro blocks | roadmap | 5 |
 | The Voyage companion — a warm voice over honest data | roadmap | 5 |
+| Fortnightly exam drills and the gradebook | roadmap | 4 |
 | Writing prompt bank | roadmap | 4 |
 | Exam readiness mode | roadmap | 3 |
 | Free plan — the map and mastery quizzes, with teaching behind the wall | retired | 17 |

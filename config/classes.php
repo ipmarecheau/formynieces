@@ -48,6 +48,8 @@ return [
             /* WT-06: the 12-month plan — about 2 new topics a week, at most 3 set in one week. */
             'required_pace' => 2,
             'weekly_cap' => 3,
+            /* CP-01: new topics the class plan pins to each week. */
+            'topics_per_week' => 2,
         ],
 
         'accelerated' => [
@@ -57,6 +59,8 @@ return [
             'end' => '20:00',
             'accelerated' => true,
             'price' => 800,
+            /* CP-01: new topics the class plan pins to each week (3 class days, one each). */
+            'topics_per_week' => 3,
             /* CL-01: children sitting SEA in this year or earlier are placed here; later years go to foundation. */
             'sea_year' => 2027,
         ],

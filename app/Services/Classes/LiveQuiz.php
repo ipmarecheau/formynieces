@@ -7,7 +7,6 @@ use App\Models\LiveAnswer;
 use App\Models\LiveQuestion;
 use App\Models\PracticeQuestion;
 use App\Models\User;
-use App\Services\Practice\RecordPracticeAttempt;
 use App\Services\Push\Notifications\ClassNotifier;
 use InvalidArgumentException;
 
@@ -21,7 +20,6 @@ class LiveQuiz
     public function __construct(
         private readonly ClassTimetable $timetable,
         private readonly ClassNotifier $notifier,
-        private readonly RecordPracticeAttempt $recorder,
     ) {}
 
     /** CL-08: from the question bank. */
@@ -29,6 +27,7 @@ class LiveQuiz
     {
         return $this->launch($session, [
             'practice_question_id' => $question->id,
+            'syllabus_module_id' => $question->module_id,
             'prompt' => $question->prompt,
             'options' => array_values((array) $question->options),
             'correct_index' => (int) $question->correct_index,
@@ -40,7 +39,7 @@ class LiveQuiz
      *
      * @param  array<int, string>  $options
      */
-    public function launchQuick(ClassSession $session, string $prompt, array $options, int $correctIndex, ?int $seconds = null): LiveQuestion
+    public function launchQuick(ClassSession $session, string $prompt, array $options, int $correctIndex, ?int $seconds = null, ?int $moduleId = null): LiveQuestion
     {
         $options = array_values(array_filter(array_map('trim', $options), fn (string $o): bool => $o !== ''));
 
@@ -52,6 +51,7 @@ class LiveQuiz
             'prompt' => trim($prompt),
             'options' => $options,
             'correct_index' => $correctIndex,
+            'syllabus_module_id' => $moduleId, // CL-15: the topic it checks, if the teacher picked one
         ], $seconds);
     }
 
@@ -68,14 +68,16 @@ class LiveQuiz
         );
     }
 
-    /** Close answers by hand; bank answers then count as practice on that topic (CL-10). */
+    /** Close answers by hand. The answers stay as evidence on the question's topic (CL-10). */
     public function close(LiveQuestion $question): void
     {
         if ($question->status === LiveQuestion::STATUS_OPEN) {
             $question->update(['status' => LiveQuestion::STATUS_CLOSED, 'closes_at' => $question->closes_at ?? now()]);
         }
 
-        $this->recordAsPractice($question);
+        if ($question->fresh()->recorded_at === null) {
+            $question->update(['recorded_at' => now()]);
+        }
     }
 
     /** CL-09: reveal the answer — each child now sees if they were right, and the class %. */
@@ -163,21 +165,5 @@ class LiveQuiz
         }
 
         return $question;
-    }
-
-    /** CL-10: a bank question's answers count as practice on that topic, once. */
-    private function recordAsPractice(LiveQuestion $question): void
-    {
-        $question->refresh();
-
-        if ($question->recorded_at !== null || $question->practice_question_id === null) {
-            return;
-        }
-
-        foreach ($question->answers()->get() as $answer) {
-            $this->recorder->handle($answer->student_id, $question->practice_question_id, $answer->chosen_index);
-        }
-
-        $question->update(['recorded_at' => now()]);
     }
 }

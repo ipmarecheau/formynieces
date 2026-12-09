@@ -6,6 +6,7 @@ use App\Livewire\ClassBar;
 use App\Livewire\GuardianClassCard;
 use App\Models\ClassAttendance;
 use App\Models\ClassMessage;
+use App\Models\ClassPlanTopic;
 use App\Models\HomeworkAssignment;
 use App\Models\LiveQuestion;
 use App\Models\PracticeAttempt;
@@ -416,7 +417,7 @@ it('tallies answers live for the teacher and shows each child only their own res
 
 /* ───────────── CL-10 ───────────── */
 
-it('records bank-question answers as practice evidence when the quiz closes, and shows the week in the parent app', function () {
+it('keeps quiz answers as evidence on the topic without moving mastery, and shows the week in the parent app', function () {
     clPushes();
     clAt('2026-12-14 21:30:00');
     $guardian = clGuardian();
@@ -429,21 +430,44 @@ it('records bank-question answers as practice evidence when the quiz closes, and
     $question = $quiz->launchFromBank($session, $bank);
     $quiz->answer($question, $child, 2);
     $quiz->close($question);
-    $quiz->close($question->fresh()); // closing twice never double-records
+    $quiz->close($question->fresh());
 
-    expect(PracticeAttempt::where('student_id', $child->id)->where('practice_question_id', $bank->id)->count())->toBe(1)
-        ->and(StudentProgress::where('student_id', $child->id)->where('module_id', $bank->module_id)->exists())->toBeTrue();
+    // Evidence, on the bank question's topic — never a practice attempt or a mastery change.
+    expect($question->fresh()->syllabus_module_id)->toBe($bank->module_id)
+        ->and($question->answers()->where('student_id', $child->id)->value('is_correct'))->toBeTrue()
+        ->and(PracticeAttempt::where('student_id', $child->id)->count())->toBe(0)
+        ->and(StudentProgress::where('student_id', $child->id)->exists())->toBeFalse();
 
-    // A typed quick question has no topic, so it never touches mastery.
     $quick = $quiz->launchQuick($session, 'Quick?', ['yes', 'no'], 0);
     $quiz->answer($quick, $child, 1);
     $quiz->close($quick);
-    expect(PracticeAttempt::where('student_id', $child->id)->count())->toBe(1);
+    expect($quick->fresh()->syllabus_module_id)->toBeNull()->and($quick->answers()->count())->toBe(1);
 
     Livewire::actingAs($guardian)->test(GuardianClassCard::class, ['studentId' => $child->id])
         ->assertSee('Class quizzes this week')
         ->assertSee('1 of 2 right');
 })->group('scenario:CL-10');
+
+/* ───────────── CL-15 ───────────── */
+
+it('lets the teacher tag a typed quick question with the topic it checks', function () {
+    clPushes();
+    clAt('2026-12-14 21:30:00');
+    $module = SyllabusModule::factory()->create(['topic' => 'Fractions: Equivalent Fractions']);
+    ClassPlanTopic::create(['class_group' => 'foundation', 'syllabus_module_id' => $module->id, 'class_date' => '2026-12-14']);
+
+    $this->actingAs(User::factory()->create(['role' => 'admin']));
+    Livewire::test(LiveClass::class)
+        ->set('group', 'foundation')
+        ->assertSee('★ Fractions: Equivalent Fractions')
+        ->set('quickPrompt', '1/2 = ?/4')
+        ->set('quickOptions', ['1', '2', '3', ''])
+        ->set('quickCorrect', 1)
+        ->set('quickModuleId', $module->id)
+        ->call('launchQuickQuestion');
+
+    expect(LiveQuestion::sole()->syllabus_module_id)->toBe($module->id);
+})->group('scenario:CL-15');
 
 /* ───────────── CL-11 ───────────── */
 
@@ -482,6 +506,50 @@ it('sends each family an after-class summary, and tells a family whose child mis
         ->assertSee('Missed.')
         ->assertSee('Covered: equivalent fractions');
 })->group('scenario:CL-11');
+
+/* ───────────── CL-16 ───────────── */
+
+it('sends a child who missed class a link straight to the topic, and names it on the parent card', function () {
+    $pushes = clPushes();
+    clAt('2026-12-14 21:30:00');
+    $guardian = clGuardian('Missed Parent');
+    $missed = clChild(2028, $guardian, 'Max Missed');
+    $module = SyllabusModule::factory()->create(['topic' => 'Fractions: Equivalent Fractions']);
+    ClassPlanTopic::create(['class_group' => 'foundation', 'syllabus_module_id' => $module->id, 'class_date' => '2026-12-14']);
+    app(ClassTimetable::class)->sessionOn('foundation');
+
+    clAt('2026-12-14 22:16:00');
+    app(ClassScheduler::class)->tick();
+
+    $catchUp = $pushes->to($missed->id, 'class.catch_up');
+    expect($catchUp)->toHaveCount(1)
+        ->and($catchUp[0]->body)->toBe('Tap to learn Fractions: Equivalent Fractions in the app.')
+        ->and($catchUp[0]->data['deep_link'])->toBe("/practice/{$module->id}/enter")
+        ->and($pushes->to($guardian->id, 'class.missed')[0]->body)->toContain('Tonight we covered Fractions: Equivalent Fractions.');
+
+    Livewire::actingAs($guardian)->test(GuardianClassCard::class, ['studentId' => $missed->id])
+        ->assertSee('To catch up: Fractions: Equivalent Fractions');
+})->group('scenario:CL-16');
+
+/* ───────────── CL-17 ───────────── */
+
+it('only opens the class meeting through Join class, for a child of that class, in the window, and never shows the link', function () {
+    clPushes();
+    clMeetingLinks();
+    $guardian = clGuardian();
+    $child = clChild(2028, $guardian);
+    $paused = clChild(2028, null, 'Pia Paused');
+    $paused->update(['paused_at' => now()]);
+    $std5 = clChild(2027, null, 'Sam Five');
+
+    clAt('2026-12-14 21:10:00'); // foundation join window open; accelerated not yet
+    $this->actingAs($child)->get(route('class.join'))->assertRedirect('https://zoom.us/j/111');
+    $this->actingAs($child)->get(route('student.voyage'))->assertOk()->assertDontSee('zoom.us', false);
+    $this->actingAs($guardian)->get(route('guardian.dashboard'))->assertOk()->assertDontSee('zoom.us', false);
+    $this->actingAs($guardian)->get(route('class.join'))->assertStatus(403);
+    $this->actingAs($paused)->get(route('class.join'))->assertRedirect(route('student.voyage'));
+    $this->actingAs($std5)->get(route('class.join'))->assertRedirect(route('student.voyage'));
+})->group('scenario:CL-17');
 
 /* ───────────── CL-13 ───────────── */
 

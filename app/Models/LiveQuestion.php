@@ -18,6 +18,7 @@ class LiveQuestion extends Model
     protected $fillable = [
         'class_session_id',
         'practice_question_id',
+        'syllabus_module_id',
         'prompt',
         'options',
         'correct_index',
@@ -41,6 +42,12 @@ class LiveQuestion extends Model
     public function classSession(): BelongsTo
     {
         return $this->belongsTo(ClassSession::class);
+    }
+
+    /** CL-10/15: the topic this question is evidence for, if any. */
+    public function module(): BelongsTo
+    {
+        return $this->belongsTo(SyllabusModule::class, 'syllabus_module_id');
     }
 
     public function practiceQuestion(): BelongsTo

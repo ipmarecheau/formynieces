@@ -11,8 +11,12 @@
 | GET | `/admin/ai-usage/ai-usages` | filament.admin.resources.ai-usage.ai-usages.index |
 | GET | `/admin/cap-reviews` | filament.admin.resources.cap-reviews.index |
 | GET | `/admin/chat-conversations` | filament.admin.resources.chat-conversations.index |
+| GET | `/admin/class-plan-topics` | filament.admin.resources.class-plan-topics.index |
+| GET | `/admin/class-plan-topics/create` | filament.admin.resources.class-plan-topics.create |
+| GET | `/admin/class-plan-topics/{record}/edit` | filament.admin.resources.class-plan-topics.edit |
 | GET | `/admin/contact-messages` | filament.admin.resources.contact-messages.index |
 | GET | `/admin/content-audit` | filament.admin.pages.content-audit |
+| GET | `/admin/gradebook` | filament.admin.pages.gradebook |
 | GET | `/admin/homework-assignments` | filament.admin.resources.homework-assignments.index |
 | GET | `/admin/homework-assignments/create` | filament.admin.resources.homework-assignments.create |
 | GET | `/admin/homework-assignments/{record}/edit` | filament.admin.resources.homework-assignments.edit |
@@ -89,6 +93,7 @@
 | GET | `/diagnostic/walk` | diagnostic.walk |
 | POST | `/email/verification-notification` | verification.send |
 | GET, POST, PUT, PATCH, DELETE, OPTIONS | `/exam-agent` | exam-agent |
+| GET | `/exam-drill/{drill}` | student.exam-drill |
 | GET | `/family` | guardian.family |
 | GET | `/faq` | faq |
 | GET | `/filament/exports/{export}/download` | filament.exports.download |

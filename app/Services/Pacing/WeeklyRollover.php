@@ -8,6 +8,7 @@ use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Models\WeeklyTarget;
 use App\Notifications\PaceWarningNotification;
+use App\Services\Classes\ClassPlan;
 use App\Services\Classes\ClassTimetable;
 use App\Services\Motivation\StreakService;
 use Illuminate\Support\Carbon;
@@ -82,7 +83,16 @@ class WeeklyRollover
         // --- WT-03: honest re-pace (guardian layer only) ------------------
         $effectiveCap = $this->rePace($student, $queue, $masteredModuleIds->count(), $baseCap, $now);
 
-        $this->placeAcrossWeeks($student, $queue, $weekStart, $effectiveCap, $now);
+        // CP-02: a child whose class has a plan follows it — this week's plan topics, plus
+        // unfinished work carried over (up to the cap); otherwise the syllabus order.
+        $group = app(ClassTimetable::class)->groupFor($student);
+        $classPlan = app(ClassPlan::class);
+
+        if ($classPlan->hasPlan($group)) {
+            $this->placeForPlan($student, $classPlan->moduleIdsForWeek($group, $weekStart), $carriedIds, $excludeIds, $weekStart, $effectiveCap);
+        } else {
+            $this->placeAcrossWeeks($student, $queue, $weekStart, $effectiveCap, $now);
+        }
 
         return WeeklyTarget::where('student_id', $student->id)
             ->where('week_start_date', $weekStart->toDateString())
@@ -215,6 +225,24 @@ class WeeklyRollover
             if (! $placed) {
                 break;
             }
+        }
+    }
+
+    /**
+     * CP-02: place this week's class-plan topics (always — the class teaches them this week)
+     * and carried-over unfinished topics up to the cap.
+     */
+    private function placeForPlan(User $student, Collection $planIds, Collection $carriedIds, Collection $excludeIds, Carbon $weekStart, int $cap): void
+    {
+        $planIds = $planIds->reject(fn (int $id) => $excludeIds->contains($id))->values();
+        $carried = $carriedIds->reject(fn (int $id) => $planIds->contains($id))->take($cap)->values();
+
+        foreach ($carried->concat($planIds)->unique() as $moduleId) {
+            WeeklyTarget::firstOrCreate([
+                'student_id' => $student->id,
+                'module_id' => $moduleId,
+                'week_start_date' => $weekStart->toDateString(),
+            ]);
         }
     }
 

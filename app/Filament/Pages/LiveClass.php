@@ -5,7 +5,9 @@ namespace App\Filament\Pages;
 use App\Models\ClassSession;
 use App\Models\LiveQuestion;
 use App\Models\PracticeQuestion;
+use App\Models\SyllabusModule;
 use App\Models\User;
+use App\Services\Classes\ClassPlan;
 use App\Services\Classes\ClassTimetable;
 use App\Services\Classes\LiveClassroom;
 use App\Services\Classes\LiveQuiz;
@@ -61,6 +63,8 @@ class LiveClass extends Page
     public string $nudgeBody = '';
 
     public string $quickPrompt = '';
+
+    public ?int $quickModuleId = null;
 
     /** @var array<int, string> */
     public array $quickOptions = ['', '', '', ''];
@@ -239,6 +243,18 @@ class LiveClass extends Page
     }
 
     /** CL-08 */
+    /**
+     * CL-15: topics to tag a quick question with — today's plan topics first, then the syllabus.
+     *
+     * @return array<int, string>
+     */
+    public function topicOptions(): array
+    {
+        $today = app(ClassPlan::class)->topicsOn($this->group, now())->mapWithKeys(fn ($t) => [$t->syllabus_module_id => '★ '.$t->module->topic]);
+
+        return $today->union(SyllabusModule::orderBy('subject')->orderBy('pacing_week')->pluck('topic', 'id'))->all();
+    }
+
     public function launchBankQuestion(): void
     {
         $this->validate(['bankQuestionId' => ['required', 'integer', 'exists:practice_questions,id']]);
@@ -259,14 +275,14 @@ class LiveClass extends Page
         }
 
         try {
-            app(LiveQuiz::class)->launchQuick($session, $this->quickPrompt, $this->quickOptions, $this->quickCorrect, $this->seconds ?: null);
+            app(LiveQuiz::class)->launchQuick($session, $this->quickPrompt, $this->quickOptions, $this->quickCorrect, $this->seconds ?: null, $this->quickModuleId ?: null);
         } catch (InvalidArgumentException $e) {
             Notification::make()->title($e->getMessage())->danger()->send();
 
             return;
         }
 
-        $this->reset('quickPrompt', 'quickOptions', 'quickCorrect');
+        $this->reset('quickPrompt', 'quickOptions', 'quickCorrect', 'quickModuleId');
         Notification::make()->title('Question launched')->success()->send();
     }
 

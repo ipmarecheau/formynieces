@@ -240,6 +240,22 @@
                                 @endforeach
                             </ul>
 
+                            {{-- CP-03..06: class, introduce, drill and homework — one to-do list --}}
+                            @if (count($classTasks) > 0)
+                                <p class="co-tasks-head">⛵ Class and homework</p>
+                                <ul class="co-checklist">
+                                    @foreach ($classTasks as $task)
+                                        <li class="co-duty {{ $task['done'] ? 'is-done' : '' }}">
+                                            <span class="co-check">{{ $task['done'] ? '✓' : '' }}</span>
+                                            <span class="co-duty-label">{{ $task['label'] }}</span>
+                                            @if (! $task['done'] && $task['url'])
+                                                <a class="co-duty-do" style="text-decoration:none;" href="{{ $task['url'] }}">{{ $task['note'] }}</a>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+
                             {{-- CO-02: today's paced lessons — a task list toward the exam that
                                  checks off as each topic is mastered. --}}
                             @if (count($lessonTasks) > 0)
@@ -257,9 +273,7 @@
                                 </ul>
                             @endif
 
-                            @if ($writingDay && ! $writingDone)
-                                <p class="co-gate">✍️ Finish today's writing to open a new level on the map.</p>
-                            @endif
+
 
                             @if ($allDone)
                                 <p class="co-alldone">All orders cleared — a fine day's sailing! 🌊</p>
@@ -286,6 +300,16 @@
                                 </div>
                             @endforeach
                         </div>
+
+                        {{-- ED-04: your own grades, kindly — never anyone else's --}}
+                        @if ($grades->isNotEmpty())
+                            <p class="co-tasks-head">📜 Your grades</p>
+                            <ul class="co-checklist">
+                                @foreach ($grades as $grade)
+                                    <li class="co-duty"><span class="co-duty-label">{{ $grade['title'] }}: <strong>{{ $grade['grade'] }}</strong> — {{ $grade['kind_word'] }}</span></li>
+                                @endforeach
+                            </ul>
+                        @endif
                     </div>
                 @else
                     <div class="co-body">

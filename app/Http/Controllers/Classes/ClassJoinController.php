@@ -21,6 +21,11 @@ class ClassJoinController extends Controller
         $student = $request->user();
         $group = $timetable->groupFor($student);
 
+        // CL-17: a paused family's child cannot open the class meeting.
+        if ($student->isPaused()) {
+            return redirect()->route('student.voyage')->with('status', 'Your account is paused — your parent can resume it any time.');
+        }
+
         if ($group === null) {
             return redirect()->route('student.voyage')->with('status', 'You are not in a live class yet — your parent can ask us to add you.');
         }
