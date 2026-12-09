@@ -52,6 +52,15 @@ return [
             ],
         ],
         [
+            // CL-20: show where Join class is — the app is the only way into class.
+            'key' => 'class', 'title' => 'Your live class', 'pose' => 'chart', 'target' => '[data-tour="orders-class"]', 'show_tab' => 'orders', 'interactive' => false,
+            'lines' => [
+                'On class days your class appears here. Tap Join class when it opens — the app is the way in.',
+                'Before class, do the “Before class” topics; after class, the drills help it stick.',
+                'Your crew and this week’s board are here too. 🐬',
+            ],
+        ],
+        [
             'key' => 'tab-journal', 'title' => 'The Journal tab', 'pose' => 'chart', 'target' => '[data-tour="tab-journal"]', 'show_tab' => 'journal', 'interactive' => false,
             'lines' => [
                 'Your Journal keeps every streak you’re building — reading, vocabulary, writing and the map.',

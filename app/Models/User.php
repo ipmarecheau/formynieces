@@ -41,6 +41,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'target_sea_year',
         'class_group', // CL-01: teacher's class placement (null = by SEA year)
         'class_push_opt_out', // CL-03: family switched class pushes off
+        'nickname', // XP-12: the playful name shown on the weekly boards
+        'leaderboard_opt_out', // XP-13: the parent kept this child off the boards
+        'crew_chat_opt_out', // CR-04: the parent switched crew chat off
         'known_weak_areas',
         'learning_profile', // AG-08: compact derived tags for AI tutor tailoring
         'weekly_module_cap_override', // Weekly targets: per-student cap override
@@ -82,6 +85,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'weekly_module_cap_override' => 'integer',
             'push_opt_out' => 'boolean', // PN-03
             'class_push_opt_out' => 'boolean', // CL-03
+            'leaderboard_opt_out' => 'boolean', // XP-13
+            'crew_chat_opt_out' => 'boolean', // CR-04
             'reminders_opt_out' => 'boolean', // LR-06
             'seen_guides' => 'array',
             'trial_ends_at' => 'datetime',

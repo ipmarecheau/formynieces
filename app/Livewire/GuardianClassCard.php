@@ -31,6 +31,25 @@ class GuardianClassCard extends Component
         $guardian->update(['class_push_opt_out' => ! $guardian->class_push_opt_out]);
     }
 
+    /** XP-13: keep this child off (or put them back on) the weekly boards. */
+    public function toggleLeaderboard(): void
+    {
+        $student = $this->child();
+        $student->update(['leaderboard_opt_out' => ! $student->leaderboard_opt_out]);
+    }
+
+    /** CR-04: switch crew chat off (or on) for this child. */
+    public function toggleCrewChat(): void
+    {
+        $student = $this->child();
+        $student->update(['crew_chat_opt_out' => ! $student->crew_chat_opt_out]);
+    }
+
+    private function child(): User
+    {
+        return User::where('id', $this->studentId)->where('parent_id', auth()->id())->firstOrFail();
+    }
+
     public function render(ClassTimetable $timetable)
     {
         $student = User::where('id', $this->studentId)->where('parent_id', auth()->id())->firstOrFail();

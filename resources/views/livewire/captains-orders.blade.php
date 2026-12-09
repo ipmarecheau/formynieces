@@ -242,7 +242,7 @@
 
                             {{-- CP-03..06: class, introduce, drill and homework — one to-do list --}}
                             @if (count($classTasks) > 0)
-                                <p class="co-tasks-head">⛵ Class and homework</p>
+                                <p class="co-tasks-head" data-tour="orders-class">⛵ Class and homework</p>
                                 <ul class="co-checklist">
                                     @foreach ($classTasks as $task)
                                         <li class="co-duty {{ $task['done'] ? 'is-done' : '' }}">
@@ -254,6 +254,8 @@
                                         </li>
                                     @endforeach
                                 </ul>
+                                {{-- CR-02 / XP-11: the child's crew, crew chat and this week's board --}}
+                                <a class="co-duty-do" style="display:inline-flex;margin:4px 0 10px;text-decoration:none;" href="{{ route('student.crew') }}">🐬 My crew &amp; this week's board</a>
                             @endif
 
                             {{-- CO-02: today's paced lessons — a task list toward the exam that

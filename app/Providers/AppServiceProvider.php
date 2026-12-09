@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Crews\XpLedger;
 use App\Services\Persona\BrowserPersonaSimulator;
 use App\Services\Persona\Contracts\PersonaSimulator;
 use App\Services\Push\PushTransportRegistry;
@@ -57,6 +58,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // XP-10: XP is awarded from the actions the app already records.
+        XpLedger::listen();
+
         // Allow Blade views in resources/views/layouts to be used as components,
         // so controller-returned pages can wrap themselves in <x-layouts.guardian>
         // (the same chrome Livewire pages get via #[Layout('layouts.guardian')]).

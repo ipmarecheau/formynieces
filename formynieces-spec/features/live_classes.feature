@@ -176,3 +176,10 @@ Feature: Live classes — joining, the live teacher view, and live quiz mode
       When the teacher presses Present lesson
       Then the lesson opens exactly as the child sees it, ready to share on Zoom
       And no teacher-only banner shows on the shared screen
+
+    @scenario:CL-20
+    Scenario: The class is shown at sign-up and in the placement report
+      Given a parent adds a child, or reads their child's placement report
+      Then they see the live class their child would join: its plan, days, times and price
+      And they are asked to install the Zoom app
+      And the first-run app tour shows where Join class is

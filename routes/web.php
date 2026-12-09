@@ -20,6 +20,7 @@ use App\Http\Controllers\SchoolJournalClipController;
 use App\Http\Controllers\SupportTicketController;
 use App\Http\Controllers\UserTestingController;
 use App\Http\Controllers\VoyageController;
+use App\Livewire\CrewRoom;
 use App\Livewire\DiagnosticWalk;
 use App\Livewire\ExamDrillPanel;
 use App\Livewire\GuardianAccount;
@@ -212,6 +213,9 @@ Route::middleware('auth')->group(function () {
 
         // ED-02: the fortnightly exam drill, sat in the app during class.
         Route::get('/exam-drill/{drill}', ExamDrillPanel::class)->name('student.exam-drill');
+
+        // CR-02 / XP-11: the child's crew, crew chat and this week's boards.
+        Route::get('/crew', CrewRoom::class)->name('student.crew');
 
         // HW-02: the child's homework — upload pages, hand in, see marks.
         Route::get('/homework', HomeworkPanel::class)->name('student.homework');

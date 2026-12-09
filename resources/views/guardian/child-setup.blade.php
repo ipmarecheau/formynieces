@@ -340,6 +340,8 @@
                         @endforeach
                     </div>
                     <p class="hint" style="margin-top:8px;">A strong password is generated automatically — you can reveal or reset it anytime in your Parent Portal. You can add anything else (like areas they find tricky) right after, on your dashboard.</p>
+                    {{-- CL-20: the SEA year places the child in a class — show both, with the Zoom check --}}
+                    @include('partials.class-offer', ['classGroup' => null])
                 </div>
                 <div class="rw-step-nav" style="margin-bottom:12px;"><button type="button" class="rw-back">← Back</button></div>
                 <button type="submit" class="btn-submit">Create the Account 🌟</button>

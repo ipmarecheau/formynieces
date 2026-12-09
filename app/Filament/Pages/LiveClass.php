@@ -2,7 +2,9 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\ClassAttendance;
 use App\Models\ClassSession;
+use App\Models\Crew;
 use App\Models\LiveQuestion;
 use App\Models\PracticeQuestion;
 use App\Models\SyllabusModule;
@@ -203,6 +205,28 @@ class LiveClass extends Page
             $this->groups = app(LiveClassroom::class)->suggestGroups($session);
             $this->groupsConfirmed = false;
         }
+    }
+
+    /** CR-01: breakouts start from the class's crews; the teacher can still split by topic. */
+    public function groupsFromCrews(): void
+    {
+        $session = $this->requireSession();
+
+        if ($session === null) {
+            return;
+        }
+
+        $joined = ClassAttendance::where('class_session_id', $session->id)->pluck('student_id');
+
+        $this->groups = Crew::with('members')->where('class_group', $this->group)->orderBy('id')->get()
+            ->map(fn (Crew $crew): array => [
+                'label' => 'The '.$crew->name,
+                'module_id' => null,
+                'student_ids' => $crew->members->pluck('id')->intersect($joined)->values()->all(),
+            ])
+            ->filter(fn (array $group): bool => $group['student_ids'] !== [])
+            ->values()->all();
+        $this->groupsConfirmed = false;
     }
 
     public function moveStudent(int $studentId, int $toGroup): void

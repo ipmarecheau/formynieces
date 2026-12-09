@@ -192,7 +192,8 @@
                     <div class="lc-card">
                         <div class="lc-row" style="justify-content:space-between;">
                             <span class="lc-h" style="margin:0">Groups</span>
-                            <button type="button" class="lc-btn" wire:click="suggestGroups">Suggest groups</button>
+                            <button type="button" class="lc-btn" wire:click="groupsFromCrews">Start from crews</button>
+                            <button type="button" class="lc-btn" wire:click="suggestGroups">Split by topic</button>
                         </div>
                         @foreach ($groups as $index => $grp)
                             <div style="border-top:1px solid #e5e7eb;margin-top:10px;padding-top:10px;" wire:key="grp-{{ $index }}">

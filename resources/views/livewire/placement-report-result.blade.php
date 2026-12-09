@@ -50,6 +50,13 @@
             </button>
         </div>
 
+        {{-- CL-20: the class this child would join --}}
+        @include('partials.class-offer', ['classGroup' => match ($lead->child_level) {
+            'Standard 5' => 'accelerated',
+            'Standard 3', 'Standard 4' => 'foundation',
+            default => null,
+        }])
+
         <div style="text-align:center;">
             <button type="button" class="rr-share"
                     onclick="navigator.share ? navigator.share({title:'My child is SEA-Ready',text:'My child scored {{ $lead->mock_score }}% on a free SEA mock — {{ $lead->placement_band }}.',url:'{{ route('placement-report') }}'}) : (navigator.clipboard.writeText('{{ route('placement-report') }}'), this.textContent='Link copied!')">
