@@ -1,4 +1,5 @@
-@roadmap @student
+# RETIRED (2026-12-10): feature cleanup phase 1 — replaced by exam_drills and the gradebook. Never built. Kept for history.
+@retired @roadmap @student
 Feature: Exam readiness mode
   In the final months, practice converges on the real papers' input styles and
   timing so the exam holds no format surprises. Mock results feed the exam

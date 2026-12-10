@@ -1,4 +1,5 @@
-@roadmap @student @guardian @system
+# RETIRED (2026-12-10): feature cleanup phase 1 — no owner to act on reactions; in_app_help covers problems. Never built. Kept for history.
+@retired @roadmap @student @guardian @system
 Feature: Content feedback — a light reaction from the people who use it
   A tiny, skippable reaction on the surfaces a child actually meets — three face
   emojis, from "did not enjoy it" to "loved it" — tied to the specific piece of

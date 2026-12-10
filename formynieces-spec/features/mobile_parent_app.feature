@@ -1,4 +1,5 @@
-@mvp @mobile @guardian
+# RETIRED (2026-12-10): feature cleanup phase 1 — the Parent app ships as the Capacitor shell; covered by native_app, friction and push_notifications. Never built. Kept for history.
+@retired @mvp @mobile @guardian
 Feature: Mobile parent app — the calm SEA control room
   The parent app exists because browser dashboards exhaust parents. It should not
   feel like another system to manage. It answers the parent's recurring question:

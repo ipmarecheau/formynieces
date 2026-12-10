@@ -96,7 +96,8 @@ Feature: Guardian dashboard — the honest layer
       When she opens the guardian dashboard
       Then the pace and readiness sections contain no streak counters or celebration styling
 
-  @v1.1 @scenario:GD-06
+  @retired @v1.1 @scenario:GD-06
+  # Retired 2026-12-10 (feature cleanup phase 2, never built): the parent daily summary and push reach disengaged parents.
   Scenario: A disengaged guardian receives the digest inline
     Given a guardian who has not opened the dashboard for 2 consecutive weeks
     When the weekly digest job runs

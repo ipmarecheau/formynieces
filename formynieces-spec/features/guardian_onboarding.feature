@@ -79,13 +79,15 @@ Feature: Guardian account and child setup
   @roadmap
   Rule: A second guardian has read-only visibility
 
-    @roadmap @scenario:GO-07
+    @retired @roadmap @scenario:GO-07
+    # Retired 2026-12-10 (feature cleanup phase 2, never built): co-parent invites already live in guardian_family.
     Scenario: The primary guardian invites a second guardian
       Given a primary guardian of a student
       When she sends a second-guardian invitation by email
       Then a read-only guardian invitation is created for that student
 
-    @roadmap @scenario:GO-08
+    @retired @roadmap @scenario:GO-08
+    # Retired 2026-12-10 (feature cleanup phase 2, never built): co-parent access already lives in guardian_family.
     Scenario: A second guardian views but cannot change anything
       Given a second guardian who accepted an invitation and verified her account
       When she opens the student's guardian dashboard

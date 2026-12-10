@@ -1,4 +1,5 @@
-@roadmap @guardian
+# RETIRED (2026-12-10): feature cleanup phase 1 — billing is manual; no subscription rebate planned. Never built. Kept for history.
+@retired @roadmap @guardian
 Feature: On-pace subscription rebate (roadmap)
   A parent-facing loyalty reward that keeps guardians invested in the child's pace.
   When a student stays on pace, the platform rebates part of the monthly subscription

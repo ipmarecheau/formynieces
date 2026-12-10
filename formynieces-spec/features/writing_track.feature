@@ -52,7 +52,8 @@ Feature: Parallel writing track
     Then the writing duty is stood down for the day rather than left as an impossible task
     And the day can still be completed without a writing submission
 
-  @v1.1 @scenario:WR-04
+  @retired @v1.1 @scenario:WR-04
+  # Retired 2026-12-10 (feature cleanup phase 2, never built): rubric-growth history not needed; WR-05 parent feedback stays.
   Scenario: The history view shows rubric growth
     Given a student with 4 or more scored submissions
     When she opens her writing history

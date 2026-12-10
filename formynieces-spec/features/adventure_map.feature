@@ -56,7 +56,8 @@ Feature: Syllabus adventure map — the Voyage
     Then the level opens normally
     # Changed 2026-12-08: writing is daily and no longer gates levels (CO-05 / WR-07).
 
-  @roadmap @scenario:AM-05
+  @retired @roadmap @scenario:AM-05
+  # Retired 2026-12-10 (feature cleanup phase 2, never built): the class plan now sets what this week is.
   Scenario: This week's suggested levels carry a star, without blocking the rest
     Given a weekly target naming specific modules
     When she opens her map
@@ -82,7 +83,8 @@ Feature: Syllabus adventure map — the Voyage
       And the island's locked state stays clear and unalarming
       # Observed: a locked island showing "2/7" reads as "locked but done" to a child.
 
-  @roadmap @scenario:AM-07
+  @retired @roadmap @scenario:AM-07
+  # Retired 2026-12-10 (feature cleanup phase 2, never built): the class plan now sets what this week is.
   Scenario: The buffer switches the map to revision mode
     Given the current week is within 6 weeks of the exam date
     When a student opens the map

@@ -49,7 +49,8 @@ Feature: Milestone celebrations — big animated moments
     Then it appears without motion
     And it still names the achievement and lets her continue
 
-  @v1.1 @scenario:CE-07
+  @retired @v1.1 @scenario:CE-07
+  # Retired 2026-12-10 (feature cleanup phase 2, never built): one reward layer is enough; maintenance shows in the loop.
   Scenario: A maintained competency is acknowledged
     Given a mastered competency was refreshed before it slipped to review
     When she completes the maintenance questions

@@ -1,4 +1,5 @@
-@mvp @mobile @student
+# RETIRED (2026-12-10): feature cleanup phase 1 — the Kids app ships as the Capacitor shell; covered by native_app and friction. Never built. Kept for history.
+@retired @mvp @mobile @student
 Feature: Mobile child app — the daily SEA habit
   The child app is the sticky student surface for SmoothSeas. It opens on a short,
   friendly Today screen where Smooth gives the next useful SEA mission. The child

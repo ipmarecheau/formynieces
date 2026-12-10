@@ -33,7 +33,8 @@ Feature: Ship's Log — her story so far
     Then she sees a record of her recent days and the milestones she has reached
     And the record is framed as progress and encouragement, never as a report card
 
-  @scenario:SL-04
+  @retired @scenario:SL-04
+  # Retired 2026-12-10 (feature cleanup phase 2, never built): duplicates celebrations.
   Scenario: Passing a milestone is celebrated, and a quiet spell is never shamed
     Given she has just reached a streak or progress milestone
     When she opens her Ship's Log

@@ -1,4 +1,5 @@
-@ops @quality
+# RETIRED (2026-12-10): feature cleanup phase 1 — covered by the staging mirror, the QA report inbox and ai_governance. Never built. Kept for history.
+@retired @ops @quality
 Feature: Quality control & observability
   SmoothSeas is specified behaviour-first: every capability is a Gherkin scenario with an id
   (LL-14, WT-03, …). This feature closes the loop the other way — it makes the RUNNING app

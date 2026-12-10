@@ -1,4 +1,5 @@
-@roadmap @student
+# RETIRED (2026-12-10): feature cleanup phase 1 — the guided-time cap and class times already pace the day. Never built. Kept for history.
+@retired @roadmap @student
 Feature: Focus timer — Pomodoro blocks
   A student can time-block her practice with an optional focus timer. Completing
   a focused block earns bonus XP, encouraging steady attention without racing

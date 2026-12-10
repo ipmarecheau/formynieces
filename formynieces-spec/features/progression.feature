@@ -1,4 +1,5 @@
-@roadmap @student
+# RETIRED (2026-12-10): feature cleanup phase 1 — XP is motivation only; crews_and_xp weekly boards (XP-10…13) replace leagues and multipliers. Never built. Kept for history.
+@retired @roadmap @student
 Feature: XP, multipliers and weekly leagues
   Moving through the learning loop earns experience points. XP rewards the whole
   loop — showing up, reading, focusing and answering — not accuracy alone, and it

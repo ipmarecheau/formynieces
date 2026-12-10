@@ -1,4 +1,5 @@
-@roadmap @admin @system
+# RETIRED (2026-12-10): feature cleanup phase 1 — daily writing is AI-marked from writing_bank prompts. Never built. Kept for history.
+@retired @roadmap @admin @system
 Feature: Essay & word banks — curated, syllabus-aligned content
   For now the daily reading essays and vocabulary lean on the LLM to carry the
   load — fast to start, but it drifts from the syllabus and re-covers the same

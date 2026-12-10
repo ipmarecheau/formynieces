@@ -1,4 +1,5 @@
-@roadmap @admin @system
+# RETIRED (2026-12-10): feature cleanup phase 1 — the admin Content Audit page stays; these scenarios are not planned. Never built. Kept for history.
+@retired @roadmap @admin @system
 Feature: Content audit — recommend what to bank before AI has to improvise
   An interactive admin page that reads the content banks, the features that draw on
   them, and the reactions people leave, then recommends the minimum content to author

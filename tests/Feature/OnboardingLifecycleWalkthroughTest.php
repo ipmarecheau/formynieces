@@ -42,7 +42,7 @@ it('walks the full parent + child onboarding lifecycle end to end', function () 
     // ---- Onboarding is complete: the child's first sign-in closed the last step ----------
     expect(OnboardingWizard::for($guardian->fresh())->isComplete())->toBeTrue()
         ->and(OnboardingWizard::for($guardian)->nextStep())->toBeNull();
-});
+})->group('scenario:WZ-07');
 
 it('a returning guardian sees the same progress on a fresh session (WZ-04)', function () {
     $guardian = User::factory()->create(['role' => 'guardian', 'email_verified_at' => now()]);
@@ -52,4 +52,4 @@ it('a returning guardian sees the same progress on a fresh session (WZ-04)', fun
     // Progress is DB-derived, so a fresh session/device shows the same state.
     expect(OnboardingWizard::for($guardian)->progress()['done'])->toBe(2) // account + child
         ->and(OnboardingWizard::for($guardian)->nextStep()['key'])->toBe('credentials');
-});
+})->group('scenario:WZ-04');

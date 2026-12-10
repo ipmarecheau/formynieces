@@ -35,14 +35,16 @@ Feature: The Voyage companion — a warm voice over honest data
 
   Rule: The optional AI voice is bound to the same facts and never blocks the sea
 
-    @roadmap @scenario:VC-04
+    @retired @roadmap @scenario:VC-04
+    # Retired 2026-12-10 (feature cleanup phase 2, never built): the template companion (VC-01…03) stays; no AI voice spend.
     Scenario: The AI voice never blocks the Voyage and falls back to the template
       Given the companion is set to use the AI voice
       When the AI service is slow or unavailable
       Then the Voyage still loads immediately
       And the student sees the deterministic template greeting instead
 
-    @roadmap @scenario:VC-05
+    @retired @roadmap @scenario:VC-05
+    # Retired 2026-12-10 (feature cleanup phase 2, never built): goes with VC-04.
     Scenario: The AI voice speaks only from the facts it is handed
       Given the companion is composing an AI-enhanced note
       When it generates the message

@@ -96,7 +96,8 @@ Feature: Reveal and roadmap seeding
 
   # The celebratory ANIMATION of the reveal (map populating, flag planting) is
   # motivational polish, not part of the honest MVP loop — deferred to RR-12.
-  @roadmap @scenario:RR-12
+  @retired @roadmap @scenario:RR-12
+  # Retired 2026-12-10 (feature cleanup phase 2, never built): reveal animation only.
   Scenario: The reveal animates the map populating and her flag planting
     Given a student's roadmap has been generated
     When the reveal screen loads
