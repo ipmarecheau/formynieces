@@ -1,4 +1,5 @@
-@mvp @student @guardian @system
+# RETIRED (2026-12-10): feature cleanup phase 3 — the school journal (uploads of school tests, OCR, guardian journal, focus hints) was removed; grades now come from class homework, exam drills and writing. Rows archived to storage/app/private/archive/feature-cleanup-2026-12-10; uploaded images stay on disk. The vision OCR seam moved to App\Services\Vision\OcrService. Kept for history.
+@retired @mvp @student @guardian @system
 Feature: School journal — assessments from the classroom
   The platform works with the school, not against it. Graded papers and report cards
   carry evidence the app cannot see on its own: how she performs under a teacher's eye.

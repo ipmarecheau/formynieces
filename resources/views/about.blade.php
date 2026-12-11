@@ -59,7 +59,7 @@
             <div class="ui-grid ui-grid--2">
                 <div class="ui-card"><div class="ui-ico">🧭</div><h3>Honest progress, always</h3><p>You get the truth every week — real pace, real gaps, no rosy spin. A parent who knows exactly where the child stands can actually help.</p></div>
                 <div class="ui-card"><div class="ui-ico">💛</div><h3>No shame in re-learning</h3><p>The child never sees red-ink percentages or failure screens. A missed rule triggers a gentle re-teach with Smooth — never a scolding.</p></div>
-                <div class="ui-card"><div class="ui-ico">🏫</div><h3>We work with schools</h3><p>We complement the classroom, never compete with it. Graded school papers join the child's journal so one picture forms — at home and at school.</p></div>
+                <div class="ui-card"><div class="ui-ico">🏫</div><h3>We work with schools</h3><p>We complement the classroom, never compete with it. Everything follows the SEA syllabus your child's school already teaches.</p></div>
                 <div class="ui-card"><div class="ui-ico">🇹🇹</div><h3>Caribbean first</h3><p>Built in Trinidad &amp; Tobago for the SEA — our words, our context, our exam. Not a foreign course with a flag stickered on.</p></div>
             </div>
         </div>

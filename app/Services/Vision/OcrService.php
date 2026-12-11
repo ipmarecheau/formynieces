@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Services\SchoolJournal;
+namespace App\Services\Vision;
 
 use App\Models\SyllabusModule;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * SJ-07 — the digitisation seam behind the school journal. Today it reads a
- * photo of a graded assessment with an LLM-vision call (structured fields +
- * per-field confidence); tomorrow a self-hosted CNN/HTR model can replace the
- * internals without the journal flow changing — callers only see digitize().
+ * The digitisation seam shared by homework reading (HW-09) and past papers. It reads a
+ * photo of a graded page with an LLM-vision call (structured fields + per-field
+ * confidence); a self-hosted CNN/HTR model can later replace the internals without
+ * callers changing — they only see digitize(). (Born as SJ-07 in the retired school journal.)
  *
  * Design notes:
  * - Images are downscaled before sending (cheaper tokens, better accuracy, SJ-07 cost guard).

@@ -6,7 +6,6 @@ use App\Models\Lesson;
 use App\Models\ModuleStageCompletion;
 use App\Models\PracticeAttempt;
 use App\Models\PracticeQuestion;
-use App\Models\SchoolJournalEntry;
 use App\Models\StudentJourney;
 use App\Models\StudentProgress;
 use App\Models\StudentStreak;
@@ -139,30 +138,6 @@ class DemoStudentSeeder extends Seeder
                 'did_well' => 'A vivid opening image and strong sensory detail — the salt smell really places the reader there.',
                 'try_next' => 'Try varying your sentence lengths in the next paragraph to build a little tension.',
                 'scored_at' => now()->subDays(2),
-            ]);
-        }
-
-        // A couple of digitised school papers so the guardian's School Journal shows
-        // a real term timeline (classroom evidence beside the platform's own picture).
-        SchoolJournalEntry::where('student_id', $student->id)->delete();
-        foreach ([
-            ['subject' => 'Mathematics', 'strand' => 'Number — Place Value', 'assessment_type' => 'Class Test',
-                'score' => '82%', 'teacher_comment' => 'Strong on place value; watch careless errors when regrouping.', 'days' => 9],
-            ['subject' => 'English Language Arts', 'strand' => 'Comprehension', 'assessment_type' => 'Quiz',
-                'score' => '78%', 'teacher_comment' => 'Good literal answers — push for more inference next time.', 'days' => 20],
-        ] as $paper) {
-            SchoolJournalEntry::create([
-                'student_id' => $student->id,
-                'uploaded_by' => 'guardian',
-                'image_path' => "school-journal/{$student->id}/demo-paper.jpg",
-                'assessment_date' => now()->subDays($paper['days'])->toDateString(),
-                'term' => 'Term 1',
-                'subject' => $paper['subject'],
-                'strand' => $paper['strand'],
-                'assessment_type' => $paper['assessment_type'],
-                'score' => $paper['score'],
-                'teacher_comment' => $paper['teacher_comment'],
-                'digitisation_status' => 'confirmed',
             ]);
         }
 

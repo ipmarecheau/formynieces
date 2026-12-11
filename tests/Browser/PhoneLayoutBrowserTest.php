@@ -150,7 +150,7 @@ it('fits the smallest phones without sideways scrolling', function (string $role
         expect($page->script('() => document.documentElement.scrollWidth'))->toBeLessThanOrEqual(320, $path);
     }
 })->with([
-    'child' => ['student', ['/voyage', '/writing', '/journal', '/syllabus', '/practice/{module}/lesson']],
+    'child' => ['student', ['/voyage', '/writing', '/syllabus', '/practice/{module}/lesson']],
     'parent' => ['guardian', ['/guardian/dashboard', '/guardian/dashboard?section=pace', '/guardian/progress', '/family', '/account']],
 ]);
 

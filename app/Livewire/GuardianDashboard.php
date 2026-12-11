@@ -19,7 +19,6 @@ use App\Services\ExamAgentService;
 use App\Services\Motivation\StreakEconomyService;
 use App\Services\Pacing\ExamDateResolver;
 use App\Services\Pacing\PauseService;
-use App\Services\SchoolJournal\SchoolEvidenceService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
@@ -105,9 +104,6 @@ class GuardianDashboard extends Component
             'trajectory' => $this->buildTrajectory($subjectAnalysis, (int) ($analysis['current_week'] ?? 0)),
             'excelling' => $this->buildExcelling($subjectAnalysis, $student),
             'streaks' => $this->buildStreaks($student),
-            'schoolThisWeek' => $student
-                ? app(SchoolEvidenceService::class)->thisWeek($student->id)
-                : collect(),
             'pauseHistory' => $student
                 ? StudentPause::where('student_id', $student->id)->orderByDesc('paused_at')->get()
                 : collect(),

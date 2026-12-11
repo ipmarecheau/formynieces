@@ -15,7 +15,6 @@ use App\Http\Controllers\PastPaperDraftController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\QaController;
 use App\Http\Controllers\ReminderFeedController;
-use App\Http\Controllers\SchoolJournalClipController;
 use App\Http\Controllers\SupportTicketController;
 use App\Http\Controllers\VoyageController;
 use App\Livewire\CrewRoom;
@@ -31,8 +30,6 @@ use App\Livewire\ModuleEntry;
 use App\Livewire\MorningTide;
 use App\Livewire\PracticeWalk;
 use App\Livewire\ReteachWalk;
-use App\Livewire\SchoolJournal;
-use App\Livewire\StudentSchoolJournal;
 use App\Livewire\SyllabusMap;
 use App\Livewire\TutorialWalk;
 use App\Livewire\WelcomeAboard;
@@ -155,12 +152,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/guardian/students/{student}/resume', [GuardianPauseController::class, 'resume'])
             ->name('guardian.resume');
 
-        // School journal (SJ-01..09) — the guardian's honest-layer view.
         // HW-03: the guardian's view of their child's homework — status, upload, marks.
         Route::get('/guardian/students/{student}/homework', HomeworkPanel::class)
             ->name('guardian.homework');
-        Route::get('/guardian/students/{student}/journal', SchoolJournal::class)
-            ->name('guardian.journal');
 
         // Past paper vertical slice: compose only from covered topics, print, upload,
         // then let the guardian confirm answers against the stored mark scheme.
@@ -178,10 +172,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('guardian.past-papers.review');
         Route::post('/guardian/students/{student}/past-papers/{sitting}/grade', [PastPaperController::class, 'grade'])
             ->name('guardian.past-papers.grade');
-
-        // SJ-12 — question clips (photo of the question + its marked solution).
-        Route::get('/guardian/journal-question/{question}/clip', [SchoolJournalClipController::class, 'show'])
-            ->name('guardian.journal.clip');
     });
 });
 
@@ -198,9 +188,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/diagnostic', function () {
             return view('student.diagnostic-intro');
         })->name('diagnostic.intro');
-
-        // School journal — the student's own, score-free filing view (SJ-01/SJ-06).
-        Route::get('/journal', StudentSchoolJournal::class)->name('student.journal');
 
         // CL-02/04: Join class — records attendance, then opens the class meeting.
         Route::get('/class/join', ClassJoinController::class)->name('class.join');

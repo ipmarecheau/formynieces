@@ -628,19 +628,6 @@
         </div>
     @endif
 
-    {{-- From school (SJ-04) --}}
-    @if ($schoolThisWeek->isNotEmpty())
-        <div class="card">
-            <p class="eyebrow">From school 🏫 (journal)</p>
-            <ul style="margin:0; padding-left:18px;">
-                @foreach ($schoolThisWeek as $entry)
-                    <li class="p ink">{{ $entry->assessment_date?->format('j M') }} — {{ $entry->strand ?? 'strand pending' }}, {{ $entry->assessment_type ?? 'assessment' }}: <strong>{{ $entry->score ?? 'score pending' }}</strong></li>
-                @endforeach
-            </ul>
-            <p class="p soft" style="margin-top:8px;">Classroom evidence — kept beside, never merged into, our own picture.
-                <a href="{{ route('guardian.journal', $student) }}" style="color:var(--teal); font-weight:700;">Open the journal →</a></p>
-        </div>
-    @endif
     </div>{{-- /rewards section --}}
 
     @if ($student)

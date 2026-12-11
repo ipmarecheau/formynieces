@@ -3,13 +3,13 @@
 namespace App\Services\Homework;
 
 use App\Models\HomeworkSubmission;
-use App\Services\SchoolJournal\OcrService;
+use App\Services\Vision\OcrService;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
- * HW-09: reads handwritten homework with the same vision pipeline as the school journal
- * (SJ-07) and leaves the teacher a typed-out reading plus a suggested mark and comment.
+ * HW-09: reads handwritten homework with the shared vision pipeline (Vision\OcrService)
+ * and leaves the teacher a typed-out reading plus a suggested mark and comment.
  * It is only ever a suggestion: it never sets the mark and never notifies the family.
  * Any failure leaves the submission exactly as it was.
  */

@@ -268,8 +268,6 @@
                             <rect x="184" y="108" width="160" height="40" rx="10" fill="#ffffff" stroke="#cdd9db"/><text x="264" y="133" text-anchor="middle" class="fred" font-weight="600">Resume journey</text>
                             <rect x="356" y="108" width="200" height="40" rx="10" fill="#ffffff" stroke="#1f7a86"/><text x="456" y="133" text-anchor="middle" class="fred" font-weight="600" fill="#1f7a86">Request diagnostic retake</text>
                         </g>
-                        <text x="22" y="188" font-size="10" letter-spacing="1.2" fill="#1f7a86" font-weight="800">FROM SCHOOL · JOURNAL</text>
-                        <text x="22" y="212" font-size="12" fill="#43566a">11 Aug — Comprehension, Quiz: 78%    ·    22 Aug — Place Value, Class Test: 82%</text>
                     </g>
                 </g>
             </g>

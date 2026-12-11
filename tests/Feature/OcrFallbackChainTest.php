@@ -1,10 +1,10 @@
 <?php
 
-use App\Services\SchoolJournal\OcrService;
+use App\Services\Vision\OcrService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
-/** SJ-07 — the OCR seam's vision fallback chain: primary → benchmark-chosen fallbacks. */
+/** HW-09 — the shared vision OCR seam's fallback chain: primary → benchmark-chosen fallbacks. */
 it('falls back to the next vision model when the primary fails', function () {
     config()->set('services.llm.key', 'test-key');
     config()->set('services.llm.base_url', 'https://llm.test/v1');
@@ -46,7 +46,7 @@ it('falls back to the next vision model when the primary fails', function () {
     expect($result)->not->toBeNull()
         ->and($result['fields']['score'])->toBe('18/20')
         ->and($result['review'])->toContain('score');                        // 0.5 < 0.70 → flagged
-})->group('scenario:SJ-07');
+})->group('scenario:HW-09');
 
 it('returns null for manual entry when no vision model is configured', function () {
     config()->set('services.llm.vision_model', null);
@@ -59,4 +59,4 @@ it('returns null for manual entry when no vision model is configured', function 
         Storage::disk('local')->path('school-journal/fake/paper.jpg'),
         'image/jpeg',
     ))->toBeNull();
-})->group('scenario:SJ-07');
+})->group('scenario:HW-09');

@@ -10,7 +10,7 @@ use App\Models\HomeworkSubmission;
 use App\Models\User;
 use App\Services\Homework\HomeworkService;
 use App\Services\Push\PushSender;
-use App\Services\SchoolJournal\OcrService;
+use App\Services\Vision\OcrService;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
