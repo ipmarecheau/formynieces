@@ -198,8 +198,7 @@
 
                 <nav class="co-tabs">
                     <button class="co-tab {{ $tab === 'orders' ? 'is-on' : '' }}" wire:click="showTab('orders')" data-tour="tab-orders">Orders</button>
-                    <button class="co-tab {{ $tab === 'journal' ? 'is-on' : '' }}" wire:click="showTab('journal')" data-tour="tab-journal">Journal</button>
-                    <button class="co-tab {{ $tab === 'logs' ? 'is-on' : '' }}" wire:click="showTab('logs')" data-tour="tab-logs">Logs</button>
+                    <button class="co-tab {{ $tab === 'journal' ? 'is-on' : '' }}" wire:click="showTab('journal')" data-tour="tab-journal">Ship's Log</button>
                 </nav>
 
                 @if ($tab === 'orders')
@@ -280,11 +279,12 @@
                             @if ($allDone)
                                 <p class="co-alldone">All orders cleared — a fine day's sailing! 🌊</p>
                             @elseif ($isEvening)
-                                <button class="co-review" wire:click="showTab('logs')">Look back on today ›</button>
+                                <button class="co-review" wire:click="showTab('journal')">Look back on today ›</button>
                             @endif
                         @endif
                     </div>
-                @elseif ($tab === 'journal')
+                @else
+                    {{-- SL-01..03: the Ship's Log — streaks, milestones, grades and her recent days, one tab. --}}
                     <div class="co-body">
                         <div class="co-streak-hero">
                             <div class="co-streak-num">{{ $voyageStreak }}</div>
@@ -312,9 +312,8 @@
                                 @endforeach
                             </ul>
                         @endif
-                    </div>
-                @else
-                    <div class="co-body">
+
+                        <p class="co-tasks-head">🧭 Recent days</p>
                         @if ($logs->isEmpty())
                             <p class="co-empty">Your voyage log begins today. Sail on! ⛵</p>
                         @else

@@ -34,7 +34,8 @@ class CaptainsOrders extends Component
     /** Debug-only day override for previewing another weekday (e.g. ?as_of=2026-08-17). */
     public ?string $asOf = null;
 
-    private const TABS = ['orders', 'journal', 'logs'];
+    /** Orders + the Ship's Log (SL-01). The log folds streaks, milestones, grades and recent days into one tab. */
+    private const TABS = ['orders', 'journal'];
 
     private const DUTY_LABELS = [
         'morning_tide' => 'Morning Tide',
@@ -85,6 +86,7 @@ class CaptainsOrders extends Component
 
     public function showTab(string $tab): void
     {
+        $tab = $tab === 'logs' ? 'journal' : $tab; // the old Logs tab now lives inside the Ship's Log
         $this->tab = in_array($tab, self::TABS, true) ? $tab : 'orders';
     }
 

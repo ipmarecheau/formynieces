@@ -34,7 +34,7 @@ it('student Voyage shows streaks but no Locker tab or perks', function () {
 
     $page->assertNoJavascriptErrors()
         ->assertSee('Orders')     // the Captain's Orders brief still renders
-        ->assertSee('Journal')    // the streak Journal tab stays
+        ->assertSee("Ship's Log")    // the streak Ship's Log tab stays
         ->assertDontSee('Locker');
 
     foreach (offerRemovalForbiddenTerms() as $term) {

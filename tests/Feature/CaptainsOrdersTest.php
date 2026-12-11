@@ -83,13 +83,16 @@ it('states this week\'s goal and progress in the orders tab', function () {
     Carbon::setTestNow();
 })->group('scenario:CO-11');
 
-it('switches between the Orders, Journal and Logs tabs', function () {
+it('switches between the Orders and the Ship\'s Log, the sidebar\'s second tab', function () {
     $this->actingAs(coStudent());
 
     Livewire::test(CaptainsOrders::class)
         ->assertSet('tab', 'orders')
+        ->assertSeeHtml('data-tour="tab-journal"')
+        ->assertSeeHtml("Ship's Log")
+        ->assertDontSeeHtml('data-tour="tab-logs"')
         ->call('showTab', 'journal')->assertSet('tab', 'journal')
-        ->call('showTab', 'logs')->assertSet('tab', 'logs')
+        ->call('showTab', 'logs')->assertSet('tab', 'journal')   // the old Logs tab folds into the log
         ->call('showTab', 'orders')->assertSet('tab', 'orders');
 })->group('scenario:SL-01');
 
@@ -101,11 +104,11 @@ it('lets the tour open a tab as Smooth walks the student through each one (TR-07
         ->dispatch('tour-show-tab', tab: 'journal')
         ->assertSet('tab', 'journal')
         ->assertSet('collapsed', false)  // opening a tab also unrolls the orders
-        ->dispatch('tour-show-tab', tab: 'logs')
-        ->assertSet('tab', 'logs');
+        ->dispatch('tour-show-tab', tab: 'orders')
+        ->assertSet('tab', 'orders');
 })->group('scenario:TR-08');
 
-it('shows the master Voyage streak and sub-streaks in the Journal', function () {
+it('shows the master Voyage streak and sub-streaks in the Ship\'s Log', function () {
     $student = coStudent();
     $this->actingAs($student);
     StudentStreak::create(['student_id' => $student->id, 'type' => 'voyage', 'count' => 3]);
@@ -119,7 +122,7 @@ it('shows the master Voyage streak and sub-streaks in the Journal', function () 
         ->assertSee('3');
 })->group('scenario:SL-02');
 
-it('shows the day-by-day record in the Logs tab', function () {
+it('shows the day-by-day record and milestones together in the Ship\'s Log', function () {
     Carbon::setTestNow(Carbon::parse('2026-08-19 10:00'));
     $student = coStudent();
     $this->actingAs($student);
@@ -131,7 +134,9 @@ it('shows the day-by-day record in the Logs tab', function () {
     ]);
 
     Livewire::test(CaptainsOrders::class)
-        ->call('showTab', 'logs')
+        ->call('showTab', 'journal')
+        ->assertSee('day Voyage streak')
+        ->assertSee('Recent days')
         ->assertSee('18 Aug')
         ->assertSee('cleared');
 
@@ -166,7 +171,7 @@ it('lets the daily minimum be completed in any order', function () {
 })->group('scenario:CO-04');
 
 /**
- * SL-07 — the Ship's Log (the Logs tab) never shows guardian-layer or school
+ * SL-07 — the Ship's Log never shows guardian-layer or school
  * information: no weeks-behind figure, no pace deficit, no school grade.
  */
 it('never shows guardian-layer or school information in the log', function () {
@@ -174,7 +179,7 @@ it('never shows guardian-layer or school information in the log', function () {
     $this->actingAs(coStudent());
 
     Livewire::test(CaptainsOrders::class)
-        ->set('tab', 'logs')
+        ->set('tab', 'journal')
         ->assertDontSeeText('weeks behind')
         ->assertDontSeeText('behind pace')
         ->assertDontSeeText('School grade')

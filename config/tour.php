@@ -61,17 +61,10 @@ return [
             ],
         ],
         [
-            'key' => 'tab-journal', 'title' => 'The Journal tab', 'pose' => 'chart', 'target' => '[data-tour="tab-journal"]', 'show_tab' => 'journal', 'interactive' => false,
+            'key' => 'tab-journal', 'title' => 'Your Ship’s Log', 'pose' => 'chart', 'target' => '[data-tour="tab-journal"]', 'show_tab' => 'journal', 'interactive' => false,
             'lines' => [
-                'Your Journal keeps every streak you’re building — reading, vocabulary, writing and the map.',
-                'The milestones show how many days in a row you’ve sailed. Keep them alive! 🔥',
-            ],
-        ],
-        [
-            'key' => 'tab-logs', 'title' => 'The Logs tab', 'pose' => 'chart', 'target' => '[data-tour="tab-logs"]', 'show_tab' => 'logs', 'interactive' => false,
-            'lines' => [
-                'Last is your Logs — the day-by-day record of every voyage you’ve completed.',
-                'It’s a proud trail of everywhere you’ve sailed. Now let’s go conquer an island!',
+                'Your Ship’s Log keeps every streak you’re building — reading, vocabulary, writing and the map — and the milestones you’ve passed. 🔥',
+                'Below them is your day-by-day record: a proud trail of everywhere you’ve sailed. Now let’s go conquer an island!',
             ],
         ],
         [

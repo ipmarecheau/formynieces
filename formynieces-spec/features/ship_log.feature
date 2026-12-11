@@ -1,13 +1,13 @@
 @mvp @student
 Feature: Ship's Log — her story so far
-  The Ship's Log is the second tab of the Captain's Orders sidebar and the
-  child's own record of her voyage: how many days she has sailed, the streaks she
-  is keeping, the milestones she has passed, and the rewards in her Captain's
-  Locker. It exists for one reason — to motivate — so it speaks only in
-  encouragement and never carries a grade, a pace number, or anything from the
-  guardian's honest layer or the school journal. It is where a streak becomes a
-  story she is proud of. It is distinct from the guardian's school journal, which
-  archives graded classroom papers in the guardian layer.
+  The Ship's Log is the second tab of the Captain's Orders sidebar on the Voyage
+  home, and the child's own record of her voyage: how many days she has sailed,
+  the streaks she is keeping, the milestones she has passed, her own class
+  grades (ED-04) and her recent days. (2026-12-10: the separate Journal and Logs
+  tabs were folded into this one tab.) It exists for one reason — to motivate —
+  so it speaks only in encouragement and never carries a pace number or anything
+  from the guardian's honest layer. It is where a streak becomes a story she is
+  proud of.
 
   Background:
     Given an onboarded student on her Voyage
