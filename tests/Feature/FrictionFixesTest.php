@@ -36,12 +36,11 @@ it('runs the scheduler in the production image and schedules nothing on staging'
 
 /* ───── FR-03 taps open the screen ───── */
 
-it('opens a push or reminder\'s link when it is tapped in the apps', function () {
+it('opens a push notification\'s link when it is tapped in the apps', function () {
     [, $child] = frFamily();
 
     $this->actingAs($child)->get(route('student.voyage'), ['User-Agent' => FR_KIDS_UA])->assertOk()
-        ->assertSee("addListener('pushNotificationActionPerformed'", false)
-        ->assertSee("addListener('localNotificationActionPerformed'", false);
+        ->assertSee("addListener('pushNotificationActionPerformed'", false);
 })->group('scenario:FR-03');
 
 /* ───── FR-04 / FR-09 bare username, remembered ───── */

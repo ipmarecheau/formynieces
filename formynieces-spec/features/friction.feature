@@ -12,7 +12,7 @@ Feature: Low-friction sign-up, return and notifications
 
   @scenario:FR-03
   Scenario: Tapping a notification opens what it is about
-    Given a push or an on-device reminder in either app
+    Given a push notification in either app
     When the child or parent taps it
     Then the app opens the screen named in the notification
 

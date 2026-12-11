@@ -132,7 +132,7 @@
         });
     }
 
-    // FR-03 — tapping a push or a reminder opens the screen it is about (same-site paths only).
+    // FR-03 — tapping a push opens the screen it is about (same-site paths only).
     function openPath(p) {
         if (typeof p === 'string' && p.charAt(0) === '/' && p.charAt(1) !== '/' && p !== location.pathname) { location.href = p; }
     }
@@ -142,10 +142,12 @@
             openPath(d.deep_link || (d.data && d.data.deep_link));
         });
     }
-    if (plugins.LocalNotifications && plugins.LocalNotifications.addListener) {
-        plugins.LocalNotifications.addListener('localNotificationActionPerformed', function (a) {
-            openPath(a && a.notification && a.notification.extra && a.notification.extra.url);
-        });
+    // On-device reminders were retired (2026-12-10): clear any an older build scheduled.
+    var Local = plugins.LocalNotifications;
+    if (Local && typeof Local.getPending === 'function') {
+        Local.getPending().then(function (r) {
+            if (r && r.notifications && r.notifications.length) { return Local.cancel({ notifications: r.notifications }); }
+        }).catch(function () {});
     }
 
     // FR-05 — the Parent app hands a sign-in code to the Kids app on the same phone:
@@ -165,7 +167,7 @@
 
     // NA-09/10 — notifications: explain first, then ask; once allowed, register for push.
     if (cfg.signedIn !== '1') { return; }
-    var Push = plugins.PushNotifications, Local = plugins.LocalNotifications;
+    var Push = plugins.PushNotifications;
     var platform = Cap && typeof Cap.getPlatform === 'function' ? Cap.getPlatform() : '';
 
     function xsrf() {
@@ -183,15 +185,9 @@
         });
         Push.register().catch(function () {});
     }
-    function afterAllowed() {
-        registerPush();
-        window.dispatchEvent(new Event('reminders:refresh'));
-    }
-
-    var asker = Push || Local;
-    if (!asker || typeof asker.checkPermissions !== 'function') { return; }
-    asker.checkPermissions().then(function (p) {
-        var state = p && (p.receive || p.display);
+    if (!Push || typeof Push.checkPermissions !== 'function') { return; }
+    Push.checkPermissions().then(function (p) {
+        var state = p && p.receive;
         if (state === 'granted') { registerPush(); return; }
         if (state === 'denied' || !isHome || localStorage.getItem('ss_notify_asked')) { return; }
 
@@ -204,11 +200,8 @@
         ask.querySelector('[data-ss-allow]').addEventListener('click', function () {
             localStorage.setItem('ss_notify_asked', String(Date.now()));
             ask.classList.remove('ss-show');
-            var asks = [];
-            if (Push) { asks.push(Push.requestPermissions()); }
-            if (Local) { asks.push(Local.requestPermissions()); }
-            Promise.all(asks).then(function (rs) {
-                if (rs.some(function (r) { return r && (r.receive === 'granted' || r.display === 'granted'); })) { afterAllowed(); }
+            Push.requestPermissions().then(function (r) {
+                if (r && r.receive === 'granted') { registerPush(); }
             }).catch(function () {});
         });
     }).catch(function () {});

@@ -14,7 +14,6 @@ use App\Http\Controllers\PastPaperController;
 use App\Http\Controllers\PastPaperDraftController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\QaController;
-use App\Http\Controllers\ReminderFeedController;
 use App\Http\Controllers\SupportTicketController;
 use App\Http\Controllers\VoyageController;
 use App\Livewire\CrewRoom;
@@ -94,10 +93,6 @@ Route::post('/help/ticket', [SupportTicketController::class, 'store'])->middlewa
 // Native push: a device registers its token on launch (PN-01).
 Route::post('/push/token', [DeviceTokenController::class, 'store'])
     ->middleware(['auth', 'throttle:30,1'])->name('push.token');
-
-// Native local reminders: the plan the app writes to the device on launch (LR-01).
-Route::get('/reminders/feed', ReminderFeedController::class)
-    ->middleware(['auth', 'throttle:60,1'])->name('reminders.feed');
 
 // HW-04/05: homework files from the private disk — authorised per file in the controller.
 Route::middleware('auth')->group(function () {

@@ -56,7 +56,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'push_opt_out', // PN-03: suppress non-critical pushes
         'quiet_hours_start', // PN-03: "HH:MM" start of quiet window
         'quiet_hours_end', // PN-03: "HH:MM" end of quiet window
-        'reminders_opt_out', // LR-06: suppress on-device local reminders
     ];
 
     protected $hidden = [
@@ -86,7 +85,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'class_push_opt_out' => 'boolean', // CL-03
             'leaderboard_opt_out' => 'boolean', // XP-13
             'crew_chat_opt_out' => 'boolean', // CR-04
-            'reminders_opt_out' => 'boolean', // LR-06
             'seen_guides' => 'array',
             'first_bill_at' => 'datetime',
             'is_test' => 'boolean',

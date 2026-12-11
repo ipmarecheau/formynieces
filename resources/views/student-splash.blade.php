@@ -75,6 +75,5 @@
 
 </main>
 @include('partials.help-button')
-@include('partials.reminders-bridge')
 </body>
 </html>

@@ -1,4 +1,5 @@
-@mvp @mobile
+# RETIRED (2026-12-10): feature cleanup phase 3 — on-device local reminders were removed; server push (classes, homework, daily summary, re-engage) reaches both apps. The app bridge now clears any reminders an older build scheduled. users.reminders_opt_out archived to storage/app/private/archive/feature-cleanup-2026-12-10. Kept for history.
+@retired @mvp @mobile
 Feature: Local reminders — the day's voyage, nudged from the child's own device
   A child keeps the habit when the next thing to do finds them, not the other way around.
   SmoothSeas schedules a small set of gentle reminders directly on the child's phone — no

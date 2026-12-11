@@ -171,14 +171,18 @@ it('registers the push token from the app once notifications are allowed', funct
         ->assertSee('Push.register()', false);
 })->group('scenario:NA-09');
 
-it('explains notifications before the phone asks, and the reminder bridge never asks by itself', function () {
+it('explains notifications before the phone asks', function () {
     $this->actingAs(nativeGuardian())->get(route('guardian.dashboard'), ['User-Agent' => PARENT_UA])
         ->assertSee('Can we tell you about classes, homework', false)
         ->assertSee('data-ss-allow', false);
-
-    expect(file_get_contents(resource_path('views/partials/reminders-bridge.blade.php')))
-        ->not->toContain('LocalNotifications.requestPermissions()');
 })->group('scenario:NA-10');
+
+it('clears on-device reminders an older build scheduled, now that local reminders are retired', function () {
+    $this->actingAs(nativeGuardian())->get(route('guardian.dashboard'), ['User-Agent' => PARENT_UA])
+        ->assertSee('Local.getPending()', false)
+        ->assertSee('Local.cancel(', false)
+        ->assertDontSee('Local.requestPermissions()', false);
+});
 
 it('recognises a build that shipped with no tag once the page has detected the app', function () {
     $this->withUnencryptedCookie(NativeApp::DETECTED_COOKIE, 'kids')

@@ -396,6 +396,5 @@
             sub="You've sailed {{ $streakMilestone }} days in a row, Captain. What a run!" />
     @endif
     @include('partials.help-button')
-    @include('partials.reminders-bridge')
 </body>
 </html>
