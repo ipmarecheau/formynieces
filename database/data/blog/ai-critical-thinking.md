@@ -62,4 +62,4 @@ Whatever tools your child uses, you shape whether AI builds or erodes their thin
 
 AI does not weaken critical thinking on its own. AI *used as a shortcut* does, and AI *used as a guide* can strengthen it. The technology is neutral; the design and the habits around it decide which way it cuts. Your job as a parent is to make sure it lands on the side that builds a thinker.
 
-SmoothSeas is built to make your child do the thinking — guiding and questioning rather than handing over answers. [Start free](/register).
+SmoothSeas is built to make your child do the thinking — guiding and questioning rather than handing over answers. [Book a free 15-minute call](/book-a-call).

@@ -59,4 +59,4 @@ None of this means memory is bad. Times tables, number bonds, spelling — some 
 
 Rote learning is a loan against exam day. It feels like progress, and for familiar questions it even is — but the SEA is engineered to test the unfamiliar, and that is exactly where the borrowed knowledge runs out. Understanding is the only thing that travels.
 
-SmoothSeas checks for real understanding on fresh questions and re-teaches the concept, not the trick. [Start free](/register).
+SmoothSeas checks for real understanding on fresh questions and re-teaches the concept, not the trick. [Book a free 15-minute call](/book-a-call).

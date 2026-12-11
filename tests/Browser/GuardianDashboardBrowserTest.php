@@ -67,10 +67,12 @@ it('GD-11: every pace figure is labelled so it cannot be misread', function () {
     ['guardian' => $guardian] = gdBrowserGuardianWithStudent();
     $this->actingAs($guardian);
 
-    $page = visit('/guardian/dashboard');
-
     // Numbers state what they count and carry exam-weight labels, never bare.
-    $page->assertNoJavascriptErrors()
-        ->assertSee('% of the exam')
+    visit('/guardian/dashboard')->assertNoJavascriptErrors()
         ->assertSee("This week's target");
+
+    // The exam-weighted pace bars live on the Pace tab.
+    visit('/guardian/dashboard?section=pace')->assertNoJavascriptErrors()
+        ->assertSee('% of the exam')
+        ->assertSee('Modules mastered against plan');
 });

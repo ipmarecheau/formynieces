@@ -63,4 +63,4 @@ Keep it light and consistent rather than heavy and occasional. ELA rewards the s
 
 ELA is not the easy paper. It is the paper that rewards a genuine reader — and the good news is that the habit that wins it, daily reading, is also one of the best gifts you can give a child for life.
 
-SmoothSeas includes a daily reading-and-vocabulary ritual and fresh comprehension practice, with progress you can actually see. [Start free](/register).
+SmoothSeas includes a daily reading-and-vocabulary ritual and fresh comprehension practice, with progress you can actually see. [Book a free 15-minute call](/book-a-call).

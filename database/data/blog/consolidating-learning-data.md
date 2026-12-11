@@ -58,4 +58,4 @@ Consolidation is powerful but not magic. Some things about a child will never be
 
 The parent who consolidates does not necessarily have more resources than the one who does not. They simply have their child's learning in one honest, current, connected view — and from that single change, everything downstream gets clearer.
 
-SmoothSeas is that one place — practice, reading and marked school work in a single honest view of your child. [Start free](/register).
+SmoothSeas is that one place — classes, homework, practice and reading in a single honest view of your child. [Book a free 15-minute call](/book-a-call).

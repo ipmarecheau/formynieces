@@ -6,26 +6,28 @@ use App\Filament\Resources\SyllabusModules\Pages\CreateSyllabusModule;
 use App\Filament\Resources\SyllabusModules\Pages\EditSyllabusModule;
 use App\Filament\Resources\SyllabusModules\Pages\ListSyllabusModules;
 use App\Models\SyllabusModule;
-use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Grid;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Repeater;
-use Filament\Tables\Table;
-use Filament\Tables\Columns\TextColumn;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Actions\EditAction;
-use Filament\Tables\Actions\BulkActionGroup;
-use Filament\Tables\Actions\DeleteBulkAction;
+use Filament\Tables\Table;
 
 class SyllabusModuleResource extends Resource
 {
     protected static ?string $model = SyllabusModule::class;
+
     protected static ?string $navigationLabel = 'Syllabus Modules';
+
     protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
@@ -36,16 +38,16 @@ class SyllabusModuleResource extends Resource
                     Grid::make(2)->schema([
                         Select::make('subject')
                             ->options([
-                                'Math'                  => 'Math',
-                                'English Editing'       => 'English Editing',
+                                'Math' => 'Math',
+                                'English Editing' => 'English Editing',
                                 'English Comprehension' => 'English Comprehension',
                             ])
                             ->required(),
                         Select::make('sea_section')
                             ->label('SEA Section')
                             ->options([
-                                'Section I'   => 'Section I',
-                                'Section II'  => 'Section II',
+                                'Section I' => 'Section I',
+                                'Section II' => 'Section II',
                                 'Section III' => 'Section III',
                             ])
                             ->required(),
@@ -99,11 +101,11 @@ class SyllabusModuleResource extends Resource
                 TextColumn::make('subject')
                     ->sortable()
                     ->badge()
-                    ->color(fn($state) => match($state) {
-                        'Math'                  => 'success',
-                        'English Editing'       => 'danger',
+                    ->color(fn ($state) => match ($state) {
+                        'Math' => 'success',
+                        'English Editing' => 'danger',
                         'English Comprehension' => 'warning',
-                        default                 => 'gray',
+                        default => 'gray',
                     }),
                 TextColumn::make('sea_section')
                     ->label('Section')
@@ -115,31 +117,31 @@ class SyllabusModuleResource extends Resource
                 IconColumn::make('description')
                     ->label('Has Description')
                     ->boolean()
-                    ->getStateUsing(fn($record) => !empty($record->description)),
+                    ->getStateUsing(fn ($record) => ! empty($record->description)),
                 IconColumn::make('resources')
                     ->label('Has Resources')
                     ->boolean()
-                    ->getStateUsing(fn($record) => !empty($record->resources)),
+                    ->getStateUsing(fn ($record) => ! empty($record->resources)),
             ])
             ->defaultSort('sequence_order')
             ->filters([
                 SelectFilter::make('subject')
                     ->options([
-                        'Math'                  => 'Math',
-                        'English Editing'       => 'English Editing',
+                        'Math' => 'Math',
+                        'English Editing' => 'English Editing',
                         'English Comprehension' => 'English Comprehension',
                     ]),
                 SelectFilter::make('sea_section')
                     ->options([
-                        'Section I'   => 'Section I',
-                        'Section II'  => 'Section II',
+                        'Section I' => 'Section I',
+                        'Section II' => 'Section II',
                         'Section III' => 'Section III',
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 EditAction::make(),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
@@ -149,9 +151,9 @@ class SyllabusModuleResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListSyllabusModules::route('/'),
+            'index' => ListSyllabusModules::route('/'),
             'create' => CreateSyllabusModule::route('/create'),
-            'edit'   => EditSyllabusModule::route('/{record}/edit'),
+            'edit' => EditSyllabusModule::route('/{record}/edit'),
         ];
     }
 }

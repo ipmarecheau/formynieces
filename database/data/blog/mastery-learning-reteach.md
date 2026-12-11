@@ -60,4 +60,4 @@ You do not need a special school to apply mastery thinking at home:
 
 Moving on feels like progress — a topic ticked, the syllabus advancing. Mastery learning trades that comforting illusion for the real thing: foundations that actually hold. For an exam built to test the unfamiliar, that is the difference that counts.
 
-SmoothSeas holds each child on a topic until they've genuinely mastered it, re-teaching the specific gap rather than moving on. [Start free](/register).
+SmoothSeas holds each child on a topic until they've genuinely mastered it, re-teaching the specific gap rather than moving on. [Book a free 15-minute call](/book-a-call).

@@ -58,4 +58,4 @@ There is a fourth factor the framework cannot measure: how your child copes with
 
 Understanding placement will not raise your child's score by itself. But it stops you from optimising the wrong thing — and in a system decided by fractions of a composite point, spending your child's limited hours on what actually moves the number is the whole game.
 
-SmoothSeas keeps Maths, ELA and Writing progress visible **separately**, so you always know which weighted area needs the next hour. [Start free](/register) and see where your child really stands.
+SmoothSeas keeps Maths, ELA and Writing progress visible **separately**, so you always know which weighted area needs the next hour. [Book a free 15-minute call](/book-a-call) and see where your child really stands.

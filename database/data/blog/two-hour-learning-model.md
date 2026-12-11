@@ -73,4 +73,4 @@ That combination — the real principles, applied with clear eyes about the cave
 
 The 2-Hour Learning model is neither a miracle nor a con. It is a genuinely interesting application of sound principles, wrapped in marketing that outruns the evidence. Take the principles, question the numbers, and you come away better equipped either way.
 
-SmoothSeas applies the sound principles — focus, personalisation, mastery — honestly, without overclaiming and with real guardrails. [Start free](/register).
+SmoothSeas applies the sound principles — focus, personalisation, mastery — honestly, without overclaiming and with real guardrails. [Book a free 15-minute call](/book-a-call).

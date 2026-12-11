@@ -63,7 +63,7 @@ it('the registration screen is reachable', function () {
     get(route('register'))->assertOk();
 })->group('scenario:GO-01');
 
-// GO-09 — the name field is clearly the guardian's own, not the child's.
+// GO-09 — sign-up asks only for what she needs to sign in, never a name.
 it('keeps sign-up minimal: email + password, no name field (name is gathered later by the wizard)', function () {
     get(route('register'))
         ->assertOk()

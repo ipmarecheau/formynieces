@@ -43,13 +43,14 @@ Feature: Guardian account and child setup
     Then she is taken to the diagnostic intro instead of the dashboard
 
   @scenario:GO-09
-  Scenario: The registration form asks for the guardian's own name, not the child's
+  Scenario: Registration asks only for what she needs to sign in, never a name
     Given a visitor is on the registration screen
-    When she reads the name field
-    Then it is labelled as her own name, as the parent or guardian
-    And its helper text tells her she will add her child in the next step
-    And its example is an adult's name, so she does not enter the child's name here
-    # Observed: the name field's example ("e.g. Aaliyah Thomas") reads as a child's name.
+    When she reads the form
+    Then she is offered an account she already has first, with email and password as the alternative
+    And it asks for no name, so she cannot mistake it for her child's details
+    And her own name is gathered later, in her profile, after her child is added
+    # Changed 2026-12-10: the social-first sign-up dropped the name field (FR-08/FR-12);
+    # the old "label it as the guardian's own name" fix no longer applies.
 
   @scenario:GO-10
   Scenario: The setup journey shows the guardian where she is

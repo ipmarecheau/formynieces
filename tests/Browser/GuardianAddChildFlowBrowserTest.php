@@ -26,15 +26,17 @@ it('lets a verified guardian with no child log in, land on the dashboard, and ad
     $page->click('a[href*="child-setup"]')
         ->assertPathContains('child-setup');
 
-    // Create her first child. The password is generated (no password fields);
-    // the target SEA year is picked from the year chips.
+    // Create her first child, one step at a time: name (the login is previewed), then
+    // the SEA year from the chips. The password is generated (no password fields).
     $currentYear = now()->year;
-    $page->type('#name', 'Amara')
+    $page->type('#name', 'Amara Okafor')
+        ->assertSeeIn('#username-preview', 'aokaf')
+        ->click('.rw-next')
         ->click("label.year-chip:has(input[value=\"{$currentYear}\"])")
         ->click('button[type=submit]');
 
     // The student is created and linked to the guardian, with no verification step.
-    expect($guardian->students()->where('name', 'Amara')->exists())->toBeTrue();
+    $page->assertSee('Amara Okafor');
+    expect($guardian->students()->where('name', 'Amara Okafor')->exists())->toBeTrue();
 
-    $page->assertSee('Amara');
 })->group('scenario:GO-18');

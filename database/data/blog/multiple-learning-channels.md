@@ -57,4 +57,4 @@ When the channels are joined, you can finally ask and answer the questions that 
 
 More channels are not the answer, and neither is dropping them. The answer is joining them — making your child's learning *measurable across* school, lessons and home, so the patterns that predict success or disaster finally become visible in time to act.
 
-SmoothSeas makes learning measurable across channels — reconciling home practice, reading and marked school work into one honest view. [Start free](/register).
+SmoothSeas makes learning measurable across channels — live classes, homework, home practice and reading in one honest view. [Book a free 15-minute call](/book-a-call).

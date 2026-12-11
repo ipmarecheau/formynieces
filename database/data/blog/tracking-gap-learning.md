@@ -67,4 +67,4 @@ No single platform will ever capture *everything* about a child — a good teach
 
 The tracking gap is rarely named, but once you see it you cannot unsee it. Almost every frustration of SEA preparation — the wasted hours, the nasty surprises, the sense of flying blind — traces back to the same thing: nobody can see the whole child. Fixing that is the highest-leverage move a family can make.
 
-SmoothSeas consolidates practice, reading and even your child's marked school work into one honest picture — closing the tracking gap. [Start free](/register).
+SmoothSeas puts classes, homework, drills, practice and reading into one honest picture — closing the tracking gap. [Book a free 15-minute call](/book-a-call).

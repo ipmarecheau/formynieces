@@ -60,4 +60,4 @@ If you have a younger sibling who witnessed all of this, the results-day lesson 
 
 A SEA result is a single morning's snapshot, filtered through a matching system. Handled calmly, it becomes useful information. Handled as a verdict, it can do more damage to a child's confidence than any school placement ever could.
 
-SmoothSeas helps you see gaps *during* the SEA years, not on results day — honest, subject-by-subject, no overclaiming. [Start free](/register).
+SmoothSeas helps you see gaps *during* the SEA years, not on results day — honest, subject-by-subject, no overclaiming. [Book a free 15-minute call](/book-a-call).

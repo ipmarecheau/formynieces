@@ -118,14 +118,15 @@ it('WR-02: what a child types in Writing is readable', function () {
     expect($contrast)->toBeGreaterThan(7);
 });
 
-it('SH-05: the writing gate leads to the prompt, and a draft survives the app being closed', function () {
+it('SH-05: the writing duty in the Captain\'s Orders leads to the prompt, and a draft survives the app being closed', function () {
     phonePrompt();
-    $module = phoneModule();
+    phoneModule();
     $this->actingAs(phoneStudent());
 
-    $page = visit('/practice/'.$module->id.'/enter')->resize(390, 844);
-    $page->assertSee("Finish today's writing first")
-        ->click('Write now')
+    // Writing is a daily duty in the Captain's Brief, not a gate (CO-05, 2026-12-08).
+    $page = visit('/voyage')->resize(390, 844);
+    $page->click('.co-duty-do[href$="/writing"]')
+        ->assertPathIs('/writing')
         ->assertSee('The Mystery Door')
         ->wait(1)   // let the page wake up, as she would
         ->type('#wl-body', 'The little door creaked open.')

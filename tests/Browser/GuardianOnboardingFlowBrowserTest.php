@@ -7,15 +7,17 @@ use App\Models\User;
  * scenarios: the registration form's framing (GO-09), the setup-journey stepper
  * (GO-10), and the email-verification notice (GO-11).
  */
-it('GO-09: registration asks for the guardian\'s own name with an adult example', function () {
+it('GO-09: registration asks only for what she needs to sign in, never a name', function () {
     $page = visit('/register');
 
-    // Labelled as her own name; the adult-name example lives in the field's
-    // placeholder (asserted here as an attribute, since placeholders are not
-    // rendered as visible page text).
+    // Social-first, with email + password behind the alternative; no name field at all.
     $page->assertNoJavascriptErrors()
-        ->assertSee('Your Name (Parent / Guardian)')
-        ->assertAttribute('#name', 'placeholder', 'e.g. Maria Thomas');
+        ->assertSee('account you already have')
+        ->assertMissing('#name')
+        ->click('#email-toggle')
+        ->assertVisible('#email')
+        ->assertVisible('#password')
+        ->assertMissing('#name');
 });
 
 it('GO-10: the setup journey shows which step she is on and how many remain', function () {
@@ -35,6 +37,6 @@ it('GO-11: the verification notice tells her how to resend and reach a human', f
     $page = visit('/verify-email');
 
     $page->assertNoJavascriptErrors()
-        ->assertSee('Resend Verification Email') // she can resend without leaving the flow
+        ->assertSee('Resend email')              // she can resend without leaving the flow
         ->assertSee('Contact us');               // and reach a real person for help
 });

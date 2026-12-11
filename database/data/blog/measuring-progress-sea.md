@@ -53,4 +53,4 @@ This is precisely the kind of bookkeeping software is good at: quietly recording
 
 A number at the top of a test is a snapshot in poor light. What you actually want is a clear, current, honest map of your child's learning — what is solid, what is slipping, and what to do next. Measure that, and every hour of preparation gets sharper.
 
-SmoothSeas records every attempt by topic, checks retention over time, and shows you an honest mastery map — measurement you can act on. [Start free](/register).
+SmoothSeas records every attempt by topic, checks retention over time, and shows you an honest mastery map — measurement you can act on. [Book a free 15-minute call](/book-a-call).

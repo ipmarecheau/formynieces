@@ -64,4 +64,4 @@ That requires something the traditional tools cannot give: a continuous, topic-b
 
 You would not manage anything important on a summary that arrives months late and hides the detail. Yet that is exactly the instrument most parents are handed for the most important academic period of their child's life. Insisting on real, honest, current visibility is not being a difficult parent — it is the single change that makes every other part of SEA preparation work.
 
-SmoothSeas gives you an honest, topic-by-topic view of your child's progress that updates as they learn — including what still needs work. [Start free](/register).
+SmoothSeas gives you an honest, topic-by-topic view of your child's progress that updates as they learn — including what still needs work. [Book a free 15-minute call](/book-a-call).

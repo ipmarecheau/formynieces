@@ -57,4 +57,4 @@ A tool that can answer yes to these is far safer than a cleverer one that cannot
 
 The difference between AI that helps your child and AI that harms them is not the model; it is the guardrails around it. Choose for the guardrails, and you get the benefits the research promises while avoiding the harms it documents.
 
-SmoothSeas is built guardrails-first — grounded in verified content, honest, guiding not giving, safe, and always keeping you in the loop. [Start free](/register).
+SmoothSeas is built guardrails-first — grounded in verified content, honest, guiding not giving, safe, and always keeping you in the loop. [Book a free 15-minute call](/book-a-call).

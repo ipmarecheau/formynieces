@@ -63,4 +63,4 @@ It would be a mistake to read this study as a reason to ban AI, and an equal mis
 
 The crutch is real, and the evidence is strong. But so is the escape from it. Choose AI that makes your child more capable on their own — and measure it by exactly that.
 
-SmoothSeas is built to guide, never to hand over answers — so your child's ability grows with the tool and lasts without it. [Start free](/register).
+SmoothSeas is built to guide, never to hand over answers — so your child's ability grows with the tool and lasts without it. [Book a free 15-minute call](/book-a-call).

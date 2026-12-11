@@ -135,7 +135,7 @@ class DemoStudentSeeder extends Seeder
                 'language_score' => 9,
                 'grammar_score' => 8,
                 'organisation_score' => 8,
-                'did_well' => 'A vivid opening image and strong sensory detail — the salt smell really places the reader there.',
+                'did_well' => ['A vivid opening image that pulls the reader straight in.', 'Strong sensory detail — the salt smell really places the reader there.'],
                 'try_next' => 'Try varying your sentence lengths in the next paragraph to build a little tension.',
                 'scored_at' => now()->subDays(2),
             ]);

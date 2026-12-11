@@ -30,3 +30,15 @@ it('keeps old offer wording off the Terms, FAQ and blog', function (string $rout
         expect($html)->not->toContain($phrase);
     }
 })->with(['terms', 'faq', 'blog.index']);
+
+it('keeps old offer wording and retired features out of every blog article', function () {
+    $files = glob(database_path('data/blog/*.md'));
+    expect($files)->not->toBeEmpty();
+
+    foreach ($files as $file) {
+        $body = file_get_contents($file);
+        foreach ([...oldOfferPhrases(), 'capture your child\'s marked school work', 'placement report'] as $phrase) {
+            expect(str_contains($body, $phrase))->toBeFalse("{$phrase} found in ".basename($file));
+        }
+    }
+});

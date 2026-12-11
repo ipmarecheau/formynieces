@@ -63,4 +63,4 @@ Used this way, a learning journal turns the most under-used resource in a child'
 
 Close the loop, and every class test your child sits stops being a dead end and starts making their next week of learning smarter.
 
-SmoothSeas turns your child's marked school work into a feedback loop — reading it and adjusting what they practise next. [Start free](/register).
+SmoothSeas closes that loop with live classes and an app: every homework, drill and piece of writing is marked, and what your child practises next follows from it. [Book a free 15-minute call](/book-a-call).

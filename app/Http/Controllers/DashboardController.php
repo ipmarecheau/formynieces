@@ -7,6 +7,7 @@ use App\Models\StudentProgress;
 use App\Models\StudentStreak;
 use App\Models\WeeklyTarget;
 use App\Services\Diagnostic\DiagnosticReconciliation;
+use Filament\Facades\Filament;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -21,6 +22,11 @@ class DashboardController extends Controller
         // Guardian Bridge, never the student dashboard, from /dashboard.
         if ($user->isGuardian()) {
             return redirect()->route('guardian.dashboard');
+        }
+
+        // An admin's home is the admin panel, as at sign-in (HomeRoute).
+        if ($user->isAdmin()) {
+            return redirect(Filament::getPanel('admin')->getUrl());
         }
 
         return $this->studentDashboard($user);

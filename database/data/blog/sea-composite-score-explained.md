@@ -59,4 +59,4 @@ This is the real gap. You cannot manage a composite you cannot see the parts of.
 
 The composite score can feel like a black box. It is not — it is just three weighted parts added together. Once you can see those parts clearly and honestly, SEA preparation stops being guesswork and becomes a matter of putting the next hour where it will move the number most.
 
-SmoothSeas shows Maths, ELA and Writing as three separate, honest progress signals — the same parts the composite is built from. [Start free](/register).
+SmoothSeas shows Maths, ELA and Writing as three separate, honest progress signals — the same parts the composite is built from. [Book a free 15-minute call](/book-a-call).

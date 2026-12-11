@@ -65,4 +65,4 @@ Given all this, what separates a good AI learning tool from a risky one? Look fo
 
 AI can personalise a child's learning in real, valuable ways — but only when it is built to help the child *learn*, not to please them. The technology is a powerful tool; whether it helps or harms depends almost entirely on how honestly it is designed.
 
-SmoothSeas uses AI to re-teach against verified ground truth, corrects honestly rather than flattering, and keeps you in the loop. [Start free](/register).
+SmoothSeas uses AI to re-teach against verified ground truth, corrects honestly rather than flattering, and keeps you in the loop. [Book a free 15-minute call](/book-a-call).

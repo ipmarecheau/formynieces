@@ -62,4 +62,4 @@ The structural weakness of group lessons — one pace, weak diagnosis, low visib
 
 Extra lessons can be part of a strong SEA plan. But going, by itself, is not the same as learning — and the child who attends everything can still arrive at the exam with the same untouched weaknesses they started with, simply because no one ever saw them.
 
-SmoothSeas works between and alongside lessons — targeting your child's real gaps at their own pace, and showing you exactly where they stand. [Start free](/register).
+SmoothSeas works between and alongside lessons — targeting your child's real gaps at their own pace, and showing you exactly where they stand. [Book a free 15-minute call](/book-a-call).

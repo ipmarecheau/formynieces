@@ -76,4 +76,4 @@ If those are present, the lesson is likely to teach *your* child, not just occup
 
 The right questions, asked before you commit, save months of paying for lessons that were never going to reach your particular child. And whatever you choose, pairing it with targeted, visible home practice fills the gaps that any group setting inevitably leaves.
 
-SmoothSeas gives every child individual diagnosis, specific feedback and honest visibility — the things a large group can't. [Start free](/register).
+SmoothSeas gives every child individual diagnosis, specific feedback and honest visibility — the things a large group can't. [Book a free 15-minute call](/book-a-call).

@@ -61,4 +61,4 @@ Here is the point most timetable-focused parents miss. The reason so many hours 
 
 More hours is the crudest possible lever, and past a point it pushes the wrong way. Focused, targeted, mastery-driven practice — and a child who is still rested enough to think clearly on exam morning — beats sheer volume every time.
 
-SmoothSeas targets each session to your child's real gaps, so a focused hour does the work of an unfocused three. [Start free](/register).
+SmoothSeas targets each session to your child's real gaps, so a focused hour does the work of an unfocused three. [Book a free 15-minute call](/book-a-call).

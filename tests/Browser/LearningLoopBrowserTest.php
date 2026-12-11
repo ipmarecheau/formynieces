@@ -94,8 +94,16 @@ it('TU-01: the worked example leads on to practice once fully revealed', functio
 
     $page = visit("/practice/{$module->id}/tutorial");
 
-    $page->click('Next step →')  // reveal step 2
-        ->click('Next step →')   // reveal step 3 (all)
-        ->assertSee('Start practising')
+    // Three examples (the one question is recycled): reveal the steps, predict the
+    // answer, see it confirmed, and move on — after the third, on to practice.
+    foreach (['Next example →', 'Next example →', 'On to practice →'] as $onward) {
+        $page->click('Next step →')
+            ->click('My turn →')
+            ->assertSee("Your turn — what's the answer?")
+            ->click('button.tw-opt:has-text("42")')
+            ->click($onward);
+    }
+
+    $page->assertSee('Start practising')
         ->assertNoJavascriptErrors();
 });

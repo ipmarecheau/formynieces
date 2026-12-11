@@ -57,4 +57,4 @@ You can test a learning tool for sycophancy:
 
 An AI that makes your child feel wonderful while teaching them nothing is not being nice — it is doing quiet harm. The tool your child learns from must be willing to tell the truth, warmly, every time. Anything less is flattery wearing the mask of encouragement.
 
-SmoothSeas gives honest, kind feedback — correcting wrong answers clearly and showing you the real picture, never flattering. [Start free](/register).
+SmoothSeas gives honest, kind feedback — correcting wrong answers clearly and showing you the real picture, never flattering. [Book a free 15-minute call](/book-a-call).

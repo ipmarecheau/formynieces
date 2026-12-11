@@ -70,4 +70,4 @@ Every strategy here assumes you know *which* maths topics are solid and which ar
 
 Good SEA maths preparation is not about doing the most questions. It is about making sure every topic is genuinely understood before the next one is built on top of it — and knowing, honestly, where your child stands so no session is wasted.
 
-SmoothSeas builds an adaptive daily maths plan, re-teaches the exact concept your child misses, and shows you which topics are mastered. [Start free](/register).
+SmoothSeas builds an adaptive daily maths plan, re-teaches the exact concept your child misses, and shows you which topics are mastered. [Book a free 15-minute call](/book-a-call).

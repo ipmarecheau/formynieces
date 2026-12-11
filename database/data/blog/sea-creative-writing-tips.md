@@ -63,4 +63,4 @@ The SEA writing paper is timed, and time pressure is where planning and control 
 
 Creative Writing rewards children who can think and shape their own ideas under pressure — not those with the best-rehearsed script. Build the skill, give precise feedback, and let your child's own voice come through.
 
-SmoothSeas gives structured writing practice with honest, specific feedback — pointing at what to fix, never writing it for your child. [Start free](/register).
+SmoothSeas gives structured writing practice with honest, specific feedback — pointing at what to fix, never writing it for your child. [Book a free 15-minute call](/book-a-call).

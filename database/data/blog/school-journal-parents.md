@@ -58,4 +58,4 @@ This is exactly the kind of bookkeeping worth handing to a tool: capture the mar
 
 The marked test in your child's bag right now is telling you exactly what to work on. The only question is whether you will read it, act on it, and check back — or let it join all the others in the bin.
 
-SmoothSeas lets you capture your child's marked school work and turns it into a plan for what to practise next. [Start free](/register).
+SmoothSeas gives you that record without the shoebox: homework, exam drills and writing are marked in one place, with your child's grades and next steps on your dashboard. [Book a free 15-minute call](/book-a-call).

@@ -61,4 +61,4 @@ AI re-teaching is not a whole education, and it does not replace a teacher or a 
 
 Used this way, AI re-teaching is not a threat to learning but a genuine servant of it — clearing the specific obstacle in a child's path so that they, not the machine, do the growing.
 
-SmoothSeas re-teaches against verified ground truth — diagnosing your child's exact error, explaining it afresh, and guiding them to get it themselves. [Start free](/register).
+SmoothSeas re-teaches against verified ground truth — diagnosing your child's exact error, explaining it afresh, and guiding them to get it themselves. [Book a free 15-minute call](/book-a-call).

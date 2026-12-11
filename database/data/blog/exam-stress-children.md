@@ -65,4 +65,4 @@ It is worth dwelling on the link between preparation and calm. A great deal of e
 
 The goal is a child who arrives at the exam rested, familiar with the format, quietly confident in what they know, and carrying a manageable rather than crushing sense of the stakes. That child gives the truest account of what they have learned — which is all any exam can fairly ask.
 
-SmoothSeas builds genuine, visible mastery — the surest foundation for a calm, confident child on exam morning. [Start free](/register).
+SmoothSeas builds genuine, visible mastery — the surest foundation for a calm, confident child on exam morning. [Book a free 15-minute call](/book-a-call).

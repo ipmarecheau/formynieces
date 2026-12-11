@@ -61,4 +61,4 @@ This is a small version of the wider [tracking gap](/blog/tracking-gap-learning)
 
 Past papers are not the enemy of good preparation, and they are not a magic solution either. They are a diagnostic instrument. Read them for what they reveal, act on it, and they become the most useful tool you have.
 
-SmoothSeas turns every practice attempt into a diagnosis — sorting what your child missed and re-teaching the exact gap, all in one running picture. [Start free](/register).
+SmoothSeas turns every practice attempt into a diagnosis — sorting what your child missed and re-teaching the exact gap, all in one running picture. [Book a free 15-minute call](/book-a-call).

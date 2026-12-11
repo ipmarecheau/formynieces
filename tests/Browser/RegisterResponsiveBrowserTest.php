@@ -14,7 +14,7 @@ it('renders readably on a mobile viewport', function () {
     $page = visit('/register');
     $page->resize(390, 844)                      // iPhone-ish
         ->assertSee('Continue with Google')
-        ->assertSee('Continue with TikTok')
+        ->assertSee('Continue with Facebook')   // TikTok left the provider set (5499ead)
         ->assertNoJavascriptErrors();
     $page->screenshot(filename: 'register-mobile');
 });

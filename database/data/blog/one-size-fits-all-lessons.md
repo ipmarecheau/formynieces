@@ -59,4 +59,4 @@ Done honestly, this gives every child something the single-pace lesson cannot: w
 
 One size fits all is a compromise the mass classroom is forced into. Your child does not have to live entirely inside that compromise. The closer their practice gets to *their* actual level and *their* actual gaps, the less they are left behind — at either end of the room.
 
-SmoothSeas adapts pace and difficulty to each child, waiting for mastery and re-teaching what they miss. [Start free](/register).
+SmoothSeas adapts pace and difficulty to each child, waiting for mastery and re-teaching what they miss. [Book a free 15-minute call](/book-a-call).

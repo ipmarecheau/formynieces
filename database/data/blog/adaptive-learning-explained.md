@@ -66,4 +66,4 @@ Even the best adaptive system is not a human tutor. It cannot read a child's fac
 
 Genuine adaptive learning brings a slice of the personal tutor's responsiveness within reach of ordinary families. That is worth a great deal — provided you can tell the real thing from the sticker.
 
-SmoothSeas adapts difficulty and pace to your child, waits for real mastery, and re-teaches the specific concept they miss. [Start free](/register).
+SmoothSeas adapts difficulty and pace to your child, waits for real mastery, and re-teaches the specific concept they miss. [Book a free 15-minute call](/book-a-call).
