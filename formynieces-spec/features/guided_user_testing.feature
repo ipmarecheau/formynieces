@@ -1,4 +1,5 @@
-@tooling @qa
+# RETIRED (2026-12-10): feature cleanup phase 3 — guided user testing (/user-testing, tester reminders and change-tracking emails) was removed; verification_runs archived to storage/app/private/archive/feature-cleanup-2026-12-10. Kept for history.
+@retired @tooling @qa
 Feature: Guided user testing — gather verdicts from non-technical testers
   In order to learn whether a feature really works for the people it is for,
   As the maintainer,

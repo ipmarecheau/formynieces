@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 class NativeAppScreens
 {
     /** Website-only pages: never shown inside an app. */
-    private const WEBSITE_PAGES = ['about', 'faq', 'blog', 'blog/*', 'book-a-call', 'brand', 'contact', 'user-testing', 'user-testing/*', 'sitemap.xml', 'syllabus'];
+    private const WEBSITE_PAGES = ['about', 'faq', 'blog', 'blog/*', 'book-a-call', 'brand', 'contact', 'sitemap.xml', 'syllabus'];
 
     /** Parent-only pages a child is sent home from. */
     private const PARENT_PAGES = ['guardian/*', 'family', 'account', 'child-setup', 'go/handoff/*'];

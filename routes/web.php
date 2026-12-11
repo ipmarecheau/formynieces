@@ -18,7 +18,6 @@ use App\Http\Controllers\QaController;
 use App\Http\Controllers\ReminderFeedController;
 use App\Http\Controllers\SchoolJournalClipController;
 use App\Http\Controllers\SupportTicketController;
-use App\Http\Controllers\UserTestingController;
 use App\Http\Controllers\VoyageController;
 use App\Livewire\CrewRoom;
 use App\Livewire\DiagnosticWalk;
@@ -37,7 +36,6 @@ use App\Livewire\SchoolJournal;
 use App\Livewire\StudentSchoolJournal;
 use App\Livewire\SyllabusMap;
 use App\Livewire\TutorialWalk;
-use App\Livewire\UserTesting;
 use App\Livewire\WelcomeAboard;
 use App\Livewire\WritingStop;
 use App\Services\Diagnostic\DiagnosticReconciliation;
@@ -327,12 +325,5 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         ->defaults('mode', 'reteach')
         ->name('admin.lessons.preview-reteach');
 });
-
-// Guided human test-drive (/user-testing): multiple testers walk feature scenarios in plain
-// English and leave a verdict. Open behind the dev site's basic-auth; results are evidence
-// Isaac reviews, never a direct specs:verify.
-Route::get('/user-testing', UserTesting::class)->name('user-testing');
-Route::get('/user-testing/enter/{scenario}', [UserTestingController::class, 'enter'])->name('user-testing.enter');
-Route::get('/user-testing/{feature}', UserTesting::class)->name('user-testing.feature');
 
 require __DIR__.'/auth.php';
