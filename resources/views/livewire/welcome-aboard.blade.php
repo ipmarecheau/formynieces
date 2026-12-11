@@ -34,7 +34,7 @@
             {{-- Greeting --}}
             <div class="wa-card" wire:key="wa-greeting">
                 <img class="wa-avatar" src="{{ $this->avatarUrl() }}" alt="Smooth the turtle, cheering">
-                <h1 class="wa-title">Welcome aboard, {{ auth()->user()->name }}! 🎉</h1>
+                <h1 class="wa-title">Welcome aboard, {{ auth()->user()->preferred_name ?? auth()->user()->name }}! 🎉</h1>
                 <p class="wa-sub">
                     I'm Smooth, your first mate. Your ship is ready and your sea is waiting.
                     Let's set sail together.

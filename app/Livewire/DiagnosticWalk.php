@@ -10,6 +10,7 @@ use App\Services\Diagnostic\SessionLifecycle;
 use App\Services\Diagnostic\SessionPlanner;
 use App\Services\Pacing\RoadmapGenerator;
 use App\Support\IslandTaxonomy;
+use App\Support\VoyageChart;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -36,6 +37,15 @@ class DiagnosticWalk extends Component
     public array $optionOrder = [];
 
     public bool $showInterstitial = false;
+
+    /** OV-04 — the route whose break is showing (0 = none); breaks replace the old cheer screen. */
+    public int $routeBreak = 0;
+
+    /** OV-04/05 — routes inked on the sea chart so far (4 once the quiz is done). */
+    public int $routesDrawn = 0;
+
+    /** OV-04 — questions left after this break. */
+    public int $questionsLeft = 0;
 
     public bool $isComplete = false;
 
@@ -103,8 +113,14 @@ class DiagnosticWalk extends Component
 
     protected function loadCurrent(): void
     {
-        $this->showInterstitial = $this->walk()->interstitialDue($this->sessionId);
         $this->question = $this->walk()->currentQuestion($this->sessionId);
+
+        // OV-04: the quiz is four legs; finishing a leg shows Smooth inking the next route.
+        $answered = DB::table('diagnostic_responses')->where('diagnostic_session_id', $this->sessionId)->count();
+        $this->routesDrawn = VoyageChart::routesDrawn($answered, $this->planTotal, $this->question === null);
+        $this->routeBreak = $this->question !== null ? VoyageChart::breakAt($answered, $this->planTotal) : 0;
+        $this->questionsLeft = max(0, $this->planTotal - $answered);
+        $this->showInterstitial = $this->routeBreak > 0;
 
         if ($this->question === null) {
             // Plan walked — derive + persist the mastery map, mark completed.
@@ -243,6 +259,7 @@ class DiagnosticWalk extends Component
     public function continueFromInterstitial(): void
     {
         $this->showInterstitial = false;
+        $this->routeBreak = 0;
     }
 
     public function render()

@@ -31,7 +31,9 @@ use App\Livewire\PracticeWalk;
 use App\Livewire\ReteachWalk;
 use App\Livewire\SyllabusMap;
 use App\Livewire\TutorialWalk;
+use App\Livewire\VoyageOnboarding;
 use App\Livewire\WelcomeAboard;
+use App\Livewire\WorldReveal;
 use App\Livewire\WritingStop;
 use App\Services\Diagnostic\DiagnosticReconciliation;
 use App\Services\Diagnostic\SessionLifecycle;
@@ -190,7 +192,7 @@ Route::middleware('auth')->group(function () {
         // ED-02: the fortnightly exam drill, sat in the app during class.
         Route::get('/exam-drill/{drill}', ExamDrillPanel::class)->name('student.exam-drill');
 
-        // CR-02 / XP-11: the child's crew, crew chat and this week's boards.
+        // CW-02 / XP-11: the child's crew, crew chat and this week's boards.
         Route::get('/crew', CrewRoom::class)->name('student.crew');
 
         // HW-02: the child's homework — upload pages, hand in, see marks.
@@ -212,6 +214,12 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/diagnostic/walk', DiagnosticWalk::class)
             ->name('diagnostic.walk');
+
+        // OV-01..03: Smooth greets a new child, they launch their boat, two quick questions.
+        Route::get('/onboard', VoyageOnboarding::class)->name('student.onboard');
+
+        // OV-06/08/09: the world reveal, the named chart, the reminder time and the chest.
+        Route::get('/world', WorldReveal::class)->name('student.world');
 
         // RR-11: a pending student is held here (naming her guardian's login +
         // support) until the guardian decides or the 3-day hold times out.

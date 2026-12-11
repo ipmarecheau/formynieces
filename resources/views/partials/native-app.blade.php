@@ -174,8 +174,10 @@
         var m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/);
         return m ? decodeURIComponent(m[1]) : '';
     }
+    var pushRegistered = false;
     function registerPush() {
-        if (!Push || (cfg.pushPlatforms || '').split(',').indexOf(platform) === -1) { return; }
+        if (pushRegistered || !Push || (cfg.pushPlatforms || '').split(',').indexOf(platform) === -1) { return; }
+        pushRegistered = true;
         Push.addListener('registration', function (t) {
             fetch(cfg.push, {
                 method: 'POST', credentials: 'same-origin',
@@ -185,6 +187,14 @@
         });
         Push.register().catch(function () {});
     }
+    // OV-08 — the child picked a reminder time; only now ask the phone for permission.
+    window.addEventListener('ss-ask-push', function () {
+        if (!Push || typeof Push.requestPermissions !== 'function') { return; }
+        localStorage.setItem('ss_notify_asked', String(Date.now()));
+        Push.requestPermissions().then(function (r) {
+            if (r && r.receive === 'granted') { registerPush(); }
+        }).catch(function () {});
+    });
     if (!Push || typeof Push.checkPermissions !== 'function') { return; }
     Push.checkPermissions().then(function (p) {
         var state = p && p.receive;

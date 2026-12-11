@@ -114,17 +114,34 @@
         cursor: pointer;
     }
 
+    .dw-route { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+    .dw-route .dw-cheer, .dw-route .dw-done { margin-bottom: 0; }
+    .dw-route-tag { align-self: center; background: rgba(246,183,30,0.18); color: #fde68a; font-weight: 800; font-size: 12px; border-radius: 999px; padding: 4px 12px; }
+    .dw-route-sub { text-align: center; color: #bfe6ff; font-size: 15px; }
+    .dw-route-smooth { display: flex; align-items: center; gap: 10px; }
+    .dw-route-smooth img { width: 76px; height: 76px; object-fit: contain; flex: none; animation: dw-bob 2.6s ease-in-out infinite; }
+    .dw-route-smooth span { background: #fff; color: #0f3d5e; font-weight: 700; font-size: 14px; border-radius: 14px; padding: 10px 12px; text-align: left; }
+    @keyframes dw-bob { 0%, 100% { transform: none; } 50% { transform: translateY(-5px); } }
+
     @media (prefers-reduced-motion: reduce) {
-        .dw-trail-fill, .dw-boat, .dw-card { transition: none; animation: none; }
+        .dw-trail-fill, .dw-boat, .dw-card, .dw-route-smooth img { transition: none; animation: none; }
     }
 </style>
 
 <div class="dw-wrap">
     @if ($showInterstitial && $question !== null)
-        <div class="dw-card">
-            <p class="dw-cheer">You're doing brilliantly — keep going! 🌟</p>
+        {{-- OV-04/05 — a route break: Smooth inks the next route; unreached islands stay "?". --}}
+        <div class="dw-card dw-route" wire:key="route-break-{{ $routeBreak }}">
+            <p class="dw-route-tag">Break {{ $routeBreak }} of {{ \App\Support\VoyageChart::ROUTES }}</p>
+            <p class="dw-cheer">Route {{ $routeBreak }} drawn!</p>
+            <p class="dw-route-sub">You found <b>{{ \App\Support\VoyageChart::islandName($routeBreak) }}</b>. {{ $questionsLeft }} {{ \Illuminate\Support\Str::plural('question', $questionsLeft) }} to go.</p>
+            <x-voyage-chart :drawn="$routesDrawn" :animate="$routeBreak" :width="240" />
+            <div class="dw-route-smooth">
+                <img src="{{ asset('images/voyage/companion/smooth-chart.webp') }}" alt="Smooth drawing the route">
+                <span>Inking the route to {{ \App\Support\VoyageChart::islandName($routeBreak) }}…</span>
+            </div>
             <button type="button" class="dw-continue"
-                wire:click="continueFromInterstitial">Next question →</button>
+                wire:click="continueFromInterstitial">Keep sailing →</button>
         </div>
 
     @elseif ($question === null && $awaitingGuardian)
@@ -143,8 +160,11 @@
     </div>
 
     @elseif ($question === null)
-    <div class="dw-card">
-        <p class="dw-done">Nice sailing! 🎉</p>
+    <div class="dw-card dw-route">
+        {{-- OV-04/06 — break 4: the last route reaches Treasure Isle, then the world reveal. --}}
+        <p class="dw-route-tag">Break {{ \App\Support\VoyageChart::ROUTES }} of {{ \App\Support\VoyageChart::ROUTES }}</p>
+        <p class="dw-done">Your route is complete! 🎉</p>
+        <x-voyage-chart :drawn="\App\Support\VoyageChart::ROUTES" :animate="\App\Support\VoyageChart::ROUTES" :width="240" />
         <p style="text-align:center; color:rgba(196,181,253,0.9); font-size:15px; line-height:1.6; margin:14px 0 14px;">
             That wasn't a test — it just showed me where to start. 🌟
         </p>
@@ -165,8 +185,8 @@
                 <p style="color:#e6f2fb; font-size:14.5px; line-height:1.6; margin:0;">Your map is ready — let's set sail! 🌊</p>
             @endif
         </div>
-        <a href="{{ route('student.welcome') }}" class="dw-continue" style="text-decoration:none; text-align:center;">
-            Set sail →
+        <a href="{{ route('student.world') }}" class="dw-continue" style="text-decoration:none; text-align:center;">
+            See my world →
         </a>
     </div>
 

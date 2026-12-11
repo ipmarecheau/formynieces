@@ -43,7 +43,7 @@ class AuthenticatedSessionController extends Controller
         // Onboarding gates (the diagnostic and the reconciliation waiting page)
         // must never be bypassed by a stale "intended" URL left in the session
         // from earlier navigation — force those destinations. [RR-11]
-        if (in_array($target, [route('diagnostic.intro'), route('student.awaiting-guardian')], true)) {
+        if (in_array($target, [route('student.onboard'), route('diagnostic.intro'), route('student.awaiting-guardian')], true)) {
             return redirect()->to($target);
         }
 

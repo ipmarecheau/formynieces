@@ -87,7 +87,7 @@ it('sends a freshly flagged student into the diagnostic, not the waiting page', 
     ]);
 
     $this->post('/login', ['email' => $student->email, 'password' => 'secret'])
-        ->assertRedirect(route('diagnostic.intro'));
+        ->assertRedirect(route('student.onboard'));
 })->group('scenario:RR-11');
 
 it('gates a fresh student to the diagnostic even with a stale intended url', function () {
@@ -114,7 +114,7 @@ it('gates a fresh student to the diagnostic even with a stale intended url', fun
     // A leftover intended URL from earlier navigation must not bypass the gate.
     $this->withSession(['url.intended' => url('/my-map')])
         ->post('/login', ['email' => $student->email, 'password' => 'secret'])
-        ->assertRedirect(route('diagnostic.intro'));
+        ->assertRedirect(route('student.onboard'));
 })->group('scenario:RR-11');
 
 it('never holds a reviewable student, even with a stale intended url', function () {

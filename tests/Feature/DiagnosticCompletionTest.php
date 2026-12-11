@@ -100,8 +100,8 @@ it('shows a way forward on the completion screen', function () {
 
     Livewire::actingAs($this->student)
         ->test(DiagnosticWalk::class)
-        ->assertSee('Set sail')
-        ->assertSee(route('student.welcome'), false)   // on to the Voyage via welcome — never /my-map
+        ->assertSee('See my world')
+        ->assertSee(route('student.world'), false)     // on to the world reveal (OV-06) — never /my-map
         ->assertDontSee(route('student.map'), false);
 })->group('scenario:RR-08');
 
@@ -146,7 +146,7 @@ it('proceeds the child (roadmap + onboarding) even when the diagnostic clears a 
     Notification::assertSentTo($guardian, ReconciliationPendingNotification::class);
 })->group('scenario:RR-04');
 
-it('shows the normal completion (Set sail to the Voyage) with no guardian hold', function () {
+it('shows the normal completion (on to the world reveal) with no guardian hold', function () {
     $flaggedStrand = collect(SyllabusModule::strandsBySubject())->flatten()->first();
 
     $student = User::create([
@@ -165,7 +165,7 @@ it('shows the normal completion (Set sail to the Voyage) with no guardian hold',
     Livewire::actingAs($student)
         ->test(DiagnosticWalk::class)
         ->assertSet('awaitingGuardian', false)
-        ->assertSee('Set sail')
+        ->assertSee('See my world')
         ->assertNoRedirect();
 })->group('scenario:RR-04');
 

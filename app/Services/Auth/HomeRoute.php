@@ -2,6 +2,7 @@
 
 namespace App\Services\Auth;
 
+use App\Models\DiagnosticSession;
 use App\Models\StudentStreak;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -17,7 +18,12 @@ class HomeRoute
         // A student who hasn't finished onboarding goes to the diagnostic. She is never held
         // waiting on a guardian decision (reconciliation runs later, in the background).
         if ($user->isStudent() && ! $user->hasCompletedOnboarding()) {
-            return route('diagnostic.intro');
+            // OV-01: a brand-new child meets Smooth and launches their boat first.
+            $hasStartedQuiz = DiagnosticSession::where('student_id', $user->id)->exists();
+
+            return $user->boat_name === null && ! $hasStartedQuiz
+                ? route('student.onboard')
+                : route('diagnostic.intro');
         }
 
         // A guardian goes to her dashboard; with no child yet it shows an "Add child" state.

@@ -32,12 +32,12 @@ it('walks the full parent + child onboarding lifecycle end to end', function () 
         ->call('toggleReveal')
         ->assertSee($child->child_password_enc);
 
-    // ---- Child logs in for the first time and is sent into the diagnostic (WZ-07) --------
+    // ---- Child logs in for the first time and meets Smooth first (OV-01), then the diagnostic (WZ-07) --------
     auth()->logout();
     $this->post(route('login'), [
         'email' => $child->email,
         'password' => $child->child_password_enc, // encrypted cast → decrypts on read
-    ])->assertRedirect(route('diagnostic.intro'));
+    ])->assertRedirect(route('student.onboard'));
 
     // ---- Onboarding is complete: the child's first sign-in closed the last step ----------
     expect(OnboardingWizard::for($guardian->fresh())->isComplete())->toBeTrue()

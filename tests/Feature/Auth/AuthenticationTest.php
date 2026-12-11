@@ -17,7 +17,7 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('diagnostic.intro', absolute: false));
+    $response->assertRedirect(route('student.onboard', absolute: false)); // a brand-new child meets Smooth first (OV-01)
 });
 
 test('users can not authenticate with invalid password', function () {

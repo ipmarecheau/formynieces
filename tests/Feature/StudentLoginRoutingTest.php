@@ -4,7 +4,7 @@ use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
 use App\Models\User;
 
-it('routes a student with incomplete onboarding to the diagnostic intro', function () {
+it('routes a new student with incomplete onboarding to Smooth first (OV-01)', function () {
     $guardian = User::factory()->create([
         'role' => 'guardian',
         'age_attested_at' => now(),
@@ -22,7 +22,7 @@ it('routes a student with incomplete onboarding to the diagnostic intro', functi
         'password' => 'password', // factory default
     ]);
 
-    $response->assertRedirect(route('diagnostic.intro'));
+    $response->assertRedirect(route('student.onboard'));
 })->group('scenario:GO-05');
 
 it('routes an onboarded student to her populated dashboard on login', function () {

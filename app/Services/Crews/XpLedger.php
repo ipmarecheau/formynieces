@@ -26,6 +26,7 @@ class XpLedger
         'class' => 30,
         'homework' => 25,
         'drill' => 40,
+        'welcome' => 50, // OV-09: the day-one treasure chest, once
     ];
 
     /** Award XP once for one action. Returns false when it was already awarded. */

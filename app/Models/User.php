@@ -43,7 +43,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'class_push_opt_out', // CL-03: family switched class pushes off
         'nickname', // XP-12: the playful name shown on the weekly boards
         'leaderboard_opt_out', // XP-13: the parent kept this child off the boards
-        'crew_chat_opt_out', // CR-04: the parent switched crew chat off
+        'crew_chat_opt_out', // CW-04: the parent switched crew chat off
         'known_weak_areas',
         'learning_profile', // AG-08: compact derived tags for AI tutor tailoring
         'weekly_module_cap_override', // Weekly targets: per-student cap override
@@ -56,6 +56,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'push_opt_out', // PN-03: suppress non-critical pushes
         'quiet_hours_start', // PN-03: "HH:MM" start of quiet window
         'quiet_hours_end', // PN-03: "HH:MM" end of quiet window
+        'preferred_name', // OV-01: the name Smooth calls the child
+        'boat_name', // OV-02
+        'boat_colour', // OV-02
+        'reminder_time', // OV-08: "HH:MM" daily reminder
+        'world_revealed_at', // OV-06: the world reveal played
     ];
 
     protected $hidden = [
@@ -74,6 +79,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'child_password_enc' => 'encrypted', // recoverable copy of a child's generated password (guardian reveal/reset)
             'onboarding_completed_at' => 'datetime', // Slice 1
             'welcomed_at' => 'datetime', // TR-01: first welcome + joining bonus
+            'world_revealed_at' => 'datetime', // OV-06
             'guardian_reconciled_at' => 'datetime', // RR-04 reconciliation decision
             'paused_at' => 'datetime', // Pause/resume
             'age_attested_at' => 'datetime',
@@ -84,7 +90,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'push_opt_out' => 'boolean', // PN-03
             'class_push_opt_out' => 'boolean', // CL-03
             'leaderboard_opt_out' => 'boolean', // XP-13
-            'crew_chat_opt_out' => 'boolean', // CR-04
+            'crew_chat_opt_out' => 'boolean', // CW-04
             'seen_guides' => 'array',
             'first_bill_at' => 'datetime',
             'is_test' => 'boolean',
