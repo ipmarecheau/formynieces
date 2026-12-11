@@ -5,30 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SmoothSeas Kids</title>
   <style>
-    html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { margin: 0; height: 100%; }
     body {
-      display: flex; align-items: center; justify-content: center; text-align: center;
-      color: #ecfeff; padding: 24px;
-      background: radial-gradient(1200px 700px at 50% -10%, #0e7490, #0b2a4a 50%, #06182e 100%);
+      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      text-align: center; color: #ffffff; padding: 24px; box-sizing: border-box;
+      font-family: ui-rounded, "SF Pro Rounded", Nunito, system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #0d8aa3 0%, #0a4f6e 55%, #06182e 100%);
     }
-    .wrap { max-width: 320px; }
-    .turtle { font-size: 72px; line-height: 1; margin-bottom: 8px; }
-    h1 { font-weight: 800; font-size: 24px; margin: 0 0 8px; color: #f6b71e; }
-    p { font-size: 15px; line-height: 1.5; opacity: .9; margin: 0 0 20px; }
-    button {
-      background: linear-gradient(160deg, #f6b71e, #d97706); color: #06182e; border: 0;
-      border-radius: 16px; padding: 14px 26px; font-size: 16px; font-weight: 800; cursor: pointer;
-    }
-    .spin { width: 28px; height: 28px; border: 3px solid rgba(255,255,255,.25); border-top-color: #22d3ee;
-      border-radius: 50%; animation: s 1s linear infinite; margin: 0 auto 16px; }
-    @keyframes s { to { transform: rotate(360deg); } }
+    .wrap { position: relative; z-index: 1; max-width: 300px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .badge { position: relative; width: 120px; height: 120px; margin-bottom: 8px; }
+    .badge::before { content: ""; position: absolute; inset: -70px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(138,243,246,0.45) 0%, rgba(0,0,0,0) 62%); }
+    .badge svg { position: relative; display: block; border-radius: 50%; box-shadow: 0 0 0 4px rgba(255,255,255,.9); }
+    h1 { margin: 0; font-size: 23px; font-weight: 800; line-height: 1.2; }
+    p { margin: 0; font-size: 15px; line-height: 1.5; opacity: .88; }
+    button { margin-top: 8px; min-height: 48px; padding: 0 34px; border: 0; border-radius: 14px;
+      background: #f2b632; color: #3d2a05; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+    .sea { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 90px; }
   </style>
 </head>
 <body>
+  <svg class="sea" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path d="M 0 30 C 50 10 100 50 150 30 C 200 10 250 50 300 30 V 80 H 0 Z" fill="#22b3c9" opacity="0.45"/></svg>
   <div class="wrap">
-    <div class="turtle">🐢</div>
-    <h1>No connection</h1>
-    <p id="msg">We can't reach SmoothSeas right now. Check your Wi-Fi or data, then tap Try again.</p>
+    <div class="badge"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="120" height="120" aria-hidden="true"><defs><radialGradient id="bg120" cx="0.5" cy="0.18" r="0.95"><stop offset="0" stop-color="#8af3f6"></stop><stop offset="0.55" stop-color="#22b3c9"></stop><stop offset="1" stop-color="#066279"></stop></radialGradient><radialGradient id="vig121" cx="0.5" cy="0.5" r="0.5"><stop offset="0.6" stop-color="#000000" stop-opacity="0"></stop><stop offset="1" stop-color="#00303d" stop-opacity="0.45"></stop></radialGradient><linearGradient id="ray122" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.35"></stop><stop offset="1" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient><radialGradient id="skin123" cx="0.38" cy="0.3" r="0.8"><stop offset="0" stop-color="#a4e2c8"></stop><stop offset="0.45" stop-color="#6cbfa2"></stop><stop offset="1" stop-color="#3b8770"></stop></radialGradient><linearGradient id="patch124" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fae94"></stop><stop offset="1" stop-color="#3f8a73"></stop></linearGradient><radialGradient id="blush125" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff9b86" stop-opacity="0.8"></stop><stop offset="1" stop-color="#ff9b86" stop-opacity="0"></stop></radialGradient><linearGradient id="knit126" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7e3"></stop><stop offset="1" stop-color="#e6d3a8"></stop></linearGradient><linearGradient id="g127" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"></stop><stop offset="0.5" stop-color="#f2b632"></stop><stop offset="1" stop-color="#c98a12"></stop></linearGradient><radialGradient id="iris128" cx="0.45" cy="0.4" r="0.6"><stop offset="0" stop-color="#9a6234"></stop><stop offset="0.6" stop-color="#5a3418"></stop><stop offset="1" stop-color="#2a160a"></stop></radialGradient><radialGradient id="iris129" cx="0.45" cy="0.4" r="0.6"><stop offset="0" stop-color="#9a6234"></stop><stop offset="0.6" stop-color="#5a3418"></stop><stop offset="1" stop-color="#2a160a"></stop></radialGradient><linearGradient id="gold130" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"></stop><stop offset="0.5" stop-color="#f2b632"></stop><stop offset="1" stop-color="#c98a12"></stop></linearGradient><clipPath id="clip131"><circle cx="196" cy="270" r="60"></circle></clipPath><linearGradient id="gold132" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"></stop><stop offset="0.5" stop-color="#f2b632"></stop><stop offset="1" stop-color="#c98a12"></stop></linearGradient><clipPath id="clip133"><circle cx="316" cy="270" r="60"></circle></clipPath></defs>
+<rect width="512" height="512" fill="url(#bg120)"></rect>
+<g fill="url(#ray122)"><polygon points="150,0 200,0 120,360 70,360"></polygon><polygon points="262,0 296,0 250,330 214,330"></polygon><polygon points="380,0 420,0 440,300 404,300"></polygon></g>
+<g fill="none" stroke="#ffffff" stroke-width="3.5" opacity="0.7"><circle cx="438" cy="132" r="15"></circle><circle cx="462" cy="88" r="9"></circle><circle cx="430" cy="58" r="6"></circle><circle cx="66" cy="188" r="8"></circle></g>
+<g fill="#ffffff" opacity="0.8"><circle cx="433" cy="126" r="4"></circle><circle cx="459" cy="85" r="2.5"></circle></g>
+<path d="M 96 512 C 104 456 160 430 256 430 C 352 430 408 456 416 512 Z" fill="url(#knit126)" stroke="#1d4a40" stroke-width="8"></path>
+<path d="M 150 452 Q 154 482 150 512" stroke="#d6bf8c" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M 172 452 Q 176 482 172 512" stroke="#d6bf8c" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M 194 452 Q 198 482 194 512" stroke="#d6bf8c" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M 216 452 Q 220 482 216 512" stroke="#d6bf8c" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M 238 452 Q 242 482 238 512" stroke="#d6bf8c" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M 260 452 Q 264 482 260 512" stroke="#d6bf8c" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M 282 452 Q 286 482 282 512" stroke="#d6bf8c" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M 304 452 Q 308 482 304 512" stroke="#d6bf8c" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M 326 452 Q 330 482 326 512" stroke="#d6bf8c" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M 348 452 Q 352 482 348 512" stroke="#d6bf8c" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M 370 452 Q 374 482 370 512" stroke="#d6bf8c" stroke-width="5" fill="none" stroke-linecap="round"></path>
+<path d="M 180 438 Q 256 468 332 438" stroke="#d6bf8c" stroke-width="10" fill="none" stroke-linecap="round"></path>
+<path d="M 128 470 L 222 512" stroke="#1f6f78" stroke-width="16" stroke-linecap="round"></path>
+<ellipse cx="256" cy="264" rx="166" ry="150" fill="url(#skin123)" stroke="#1d4a40" stroke-width="9"></ellipse>
+<g fill="url(#patch124)" stroke="#3b8770" stroke-width="3"><path d="M 222 132 Q 256 120 290 132 Q 298 156 256 166 Q 214 156 222 132 Z"></path><path d="M 160 158 Q 188 140 208 160 Q 202 184 172 186 Q 152 178 160 158 Z"></path><path d="M 352 158 Q 324 140 304 160 Q 310 184 340 186 Q 360 178 352 158 Z"></path></g>
+<ellipse cx="196" cy="160" rx="60" ry="18" transform="rotate(-18 196 160)" fill="#ffffff" opacity="0.22"></ellipse>
+<g fill="#2b6d5b" opacity="0.18"><ellipse cx="196" cy="288" rx="64" ry="62"></ellipse><ellipse cx="316" cy="288" rx="64" ry="62"></ellipse></g>
+<circle cx="196" cy="270" r="32" fill="url(#iris128)"></circle><circle cx="196" cy="272.56" r="16.0" fill="#1a0d05"></circle><circle cx="206.24" cy="258.48" r="10.88" fill="#ffffff"></circle><circle cx="183.84" cy="282.16" r="4.48" fill="#ffffff" opacity="0.85"></circle><circle cx="316" cy="270" r="32" fill="url(#iris129)"></circle><circle cx="316" cy="272.56" r="16.0" fill="#1a0d05"></circle><circle cx="326.24" cy="258.48" r="10.88" fill="#ffffff"></circle><circle cx="303.84" cy="282.16" r="4.48" fill="#ffffff" opacity="0.85"></circle>
+<path d="M 118 262 L 132 264" stroke="url(#g127)" stroke-width="12" stroke-linecap="round"></path>
+<path d="M 394 262 L 380 264" stroke="url(#g127)" stroke-width="12" stroke-linecap="round"></path>
+<circle cx="196" cy="270" r="60" fill="#ffffff" fill-opacity="0.12"></circle><g clip-path="url(#clip131)"><path d="M 124.0 276.0 L 190.0 198.0 L 211.0 198.0 L 145.0 297.0 Z" fill="#ffffff" opacity="0.32"></path><path d="M 166.0 324.0 L 238.0 252.0 L 247.0 264.0 L 181.0 330.0 Z" fill="#ffffff" opacity="0.16"></path></g><circle cx="196" cy="270" r="60" fill="none" stroke="#7a5208" stroke-width="16" opacity="0.35"></circle><circle cx="196" cy="270" r="60" fill="none" stroke="url(#gold130)" stroke-width="13"></circle><circle cx="316" cy="270" r="60" fill="#ffffff" fill-opacity="0.12"></circle><g clip-path="url(#clip133)"><path d="M 244.0 276.0 L 310.0 198.0 L 331.0 198.0 L 265.0 297.0 Z" fill="#ffffff" opacity="0.32"></path><path d="M 286.0 324.0 L 358.0 252.0 L 367.0 264.0 L 301.0 330.0 Z" fill="#ffffff" opacity="0.16"></path></g><circle cx="316" cy="270" r="60" fill="none" stroke="#7a5208" stroke-width="16" opacity="0.35"></circle><circle cx="316" cy="270" r="60" fill="none" stroke="url(#gold132)" stroke-width="13"></circle>
+<path d="M 246 262 Q 256 252 266 262" stroke="url(#g127)" stroke-width="12" fill="none" stroke-linecap="round"></path>
+<g fill="#1d4a40"><circle cx="246" cy="338" r="3.5"></circle><circle cx="266" cy="338" r="3.5"></circle></g>
+<path d="M 208 364 Q 256 404 304 364" stroke="#1d4a40" stroke-width="10" fill="none" stroke-linecap="round"></path>
+<path d="M 236 380 Q 256 392 276 380 Q 268 396 256 396 Q 244 396 236 380 Z" fill="#e2725f"></path>
+<ellipse cx="144" cy="348" rx="30" ry="18" fill="url(#blush125)"></ellipse><ellipse cx="368" cy="348" rx="30" ry="18" fill="url(#blush125)"></ellipse>
+<rect width="512" height="512" fill="url(#vig121)"></rect></svg></div>
+    <h1>Smooth can’t find the signal</h1>
+    <p id="msg">Check your Wi-Fi or data, then try again.</p>
     <button id="retry" type="button">Try again</button>
   </div>
   <script>

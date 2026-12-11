@@ -35,7 +35,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 3000,
       launchAutoHide: true,
-      backgroundColor: '#0d7d8c',
+      backgroundColor: '#0a2240',
       showSpinner: false,
     },
     // The status bar sits above the page, in the app's colour.
