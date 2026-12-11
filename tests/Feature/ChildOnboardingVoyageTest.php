@@ -64,12 +64,15 @@ it('sends a brand-new child to Smooth first, and Smooth greets them by the name 
 
     Livewire::actingAs($student)->test(VoyageOnboarding::class)
         ->assertSeeText('Smooth, your first mate')
+        ->assertDontSeeText('Which class are you in')
         ->assertSet('preferredName', 'Maya')
         ->set('preferredName', '  Kiki ')
-        ->call('confirmName')
+        ->call('saveName')
         ->assertHasNoErrors()
-        ->assertSet('step', 1)
-        ->assertSeeText('Nice to meet you, Kiki!');
+        ->assertSet('stage', 'boat')
+        ->assertSeeText('Nice to meet you, Kiki!')
+        ->call('answerLikes', 'maths')
+        ->assertSet('stage', 'boat'); // not yet: one screen at a time
 
     expect($student->fresh()->preferred_name)->toBe('Kiki');
 })->group('scenario:OV-01');
@@ -86,23 +89,23 @@ it('sends a child who has launched their boat, or already started the quiz, to t
 it('will not take a blank name', function () {
     Livewire::actingAs(ovStudent())->test(VoyageOnboarding::class)
         ->set('preferredName', '   ')
-        ->call('confirmName')
+        ->call('saveName')
         ->assertHasErrors(['preferredName' => 'required'])
-        ->assertSet('step', 0);
+        ->assertSet('stage', 'name');
 })->group('scenario:OV-01');
 
 it('saves the named, coloured boat and shows it on the voyage map', function () {
     $student = ovStudent(['onboarding_completed_at' => now()]);
 
     Livewire::actingAs($student)->test(VoyageOnboarding::class)
-        ->set('step', 1)
+        ->set('stage', 'boat')
         ->set('boatName', 'Sea Star')
         ->call('chooseColour', 'coral')
         ->call('chooseColour', 'not-a-colour')
         ->assertSet('boatColour', 'coral')
         ->call('saveBoat')
         ->assertHasNoErrors()
-        ->assertSet('step', 2);
+        ->assertSet('stage', 'likes');
 
     expect($student->fresh())->boat_name->toBe('Sea Star')->boat_colour->toBe('coral');
 
@@ -117,14 +120,14 @@ it('saves each answer to the learning profile and Smooth reacts to it', function
     $student = ovStudent();
 
     Livewire::actingAs($student)->test(VoyageOnboarding::class)
-        ->set('step', 2)
+        ->set('stage', 'likes')
         ->assertSeeText('Which do you like more?')
         ->call('answerLikes', 'reading')
-        ->assertSet('step', 3)
+        ->assertSet('stage', 'feel')
         ->assertSeeText('Story Cove is going to be your kind of place')
         ->assertSeeText('How does maths feel?')
         ->call('answerMathsFeel', 'tricky')
-        ->assertSet('step', 4)
+        ->assertSet('stage', 'chart')
         ->assertSeeText('one small step at a time');
 
     expect($student->fresh()->learning_profile)->toBe(['likes Reading most', 'maths feels tricky']);

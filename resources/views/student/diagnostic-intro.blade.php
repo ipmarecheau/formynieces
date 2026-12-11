@@ -180,7 +180,7 @@
         <img class="smooth-intro" src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle, waving hello">
         <p class="smooth-says">Smooth says hi 👋</p>
         <p class="eyebrow">Your expedition awaits</p>
-        <h1>Ahoy, {{ explode(' ', auth()->user()->name)[0] }}! I'm Smooth 🐢</h1>
+        <h1>Ahoy, {{ auth()->user()->displayName() }}! I'm Smooth 🐢</h1>
         <p class="lead" style="margin-bottom:24px;">
             I'm your guide on every voyage from here on — and any time you're stuck,
             just tap me to ask <em>anything</em>. 🐢

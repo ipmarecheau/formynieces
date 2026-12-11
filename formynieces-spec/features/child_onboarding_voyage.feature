@@ -7,10 +7,9 @@ Feature: Child onboarding voyage
 
   @scenario:OV-01
   Scenario: Smooth greets the child and confirms their name
-    Given a child signs in for the first time
-    Then Smooth introduces herself
-    And the child confirms or changes the name Smooth will use
-    And Smooth greets them by that name
+    Given a child starts the wizard, new or with a login from their parent
+    Then Smooth introduces herself and asks the name to use
+    And greets them by that name on every following screen
 
   @scenario:OV-02
   Scenario: The child names and colours their boat

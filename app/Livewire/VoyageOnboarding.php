@@ -3,30 +3,59 @@
 namespace App\Livewire;
 
 use App\Services\LearningProfile;
+use App\Services\Onboarding\ChildSignup;
 use App\Support\VoyageChart;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
- * OV-01..03 — a new child's first screens, led by Smooth: confirm the name Smooth will use,
- * name and colour their boat, then two quick questions (one per screen) that feed the
- * learning profile. Hands off to the placement quiz, which draws their sea chart.
+ * OV-01..03 + CS-01 — Smooth's onboarding wizard, one fun screen at a time.
+ *
+ * A brand-new child ("I'm new" on /go) gives their name, class, boat, two answers, a PIN and
+ * their grown-up's email; nothing is saved until the last of those, when the pending account is
+ * created and their login shown on a boarding pass. A child whose parent made their login gets
+ * the same wizard without the sign-up steps, and each answer is saved as they go.
  */
 #[Layout('components.layouts.diagnostic')]
 class VoyageOnboarding extends Component
 {
-    /** 0 = hello + name, 1 = boat, 2 = likes, 3 = maths feeling, 4 = chart your map. */
-    public int $step = 0;
+    /** The wizard's screens for a brand-new child. */
+    public const NEW_CHILD_STAGES = ['name', 'class', 'boat', 'likes', 'feel', 'pin', 'email', 'pass', 'chart'];
+
+    /** The wizard's screens for a child whose parent made their login. */
+    public const EXISTING_CHILD_STAGES = ['name', 'boat', 'likes', 'feel', 'chart'];
+
+    public string $stage = 'name';
 
     public string $preferredName = '';
+
+    public ?int $standard = null;
 
     public string $boatName = '';
 
     public string $boatColour = 'sunny';
 
+    public ?string $likes = null;
+
+    public ?string $mathsFeel = null;
+
+    public string $pin = '';
+
+    public string $guardianEmail = '';
+
+    /** The login shown on the boarding pass once the account exists. */
+    public string $username = '';
+
     /** Smooth's reaction to the last answer, shown on the next screen. */
     public string $reaction = '';
+
+    /** @var array<int, array{label: string, reaction: string}> */
+    public const CLASSES = [
+        3 => ['label' => 'Std 3', 'reaction' => 'An early sailor! Lots of time to explore and have fun.'],
+        4 => ['label' => 'Std 4', 'reaction' => 'Great timing! A whole year to get ship-shape before Std 5.'],
+        5 => ['label' => 'Std 5', 'reaction' => 'SEA year! We will get you ready, one island at a time.'],
+    ];
 
     /** @var array<string, array{label: string, tag: string, reaction: string}> */
     public const LIKES = [
@@ -43,22 +72,65 @@ class VoyageOnboarding extends Component
         'tricky' => ['label' => 'A bit tricky 😬', 'tag' => 'maths feels tricky', 'reaction' => 'That is okay! We will take it one small step at a time, together.'],
     ];
 
-    public function mount(): void
+    public function mount()
     {
         $user = auth()->user();
-        $this->preferredName = $user->preferred_name ?? Str::before(trim($user->name), ' ');
-        $this->boatName = (string) ($user->boat_name ?? '');
-        $this->boatColour = $user->boat_colour ?? 'sunny';
+
+        if ($user !== null && ! $user->isStudent()) {
+            return redirect()->route('dashboard');
+        }
+
+        if ($user !== null) {
+            $this->preferredName = $user->displayName();
+            $this->boatName = (string) ($user->boat_name ?? '');
+            $this->boatColour = $user->boat_colour ?? 'sunny';
+        }
     }
 
-    public function confirmName(): void
+    /** @return array<int, string> */
+    public function stages(): array
     {
+        return $this->isNewChild() ? self::NEW_CHILD_STAGES : self::EXISTING_CHILD_STAGES;
+    }
+
+    /** A brand-new child has no account until the email step. */
+    public function isNewChild(): bool
+    {
+        return auth()->guest() || $this->username !== '';
+    }
+
+    /** How far along the voyage the progress boat has sailed (0–100). */
+    public function progress(): int
+    {
+        $stages = $this->stages();
+        $at = array_search($this->stage, $stages, true);
+
+        return (int) round(((int) $at) / max(1, count($stages) - 1) * 100);
+    }
+
+    public function saveName(): void
+    {
+        if (! $this->at('name')) {
+            return;
+        }
+
         $this->preferredName = trim($this->preferredName);
         $this->validate(['preferredName' => ['required', 'string', 'max:40']], [], ['preferredName' => 'name']);
 
-        auth()->user()->forceFill(['preferred_name' => $this->preferredName])->save();
-        $this->reaction = '';
-        $this->step = 1;
+        auth()->user()?->forceFill(['preferred_name' => $this->preferredName])->save();
+        $this->advance("Nice to meet you, {$this->preferredName}!");
+    }
+
+    public function chooseClass(int $standard): void
+    {
+        if (! $this->at('class')) {
+            return;
+        }
+
+        if (array_key_exists($standard, self::CLASSES)) {
+            $this->standard = $standard;
+            $this->advance(self::CLASSES[$standard]['reaction']);
+        }
     }
 
     public function chooseColour(string $colour): void
@@ -70,41 +142,141 @@ class VoyageOnboarding extends Component
 
     public function saveBoat(): void
     {
+        if (! $this->at('boat')) {
+            return;
+        }
+
         $this->boatName = trim($this->boatName);
         $this->validate([
             'boatName' => ['required', 'string', 'max:40'],
             'boatColour' => ['required', 'in:'.implode(',', array_keys(VoyageChart::BOAT_COLOURS))],
         ], [], ['boatName' => 'boat name']);
 
-        auth()->user()->forceFill(['boat_name' => $this->boatName, 'boat_colour' => $this->boatColour])->save();
-        $this->reaction = "The {$this->boatName} looks ship-shape!";
-        $this->step = 2;
+        auth()->user()?->forceFill(['boat_name' => $this->boatName, 'boat_colour' => $this->boatColour])->save();
+        $this->advance("The {$this->boatName} looks ship-shape!");
     }
 
     public function answerLikes(string $choice): void
     {
-        $this->answer(self::LIKES, $choice, 3);
+        if (! $this->at('likes')) {
+            return;
+        }
+
+        if (array_key_exists($choice, self::LIKES)) {
+            $this->likes = $choice;
+            $this->remember(self::LIKES[$choice]['tag']);
+            $this->advance(self::LIKES[$choice]['reaction']);
+        }
     }
 
     public function answerMathsFeel(string $choice): void
     {
-        $this->answer(self::MATHS_FEELS, $choice, 4);
-    }
-
-    /**
-     * Save one answer as a learning-profile tag and show Smooth's reaction next.
-     *
-     * @param  array<string, array{label: string, tag: string, reaction: string}>  $choices
-     */
-    private function answer(array $choices, string $choice, int $nextStep): void
-    {
-        if (! array_key_exists($choice, $choices)) {
+        if (! $this->at('feel')) {
             return;
         }
 
-        app(LearningProfile::class)->remember(auth()->user(), $choices[$choice]['tag']);
-        $this->reaction = $choices[$choice]['reaction'];
-        $this->step = $nextStep;
+        if (array_key_exists($choice, self::MATHS_FEELS)) {
+            $this->mathsFeel = $choice;
+            $this->remember(self::MATHS_FEELS[$choice]['tag']);
+            $this->advance(self::MATHS_FEELS[$choice]['reaction']);
+        }
+    }
+
+    /** CS-01: the PIN, typed twice on the keypad (the match is checked on the device). */
+    public function savePin(string $pin): void
+    {
+        if (! $this->at('pin')) {
+            return;
+        }
+
+        $this->pin = $pin;
+        $this->validate(['pin' => ['required', 'digits:4']], ['pin.digits' => 'Your secret code must be 4 numbers.']);
+        $this->advance('Shh, that is our secret! Only you need to know it.');
+    }
+
+    /** CS-01: the grown-up's email — the account is created now, and only now. */
+    public function saveEmail(ChildSignup $signup): void
+    {
+        if (! $this->at('email')) {
+            return;
+        }
+
+        $this->guardianEmail = trim($this->guardianEmail);
+        $this->validate(['guardianEmail' => ['required', 'email', 'max:255']], [
+            'guardianEmail.email' => "That doesn't look like an email address. Ask your grown-up to check it.",
+        ], ['guardianEmail' => 'email']);
+
+        if ($this->standard === null || strlen($this->pin) !== 4 || auth()->check()) {
+            $this->stage = 'name';
+
+            return;
+        }
+
+        $signup->guardLimits($this->guardianEmail, request()->ip(), 'guardianEmail');
+
+        $child = $signup->create([
+            'name' => $this->preferredName,
+            'standard' => $this->standard,
+            'pin' => $this->pin,
+            'guardian_email' => $this->guardianEmail,
+        ]);
+        $child->forceFill([
+            'preferred_name' => $this->preferredName,
+            'boat_name' => $this->boatName,
+            'boat_colour' => $this->boatColour,
+        ])->save();
+
+        $profile = app(LearningProfile::class);
+        foreach ([self::LIKES[$this->likes]['tag'] ?? null, self::MATHS_FEELS[$this->mathsFeel]['tag'] ?? null] as $tag) {
+            if ($tag !== null) {
+                $profile->remember($child, $tag);
+            }
+        }
+
+        Auth::login($child, remember: true);
+        session()->regenerate();
+
+        $this->username = ChildSignup::usernameOf($child);
+        $this->pin = '';
+        $this->advance('All aboard! I have sent your grown-up a message.');
+    }
+
+    public function next(): void
+    {
+        $this->advance('');
+    }
+
+    public function back(): void
+    {
+        $stages = $this->stages();
+        $at = (int) array_search($this->stage, $stages, true);
+
+        // Once the account exists, the sign-up steps are behind the child for good.
+        if ($at > 0 && ! ($this->username !== '' && $this->stage === 'pass')) {
+            $this->stage = $stages[$at - 1];
+            $this->reaction = '';
+        }
+    }
+
+    /** One screen at a time: an action only counts on its own screen. */
+    private function at(string $stage): bool
+    {
+        return $this->stage === $stage;
+    }
+
+    private function advance(string $reaction): void
+    {
+        $stages = $this->stages();
+        $at = (int) array_search($this->stage, $stages, true);
+        $this->stage = $stages[min($at + 1, count($stages) - 1)];
+        $this->reaction = $reaction;
+    }
+
+    private function remember(string $tag): void
+    {
+        if (auth()->check()) {
+            app(LearningProfile::class)->remember(auth()->user(), $tag);
+        }
     }
 
     public function render()

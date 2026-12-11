@@ -32,7 +32,7 @@ class PendingChildController extends Controller
         $data = $request->validate(['guardian_email' => ['nullable', 'email', 'max:255']]);
 
         $key = 'cs-email:'.sha1(mb_strtolower(trim($data['guardian_email'] ?? $child->guardian_email)));
-        if (RateLimiter::tooManyAttempts($key, ChildSignupController::EMAILS_PER_ADDRESS)) {
+        if (RateLimiter::tooManyAttempts($key, ChildSignup::EMAILS_PER_ADDRESS)) {
             return back()->with('status', 'We have sent lots of emails today. Try again tomorrow.');
         }
         RateLimiter::hit($key, 86400);

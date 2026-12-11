@@ -1,35 +1,102 @@
 <div>
     @include('livewire.partials.ov-styles')
+    <style>
+        /* The wizard's progress: a little boat sailing across the top. */
+        .wz-sea { position: relative; height: 34px; margin: 0 auto 14px; max-width: 360px; }
+        .wz-sea::before { content: ''; position: absolute; left: 0; right: 0; top: 22px; border-top: 3px dotted rgba(191,230,255,0.35); }
+        .wz-boat { position: absolute; top: 0; font-size: 24px; transform: translateX(-50%); transition: left 0.6s cubic-bezier(.3,1.4,.5,1); animation: wz-bob 2.4s ease-in-out infinite; }
+        .wz-flag { position: absolute; right: -6px; top: 4px; font-size: 18px; }
+        .wz-top { display: flex; justify-content: space-between; align-items: center; max-width: 360px; margin: 0 auto 4px; min-height: 28px; }
+        .wz-back { background: none; border: none; color: #93b2cc; font-weight: 800; cursor: pointer; padding: 4px 0; font-size: 0.95rem; }
+        .wz-step { color: #93b2cc; font-weight: 700; font-size: 0.85rem; }
+        .wz-say { display: flex; align-items: flex-end; gap: 10px; text-align: left; width: 100%; max-width: 380px; }
+        .wz-say img { width: 84px; height: 84px; object-fit: contain; flex: none; animation: wz-bob 2.8s ease-in-out infinite; }
+        .wz-say .ov-bubble { position: relative; flex: 1; }
+        .wz-say .ov-bubble::before { content: ''; position: absolute; left: -8px; bottom: 16px; border: 8px solid transparent; border-right-color: #fff; border-left: 0; }
+        .wz-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 340px; }
+        .wz-tile { background: #0c2440; border: 2px solid rgba(34,211,238,0.45); color: #fff; border-radius: 18px; padding: 18px 6px; font-size: 1.15rem; font-weight: 900; cursor: pointer; }
+        .wz-boatpic { animation: wz-bob 2.2s ease-in-out infinite; }
+        .wz-dots { display: flex; gap: 14px; justify-content: center; margin: 4px 0 2px; }
+        .wz-dot { width: 18px; height: 18px; border-radius: 999px; border: 2px solid #fde68a; }
+        .wz-dot.is-on { background: #fde68a; }
+        .wz-shake { animation: wz-shake 0.4s; }
+        .wz-keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; justify-content: center; }
+        .wz-key { height: 64px; border-radius: 18px; border: 2px solid rgba(34,211,238,0.4); background: #0c2440; color: #fff; font-size: 1.6rem; font-weight: 900; cursor: pointer; }
+        .wz-key:active { transform: scale(0.94); background: #134063; }
+        .wz-key-blank { visibility: hidden; }
+        .wz-pass { width: 100%; max-width: 340px; background: #fff7e6; color: #3b2a08; border-radius: 20px; text-align: left; overflow: hidden; box-shadow: 0 14px 30px rgba(0,0,0,0.35); animation: wz-pop 0.6s cubic-bezier(.3,1.5,.5,1) both; }
+        .wz-pass-top { background: #f6b71e; padding: 12px 16px; font-weight: 900; letter-spacing: 0.02em; display: flex; justify-content: space-between; }
+        .wz-pass-body { padding: 14px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-bottom: 2px dashed #e7cf98; }
+        .wz-pass-body small { display: block; font-size: 0.75rem; font-weight: 800; color: #8a6a24; }
+        .wz-pass-body span { font-weight: 900; font-size: 1rem; }
+        .wz-pass-login { padding: 14px 16px; text-align: center; }
+        .wz-pass-login small { display: block; font-weight: 800; color: #8a6a24; font-size: 0.8rem; }
+        .wz-pass-login b { font-size: 2rem; letter-spacing: 0.02em; }
+        @keyframes wz-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        .wz-boat { animation-name: wz-boat-bob; }
+        @keyframes wz-boat-bob { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-4px); } }
+        @keyframes wz-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        @keyframes wz-pop { from { transform: scale(0.6) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) {
+            .wz-boat, .wz-say img, .wz-boatpic, .wz-pass, .wz-shake { animation: none !important; transition: none !important; }
+        }
+    </style>
+
+    @php
+        $stages = $this->stages();
+        $at = array_search($stage, $stages, true);
+        $smooth = asset('images/voyage/companion/smooth.webp');
+        $canGoBack = $at > 0 && ! in_array($stage, ['pass', 'chart'], true) && ! ($username !== '' && $stage === 'chart');
+    @endphp
 
     <div class="ov-wrap">
-        <div class="ov-dots" aria-hidden="true">
-            @for ($i = 0; $i <= 4; $i++)
-                <span @class(['ov-dot', 'is-on' => $i <= $step])></span>
-            @endfor
+        <div class="wz-top">
+            @if ($canGoBack)
+                <button type="button" class="wz-back" wire:click="back">← Back</button>
+            @else
+                <span></span>
+            @endif
+            <span class="wz-step">Step {{ $at + 1 }} of {{ count($stages) }}</span>
+        </div>
+        <div class="wz-sea" aria-hidden="true">
+            <span class="wz-boat" style="left: {{ max(4, min(92, $this->progress())) }}%">⛵</span>
+            <span class="wz-flag">🏝️</span>
         </div>
 
         @if ($reaction !== '')
-            <p class="ov-reaction" wire:key="reaction-{{ $step }}">🐢 {{ $reaction }}</p>
+            <p class="ov-reaction" wire:key="reaction-{{ $stage }}">🐢 {{ $reaction }}</p>
         @endif
 
-        @if ($step === 0)
-            <div class="ov-card" wire:key="ov-hello">
-                <img class="ov-smooth" src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle, waving">
-                <div class="ov-bubble">Hi! I'm Smooth, your first mate on the Smooth Seas. What should I call you?</div>
-                <form wire:submit="confirmName" class="ov-form">
+        @if ($stage === 'name')
+            <div class="ov-card" wire:key="wz-name">
+                <img class="ov-smooth" src="{{ $smooth }}" alt="Smooth the turtle, waving">
+                <div class="ov-bubble">Ahoy! I'm Smooth, your first mate on the Smooth Seas. What should I call you?</div>
+                <form wire:submit="saveName" class="ov-form">
                     <label for="ov-name" class="ov-label">My name is</label>
-                    <input id="ov-name" type="text" wire:model="preferredName" maxlength="40" class="ov-input" autocomplete="off">
+                    <input id="ov-name" type="text" wire:model="preferredName" maxlength="40" class="ov-input" autocomplete="given-name" placeholder="Your first name" autofocus>
                     @error('preferredName') <p class="ov-error">{{ $message }}</p> @enderror
                     <button type="submit" class="ov-btn">That's me →</button>
                 </form>
+                @guest
+                    <p class="ov-note">Already sailing with us? <a href="{{ route('student.login') }}" style="color:#fde68a;font-weight:800;">Sign in</a></p>
+                @endguest
             </div>
 
-        @elseif ($step === 1)
-            <div class="ov-card" wire:key="ov-boat">
-                <h1 class="ov-title">Nice to meet you, {{ $preferredName }}!</h1>
-                <div class="ov-bubble">Every sailor needs a boat. What will you call yours, and what colour should it be?</div>
-                <div class="ov-boat-preview" aria-hidden="true">
-                    <svg viewBox="0 0 60 44" width="96"><path d="M4 28 h52 l-9 12 h-34 z" fill="{{ \App\Support\VoyageChart::boatHex($boatColour) }}" stroke="#e6f2fb" stroke-width="2"/><path d="M30 26 V3 L50 23 Z" fill="#ffffff"/></svg>
+        @elseif ($stage === 'class')
+            <div class="ov-card" wire:key="wz-class">
+                <div class="wz-say"><img src="{{ $smooth }}" alt=""><div class="ov-bubble">Which class are you in, {{ $preferredName }}?</div></div>
+                <div class="wz-tiles">
+                    @foreach (\App\Livewire\VoyageOnboarding::CLASSES as $value => $class)
+                        <button type="button" class="wz-tile" wire:click="chooseClass({{ $value }})">{{ $class['label'] }}</button>
+                    @endforeach
+                </div>
+            </div>
+
+        @elseif ($stage === 'boat')
+            <div class="ov-card" wire:key="wz-boat">
+                <div class="wz-say"><img src="{{ $smooth }}" alt=""><div class="ov-bubble">Every sailor needs a boat! What will you call yours, and what colour should it be?</div></div>
+                <div class="ov-boat-preview wz-boatpic" aria-hidden="true">
+                    <svg viewBox="0 0 60 44" width="110"><path d="M4 28 h52 l-9 12 h-34 z" fill="{{ \App\Support\VoyageChart::boatHex($boatColour) }}" stroke="#e6f2fb" stroke-width="2"/><path d="M30 26 V3 L50 23 Z" fill="#ffffff"/></svg>
                 </div>
                 <form wire:submit="saveBoat" class="ov-form">
                     <label for="ov-boat" class="ov-label">Boat name</label>
@@ -45,10 +112,9 @@
                 </form>
             </div>
 
-        @elseif ($step === 2)
-            <div class="ov-card" wire:key="ov-likes">
-                <img class="ov-smooth ov-smooth-sm" src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="">
-                <h1 class="ov-title">Which do you like more?</h1>
+        @elseif ($stage === 'likes')
+            <div class="ov-card" wire:key="wz-likes">
+                <div class="wz-say"><img src="{{ $smooth }}" alt=""><div class="ov-bubble">Which do you like more?</div></div>
                 <div class="ov-choices">
                     @foreach (\App\Livewire\VoyageOnboarding::LIKES as $key => $choice)
                         <button type="button" class="ov-choice" wire:click="answerLikes('{{ $key }}')">{{ $choice['label'] }}</button>
@@ -56,10 +122,9 @@
                 </div>
             </div>
 
-        @elseif ($step === 3)
-            <div class="ov-card" wire:key="ov-feel">
-                <img class="ov-smooth ov-smooth-sm" src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="">
-                <h1 class="ov-title">How does maths feel?</h1>
+        @elseif ($stage === 'feel')
+            <div class="ov-card" wire:key="wz-feel">
+                <div class="wz-say"><img src="{{ $smooth }}" alt=""><div class="ov-bubble">How does maths feel?</div></div>
                 <div class="ov-choices">
                     @foreach (\App\Livewire\VoyageOnboarding::MATHS_FEELS as $key => $choice)
                         <button type="button" class="ov-choice" wire:click="answerMathsFeel('{{ $key }}')">{{ $choice['label'] }}</button>
@@ -68,8 +133,65 @@
                 <p class="ov-note">There's no wrong answer. It just helps me help you.</p>
             </div>
 
+        @elseif ($stage === 'pin')
+            <div class="ov-card" wire:key="wz-pin">
+                <div class="wz-say"><img src="{{ $smooth }}" alt=""><div class="ov-bubble">Make a secret 4-number code. It's how you get back on board!</div></div>
+                {{-- The keypad lives in its own Alpine island (no wire:click inside it); it hands
+                     the code to Livewire only once both entries match. --}}
+                <div x-data="{ first: '', code: '', again: false, wrong: false,
+                        press(d) { if (this.code.length < 4) { this.code += d; } if (this.code.length === 4) { this.done(); } },
+                        del() { this.code = this.code.slice(0, -1); },
+                        done() {
+                            if (! this.again) { this.first = this.code; this.code = ''; this.again = true; return; }
+                            if (this.code === this.first) { $wire.savePin(this.code); return; }
+                            this.wrong = true; this.first = ''; this.code = ''; this.again = false;
+                            setTimeout(() => this.wrong = false, 450);
+                        } }" style="display:flex;flex-direction:column;gap:12px;align-items:center;">
+                    <p class="ov-label" style="text-align:center" x-text="wrong ? 'Those did not match. Try again!' : (again ? 'Type it again to check' : 'Tap your 4 numbers')"></p>
+                    <div class="wz-dots" :class="wrong && 'wz-shake'" aria-live="polite">
+                        <template x-for="i in 4"><span class="wz-dot" :class="code.length >= i && 'is-on'"></span></template>
+                    </div>
+                    <div class="wz-keys">
+                        <template x-for="d in ['1','2','3','4','5','6','7','8','9']"><button type="button" class="wz-key" x-text="d" @click="press(d)" :aria-label="'Number ' + d"></button></template>
+                        <span class="wz-key wz-key-blank"></span>
+                        <button type="button" class="wz-key" @click="press('0')" aria-label="Number 0">0</button>
+                        <button type="button" class="wz-key" @click="del()" aria-label="Delete">⌫</button>
+                    </div>
+                </div>
+                @error('pin') <p class="ov-error">{{ $message }}</p> @enderror
+            </div>
+
+        @elseif ($stage === 'email')
+            <div class="ov-card" wire:key="wz-email">
+                <div class="wz-say"><img src="{{ $smooth }}" alt=""><div class="ov-bubble">Who's your grown-up? I'll send them a message so they can say yes.</div></div>
+                <form wire:submit="saveEmail" class="ov-form">
+                    <label for="ov-email" class="ov-label">Your grown-up's email</label>
+                    <input id="ov-email" type="email" wire:model="guardianEmail" class="ov-input" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="mum@example.com">
+                    @error('guardianEmail') <p class="ov-error">{{ $message }}</p> @enderror
+                    <p class="ov-note" style="text-align:left">Not sure? Ask them to type it for you.</p>
+                    <button type="submit" class="ov-btn" wire:loading.attr="disabled">All aboard! →</button>
+                </form>
+            </div>
+
+        @elseif ($stage === 'pass')
+            <div class="ov-card" wire:key="wz-pass">
+                <h1 class="ov-title">Here's your boarding pass!</h1>
+                <div class="wz-pass">
+                    <div class="wz-pass-top"><span>BOARDING PASS</span><span>⛵ SmoothSeas</span></div>
+                    <div class="wz-pass-body">
+                        <div><small>Sailor</small><span>{{ $preferredName }}</span></div>
+                        <div><small>Boat</small><span>{{ $boatName }}</span></div>
+                        <div><small>Class</small><span>{{ \App\Livewire\VoyageOnboarding::CLASSES[$standard]['label'] ?? '' }}</span></div>
+                        <div><small>Secret code</small><span>••••</span></div>
+                    </div>
+                    <div class="wz-pass-login"><small>Your login</small><b>{{ $username }}</b></div>
+                </div>
+                <p class="ov-note">Remember your login and your secret code. You'll stay signed in on this device.</p>
+                <button type="button" class="ov-btn" wire:click="next">Got it! →</button>
+            </div>
+
         @else
-            <div class="ov-card" wire:key="ov-chart">
+            <div class="ov-card" wire:key="wz-chart">
                 <h1 class="ov-title">Let's chart your map, {{ $preferredName }}!</h1>
                 <div class="ov-bubble">I'll ask you some questions. Every few answers, I'll draw the next route on your sea chart. It's not a test, so no marks!</div>
                 <x-voyage-chart :drawn="0" />

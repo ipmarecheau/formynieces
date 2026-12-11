@@ -39,7 +39,7 @@
         <h1>Sign in to your voyage</h1>
         {{-- CS-01: a child can start on their own; their grown-up confirms by email. Kept at the
              top so it is on screen without scrolling on a phone. --}}
-        <a href="{{ route('student.signup') }}" class="btn" style="display:block; text-align:center; text-decoration:none; margin:8px 0 6px; background:#f6b71e; color:#241a0a;">I'm new: start my voyage</a>
+        <a href="{{ route('student.onboard') }}" class="btn" style="display:block; text-align:center; text-decoration:none; margin:8px 0 6px; background:#f6b71e; color:#241a0a;">I'm new: start my voyage</a>
         <p class="or-code">or sign in</p>
         <p class="sub">Enter your login and PIN.</p>
 

@@ -2,6 +2,7 @@
 
 // tests/Feature/ChildSignupTest.php — CS-01..13, a child signs up; their grown-up confirms by email.
 
+use App\Livewire\VoyageOnboarding;
 use App\Mail\ChildSignupConfirmation;
 use App\Models\User;
 use App\Services\Crews\CrewChat;
@@ -10,20 +11,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\ValidationException;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
 
 beforeEach(fn () => Mail::fake());
-
-/** @param array<string, mixed> $overrides */
-function csSignupData(array $overrides = []): array
-{
-    return array_merge([
-        'name' => 'Maya',
-        'standard' => 5,
-        'pin' => '4821',
-        'pin_confirmation' => '4821',
-        'guardian_email' => 'Mum@Example.com',
-    ], $overrides);
-}
 
 function csPendingChild(array $extra = []): User
 {
@@ -48,34 +40,69 @@ function csConfirmUrl(User $child): string
     return URL::temporarySignedRoute('family.confirm', now()->addDay(), ['child' => $child->id]);
 }
 
-it('lets a new child sign up with a PIN and their grown-up email, then signs them in', function () {
+/** Walk Smooth's wizard as a brand-new child, up to (and including) the grown-up's email. */
+function csWizard(array $overrides = []): Testable
+{
+    $o = array_merge(['name' => 'Maya', 'standard' => 5, 'pin' => '4821', 'email' => 'Mum@Example.com'], $overrides);
+
+    return Livewire::test(VoyageOnboarding::class)
+        ->set('preferredName', $o['name'])->call('saveName')
+        ->call('chooseClass', $o['standard'])
+        ->set('boatName', 'Sea Star')->call('chooseColour', 'lagoon')->call('saveBoat')
+        ->call('answerLikes', 'reading')
+        ->call('answerMathsFeel', 'okay')
+        ->call('savePin', $o['pin'])
+        ->set('guardianEmail', $o['email'])->call('saveEmail');
+}
+
+it('signs a new child up inside Smooth\'s wizard, creating the account only at the end', function () {
     $this->travelTo(now()->setDate(2026, 12, 11));
 
-    $this->get(route('student.login'))->assertOk()->assertSeeText("I'm new: start my voyage", false);
-    $this->get(route('student.signup'))->assertOk()->assertSeeText('Start your voyage');
+    $this->get(route('student.login'))->assertOk()->assertSee(route('student.onboard'), false)->assertSeeText("I'm new: start my voyage", false);
+    $this->get('/go/new')->assertRedirect('/onboard');
+    $this->get(route('student.onboard'))->assertOk()->assertSeeText('Smooth, your first mate');
 
-    $this->post(route('student.signup.store'), csSignupData())
-        ->assertRedirect(route('student.signup.done'));
+    $wizard = Livewire::test(VoyageOnboarding::class)
+        ->assertSet('stage', 'name')
+        ->set('preferredName', 'Maya')->call('saveName')
+        ->assertSet('stage', 'class')->assertSeeText('Which class are you in, Maya?')
+        ->call('chooseClass', 5)->assertSeeText('SEA year!')
+        ->set('boatName', 'Sea Star')->call('chooseColour', 'lagoon')->call('saveBoat')
+        ->call('answerLikes', 'reading')
+        ->call('answerMathsFeel', 'okay')
+        ->assertSet('stage', 'pin')
+        ->call('savePin', '48a1')->assertHasErrors('pin')->assertSet('stage', 'pin')
+        ->call('savePin', '4821')->assertSet('stage', 'email');
+
+    expect(User::count())->toBe(0); // nothing saved until the grown-up's email
+
+    $wizard->set('guardianEmail', 'Mum@Example.com')->call('saveEmail')->assertHasNoErrors()
+        ->assertSet('stage', 'pass')
+        ->assertSeeText('boarding pass');
 
     $child = User::where('role', 'student')->firstOrFail();
+    $wizard->assertSeeText(ChildSignup::usernameOf($child))->assertSeeText('Sea Star');
     expect($child->name)->toBe('Maya')
         ->and($child->email)->toMatch('/^maya\d{2}@smoothseas\.org$/')
         ->and(Hash::check('4821', $child->password))->toBeTrue()
         ->and($child->isPendingConfirmation())->toBeTrue()
         ->and($child->parent_id)->toBeNull()
         ->and($child->guardian_email)->toBe('mum@example.com')
-        ->and($child->target_sea_year)->toBe(2027);
+        ->and($child->target_sea_year)->toBe(2027)
+        ->and($child->boat_name)->toBe('Sea Star')
+        ->and($child->boat_colour)->toBe('lagoon')
+        ->and($child->learning_profile)->toBe(['likes Reading most', 'maths feels okay']);
     $this->assertAuthenticatedAs($child);
 
-    $username = ChildSignup::usernameOf($child);
-    $this->get(route('student.signup.done'))->assertOk()
-        ->assertSeeText($username)
-        ->assertSee(route('student.onboard'), false);
+    $wizard->call('next')->assertSet('stage', 'chart')->assertSee(route('diagnostic.start'), false);
 })->group('scenario:CS-01');
 
-it('rejects a PIN that is not 4 numbers or does not match', function () {
-    $this->post(route('student.signup.store'), csSignupData(['pin' => '12ab', 'pin_confirmation' => '12ab']))->assertSessionHasErrors('pin');
-    $this->post(route('student.signup.store'), csSignupData(['pin_confirmation' => '9999']))->assertSessionHasErrors('pin');
+it('creates no account when a child leaves before the last step', function () {
+    Livewire::test(VoyageOnboarding::class)
+        ->set('preferredName', 'Maya')->call('saveName')
+        ->call('chooseClass', 4)
+        ->set('boatName', 'Sea Star')->call('saveBoat');
+
     expect(User::count())->toBe(0);
 })->group('scenario:CS-01');
 
@@ -87,10 +114,10 @@ it('works out the SEA year from the class', function () {
 })->group('scenario:CS-01');
 
 it('keeps the child signed in on the device', function () {
-    $response = $this->post(route('student.signup.store'), csSignupData());
+    csWizard();
 
-    $response->assertCookie(Auth::guard()->getRecallerName());
     expect(User::where('role', 'student')->first()->remember_token)->not->toBeNull();
+    expect(Auth::viaRemember() || Auth::check())->toBeTrue();
 })->group('scenario:CS-02');
 
 it('signs a child back in with their username and PIN, and locks after too many wrong PINs', function () {
@@ -109,7 +136,7 @@ it('signs a child back in with their username and PIN, and locks after too many 
 })->group('scenario:CS-03');
 
 it('emails the grown-up a confirm link and a "This isn\'t my child" link', function () {
-    $this->post(route('student.signup.store'), csSignupData());
+    csWizard();
     $child = User::where('role', 'student')->first();
 
     Mail::assertSent(ChildSignupConfirmation::class, function (ChildSignupConfirmation $mail) use ($child): bool {
@@ -237,22 +264,28 @@ it('starts billing only when the grown-up confirms', function () {
 })->group('scenario:CS-11');
 
 it('limits sign-ups per network and per grown-up email, and never shows the email back to the child', function () {
+    $signup = app(ChildSignup::class);
+
     foreach (range(1, 3) as $i) {
-        $this->post(route('student.signup.store'), csSignupData(['guardian_email' => "p{$i}@example.com"]))->assertSessionHasNoErrors();
-        Auth::logout();
+        $signup->guardLimits("p{$i}@example.com", '10.0.0.1', 'guardianEmail');
     }
-    $this->post(route('student.signup.store'), csSignupData(['guardian_email' => 'p4@example.com']))->assertSessionHasErrors('name');
+    expect(fn () => $signup->guardLimits('p4@example.com', '10.0.0.1', 'guardianEmail'))->toThrow(ValidationException::class);
 
     foreach (range(1, 5) as $i) {
-        $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$i}"])
-            ->post(route('student.signup.store'), csSignupData(['guardian_email' => 'same@example.com']))->assertSessionHasNoErrors();
+        $signup->guardLimits('same@example.com', "10.0.1.{$i}", 'guardianEmail');
+    }
+    expect(fn () => $signup->guardLimits('same@example.com', '10.0.1.9', 'guardianEmail'))->toThrow(ValidationException::class);
+
+    // Through the wizard: the fourth sign-up from one network is refused, with no account made.
+    foreach (range(1, 3) as $i) {
+        csWizard(['email' => "kid{$i}@example.com"]);
         Auth::logout();
     }
-    $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.9'])
-        ->post(route('student.signup.store'), csSignupData(['guardian_email' => 'same@example.com']))->assertSessionHasErrors('name');
+    csWizard(['email' => 'kid4@example.com'])->assertHasErrors('guardianEmail')->assertSet('stage', 'email');
+    expect(User::where('guardian_email', 'kid4@example.com')->exists())->toBeFalse();
 
-    $child = User::where('guardian_email', 'same@example.com')->first();
-    $this->actingAs($child)->get(route('student.signup.done'))->assertDontSee('same@example.com');
+    $child = User::where('guardian_email', 'kid1@example.com')->first();
+    $this->actingAs($child)->get(route('student.voyage'))->assertDontSee('kid1@example.com');
 })->group('scenario:CS-12');
 
 it('keeps the parent-first sign-up', function () {

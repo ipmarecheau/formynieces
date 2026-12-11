@@ -6,12 +6,13 @@ Feature: Child sign-up with grown-up confirmation
   Every child is created by a parent, or is pending that parent's confirmation.
 
   @scenario:CS-01
-  Scenario: A child signs up with a PIN and their grown-up's email
+  Scenario: A child signs up inside Smooth's onboarding wizard
     Given a child opens the Kids app or /go and taps "I'm new"
-    When they enter their first name, their class, a 4-digit PIN and their grown-up's email
-    Then a pending child account is created with a generated username
-    And the username is shown to them on screen to remember
-    And they are signed in and go straight to Smooth's onboarding
+    Then Smooth's wizard asks, one fun screen at a time, for their first name,
+      their class, their boat, two questions, a 4-digit PIN and their grown-up's email
+    And only then is a pending account created and their login shown on a boarding pass
+    And they are signed in and go straight on to charting their map
+    And leaving before that step creates no account
 
   @scenario:CS-02
   Scenario: The child stays signed in

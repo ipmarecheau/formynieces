@@ -5,8 +5,10 @@ namespace App\Services\Onboarding;
 use App\Mail\ChildSignupConfirmation;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * CS-01..11 — a child signs up themselves with a PIN and their grown-up's email. The account is
@@ -16,6 +18,32 @@ class ChildSignup
 {
     /** Children's logins all end in this domain (FR-04: a bare username is enough to sign in). */
     public const STUDENT_DOMAIN = '@smoothseas.org';
+
+    /** CS-12: sign-up emails one grown-up address can receive in a day. */
+    public const EMAILS_PER_ADDRESS = 5;
+
+    /** CS-12: child accounts one device/network can create in a day. */
+    public const ACCOUNTS_PER_NETWORK = 3;
+
+    /**
+     * CS-12: count one sign-up against today's limits, or refuse it.
+     *
+     * @throws ValidationException
+     */
+    public function guardLimits(string $guardianEmail, ?string $ip, string $errorField): void
+    {
+        $emailKey = 'cs-email:'.sha1(mb_strtolower(trim($guardianEmail)));
+        $networkKey = 'cs-network:'.$ip;
+
+        if (RateLimiter::tooManyAttempts($emailKey, self::EMAILS_PER_ADDRESS) || RateLimiter::tooManyAttempts($networkKey, self::ACCOUNTS_PER_NETWORK)) {
+            throw ValidationException::withMessages([
+                $errorField => 'Too many new sailors today. Ask your grown-up to help you, or try again tomorrow.',
+            ]);
+        }
+
+        RateLimiter::hit($emailKey, 86400);
+        RateLimiter::hit($networkKey, 86400);
+    }
 
     /**
      * Create the pending child and email their grown-up.

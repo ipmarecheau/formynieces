@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Auth\AppPairController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Auth\ChildSignupController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\DeviceHandoffController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
@@ -22,13 +21,9 @@ use Illuminate\Support\Facades\Route;
 // the page itself explains the parent-vs-child options. It posts to the shared /login.
 Route::view('go', 'auth.student-login')->name('student.login');
 
-// CS-01: "I'm new" — a child signs up with a PIN and their grown-up's email.
-Route::middleware('guest')->group(function () {
-    Route::get('go/new', [ChildSignupController::class, 'create'])->name('student.signup');
-    Route::post('go/new', [ChildSignupController::class, 'store'])->middleware('throttle:10,1')->name('student.signup.store');
-});
+// CS-01: "I'm new" signs up inside Smooth's onboarding wizard (/onboard).
+Route::redirect('go/new', '/onboard')->name('student.signup');
 Route::middleware('auth')->group(function () {
-    Route::get('go/new/done', [ChildSignupController::class, 'done'])->name('student.signup.done');
     // CS-08: waiting on the grown-up.
     Route::get('go/waiting', [PendingChildController::class, 'show'])->name('student.pending');
     Route::post('go/waiting', [PendingChildController::class, 'resend'])->middleware('throttle:6,1')->name('student.pending.resend');

@@ -4,7 +4,6 @@ namespace App\Livewire;
 
 use App\Models\XpEvent;
 use App\Services\Crews\XpLedger;
-use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -78,9 +77,7 @@ class WorldReveal extends Component
 
     public function displayName(): string
     {
-        $user = auth()->user();
-
-        return $user->preferred_name ?? Str::before(trim($user->name), ' ');
+        return auth()->user()->displayName();
     }
 
     public function render()

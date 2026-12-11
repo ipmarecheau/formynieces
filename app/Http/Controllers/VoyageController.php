@@ -57,7 +57,7 @@ final class VoyageController extends Controller
             ->all();
 
         $streaks = $this->streaksFor($user->id);
-        $companion = VoyageCompanion::for($user->name, $streaks, $thisWeekTopics);
+        $companion = VoyageCompanion::for($user->displayName(), $streaks, $thisWeekTopics);
         $companion['avatarUrl'] = $this->companionAvatarUrl($companion['avatar']);
 
         // CE-04: a streak-milestone celebration plays once when she next opens her

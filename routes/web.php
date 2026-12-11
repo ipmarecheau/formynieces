@@ -50,6 +50,10 @@ Route::get('/about', [PublicPageController::class, 'about'])->name('about');
 Route::get('/faq', [PublicPageController::class, 'faq'])->name('faq');
 Route::get('/contact', [PublicPageController::class, 'contact'])->name('contact');
 Route::get('/terms', [PublicPageController::class, 'terms'])->name('terms');
+
+// OV-01..03 + CS-01: Smooth's onboarding wizard. Open to a brand-new child ("I'm new" on /go),
+// who signs up inside it, and to a signed-in child whose parent made their login.
+Route::get('/onboard', VoyageOnboarding::class)->name('student.onboard');
 Route::get('/privacy', [PublicPageController::class, 'privacy'])->name('privacy');
 Route::get('/sitemap.xml', [PublicPageController::class, 'sitemap'])->name('sitemap');
 
@@ -214,9 +218,6 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/diagnostic/walk', DiagnosticWalk::class)
             ->name('diagnostic.walk');
-
-        // OV-01..03: Smooth greets a new child, they launch their boat, two quick questions.
-        Route::get('/onboard', VoyageOnboarding::class)->name('student.onboard');
 
         // OV-06/08/09: the world reveal, the named chart, the reminder time and the chest.
         Route::get('/world', WorldReveal::class)->name('student.world');

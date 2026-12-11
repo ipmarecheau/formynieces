@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
@@ -197,6 +198,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     }
 
     /** Has this student already been welcomed aboard (welcome + joining bonus)? (TR-01) */
+    /** OV-01: the name Smooth calls the child: the one they chose, else their first name. */
+    public function displayName(): string
+    {
+        return $this->preferred_name ?: Str::before(trim($this->name).' ', ' ');
+    }
+
     /** CS-05: a self-signed-up child has full use of the app for this many days before confirmation. */
     public const PENDING_GRACE_DAYS = 3;
 
