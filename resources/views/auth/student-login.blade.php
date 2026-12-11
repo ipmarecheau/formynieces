@@ -37,7 +37,11 @@
     <div class="card">
         <img class="turtle" src="{{ asset('images/voyage/companion/smooth-cheer.webp') }}" alt="">
         <h1>Sign in to your voyage</h1>
-        <p class="sub">Child sign-in — enter the login your parent gave you.</p>
+        {{-- CS-01: a child can start on their own; their grown-up confirms by email. Kept at the
+             top so it is on screen without scrolling on a phone. --}}
+        <a href="{{ route('student.signup') }}" class="btn" style="display:block; text-align:center; text-decoration:none; margin:8px 0 6px; background:#f6b71e; color:#241a0a;">I'm new: start my voyage</a>
+        <p class="or-code">or sign in</p>
+        <p class="sub">Enter your login and PIN.</p>
 
         @auth
             @if (auth()->user()->isGuardian())
@@ -100,9 +104,6 @@
         @if (! $pairError && strlen((string) $pairCode) === 6)
             <script>document.getElementById('pair-form').submit();</script>
         @endif
-
-        {{-- CS-01: a child can start on their own; their grown-up confirms by email. --}}
-        <a href="{{ route('student.signup') }}" class="btn" style="display:block; text-align:center; text-decoration:none; margin-top:22px; background:#f6b71e; color:#241a0a;">I'm new: start my voyage</a>
 
         @unless ($inApp)
             <p class="foot ss-web-only">Are you a parent? <a href="{{ route('login') }}">Sign in here</a></p>
