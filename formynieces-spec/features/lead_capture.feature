@@ -1,4 +1,5 @@
-@roadmap @guardian @marketing @monetization
+# RETIRED (2026-12-10): feature cleanup phase 3 — the lead magnet (free mock + placement report, funnel emails, Leads inbox) was removed; lead rows archived to storage/app/private/archive/feature-cleanup-2026-12-10. Kept for history.
+@retired @roadmap @guardian @marketing @monetization
 Feature: Lead magnet — the free SEA Mock and First-Choice Placement Report
   The top-of-funnel offer that turns anonymous traffic into named, segmented leads and
   routes them toward a free placement call. It is built on the words this market already uses — a

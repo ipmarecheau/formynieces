@@ -1,9 +1,5 @@
 <?php
 
-use App\Mail\PlacementReportMail;
-use App\Mail\SeaQuestionMail;
-use App\Models\Lead;
-use App\Models\PracticeQuestion;
 use App\Models\User;
 
 /**
@@ -15,18 +11,6 @@ function oldOfferPhrases(): array
 {
     return ['free month', 'Start free', 'free during launch', 'no charges yet', 'money-back', 'Doubloons', 'perks', 'Shore leave', 'not a school, a tutor'];
 }
-
-it('sends lead emails that book a placement call, not a free month', function () {
-    $lead = Lead::factory()->create(['placement_band' => 'On track', 'next_step' => 'Practise fractions']);
-    $question = PracticeQuestion::factory()->create(['options' => ['a', 'b', 'c', 'd'], 'correct_index' => 0]);
-
-    foreach ([(new PlacementReportMail($lead))->render(), (new SeaQuestionMail($question))->render()] as $html) {
-        expect($html)->toContain('Book a free placement call')->toContain(route('book.call'));
-        foreach (oldOfferPhrases() as $phrase) {
-            expect($html)->not->toContain($phrase);
-        }
-    }
-});
 
 it('shows parents billing without launch-period or price wording', function () {
     $this->actingAs(User::factory()->create(['role' => 'guardian']));

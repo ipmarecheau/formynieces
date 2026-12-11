@@ -49,7 +49,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'weekly_module_cap_override', // Weekly targets: per-student cap override
         'seen_guides', // Smooth's guide: dismissed how-to screens (SG-01/02)
         'plan', // Billing: subscription plan (free at launch)
-        'trial_ends_at', // Funnel: when a claimed trial lapses back to free (LG-08)
         'first_bill_at', // Billing: when the first charge is scheduled (display-only)
         'birth_year', // Child metadata (optional)
         'current_school', // Child metadata (optional)
@@ -89,7 +88,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'crew_chat_opt_out' => 'boolean', // CR-04
             'reminders_opt_out' => 'boolean', // LR-06
             'seen_guides' => 'array',
-            'trial_ends_at' => 'datetime',
             'first_bill_at' => 'datetime',
             'is_test' => 'boolean',
         ];
