@@ -1,6 +1,56 @@
-# Session Handoff — 2026-12-09 · Classes×app integration shipped, native fixes, friction fixes, jobs panel NEXT
+# Session Handoff — 2026-12-10 · Feature cleanup phases 1–3 committed, site audit done (uncommitted), jobs panel still NEXT
 
 Latest session on top. This section supersedes older ones where they conflict.
+
+## 2026-12-10 — READ THIS FIRST
+
+**Live on prod:** smoothseas.org @ 76944ed (unchanged since 2026-12-08).
+
+**Committed, NOT pushed** (`landing/simple-devices`, 10 ahead of origin; pushing to main deploys):
+- 9eac514: FR-01..14 friction fixes. 13c2441: the 12-09 handoff. Both from the last session.
+- d73a57c: cleanup phases 1–2, specs only. Retires 10 never-built features and 12 scenarios; onboarding_wizard was kept.
+- Phase 3. Each migration archives its data to JSON before dropping (`App\Support\TableArchive` →
+  `storage/app/private/archive/feature-cleanup-2026-12-10/`):
+  - 82116a0: lead magnet / lead_capture (drops leads, users.trial_ends_at)
+  - 5cabefd: guided user testing `/user-testing` (drops verification_runs). `Services/Verification` is kept.
+  - 829a62c: nightly persona agent (drops persona_runs, persona_findings)
+  - 1ca8104: live chat widget (drops chat_*)
+  - d21057a: school journal (drops 3 tables and daily_plans.focus_hint). OcrService moved to `Services/Vision`.
+  - f179bf9: on-device local reminders (drops users.reminders_opt_out). The native app is push-only now and clears old reminders.
+- c73a9a3: Ship's Log fold. One "Ship's Log" tab on the Voyage home; `?tab=logs` aliases to journal.
+- Isaac's decisions: keep the past paper bank, cut the lead magnet, fold Ship's Log, copy then drop.
+
+**UNCOMMITTED, finished, waiting on Isaac's G4 "yes":** the site audit plus the GO-09 rewrite. Commit message already drafted:
+"fix(audit): site-wide route audit + fixes it found". Files:
+- `tests/Feature/SiteAuditTest.php` (new). It crawls all 131 GET routes as guest, guardian, student and admin; no 5xx allowed.
+- `app/Filament/Resources/SyllabusModules/SyllabusModuleResource.php`: the admin 500 (Filament v3 action namespaces → v4).
+- `app/Http/Controllers/DashboardController.php`: admins go from /dashboard to the panel.
+- `database/seeders/DemoStudentSeeder.php`: did_well must be an array.
+- 29 `database/data/blog/*.md` files ("Start free" → book-a-call; school-journal claims removed) plus a guard test in `tests/Feature/OfferCopyTest.php`.
+- 7 `tests/Browser/*` files updated to the current UI.
+- GO-09 rewrite, approved by Isaac: `formynieces-spec/features/guardian_onboarding.feature`, `tests/Browser/GuardianOnboardingFlowBrowserTest.php`, and a comment in `tests/Feature/GuardianRegistrationTest.php`.
+- Stage ONLY these files. The tree holds about 70 other dirty files from earlier work (the 12-09 BDD update, TU-05, `04_FEATURE_INDEX.md` rows, docs/reference regen). Leave them.
+- Status: feature suite 945/945; browser 50/50.
+
+**Testing gotcha:** run browser files ONE AT A TIME with a `timeout`. A whole-directory run, or browser and feature files mixed in one command, hangs and leaves orphaned `playwright run-server` processes. Kill those by PID only, never `pkill -f pest`, which also kills your own shell.
+
+**Warnings before the next push:**
+- The scheduler (FR-01) starts every job on prod for the first time. `personas:run`, `funnel:weekly-question` and `verification:*` are gone now, so the AI-credit risk is smaller.
+- After deploy, reseed the blog on prod: `docker exec formynieces php artisan db:seed --class=ArticleSeeder --force`. deploy.sh doesn't seed.
+- The phase 3 migrations drop tables on prod. The JSON archive and the 4-hourly DB backups cover this.
+
+**Isaac's to-dos:**
+- Say yes to the audit commit, then push (separate approval).
+- Browser checks: the Ship's Log tab, sign-up, add-child and GO-09. Then `specs:verify` GO-09.
+- SH-05 is STALE from an earlier spec edit and needs a re-verify.
+- Optional: delete the old school-journal upload images on disk; drop the local-notifications plugin from the next Capacitor shell build.
+
+**Reports:** cleanup plan https://claude.ai/artifact/TwWpzM5U1EPGxXDpU6ksn8 · audit report https://claude.ai/artifact/YGeb7dUaKtnmsyVEq7vKe1
+
+**NEXT TASK, unchanged from 12-09:** the admin "Scheduled jobs" panel, built before pushing. See the 12-09 section below.
+Its job list is shorter now, because the persona, funnel and verification jobs were removed.
+
+---
 
 ## 2026-12-09 — READ THIS FIRST
 
