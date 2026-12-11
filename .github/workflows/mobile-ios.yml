@@ -131,6 +131,17 @@ jobs:
             CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" \
             archive
 
+      # An unsigned archive carries no entitlements, and export only keeps entitlements the
+      # archived app already declares, so push (aps-environment) was silently dropped from the
+      # store build. Ad-hoc signing the archived app with App.entitlements (no identity, no
+      # devices needed) records them; export then re-signs for the App Store and keeps them.
+      - name: Embed entitlements (push) in the archive
+        working-directory: ${{ matrix.app }}/ios/App
+        run: |
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          codesign --force --sign - --timestamp=none --entitlements App/App.entitlements "$APP"
+          codesign -d --entitlements - "$APP"
+
       - name: Export IPA (app-store)
         working-directory: ${{ matrix.app }}/ios/App
         run: |
@@ -149,6 +160,14 @@ jobs:
             -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      # Never ship an iOS build that cannot receive push again: fail before upload if the
+      # store-signed app lost aps-environment (e.g. the App ID's Push capability is off).
+      - name: Verify push entitlement in the IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/check" && unzip -q -o "$RUNNER_TEMP"/ipa/*.ipa -d "$RUNNER_TEMP/check"
+          codesign -d --entitlements - "$RUNNER_TEMP/check/Payload/App.app" 2>&1 | tee "$RUNNER_TEMP/ents.txt"
+          grep -q "aps-environment" "$RUNNER_TEMP/ents.txt" || { echo "::error::aps-environment missing from the signed app"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
