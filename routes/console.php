@@ -36,10 +36,6 @@ Schedule::command('pace:weekly-recalculation')->weeklyOn(0, '01:00');
 // (no practice for 3+ days), once, subject to the notifier's cooldown and quiet hours.
 Schedule::command('push:re-engage')->dailyAt('14:30');
 
-// PA-01..03: nightly persona simulations (anxious parent + child's full day) within the
-// monthly budget, recording findings for the team to review in the admin panel.
-Schedule::command('personas:run')->dailyAt('02:30');
-
 // CL-03/04/11: live classes — reminder 15 min before, "hasn't joined" 10 min in, summary after.
 Schedule::command('classes:tick')->everyMinute()->withoutOverlapping();
 

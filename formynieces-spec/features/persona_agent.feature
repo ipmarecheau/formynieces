@@ -1,4 +1,5 @@
-@mvp
+# RETIRED (2026-12-10): feature cleanup phase 3 — the nightly persona agent (LLM spend) was removed; runs and findings archived to storage/app/private/archive/feature-cleanup-2026-12-10. Kept for history.
+@retired @mvp
 Feature: Persona-simulation agent — the app walked nightly by stand-in users
   To catch friction before a real family does, SmoothSeas runs a small agent every night that
   plays two stand-in users through the live app: an anxious parent and a child completing a
