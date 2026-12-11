@@ -297,6 +297,14 @@
     </nav>
 
     <div class="vy-wrap">
+        {{-- CS-05: a self-signed-up child, still waiting on their grown-up's yes. --}}
+        @if (auth()->user()?->isPendingConfirmation())
+            @php($daysLeft = max(1, \App\Models\User::PENDING_GRACE_DAYS - (int) floor(auth()->user()->pending_since->diffInDays(now()))))
+            <div class="vy-pending" role="status" style="display:flex;gap:10px;align-items:center;background:#fdf3d8;color:#6b4e12;border-radius:16px;padding:10px 14px;margin:0 0 12px;font-weight:700;">
+                <img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="" width="40" height="40" style="flex:none;">
+                <span>Ask your grown-up to check their email and say yes. {{ $daysLeft }} {{ \Illuminate\Support\Str::plural('day', $daysLeft) }} left to sail free!</span>
+            </div>
+        @endif
         {{-- CL-02: the live class — next class, then a big Join class button from 10 minutes before. --}}
         <livewire:class-bar placement="home" wire:key="class-bar" />
         <livewire:captains-orders wire:key="captains-orders" />

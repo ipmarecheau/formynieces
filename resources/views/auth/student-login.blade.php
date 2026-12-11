@@ -72,9 +72,9 @@
                        placeholder="e.g. aali">
             </div>
             <div>
-                <label for="password">Password</label>
+                <label for="password">Password or PIN</label>
                 <input type="password" id="password" name="password" required autocomplete="current-password"
-                       placeholder="Your secret words">
+                       placeholder="Your secret words or PIN">
             </div>
             <button type="submit" class="btn">Set sail →</button>
         </form>
@@ -100,6 +100,9 @@
         @if (! $pairError && strlen((string) $pairCode) === 6)
             <script>document.getElementById('pair-form').submit();</script>
         @endif
+
+        {{-- CS-01: a child can start on their own; their grown-up confirms by email. --}}
+        <a href="{{ route('student.signup') }}" class="btn" style="display:block; text-align:center; text-decoration:none; margin-top:22px; background:#f6b71e; color:#241a0a;">I'm new: start my voyage</a>
 
         @unless ($inApp)
             <p class="foot ss-web-only">Are you a parent? <a href="{{ route('login') }}">Sign in here</a></p>

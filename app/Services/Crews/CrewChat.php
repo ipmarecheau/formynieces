@@ -10,7 +10,7 @@ use App\Services\Safety\ChildSafetyModerator;
 use DomainException;
 
 /**
- * CR-02..05 — a crew's chatroom. Every message is screened by the child-safety moderator, which
+ * CW-02..05 — a crew's chatroom. Every message is screened by the child-safety moderator, which
  * fails closed and raises a flag for a trusted adult when a message is concerning. Text only:
  * no links, email addresses or phone numbers. Open 3 pm to 8 pm T&T time. No private messages —
  * only the crew room. The teacher sees every message, blocked ones included. A parent can
@@ -43,6 +43,7 @@ class CrewChat
     public function closedReason(User $student): ?string
     {
         return match (true) {
+            $student->isPendingConfirmation() => 'Chat opens when your grown-up says yes.', // CS-05
             $student->crew_chat_opt_out => 'Crew chat is switched off for you.',
             $this->crews->crewOf($student) === null => 'You are not in a crew yet.',
             ! $this->isOpen() => 'Crew chat is open from 3 pm to 8 pm.',

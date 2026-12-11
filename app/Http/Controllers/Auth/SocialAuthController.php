@@ -100,7 +100,8 @@ class SocialAuthController extends Controller
 
         Auth::login($user, remember: true);
 
-        // Straight to the dashboard's "add your child" empty state — step 2 of onboarding.
-        return redirect()->route('dashboard');
+        // Straight to the dashboard's "add your child" empty state — step 2 of onboarding —
+        // unless they came from a child's sign-up email, which links that child (CS-06).
+        return redirect()->intended(route('dashboard'));
     }
 }

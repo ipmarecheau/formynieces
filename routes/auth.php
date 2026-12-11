@@ -2,12 +2,15 @@
 
 use App\Http\Controllers\Auth\AppPairController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\ChildSignupController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\DeviceHandoffController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
+use App\Http\Controllers\Auth\FamilyConfirmController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\PendingChildController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\Auth\VerifyEmailController;
@@ -18,6 +21,24 @@ use Illuminate\Support\Facades\Route;
 // in — so an authenticated parent on a shared device is NOT bounced to their dashboard;
 // the page itself explains the parent-vs-child options. It posts to the shared /login.
 Route::view('go', 'auth.student-login')->name('student.login');
+
+// CS-01: "I'm new" — a child signs up with a PIN and their grown-up's email.
+Route::middleware('guest')->group(function () {
+    Route::get('go/new', [ChildSignupController::class, 'create'])->name('student.signup');
+    Route::post('go/new', [ChildSignupController::class, 'store'])->middleware('throttle:10,1')->name('student.signup.store');
+});
+Route::middleware('auth')->group(function () {
+    Route::get('go/new/done', [ChildSignupController::class, 'done'])->name('student.signup.done');
+    // CS-08: waiting on the grown-up.
+    Route::get('go/waiting', [PendingChildController::class, 'show'])->name('student.pending');
+    Route::post('go/waiting', [PendingChildController::class, 'resend'])->middleware('throttle:6,1')->name('student.pending.resend');
+    Route::get('family/confirm/complete', [FamilyConfirmController::class, 'complete'])->name('family.confirm.complete');
+});
+
+// CS-06/10: the grown-up's links from the sign-up email.
+Route::get('family/confirm/{child}', [FamilyConfirmController::class, 'show'])->middleware('signed')->name('family.confirm');
+Route::post('family/confirm', [FamilyConfirmController::class, 'store'])->middleware('throttle:10,1')->name('family.confirm.store');
+Route::get('family/not-mine/{child}', [FamilyConfirmController::class, 'notMine'])->middleware('signed')->name('family.not-mine');
 
 // FR-05: a child signs in with a 6-digit code from their parent (typed, or handed over by the Parent app).
 Route::get('go/pair', [AppPairController::class, 'show'])->name('student.pair');

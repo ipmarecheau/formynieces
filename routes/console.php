@@ -18,6 +18,9 @@ if (app()->environment('staging')) {
 // auto-proceed them so a student's progress is never halted by an absent guardian.
 Schedule::command('reconciliation:auto-proceed')->daily();
 
+// CS-09: delete child accounts a grown-up never confirmed, a year on.
+Schedule::command('children:prune-unconfirmed')->dailyAt('03:30');
+
 // QB-12/13: daily snapshot of the practice question bank, pruning backups older
 // than 30 days so the last month is always restorable.
 Schedule::command('questions:backup')->dailyAt('02:00');

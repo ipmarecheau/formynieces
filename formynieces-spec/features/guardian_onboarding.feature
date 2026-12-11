@@ -3,7 +3,8 @@ Feature: Guardian account and child setup
   In order to give a niece a safe, personalised SEA preparation journey
   a guardian creates a verified account and sets up her student profile — guided
   step by step, and always clear about whose name is being asked for.
-  All students must be linked to a verified guardian aged 18 or over.
+  All students must be linked to a verified guardian aged 18 or over, or be a self-signed-up
+  child pending their guardian's confirmation (see child_signup.feature, CS-01..13).
 
   @scenario:GO-01
   Scenario: A guardian registers with an 18+ attestation

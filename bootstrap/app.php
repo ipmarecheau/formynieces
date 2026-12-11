@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureChildConfirmed;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\NativeAppScreens;
 use Illuminate\Foundation\Application;
@@ -23,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: ['qa/report']);
 
         // NA-03..10: keeps each SmoothSeas app on its own screens and adds the native bridge.
-        $middleware->web(append: [NativeAppScreens::class]);
+        $middleware->web(append: [NativeAppScreens::class, EnsureChildConfirmed::class]);
         $middleware->encryptCookies(except: ['ss_native']);
 
         // Behind Caddy (TLS terminates at the reverse proxy, app runs on plain HTTP :8080).

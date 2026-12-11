@@ -61,6 +61,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'boat_colour', // OV-02
         'reminder_time', // OV-08: "HH:MM" daily reminder
         'world_revealed_at', // OV-06: the world reveal played
+        'guardian_email', // CS-01: where a self-signed-up child's confirmation email went
+        'pending_since', // CS-01: set while a self-signed-up child awaits their grown-up
     ];
 
     protected $hidden = [
@@ -80,6 +82,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'onboarding_completed_at' => 'datetime', // Slice 1
             'welcomed_at' => 'datetime', // TR-01: first welcome + joining bonus
             'world_revealed_at' => 'datetime', // OV-06
+            'pending_since' => 'datetime', // CS-01
             'guardian_reconciled_at' => 'datetime', // RR-04 reconciliation decision
             'paused_at' => 'datetime', // Pause/resume
             'age_attested_at' => 'datetime',
@@ -194,6 +197,25 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     }
 
     /** Has this student already been welcomed aboard (welcome + joining bonus)? (TR-01) */
+    /** CS-05: a self-signed-up child has full use of the app for this many days before confirmation. */
+    public const PENDING_GRACE_DAYS = 3;
+
+    /** CS-09: an unconfirmed child account is deleted after this many days. */
+    public const PENDING_DELETE_DAYS = 365;
+
+    /** CS-01: a self-signed-up child whose grown-up has not confirmed yet. */
+    public function isPendingConfirmation(): bool
+    {
+        return $this->pending_since !== null;
+    }
+
+    /** CS-08: pending past the grace period — suspended until the grown-up confirms. */
+    public function isSuspendedPendingConfirmation(): bool
+    {
+        return $this->isPendingConfirmation()
+            && $this->pending_since->lte(now()->subDays(self::PENDING_GRACE_DAYS));
+    }
+
     public function hasBeenWelcomed(): bool
     {
         return $this->welcomed_at !== null;
