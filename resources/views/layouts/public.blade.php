@@ -41,6 +41,5 @@
 @auth
     @include('partials.help-button')
 @endauth
-@include('partials.chat-widget')
 </body>
 </html>

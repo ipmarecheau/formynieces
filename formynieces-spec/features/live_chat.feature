@@ -1,4 +1,5 @@
-@mvp @guardian
+# RETIRED (2026-12-10): feature cleanup phase 3 — the proactive Smooth chat widget, Slack/email alerts and admin Chats inbox were removed (contact us, in-app help and the onboarding call remain); transcripts archived to storage/app/private/archive/feature-cleanup-2026-12-10. Kept for history.
+@retired @mvp @guardian
 Feature: Live chat — Smooth opens the conversation, a human finishes it
   A parent browsing at 9pm has a question that a form cannot catch. Smooth
   pops up in his own voice, runs a short qualification (name, standard,

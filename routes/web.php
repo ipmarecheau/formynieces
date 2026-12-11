@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\BlogController;
-use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ChildSetupController;
 use App\Http\Controllers\Classes\ClassJoinController;
 use App\Http\Controllers\Classes\HomeworkFileController;
@@ -91,10 +90,6 @@ Route::get('/blog/{article}', [BlogController::class, 'show'])->name('blog.show'
 Route::post('/contact', [PublicPageController::class, 'sendContact'])->name('contact.send');
 Route::get('/book-a-call', [PublicPageController::class, 'book'])->name('book.call');
 Route::post('/book-a-call', [PublicPageController::class, 'bookCall'])->name('book.store');
-
-// Smooth chat widget (LC-01..06) — public, throttled.
-Route::post('/chat/session', [ChatController::class, 'start'])->middleware('throttle:10,1')->name('chat.start');
-Route::post('/chat/message', [ChatController::class, 'message'])->middleware('throttle:30,1')->name('chat.message');
 
 // In-app help button — any user, any screen, types a message or leaves a voice note.
 Route::post('/help/ticket', [SupportTicketController::class, 'store'])->middleware('throttle:20,1')->name('support.ticket');

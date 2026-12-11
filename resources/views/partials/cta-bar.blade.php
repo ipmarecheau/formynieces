@@ -1,6 +1,6 @@
 {{-- Phones only: once the page's own buttons scroll away, sign-up and the app stay within thumb
      reach (LP-08). Guests only. Watches [data-hero-cta] when the page has one, otherwise shows
-     after most of a screen of scrolling. The chat bubble lifts above it while it is showing. --}}
+     after most of a screen of scrolling. --}}
 @guest
     <style>
         .cta-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px;
@@ -8,8 +8,6 @@
             border-top: 1px solid rgba(255,255,255,.12); transform: translateY(110%); transition: transform .25s ease; }
         .cta-bar .ui-btn { min-height: 48px; font-size: .95rem; padding: 10px 12px; border-radius: 14px; display: flex; }
         .cta-bar-on .cta-bar { transform: none; }
-        .cta-bar-on .scw-bubble { bottom: 84px !important; }
-        .cta-bar-on .scw-invite, .cta-bar-on .scw-panel { bottom: 156px !important; }
         @media (min-width: 960px) { .cta-bar { display: none; } }
     </style>
     <div class="cta-bar" data-cta-bar aria-hidden="true">

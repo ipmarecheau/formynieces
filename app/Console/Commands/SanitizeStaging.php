@@ -55,7 +55,7 @@ class SanitizeStaging extends Command
         });
 
         // Clear prospect/PII tables not needed to walk the product.
-        foreach (['contact_messages', 'chat_conversations', 'chat_messages'] as $table) {
+        foreach (['contact_messages'] as $table) {
             if (Schema::hasTable($table)) {
                 DB::table($table)->delete();
             }
