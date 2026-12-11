@@ -27,6 +27,12 @@ class SmoothGuide extends Component
 
     public bool $open = false;
 
+    /** TP-01: on a first visit Smooth only OFFERS the tip; the child opens it or says no thanks. */
+    public bool $offered = false;
+
+    /** Whether this placement shows Smooth's floating button (a tip-only placement doesn't). */
+    public bool $fab = true;
+
     /** An alert guide (e.g. a due review) opens proactively, regardless of prior dismissal. */
     public bool $alert = false;
 
@@ -56,22 +62,32 @@ class SmoothGuide extends Component
         'chart' => 'smooth-chart.webp',
     ];
 
-    public function mount(string $guide, bool $alert = false, bool $chat = true, bool $locked = false): void
+    public function mount(string $guide, bool $alert = false, bool $chat = true, bool $locked = false, bool $fab = true): void
     {
         $this->guide = $guide;
         $this->alert = $alert;
         $this->chat = $chat;
         $this->locked = $locked;
-        // An alert (a due review) always opens; otherwise first visit auto-opens and a
-        // previously dismissed guide stays closed (SG-01/02).
-        $this->open = $alert || ! (auth()->user()?->hasSeenGuide($guide) ?? true);
+        $this->fab = $fab;
+        // An alert (a due review) always opens; otherwise a first visit offers the tip (TP-01)
+        // and a previously seen or dismissed tip never comes back (SG-02).
+        $this->open = $alert;
+        $this->offered = ! $alert && ! (auth()->user()?->hasSeenGuide($guide) ?? true);
     }
 
-    /** Dismiss and remember, so it never nags again (SG-02). */
+    /** TP-01 — "Show me": open the tip in full. */
+    public function showTip(): void
+    {
+        $this->offered = false;
+        $this->open = true;
+    }
+
+    /** Dismiss and remember, so it never nags again (SG-02; "No thanks" in TP-01). */
     public function dismiss(): void
     {
         auth()->user()?->markGuideSeen($this->guide);
         $this->open = false;
+        $this->offered = false;
     }
 
     /** Reopen on demand from the help control (SG-02). */

@@ -70,4 +70,25 @@ return [
         ],
     ],
 
+    // TP-01: first-time tips for the places a child reaches naturally.
+    'orders' => [
+        'title' => 'Your Captain’s Orders',
+        'pose' => 'chart',
+        'lines' => [
+            'These are your jobs for today, set by the captain.',
+            'Tap a job to start it. Finished jobs get ticked off.',
+            'The Ship’s Log tab is where you can look back at what you’ve done. 📜',
+        ],
+    ],
+
+    'crew' => [
+        'title' => 'Your crew',
+        'pose' => 'wave',
+        'lines' => [
+            'Your crew is a small team of sailors learning just like you.',
+            'Every bit of XP you earn helps your crew climb the board.',
+            'Be kind in the chat. Every message is checked to keep it friendly. 🐢',
+        ],
+    ],
+
 ];

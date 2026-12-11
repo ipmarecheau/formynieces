@@ -75,18 +75,10 @@ class ModuleEntry extends Component
     /** A kind message carried back from a locked stage she tried to open by link (LE-06). */
     public ?string $lockMessage = null;
 
-    /**
-     * True while a brand-new student is on the first-run tour (TR-07). Only then is the
-     * correct option exposed to the client, so Smooth's coach can point her at a WRONG
-     * answer on purpose to demonstrate the learn-it-together loop. Never set otherwise.
-     */
-    public bool $tourMode = false;
-
     public function mount(SyllabusModule $module): void
     {
         $this->moduleId = $module->id;
         $this->topic = $module->topic;
-        $this->tourMode = auth()->user()?->onGuidedTour() ?? false;
         $this->islandSlug = app(AdventureMapBuilder::class)->islandSlugForModule(auth()->user(), $module->id);
 
         // CO-05 / WR-07 / AM-11 (2026-12-08): writing is a daily duty and never gates a level,
@@ -131,28 +123,15 @@ class ModuleEntry extends Component
             ? $service->serveMaintenance(auth()->id(), $this->moduleId)
             : $service->serve(auth()->id(), $this->moduleId);
 
-        // On the first-run tour the check is a single question: one guided miss lands
-        // straight on the outcome, so the walkthrough stays snappy and every tap visibly
-        // moves things along (TR-07). A normal check always serves the full D1/D3/D5 set.
-        if ($this->tourMode) {
-            $served = $served->take(1);
-        }
-
         $this->checkQuestions = $served->map(fn (PracticeQuestion $q): array => [
             'id' => $q->id,
             'prompt' => $q->prompt,
             'options' => $q->options,
-            // The correct index is exposed to the client ONLY on the first-run tour, so the
-            // coach can spotlight a wrong option; a normal check never leaks it (LL-20 / TR-07).
-            ...($this->tourMode ? ['correct' => (int) $q->correct_index] : []),
         ])->all();
 
         $this->checkIndex = 0;
         $this->checkAnswers = [];
         $this->phase = 'check';
-
-        // Let the first-run lesson tour follow the student's real progress (TR-07).
-        $this->dispatch('lesson-phase', phase: 'check');
     }
 
     /** Record her answer to the current check question and advance, or grade at the end. */
@@ -184,9 +163,6 @@ class ModuleEntry extends Component
             : $service->grade(auth()->id(), $this->moduleId, $served, $this->checkAnswers);
 
         $this->phase = 'outcome';
-
-        // Tell the lesson tour how the real check landed, so it coaches the right path (TR-07).
-        $this->dispatch('lesson-phase', phase: 'outcome', mastered: $this->mastered);
     }
 
     public function render()

@@ -1,5 +1,6 @@
 {{-- CR-02..05 + XP-11..13 — the child's crew, crew chat and this week's boards. Phone-first. --}}
 <div class="hw" wire:poll.6s>
+    <livewire:smooth-guide guide="crew" :fab="false" :chat="false" wire:key="guide-crew" />
     <style>
         .hw { max-width: 640px; margin: 0 auto; padding: 16px 14px 60px; font-family: 'Nunito', system-ui, sans-serif; color: #0b1b24; }
         .hw h1 { font-size: 1.5rem; font-weight: 900; margin: 4px 0 14px; color: #fff; }

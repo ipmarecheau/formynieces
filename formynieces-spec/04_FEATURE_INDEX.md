@@ -12,7 +12,7 @@
 | `mobile_child_app.feature` | @mvp | two-week Flutter MVP: Today, short practice, feedback, streak/voyage habit, child-safe navigation | student |
 | `mobile_parent_app.feature` | @mvp | two-week Flutter MVP: child cards, overview, weak topics, readiness, writing summary, notifications | guardian |
 | `voyage_companion.feature` | @v1.1 | AI voice @roadmap | student |
-| `smooth_guide.feature` | @mvp | — | student |
+| `smooth_guide.feature` | @mvp | — (SG-01…05 + TP-01 first-time tips) | student |
 | `celebrations.feature` | @mvp | maintenance ack @v1.1 | student |
 | `learning_loop.feature` | @mvp | mastery decay @v1.1 | student |
 | `lesson.feature` | @mvp | — (LE-01…10 all built: interactive lesson, gated sequence, authoring engine, 4 interaction types) | student, admin |

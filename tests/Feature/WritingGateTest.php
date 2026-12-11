@@ -75,17 +75,6 @@ it('surfaces the writing-gate message on the voyage map, not a silent bounce', f
         ->assertSee('Finish your writing first');
 })->group('scenario:CO-05');
 
-// TR-07 — the guided tour must be able to open the first lesson, so the writing gate is bypassed on tour.
-it('does not gate the first lesson while a student is on the guided tour', function () {
-    [$student, $module] = wgSetup();
-    $student->setTourStage('island');   // mid-tour, about to open the first stop
-
-    Livewire::actingAs($student->fresh())
-        ->test(ModuleEntry::class, ['module' => $module])
-        ->assertNoRedirect()
-        ->assertSet('tourMode', true);
-})->group('scenario:TR-07');
-
 // SH-05 / WR-01 — the writing duty hands her the way to the prompt.
 it('links the writing duty straight to the writing prompt', function () {
     [$student] = wgSetup();

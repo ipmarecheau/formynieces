@@ -41,9 +41,28 @@
         .sg-chat-foot button { min-width: 48px; min-height: 48px; }
         .sg-fab { right: 14px; bottom: 14px; width: 56px; height: 56px; }
     }
-    @media (prefers-reduced-motion: reduce) { .sg-overlay, .sg-card, .sg-chat { animation: none; } }
+    /* TP-01: the first-visit offer — a small card near the top, clear of the bottom controls. */
+    .sg-offer { position: fixed; left: 12px; right: 12px; top: 72px; margin: 0 auto; z-index: 66; max-width: 380px; display: flex; gap: 10px; align-items: center; background: #0c2440; border: 2px solid rgba(103,232,249,0.55); border-radius: 18px; padding: 10px 12px; box-shadow: 0 14px 34px -10px rgba(0,0,0,0.7); animation: sgPop 0.3s ease both; }
+    .sg-offer img { width: 48px; height: 48px; object-fit: contain; flex: none; }
+    .sg-offer-text { flex: 1; min-width: 0; color: #e6f2fb; font-size: 14px; line-height: 1.35; }
+    .sg-offer-text b { display: block; color: #67e8f9; font-family: 'Fredoka One', cursive; font-weight: 400; font-size: 15px; }
+    .sg-offer-btns { display: flex; flex-direction: column; gap: 6px; flex: none; }
+    .sg-offer-yes, .sg-offer-no { min-height: 40px; border-radius: 999px; padding: 0 14px; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .sg-offer-yes { background: linear-gradient(135deg,#0e7490,#f6b71e); border: none; color: #fff; }
+    .sg-offer-no { background: none; border: 1.5px solid rgba(147,178,204,0.5); color: #93b2cc; }
+    @media (prefers-reduced-motion: reduce) { .sg-overlay, .sg-card, .sg-chat, .sg-offer { animation: none; } }
 </style>
 
+@if($offered)
+    <div class="sg-offer" role="dialog" aria-label="Smooth has a tip">
+        <img src="{{ $this->avatarUrl('wave') }}" alt="Smooth the turtle">
+        <div class="sg-offer-text"><b>Want a tip?</b>{{ $c['title'] }}</div>
+        <div class="sg-offer-btns">
+            <button type="button" class="sg-offer-yes" wire:click="showTip">Show me</button>
+            <button type="button" class="sg-offer-no" wire:click="dismiss">No thanks</button>
+        </div>
+    </div>
+@endif
 @if($open)
     <div class="sg-overlay" role="dialog" aria-modal="true" aria-label="{{ $c['title'] }}">
         <div class="sg-card">
@@ -82,11 +101,11 @@
             <button type="submit" aria-label="Send">➤</button>
         </form>
     </div>
-@elseif($locked)
+@elseif($locked && $fab)
     <button type="button" class="sg-fab sg-fab-locked" disabled aria-label="Smooth is waiting quietly while you focus">
         <img src="{{ $this->avatarUrl($c['pose']) }}" alt="Smooth the turtle, resting">
     </button>
-@else
+@elseif($fab)
     <button type="button" class="sg-fab" wire:click="{{ $chat ? 'openChat' : 'reopen' }}" aria-label="Ask Smooth">
         <img src="{{ $this->avatarUrl($c['pose']) }}" alt="Smooth the turtle">
         <span class="sg-fab-badge">{{ $chat ? '💬' : '?' }}</span>

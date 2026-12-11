@@ -29,6 +29,20 @@ class XpLedger
         'welcome' => 50, // OV-09: the day-one treasure chest, once
     ];
 
+    /**
+     * TC-01 — the reward moments that pop a treasure chest, with what the child did. The +2 for
+     * each answer is left out, or the chest would pop all the time.
+     *
+     * @var array<string, string>
+     */
+    public const CHEST_REASONS = [
+        'introduce' => 'You finished a lesson',
+        'mastery' => 'You mastered a topic',
+        'class' => 'You came to class',
+        'homework' => 'You handed in your homework',
+        'drill' => 'You finished an exam drill',
+    ];
+
     /** Award XP once for one action. Returns false when it was already awarded. */
     public function award(int $studentId, string $source, string $reference): bool
     {

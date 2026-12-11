@@ -29,9 +29,13 @@
         .wz-pass-body { padding: 14px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-bottom: 2px dashed #e7cf98; }
         .wz-pass-body small { display: block; font-size: 0.75rem; font-weight: 800; color: #8a6a24; }
         .wz-pass-body span { font-weight: 900; font-size: 1rem; }
-        .wz-pass-login { padding: 14px 16px; text-align: center; }
+        .wz-pass-login { padding: 14px 16px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; text-align: center; }
         .wz-pass-login small { display: block; font-weight: 800; color: #8a6a24; font-size: 0.8rem; }
-        .wz-pass-login b { font-size: 2rem; letter-spacing: 0.02em; }
+        .wz-pass-login b { font-size: 1.7rem; letter-spacing: 0.02em; overflow-wrap: anywhere; }
+        .wz-pass-login .wz-pin { letter-spacing: 0.18em; }
+        .wz-keep { list-style: none; padding: 0; margin: 0; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+        .wz-keep li { display: flex; gap: 10px; align-items: flex-start; background: rgba(12,36,64,0.85); border: 1.5px solid rgba(191,230,255,0.25); border-radius: 14px; padding: 9px 12px; font-weight: 700; font-size: 0.95rem; line-height: 1.35; }
+        .wz-keep span { flex: none; font-size: 1.15rem; }
         @keyframes wz-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
         .wz-boat { animation-name: wz-boat-bob; }
         @keyframes wz-boat-bob { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-4px); } }
@@ -182,12 +186,19 @@
                         <div><small>Sailor</small><span>{{ $preferredName }}</span></div>
                         <div><small>Boat</small><span>{{ $boatName }}</span></div>
                         <div><small>Class</small><span>{{ \App\Livewire\VoyageOnboarding::CLASSES[$standard]['label'] ?? '' }}</span></div>
-                        <div><small>Secret code</small><span>••••</span></div>
                     </div>
-                    <div class="wz-pass-login"><small>Your login</small><b>{{ $username }}</b></div>
+                    <div class="wz-pass-login">
+                        <div><small>Your login</small><b>{{ $username }}</b></div>
+                        <div><small>Secret code</small><b class="wz-pin">{{ $pin }}</b></div>
+                    </div>
                 </div>
-                <p class="ov-note">Remember your login and your secret code. You'll stay signed in on this device.</p>
-                <button type="button" class="ov-btn" wire:click="next">Got it! →</button>
+                <ul class="wz-keep">
+                    <li><span>✏️</span>Write your login and secret code on paper.</li>
+                    <li><span>📸</span>Ask your grown-up to take a photo of this page.</li>
+                    <li><span>📧</span>A copy went to your grown-up's email, in case you forget.</li>
+                    <li><span>🤫</span>When you close this page, your code becomes a secret. Even I won't show it again!</li>
+                </ul>
+                <button type="button" class="ov-btn" wire:click="next">I've written it down →</button>
             </div>
 
         @else

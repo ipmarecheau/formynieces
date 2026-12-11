@@ -15,8 +15,15 @@ Feature: Smooth's guide — contextual how-to coaching
   Scenario: Smooth explains a screen on the first visit
     Given a student opens a screen she has not seen before
     When the screen loads
-    Then Smooth appears with a short how-to for that screen
-    And she can dismiss it and continue
+    Then Smooth offers a short how-to for that screen
+    And she can open it, or dismiss it and continue
+
+  @scenario:TP-01
+  Scenario: Smooth offers a tip the first time a child reaches a place
+    Given a child opens Captain's Orders, an island, a lesson, practice or crew chat for the first time
+    Then Smooth offers a short tip they can open with "Show me" or dismiss with "No thanks"
+    And it never appears there again once seen or dismissed
+    And it is a small card that fits a phone screen without covering the page
 
   @scenario:SG-02
   Scenario: The guide never nags but is always reopenable

@@ -638,5 +638,5 @@
 </div>
 @endif
 
-<livewire:loop-coach :leg="$reteach ? 'reteach' : 'learn'" wire:key="loop-coach-{{ $reteach ? 'reteach' : 'learn' }}" />
+<livewire:smooth-guide guide="lesson" :fab="false" wire:key="guide-lesson" />
 </div>

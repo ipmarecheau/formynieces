@@ -55,3 +55,11 @@ Feature: Child onboarding voyage
     When the child finishes onboarding
     Then they open a chest worth +50 XP
     And it can never be awarded twice
+    And "Set sail" takes them straight onto their Voyage map
+
+  @scenario:OV-10
+  Scenario: The boat on the map is the child's own boat
+    Given a child named and coloured their boat in onboarding
+    When they open their Voyage map or an island
+    Then the boat marking where they are is drawn in their chosen colour
+    And it carries their boat's name

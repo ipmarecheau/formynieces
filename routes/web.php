@@ -32,7 +32,6 @@ use App\Livewire\ReteachWalk;
 use App\Livewire\SyllabusMap;
 use App\Livewire\TutorialWalk;
 use App\Livewire\VoyageOnboarding;
-use App\Livewire\WelcomeAboard;
 use App\Livewire\WorldReveal;
 use App\Livewire\WritingStop;
 use App\Services\Diagnostic\DiagnosticReconciliation;
@@ -240,9 +239,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/my-map', [DashboardController::class, 'index'])
             ->name('student.map');
 
-        // First-login welcome + joining bonus, before her first Voyage. [TR-01/05]
-        Route::get('/welcome', WelcomeAboard::class)
-            ->name('student.welcome');
+        // The old first-login welcome page (TR-01, retired): the world reveal now sails straight to the Voyage.
+        Route::redirect('/welcome', '/voyage')->name('student.welcome');
 
         // The Voyage — gamified standalone alternative to the dashboard. [AM]
         Route::get('/voyage', [VoyageController::class, 'overworld'])

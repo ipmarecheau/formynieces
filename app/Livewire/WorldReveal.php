@@ -72,6 +72,8 @@ class WorldReveal extends Component
     public function openChest(): void
     {
         app(XpLedger::class)->award(auth()->id(), 'welcome', 'onboarding');
+        // This chest is the day-one treasure itself, so it never pops again on the map (TC-01).
+        XpEvent::where('student_id', auth()->id())->where('source', 'welcome')->whereNull('celebrated_at')->update(['celebrated_at' => now()]);
         $this->chestOpened = true;
     }
 

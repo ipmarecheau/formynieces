@@ -92,7 +92,7 @@
                 <div class="me-options">
                     @foreach ($current['options'] as $i => $option)
                         <button type="button" class="me-option" wire:click="answerCheck({{ $i }})" wire:key="opt-{{ $checkIndex }}-{{ $i }}"
-                            @if ($tourMode) data-tour-option data-correct="{{ (int) ($i === ($current['correct'] ?? -1)) }}" @endif>{{ $option }}</button>
+                           >{{ $option }}</button>
                     @endforeach
                 </div>
                 <p class="me-checking" wire:loading wire:target="answerCheck">Checking your answer… 🐢</p>
@@ -164,5 +164,5 @@
     @endif
 </div>
 
-<livewire:lesson-tour wire:key="lesson-tour" />
+
 </div>

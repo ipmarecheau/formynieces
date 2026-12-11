@@ -88,25 +88,13 @@ it('switches between the Orders and the Ship\'s Log, the sidebar\'s second tab',
 
     Livewire::test(CaptainsOrders::class)
         ->assertSet('tab', 'orders')
-        ->assertSeeHtml('data-tour="tab-journal"')
+        ->assertSeeHtml("showTab('journal')")
         ->assertSeeHtml("Ship's Log")
-        ->assertDontSeeHtml('data-tour="tab-logs"')
+        ->assertDontSeeHtml("showTab('logs')")
         ->call('showTab', 'journal')->assertSet('tab', 'journal')
         ->call('showTab', 'logs')->assertSet('tab', 'journal')   // the old Logs tab folds into the log
         ->call('showTab', 'orders')->assertSet('tab', 'orders');
 })->group('scenario:SL-01');
-
-it('lets the tour open a tab as Smooth walks the student through each one (TR-07)', function () {
-    $this->actingAs(coStudent());
-
-    Livewire::test(CaptainsOrders::class)
-        ->set('collapsed', true)
-        ->dispatch('tour-show-tab', tab: 'journal')
-        ->assertSet('tab', 'journal')
-        ->assertSet('collapsed', false)  // opening a tab also unrolls the orders
-        ->dispatch('tour-show-tab', tab: 'orders')
-        ->assertSet('tab', 'orders');
-})->group('scenario:TR-08');
 
 it('shows the master Voyage streak and sub-streaks in the Ship\'s Log', function () {
     $student = coStudent();

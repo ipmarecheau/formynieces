@@ -187,6 +187,11 @@
         </button>
     @else
         <aside class="co-panel" data-co12="sheet">
+            {{-- TP-01: the first time the child opens the orders, Smooth offers a tip — once the map's
+                 own tip is out of the way, so two offers never stack. --}}
+            @if (auth()->user()?->hasSeenGuide('voyage'))
+                <livewire:smooth-guide guide="orders" :fab="false" :chat="false" wire:key="guide-orders" />
+            @endif
             <div class="co-frame">
                 <header class="co-head">
                     <div class="co-crest">🐢</div>
@@ -197,8 +202,8 @@
                 </header>
 
                 <nav class="co-tabs">
-                    <button class="co-tab {{ $tab === 'orders' ? 'is-on' : '' }}" wire:click="showTab('orders')" data-tour="tab-orders">Orders</button>
-                    <button class="co-tab {{ $tab === 'journal' ? 'is-on' : '' }}" wire:click="showTab('journal')" data-tour="tab-journal">Ship's Log</button>
+                    <button class="co-tab {{ $tab === 'orders' ? 'is-on' : '' }}" wire:click="showTab('orders')">Orders</button>
+                    <button class="co-tab {{ $tab === 'journal' ? 'is-on' : '' }}" wire:click="showTab('journal')">Ship's Log</button>
                 </nav>
 
                 @if ($tab === 'orders')
@@ -241,7 +246,7 @@
 
                             {{-- CP-03..06: class, introduce, drill and homework — one to-do list --}}
                             @if (count($classTasks) > 0)
-                                <p class="co-tasks-head" data-tour="orders-class">⛵ Class and homework</p>
+                                <p class="co-tasks-head">⛵ Class and homework</p>
                                 <ul class="co-checklist">
                                     @foreach ($classTasks as $task)
                                         <li class="co-duty {{ $task['done'] ? 'is-done' : '' }}">
@@ -260,7 +265,7 @@
                             {{-- CO-02: today's paced lessons — a task list toward the exam that
                                  checks off as each topic is mastered. --}}
                             @if (count($lessonTasks) > 0)
-                                <p class="co-tasks-head" data-tour="orders-lessons">🧭 Today's lessons — finish these to stay on course</p>
+                                <p class="co-tasks-head">🧭 Today's lessons — finish these to stay on course</p>
                                 <ul class="co-checklist">
                                     @foreach ($lessonTasks as $task)
                                         <li class="co-duty {{ $task['done'] ? 'is-done' : '' }}">

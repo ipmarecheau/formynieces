@@ -31,13 +31,9 @@ class HomeRoute
             return route('dashboard');
         }
 
-        // An onboarded student: the first-arrival welcome (TR-01), a streak splash when she has
-        // an active streak (SH-06), otherwise straight to her Voyage — her one home (SH-01).
+        // An onboarded student: a streak splash when she has an active streak (SH-06),
+        // otherwise straight to her Voyage — her one home (SH-01).
         if ($user->isStudent()) {
-            if (! $user->hasBeenWelcomed()) {
-                return route('student.welcome');
-            }
-
             $hasActiveStreak = StudentStreak::where('student_id', $user->id)->where('count', '>', 0)->exists();
 
             return $hasActiveStreak ? route('student.splash') : route('student.voyage');

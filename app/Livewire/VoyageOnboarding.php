@@ -236,13 +236,17 @@ class VoyageOnboarding extends Component
         Auth::login($child, remember: true);
         session()->regenerate();
 
+        // The PIN stays on the boarding pass until the child closes it, then it's a secret.
         $this->username = ChildSignup::usernameOf($child);
-        $this->pin = '';
         $this->advance('All aboard! I have sent your grown-up a message.');
     }
 
+    /** Leave the boarding pass: from here on the PIN is a secret, never shown again. */
     public function next(): void
     {
+        if ($this->at('pass')) {
+            $this->pin = '';
+        }
         $this->advance('');
     }
 

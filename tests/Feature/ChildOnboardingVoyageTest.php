@@ -266,7 +266,7 @@ it('opens a day-one chest worth +50 XP that can never pay twice', function () {
         ->assertSeeHtml('Open the treasure chest')
         ->call('openChest')
         ->assertSeeText('+50 XP')
-        ->assertSee(route('student.welcome'), false)
+        ->assertSee(route('student.voyage'), false)
         ->call('openChest');
 
     Livewire::actingAs($student)->test(WorldReveal::class)
@@ -275,3 +275,18 @@ it('opens a day-one chest worth +50 XP that can never pay twice', function () {
 
     expect(XpEvent::where('student_id', $student->id)->where('source', 'welcome')->sum('points'))->toBe(50);
 })->group('scenario:OV-09');
+
+it('draws the child\'s own boat, in their colour and with its name, on the Voyage map', function () {
+    $student = User::factory()->create([
+        'role' => 'student', 'onboarding_completed_at' => now(), 'email_verified_at' => now(),
+        'boat_name' => 'Coral Comet', 'boat_colour' => 'coral',
+    ]);
+
+    $html = $this->actingAs($student)->get(route('student.voyage'))->assertOk()->getContent();
+
+    expect($html)->toContain('data-boat="coral"')
+        ->toContain(VoyageChart::boatHex('coral'))
+        ->toContain('aria-label="Coral Comet"')
+        ->not->toContain('class="vy-boat" style="left: 0%; top: 0%;">⛵');
+    expect(file_get_contents(resource_path('views/voyage/island.blade.php')))->toContain('<x-my-boat class="vy-boat"');
+})->group('scenario:OV-10');

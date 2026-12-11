@@ -37,6 +37,16 @@ Feature: Crews and XP — groups that persist after class, and simple weekly boa
       Then the child still earns XP
       But they are not on the boards and see none
 
+    @scenario:TC-01
+    Scenario: A treasure chest pops whenever the child earns a reward
+      Given a child earns XP for finishing a lesson, mastering a topic, coming to class,
+        handing in homework or finishing an exam drill
+      When they are next on their Voyage map or an island
+      Then a treasure chest appears, which they tap to open and see the XP and what earned it
+      And each reward is celebrated once only
+      And rewards earned together share one chest
+      And the small XP for each answer does not pop a chest
+
   Rule: Crews persist after class, with a safe chatroom
 
     @scenario:CR-01

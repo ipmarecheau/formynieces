@@ -129,7 +129,7 @@
             <div class="pw-options">
                 @foreach ($question['options'] as $index => $optionText)
                     <button type="button" class="pw-option" wire:click="choose({{ $index }})" wire:loading.attr="disabled"
-                        @if ($tourMode) data-tour-option data-correct="{{ (int) ($index === $question['correct_index']) }}" @endif>{{ $optionText }}</button>
+                       >{{ $optionText }}</button>
                 @endforeach
             </div>
             <p class="pw-checking" wire:loading wire:target="choose">Checking your answer… 🐢</p>
@@ -137,5 +137,5 @@
     @endif
 </div>
 
-<livewire:loop-coach leg="practice" wire:key="loop-coach-practice" />
+
 </div>

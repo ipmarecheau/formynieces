@@ -30,5 +30,5 @@ it('lets a student onto a student-only route', function () {
 it('keeps a student out of a guardian-only route, sending them home instead (NA-03)', function () {
     $this->actingAs(User::factory()->create(['role' => 'student', 'email_verified_at' => now(), 'onboarding_completed_at' => now()]));
 
-    $this->get(route('guardian.progress'))->assertRedirect(route('student.welcome'));
+    $this->get(route('guardian.progress'))->assertRedirect(route('student.voyage'));
 });

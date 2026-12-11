@@ -10,7 +10,6 @@ use App\Services\Classes\StudyLoopTasks;
 use App\Services\Motivation\DailyPlanComposer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
-use Livewire\Attributes\On;
 use Livewire\Attributes\Session;
 use Livewire\Component;
 
@@ -63,9 +62,10 @@ class CaptainsOrders extends Component
             }
         }
 
-        // TR-07: during the overworld tour the orders start rolled up, so opening
-        // them is a step of the tour (the student taps the scroll to expand it).
-        if (auth()->user()?->tour_stage === 'overworld') {
+        // TP-01: a child fresh from onboarding meets the map first; the orders start rolled up
+        // until they've had the orders tip, so Smooth offers it the first time they open them.
+        $user = auth()->user();
+        if ($user?->isStudent() && $user->world_revealed_at !== null && ! $user->hasSeenGuide('orders')) {
             $this->collapsed = true;
         }
     }
@@ -73,29 +73,12 @@ class CaptainsOrders extends Component
     public function toggle(): void
     {
         $this->collapsed = ! $this->collapsed;
-        // Let the tour advance when the student opens the orders (TR-07).
-        $this->dispatch('orders-toggled', collapsed: $this->collapsed);
-    }
-
-    /** TR-07 — the tour rolls the orders back up before the island hand-off. */
-    #[On('tour-collapse-orders')]
-    public function collapseForTour(): void
-    {
-        $this->collapsed = true;
     }
 
     public function showTab(string $tab): void
     {
         $tab = $tab === 'logs' ? 'journal' : $tab; // the old Logs tab now lives inside the Ship's Log
         $this->tab = in_array($tab, self::TABS, true) ? $tab : 'orders';
-    }
-
-    /** TR-07 — the tour switches tabs as Smooth walks the student through each one. */
-    #[On('tour-show-tab')]
-    public function showTabForTour(string $tab): void
-    {
-        $this->collapsed = false;
-        $this->showTab($tab);
     }
 
     private function today(): Carbon

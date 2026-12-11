@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\CaptainsOrders;
 use App\Livewire\SmoothGuide;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -7,12 +8,16 @@ use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
-it('auto-opens on a first visit and can be dismissed', function () {
+it('offers the how-to on a first visit, opens it on "Show me", and can be dismissed', function () {
     $student = User::factory()->create(['role' => 'student', 'seen_guides' => null]);
 
     Livewire::actingAs($student)
         ->test(SmoothGuide::class, ['guide' => 'practice'])
-        ->assertSet('open', true)                 // first visit → shown
+        ->assertSet('offered', true)              // first visit → offered, not forced open
+        ->assertSet('open', false)
+        ->assertSeeText('Want a tip?')
+        ->call('showTip')
+        ->assertSet('open', true)
         ->assertSee('How practice works')
         ->call('dismiss')
         ->assertSet('open', false);
@@ -36,6 +41,7 @@ it('practice guide explains the three levels, two attempts and first-try mastery
 
     Livewire::actingAs($student)
         ->test(SmoothGuide::class, ['guide' => 'practice'])
+        ->call('showTip')
         ->assertSeeText('three levels')
         ->assertSeeText('two tries')
         ->assertSeeText('FIRST try');
@@ -46,6 +52,7 @@ it('voyage guide explains map progression', function () {
 
     Livewire::actingAs($student)
         ->test(SmoothGuide::class, ['guide' => 'voyage'])
+        ->call('showTip')
         ->assertSeeText('glowing islands')
         ->assertSeeText('unlock the next');
 })->group('scenario:SG-04');
@@ -55,6 +62,7 @@ it('island guide explains conquering stops in order', function () {
 
     Livewire::actingAs($student)
         ->test(SmoothGuide::class, ['guide' => 'island'])
+        ->call('showTip')
         ->assertSeeText('follow the trail in order')
         ->assertSeeText('master the whole island');
 })->group('scenario:SG-04');
@@ -73,3 +81,50 @@ it('never puts a guardian-layer metric in any guide copy', function () {
             ->not->toContain('target');
     }
 })->group('scenario:SG-05');
+
+it('offers a first-time tip in each place a child reaches, never again once seen or dismissed', function (string $guide) {
+    $student = User::factory()->create(['role' => 'student', 'seen_guides' => null]);
+
+    Livewire::actingAs($student)
+        ->test(SmoothGuide::class, ['guide' => $guide, 'fab' => false, 'chat' => false])
+        ->assertSet('offered', true)
+        ->assertSeeText('Show me')
+        ->assertSeeText('No thanks')
+        ->assertDontSeeHtml('class="sg-fab"')     // a tip-only placement adds no floating button
+        ->call('dismiss')                         // "No thanks"
+        ->assertSet('offered', false)
+        ->assertDontSeeText('No thanks');
+
+    expect($student->fresh()->hasSeenGuide($guide))->toBeTrue();
+
+    Livewire::actingAs($student->fresh())
+        ->test(SmoothGuide::class, ['guide' => $guide, 'fab' => false, 'chat' => false])
+        ->assertSet('offered', false)
+        ->assertDontSeeText('Want a tip?');
+})->with(['orders', 'island', 'lesson', 'practice', 'crew'])->group('scenario:TP-01');
+
+it('places the tips on Captain\'s Orders, lessons and crew chat, and offers the orders tip only once it is opened', function () {
+    $student = User::factory()->create(['role' => 'student', 'onboarding_completed_at' => now(), 'world_revealed_at' => now(), 'seen_guides' => ['voyage']]);
+
+    Livewire::actingAs($student)
+        ->test(CaptainsOrders::class)
+        ->assertSet('collapsed', true)            // fresh from onboarding: rolled up until opened
+        ->assertDontSeeText('Your Captain’s Orders')
+        ->call('toggle')
+        ->assertSet('collapsed', false)
+        ->assertSeeText('Want a tip?');
+
+    expect(file_get_contents(resource_path('views/livewire/lesson-walk.blade.php')))->toContain('guide="lesson"')
+        ->and(file_get_contents(resource_path('views/livewire/crew-room.blade.php')))->toContain('guide="crew"');
+})->group('scenario:TP-01');
+
+it('removes the old tour: no welcome page, no tour button, no tour components', function () {
+    $student = User::factory()->create(['role' => 'student', 'onboarding_completed_at' => now(), 'email_verified_at' => now()]);
+
+    $this->actingAs($student)->get('/welcome')->assertRedirect('/voyage');
+    $this->actingAs($student)->get(route('student.voyage'))->assertOk()->assertDontSeeText('Take the tour');
+
+    foreach (['VoyageTour', 'IslandTour', 'LessonTour', 'WelcomeAboard', 'LoopCoach'] as $class) {
+        expect(file_exists(app_path("Livewire/{$class}.php")))->toBeFalse();
+    }
+})->group('scenario:TP-01');

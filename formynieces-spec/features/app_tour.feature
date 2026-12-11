@@ -1,4 +1,7 @@
-@mvp @student
+# RETIRED (2026-12-11): the welcome page and cross-page tour are removed — they cluttered the app and
+# didn't work on phones. Replaced by Smooth's optional first-time tips (smooth_guide.feature TP-01);
+# the world reveal now sails straight onto the Voyage (OV-09). Kept for history.
+@retired @student
 Feature: Application tour and welcome
   A new voyager's very first arrival is a warm welcome, not a cold map. Smooth greets
   her aboard and then walks her through

@@ -94,7 +94,16 @@ it('signs a new child up inside Smooth\'s wizard, creating the account only at t
         ->and($child->learning_profile)->toBe(['likes Reading most', 'maths feels okay']);
     $this->assertAuthenticatedAs($child);
 
-    $wizard->call('next')->assertSet('stage', 'chart')->assertSee(route('diagnostic.start'), false);
+    // The pass shows the PIN with Smooth's keep-it-safe advice; once closed, the PIN is a secret.
+    $wizard->assertSeeText('4821')
+        ->assertSeeText('Write your login and secret code on paper.')
+        ->assertSeeText('take a photo of this page')
+        ->assertSeeText("A copy went to your grown-up's email", false)
+        ->assertSeeText('your code becomes a secret')
+        ->assertSeeText("I've written it down", false);
+
+    $wizard->call('next')->assertSet('stage', 'chart')->assertSet('pin', '')->assertDontSeeText('4821')
+        ->assertSee(route('diagnostic.start'), false);
 })->group('scenario:CS-01');
 
 it('creates no account when a child leaves before the last step', function () {
@@ -291,3 +300,12 @@ it('limits sign-ups per network and per grown-up email, and never shows the emai
 it('keeps the parent-first sign-up', function () {
     $this->get(route('register'))->assertOk();
 })->group('scenario:CS-13');
+
+it('puts a copy of the child\'s login and PIN in the grown-up\'s email', function () {
+    csWizard();
+    $child = User::where('role', 'student')->firstOrFail();
+
+    $html = (new ChildSignupConfirmation($child, 'https://example.test/confirm', 'https://example.test/not-mine'))->render();
+
+    expect($html)->toContain(ChildSignup::usernameOf($child))->toContain('4821')->toContain('in case they forget');
+})->group('scenario:CS-01');

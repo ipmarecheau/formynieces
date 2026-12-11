@@ -51,13 +51,6 @@
         }
         .vy-brand { font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: #e6f2fb; }
         .vy-nav-right { display: flex; align-items: center; gap: 10px; }
-        .vy-tour-btn {
-            font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem;
-            padding: 8px 16px; border-radius: 999px; cursor: pointer;
-            border: 1.5px solid rgba(246,183,30,0.55); color: #fde68a;
-            background: rgba(246,183,30,0.12);
-        }
-        @media (hover: hover) { .vy-tour-btn:hover { background: rgba(246,183,30,0.22); } }
         .vy-switch, .vy-logout {
             font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem;
             padding: 8px 16px; border-radius: 999px; cursor: pointer; text-decoration: none;
@@ -255,7 +248,7 @@
             .vy-nav-right { gap: 6px; flex: none; }
             .vy-wide { display: none; }
             @media (max-width: 359px) { .vy-your { display: none; } }
-            .vy-tour-btn, .vy-logout, .vy-streak { min-height: 44px; padding: 0 13px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-size: 0.88rem; }
+            .vy-logout, .vy-streak { min-height: 44px; padding: 0 13px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-size: 0.88rem; }
             .vy-wrap { max-width: none; padding: 10px 12px calc(96px + env(safe-area-inset-bottom)); }
             /* A tall window, so the map opens zoomed in with stops big enough to tap. */
             .vy-map-col { aspect-ratio: auto; height: clamp(290px, 46vh, 440px); height: clamp(290px, 46dvh, 440px); }
@@ -281,8 +274,6 @@
     <nav class="vy-nav">
         <span class="vy-brand">⛵ <span class="vy-your">Your</span> Voyage</span>
         <div class="vy-nav-right">
-            {{-- TR-04: replay the first-run tour any time. --}}
-            <button type="button" class="vy-tour-btn" onclick="Livewire.dispatch('start-tour')" title="Take the tour again" aria-label="Take the tour">🧭 <span class="vy-wide">Take the tour</span></button>
             {{-- SH-04: her streak rides along the top of her home. --}}
             @if(($streaks['practice'] ?? 0) > 0)
                 <span class="vy-streak" title="Practice day streak">🔥 {{ $streaks['practice'] }}<span class="vy-wide"> day streak</span></span>
@@ -308,13 +299,8 @@
         {{-- CL-02: the live class — next class, then a big Join class button from 10 minutes before. --}}
         <livewire:class-bar placement="home" wire:key="class-bar" />
         <livewire:captains-orders wire:key="captains-orders" />
-        {{-- TR-02: the full first-run tour supersedes the single "how to sail" guide;
-             show that guide only once the tour has been seen, so two full-screen
-             overlays never stack and swallow each other's clicks. --}}
-        @if (auth()->user()?->hasSeenGuide('tour'))
-            <livewire:smooth-guide guide="voyage" wire:key="guide-voyage" />
-        @endif
-        <livewire:voyage-tour wire:key="voyage-tour" />
+        <livewire:smooth-guide guide="voyage" wire:key="guide-voyage" />
+        <livewire:treasure-chest wire:key="treasure-chest" />
 
         <div class="vy-stage">
             <div class="vy-map-col">
@@ -342,7 +328,7 @@
                         @endforeach
 
                         @if(isset($points[$currentIndex]))
-                            <span class="vy-boat" style="left: {{ $islands[$currentIndex]['x'] }}%; top: {{ $islands[$currentIndex]['y'] }}%;">⛵</span>
+                            <x-my-boat class="vy-boat" style="left: {{ $islands[$currentIndex]['x'] }}%; top: {{ $islands[$currentIndex]['y'] }}%;" />
                         @endif
                     </div>
                 </x-map-viewport>

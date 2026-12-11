@@ -301,12 +301,8 @@
     </nav>
 
     <div class="vy-wrap">
-        {{-- TR-07: the island tour supersedes the single "exploring an island" guide,
-             so it never stacks over and blocks the interactive tour. --}}
-        @unless (in_array(auth()->user()?->tour_stage, ['overworld', 'island', 'lesson'], true))
-            <livewire:smooth-guide guide="island" wire:key="guide-island" />
-        @endunless
-        <livewire:island-tour wire:key="island-tour" />
+        <livewire:smooth-guide guide="island" wire:key="guide-island" />
+        <livewire:treasure-chest wire:key="treasure-chest" />
         @if ($hasReview)
             <livewire:smooth-guide guide="review" :alert="true" wire:key="guide-review" />
         @endif
@@ -344,7 +340,7 @@
             @endif
 
             @if(isset($stops[$currentStop]))
-                <span class="vy-boat" style="left: {{ $stops[$currentStop]['x'] }}%; top: {{ $stops[$currentStop]['y'] }}%;">⛵</span>
+                <x-my-boat class="vy-boat" style="left: {{ $stops[$currentStop]['x'] }}%; top: {{ $stops[$currentStop]['y'] }}%;" />
             @endif
         </div>
         </x-map-viewport>

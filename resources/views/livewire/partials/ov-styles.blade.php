@@ -1,6 +1,6 @@
 {{-- OV — shared styles for the onboarding voyage screens. --}}
 <style>
-    .ov-wrap { max-width: 460px; margin: 0 auto; padding: 24px 18px 48px; color: #e6f2fb; text-align: center; }
+    .ov-wrap { max-width: 460px; margin: 0 auto; padding: 24px 18px 110px; /* room to scroll clear of the floating Help button */ color: #e6f2fb; text-align: center; }
     .ov-card { display: flex; flex-direction: column; align-items: center; gap: 16px; animation: ov-fade 0.35s ease both; }
     .ov-smooth { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.35)); }
     .ov-smooth-sm { width: 96px; height: 96px; }

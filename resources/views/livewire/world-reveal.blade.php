@@ -95,8 +95,8 @@
                     <h1 class="ov-title">Treasure!</h1>
                     <p class="wr-xp">+50 XP</p>
                     <div class="ov-bubble">That's your first treasure, {{ $this->displayName() }}. Let's sail to your first island!</div>
-                    {{-- A full page load so the Voyage tour opens reliably (TR-01). --}}
-                    <a href="{{ route('student.welcome') }}" class="ov-btn">Set sail →</a>
+                    {{-- OV-09: straight onto the Voyage map. --}}
+                    <a href="{{ route('student.voyage') }}" class="ov-btn">Set sail →</a>
                 @endif
             </div>
         @endif

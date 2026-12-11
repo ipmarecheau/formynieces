@@ -10,7 +10,11 @@ Feature: Child sign-up with grown-up confirmation
     Given a child opens the Kids app or /go and taps "I'm new"
     Then Smooth's wizard asks, one fun screen at a time, for their first name,
       their class, their boat, two questions, a 4-digit PIN and their grown-up's email
-    And only then is a pending account created and their login shown on a boarding pass
+    And only then is a pending account created and their login and PIN shown on a boarding pass
+    And Smooth tells them to write it on paper and have a grown-up photograph it,
+      that a copy went to their grown-up's email, and that the PIN becomes a secret once they close the page
+    And the confirmation email carries a copy of their login and PIN
+    And once they close the pass the PIN is never shown to them again
     And they are signed in and go straight on to charting their map
     And leaving before that step creates no account
 
