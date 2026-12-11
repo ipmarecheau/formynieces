@@ -31,3 +31,6 @@ Thumbs.db
 # Android release signing — never commit keystores or their passwords
 .keystores/
 **/keystore.properties
+
+# Firebase downloads + server key — the server key must never be committed
+.firebase/
