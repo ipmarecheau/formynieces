@@ -111,3 +111,27 @@ Feature: Captain's Orders — the daily brief and the day's minimum
     And her companion's help affordance never covers the island list
     # Observed on mobile: the expanded orders panel filled the screen and pushed the map
     # below the fold, and the help bubble overlapped the island legend.
+
+  @scenario:CO-13
+  Scenario: The live class lives in Captain's Orders
+    Given a child belongs to a live class
+    When they open Captain's Orders
+    Then the top of the orders shows their next class, a Join button once class opens, and their homework
+    And the Voyage map no longer carries the class card
+    But once class is open, live moments and a Join bar still show on the map so class is never missed
+
+  @scenario:CO-14
+  Scenario: Smooth sails in each day with the important tasks
+    Given a child opens their Voyage for the first time today
+    Then a big animated Smooth sails across the screen
+    And lists today's important jobs still to do and this week's mission
+    And says they can always find Smooth in Captain's Orders
+    When the child taps to set off
+    Then Smooth sails away, Captain's Orders lights up, and the briefing does not return until tomorrow
+
+  @scenario:CO-15
+  Scenario: Captain's Orders lights up every 30 minutes
+    Given a child is on their Voyage
+    Then every 30 minutes Captain's Orders glows and wiggles to draw their eye
+    And the 30 minutes count across pages, not from each page load
+    And with reduced motion it only glows, without moving

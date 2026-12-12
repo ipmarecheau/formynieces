@@ -1,5 +1,8 @@
 {{-- CL-02/06/07/08/09 — the live class in the child's app. Polls only while class is open. --}}
-<div class="cb" @if ($joinable) wire:poll.4s="listen" @endif>
+{{-- CO-13: placements — "orders" = the full card inside Captain's Orders (no polling, no live
+     moments, so nothing doubles up); "live" = the Voyage map, live moments only, plus a Join bar
+     once class is open; "inline" = live moments above practice. --}}
+<div class="cb" @if ($joinable && $placement !== 'orders') wire:poll.4s="listen" @endif>
     <style>
         .cb { font-family: 'Nunito', system-ui, sans-serif; }
         .cb-card { background: #fff; border-radius: 18px; padding: 14px 16px; margin: 0 0 14px; box-shadow: 0 8px 24px -14px rgba(7,29,39,.4); color: #0b1b24; }
@@ -17,6 +20,7 @@
     </style>
 
     @if ($group)
+        @if ($placement !== 'orders')
         @if ($nudge)
             <div class="cb-card cb-note" role="status">
                 <div class="cb-label">From your teacher</div>
@@ -62,7 +66,21 @@
             </div>
         @endif
 
-        @if ($placement === 'home')
+        @endif
+
+        @if ($placement === 'live' && $joinable)
+            <div class="cb-card is-live" data-live-class>
+                <div class="cb-row">
+                    <div style="flex:1 1 160px;">
+                        <div class="cb-label">Live class · {{ $name }}</div>
+                        <div class="cb-title">{{ $joined ? 'You are in class 🎉' : 'Class is starting!' }}</div>
+                    </div>
+                    <a class="cb-join" href="{{ route('class.join') }}">{{ $joined ? 'Back to class' : 'Join class' }} ⛵</a>
+                </div>
+            </div>
+        @endif
+
+        @if (in_array($placement, ['home', 'orders'], true))
             <div @class(['cb-card', 'is-live' => $joinable])>
                 <div class="cb-row">
                     <div style="flex:1 1 160px;">

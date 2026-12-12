@@ -297,10 +297,32 @@
             </div>
         @endif
         {{-- CL-02: the live class — next class, then a big Join class button from 10 minutes before. --}}
-        <livewire:class-bar placement="home" wire:key="class-bar" />
+        {{-- CO-13: the class card lives in Captain's Orders; the map only shows live class moments. --}}
+        <livewire:class-bar placement="live" wire:key="class-bar" />
         <livewire:captains-orders wire:key="captains-orders" />
         <livewire:smooth-guide guide="voyage" wire:key="guide-voyage" />
         <livewire:treasure-chest wire:key="treasure-chest" />
+        <livewire:smooth-briefing wire:key="smooth-briefing" />
+        {{-- CO-15: light up Captain's Orders every 30 minutes (counted across pages), and right
+             after Smooth's briefing points the child there. --}}
+        <script>
+            (() => {
+                const EVERY = {{ \App\Livewire\SmoothBriefing::ATTENTION_MINUTES }} * 60 * 1000, KEY = 'ss-orders-attn-at';
+                const glow = () => {
+                    document.querySelectorAll('[data-orders-attention]').forEach((el) => {
+                        el.classList.remove('co-attn'); void el.offsetWidth; el.classList.add('co-attn');
+                        setTimeout(() => el.classList.remove('co-attn'), 5200);
+                    });
+                    try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+                };
+                window.ssOrdersGlow = glow;
+                window.addEventListener('orders-attention', () => setTimeout(glow, 300));
+                let last = 0; try { last = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}
+                if (! last) { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} last = Date.now(); }
+                const wait = Math.max(1000, EVERY - (Date.now() - last));
+                setTimeout(() => { glow(); setInterval(glow, EVERY); }, wait);
+            })();
+        </script>
 
         <div class="vy-stage">
             <div class="vy-map-col">

@@ -36,7 +36,7 @@ class CaptainsOrders extends Component
     /** Orders + the Ship's Log (SL-01). The log folds streaks, milestones, grades and recent days into one tab. */
     private const TABS = ['orders', 'journal'];
 
-    private const DUTY_LABELS = [
+    public const DUTY_LABELS = [
         'morning_tide' => 'Morning Tide',
         'map' => 'Sail the map',
         'writing' => "Ship's writing",

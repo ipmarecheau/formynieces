@@ -65,6 +65,18 @@
             .co-frame, .co-rail { animation: none; }
         }
 
+        /* CO-15: every 30 minutes (and right after Smooth's briefing) the orders glow and wiggle. */
+        .co-attn { animation: coAttn 1.2s ease-in-out 4 !important; position: relative; z-index: 5; }
+        @keyframes coAttn {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(253,230,138,0); transform: none; }
+            25% { box-shadow: 0 0 0 6px rgba(253,230,138,0.9), 0 0 28px 8px rgba(246,183,30,0.7); transform: rotate(-2deg) scale(1.04); }
+            50% { box-shadow: 0 0 0 3px rgba(253,230,138,0.6), 0 0 18px 4px rgba(246,183,30,0.5); transform: rotate(2deg) scale(1.04); }
+            75% { box-shadow: 0 0 0 6px rgba(253,230,138,0.9), 0 0 28px 8px rgba(246,183,30,0.7); transform: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .co-attn { animation: none !important; box-shadow: 0 0 0 4px #fde68a !important; }
+        }
+
         .co-head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px; }
         .co-crest {
             width: 40px; height: 40px; flex: none;
@@ -180,7 +192,7 @@
     </style>
 
     @if ($collapsed)
-        <button class="co-rail" wire:click="toggle" title="Open Captain's Orders" aria-label="Open Captain's Orders">
+        <button class="co-rail" data-orders-attention wire:click="toggle" title="Open Captain's Orders" aria-label="Open Captain's Orders">
             <span class="co-rail-ico">📜</span>
             <span class="co-rail-label">Captain's <br>Orders</span>
             <span class="co-rail-arrow">▸</span>
@@ -193,8 +205,8 @@
                 <livewire:smooth-guide guide="orders" :fab="false" :chat="false" wire:key="guide-orders" />
             @endif
             <div class="co-frame">
-                <header class="co-head">
-                    <div class="co-crest">🐢</div>
+                <header class="co-head" data-orders-attention>
+                    <div class="co-crest"><img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth" style="width:34px;height:34px;object-fit:contain;"></div>
                     <div>
                         <div class="co-title-main">Captain's Orders</div>
                         <div class="co-title-sub">{{ $isEvening ? 'Evening watch' : 'Morning muster' }}</div>
@@ -208,6 +220,8 @@
 
                 @if ($tab === 'orders')
                     <div class="co-body">
+                        {{-- CO-13: the live class — next class, joining, homework — sits at the top of the orders. --}}
+                        <livewire:class-bar placement="orders" wire:key="class-bar-orders" />
                         @if ($weeklyGoal > 0)
                             <div class="co-week">
                                 <div class="co-week-title">⚓ This week's mission</div>
