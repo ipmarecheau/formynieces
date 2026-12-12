@@ -1,3 +1,43 @@
+# Session Handoff — 2026-12-12 · Child onboarding wizard, tips, reward chest, Smooth's briefing all pushed; awaiting browser checks
+
+Latest session on top. This section supersedes older ones where they conflict.
+
+## 2026-12-12 — READ THIS FIRST
+
+**Live on prod:** smoothseas.org @ 76944ed (unchanged since 2026-12-08).
+
+**Pushed to origin, NOT merged to main** (`landing/simple-devices` @ 3b0e3c3, 18 ahead of main, 0 ahead of origin;
+merging to main deploys — needs Isaac's go-ahead):
+- 9eac514 friction fixes FR-01..14; d73a57c + phase-3 cleanup commits; c73a9a3 Ship's Log fold; 2fa97b1 site audit (all from 12-09/12-10).
+- 4bb0998 OV-01..09 child onboarding voyage (Smooth welcome, boat, map-drawing quiz, world reveal).
+- c4d54f7 + 3ded6d6 CS-01..13 child self sign-up, grown-up confirms by email.
+- 84c0074 sign-up folded into the /onboard wizard (9 steps: name, class, boat, likes, feel, PIN, email, boarding pass, chart).
+- a66d186 TP-01 tour REMOVED → optional first-time Smooth tips (lesson, Captain's Orders, crew); TC-01 treasure chest
+  for every reward (xp_events.celebrated_at); OV-10 boat in the child's colour; boarding pass keep-safe advice; email has login+PIN.
+- 3b0e3c3 CO-13 class card inside Captain's Orders (map keeps live moments + Join bar only); CO-14 SmoothBriefing — once a day
+  Smooth sails in with today's jobs + week's mission; CO-15 Captain's Orders glow every 30 min (localStorage 'ss-orders-attn-at').
+
+**Uncommitted, NOT mine — leave alone:** ~31 dirty files of other work (crews CW-* renames, LL-28 comments, daily summaries,
+pacing services, docs/reference regen, 04_FEATURE_INDEX rows, several tests) + untracked *.mjs probes. Stage only named files.
+
+**Warnings before merging to main / prod:**
+- New migration 2026_12_11_151021 (xp_events.celebrated_at, backfills) + earlier OV/CS migrations run on deploy.
+- Plus all the 12-10 warnings below (scheduler starts every job on prod; reseed blog; phase-3 drops tables).
+- Dev sends real email via Resend for CS confirmations.
+
+**Isaac's to-dos (browser checks on dev.smoothseas.org/go, then "verified" → specs:verify + ledger commit):**
+- OV-01..10 + CS-01..13 wizard (/go → I'm new).
+- TP-01 tips, TC-01 chest, CO-13/14/15 (log in e.g. amara25 / 2468: briefing → Aye aye → Orders glow; class card in Orders).
+- Still from 12-10: Ship's Log tab, sign-up, add-child, GO-09; SH-05 STALE re-verify.
+
+**Open questions for Isaac:** fold the /welcome-back streak splash into Smooth's briefing (one greeting)? Google-only buttons on
+the confirm page? Clean up dev test accounts (amara12/amara25, ovshot, parent delivered@resend.dev)?
+
+**Walkthrough artifact:** child onboarding walkthrough (version 1797016929-e42d) — does not yet show the briefing.
+
+**NEXT TASK:** Isaac's browser checks above, then specs:verify. After that, the admin "Scheduled jobs" panel (12-09 section) before any push to main.
+
+---
 # Session Handoff — 2026-12-10 · Feature cleanup phases 1–3 committed, site audit done (uncommitted), jobs panel still NEXT
 
 Latest session on top. This section supersedes older ones where they conflict.
