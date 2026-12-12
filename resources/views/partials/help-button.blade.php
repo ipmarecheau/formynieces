@@ -11,6 +11,13 @@
         transition: transform .15s, background .15s;
     }
     .ssh-fab:hover { transform: translateY(-1px); background: #0a5c68; }
+    /* Child-day audit: on phones the pill covered Check buttons and list rows. It shrinks to a
+       44px icon, and a spacer at the end of the page lets the last content scroll clear of it. */
+    @media (max-width: 760px) {
+        .ssh-fab { width: 44px; height: 44px; padding: 0; justify-content: center; opacity: .92; }
+        .ssh-fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    }
+    .ssh-spacer { display: block; height: calc(132px + env(safe-area-inset-bottom)); pointer-events: none; }
     .ssh-fab svg { width: 18px; height: 18px; }
     .ssh-panel {
         position: fixed; left: 18px; bottom: calc(132px + env(safe-area-inset-bottom)); z-index: 2147483000;
@@ -60,11 +67,12 @@
     @media (prefers-reduced-motion: reduce) { .ssh-panel, .ssh-fab { transition: none; } .ssh-rec.recording .dot { animation: none; } }
 </style>
 
+<div class="ssh-spacer" aria-hidden="true"></div>
 <button type="button" class="ssh-fab" id="sshFab" aria-label="Get help">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9.09 9a3 3 0 1 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
     </svg>
-    Help
+    <span class="ssh-fab-label">Help</span>
 </button>
 
 <div class="ssh-panel" id="sshPanel" role="dialog" aria-label="Get help">

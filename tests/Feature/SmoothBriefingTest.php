@@ -79,3 +79,13 @@ it('shows Smooth on the orders and lights them up every 30 minutes, across pages
         ->and(file_get_contents(resource_path('views/livewire/captains-orders.blade.php')))
         ->toContain('.co-attn')->toContain('prefers-reduced-motion');
 })->group('scenario:CO-15');
+
+it('remembers a dismissed briefing on the server, so a new sign-in the same day does not bring it back', function () {
+    $student = User::factory()->create(['role' => 'student', 'onboarding_completed_at' => now()]);
+
+    Livewire::actingAs($student)->test(SmoothBriefing::class)->assertSet('show', true)->call('dismiss');
+
+    session()->flush();   // a fresh session — e.g. she signed out and back in
+
+    Livewire::actingAs($student)->test(SmoothBriefing::class)->assertSet('show', false);
+})->group('child-day-audit');

@@ -43,7 +43,7 @@ it('places the writing stop in a slot the level stops do not use', function () {
     }
 });
 
-it('renders the Writer\'s Log marker on an unlocked island interior', function () {
+it('keeps the Writer\'s Log marker off island interiors (daily writing lives in Captain\'s Orders)', function () {
     $this->seed(SyllabusModuleSeeder::class);
     $this->seed(ModulePrerequisiteSeeder::class);
 
@@ -52,10 +52,8 @@ it('renders the Writer\'s Log marker on an unlocked island interior', function (
 
     $this->actingAs($student)->get(route('student.voyage.island', $first['slug']))
         ->assertOk()
-        ->assertSee("Writer's Log", false) // static Blade text — literal apostrophe
-        ->assertSee('✍️')
-        ->assertSee(route('student.writing'), false) // links to the prompt (SH-05)
-        ->assertDontSee('Coming soon');              // no longer a placeholder
+        ->assertDontSee("Writer's Log", false)        // child-day audit, 2026-12-12
+        ->assertDontSee(route('student.writing'), false);
 });
 
 it('spreads used stops across the whole trail rather than clustering them', function () {

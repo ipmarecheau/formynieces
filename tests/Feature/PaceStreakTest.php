@@ -83,6 +83,8 @@ it('resets the on-pace streak when last week was not met', function () {
 })->group('scenario:ML-06');
 
 it('shows the on-pace streak in weeks on the student dashboard', function () {
+    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
+
     $student = ml06Student();
     StudentStreak::create([
         'student_id' => $student->id,

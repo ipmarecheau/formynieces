@@ -7,6 +7,7 @@ use App\Models\StudentProgress;
 use App\Models\StudentStreak;
 use App\Models\WeeklyTarget;
 use App\Services\Diagnostic\DiagnosticReconciliation;
+use App\Services\Motivation\StreakEconomyService;
 use Filament\Facades\Filament;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,36 +30,24 @@ class DashboardController extends Controller
             return redirect(Filament::getPanel('admin')->getUrl());
         }
 
-        return $this->studentDashboard($user);
+        // The old roadmap dashboard is a parent's kind of view; a child's home is the Voyage
+        // (child-day audit, 2026-12-12). Parents see progress in the Guardian Bridge.
+        return redirect()->route('student.voyage');
     }
 
     /**
-     * Celebrate a returning student's active streaks before she continues to her map.
+     * Welcome a returning child: their Voyage streak and a chest of everything earned since last time.
      */
     public function studentSplash(Request $request): View
     {
         $user = $request->user();
 
-        $practiceStreak = StudentStreak::where('student_id', $user->id)
-            ->where('type', 'practice')
-            ->value('count') ?? 0;
-        $loginStreak = StudentStreak::where('student_id', $user->id)
-            ->where('type', 'login')
-            ->value('count') ?? 0;
-        $masteryStreak = StudentStreak::where('student_id', $user->id)
-            ->where('type', 'mastery')
-            ->value('count') ?? 0;
-        $paceStreak = StudentStreak::where('student_id', $user->id)
-            ->where('type', 'pace_weeks')
-            ->value('count') ?? 0;
+        // Child-day audit: one headline streak — the master Voyage streak.
+        $voyageStreak = (int) (StudentStreak::where('student_id', $user->id)
+            ->where('type', StreakEconomyService::MASTER_STREAK)
+            ->value('count') ?? 0);
 
-        return view('student-splash', compact(
-            'user',
-            'practiceStreak',
-            'loginStreak',
-            'masteryStreak',
-            'paceStreak',
-        ));
+        return view('student-splash', compact('user', 'voyageStreak'));
     }
 
     private function studentDashboard($user): View

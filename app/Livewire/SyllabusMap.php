@@ -34,6 +34,14 @@ class SyllabusMap extends Component
         'Judgements', 'Solutions', 'Appreciation', 'Writing', 'Implied', 'Cause and Effect',
     ];
 
+    /** Syllabus coverage is a grown-up's view: a child is sailed back to their Voyage (child-day audit). */
+    public function mount(): void
+    {
+        if (auth()->user()?->isStudent()) {
+            $this->redirectRoute('student.voyage');
+        }
+    }
+
     private function resolveStudent(): ?User
     {
         $user = auth()->user();

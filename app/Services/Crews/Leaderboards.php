@@ -92,12 +92,28 @@ class Leaderboards
             return $student->nickname;
         }
 
+        // On a clash, try the next adjective/animal pairing rather than a number ("Hummingbird 2"
+        // read like a glitch — child-day audit). A number is only a last resort once all are taken.
         $seed = crc32((string) $student->id);
-        $base = self::ADJECTIVES[$seed % count(self::ADJECTIVES)].' '.self::ANIMALS[intdiv($seed, count(self::ADJECTIVES)) % count(self::ANIMALS)];
-        $name = $base;
+        $adjectives = count(self::ADJECTIVES);
+        $pairs = $adjectives * count(self::ANIMALS);
+        $name = null;
 
-        for ($n = 2; User::where('nickname', $name)->exists(); $n++) {
-            $name = "{$base} {$n}";
+        for ($try = 0; $try < $pairs; $try++) {
+            $index = ($seed + $try * 7919) % $pairs;
+            $candidate = self::ADJECTIVES[$index % $adjectives].' '.self::ANIMALS[intdiv($index, $adjectives)];
+            if (! User::where('nickname', $candidate)->exists()) {
+                $name = $candidate;
+                break;
+            }
+        }
+
+        if ($name === null) {
+            $base = self::ADJECTIVES[$seed % $adjectives].' '.self::ANIMALS[intdiv($seed, $adjectives) % count(self::ANIMALS)];
+            $name = $base;
+            for ($n = 2; User::where('nickname', $name)->exists(); $n++) {
+                $name = "{$base} {$n}";
+            }
         }
 
         $student->forceFill(['nickname' => $name])->save();

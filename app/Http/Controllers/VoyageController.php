@@ -103,7 +103,7 @@ final class VoyageController extends Controller
             'stops' => $stops,
             'currentStop' => $currentStop,
             'background' => VoyageInteriors::backgroundFor($current['slug']),
-            'writingStop' => VoyageInteriors::writingStopFor($current['slug'], count($current['levels'])),
+            // Child-day audit: no Writer's Log stop on the map — daily writing lives in Captain's Orders.
             // SH-02: the levels named in this week's target, highlighted on the island.
             'thisWeekModuleIds' => $this->thisWeekModuleIds($user->id),
         ]);
@@ -157,6 +157,8 @@ final class VoyageController extends Controller
             'practice' => (int) ($counts['practice'] ?? 0),
             'login' => (int) ($counts['login'] ?? 0),
             'mastery' => (int) ($counts['mastery'] ?? 0),
+            // The master Voyage streak — the one headline streak a child sees (child-day audit).
+            'voyage' => (int) ($counts[StreakEconomyService::MASTER_STREAK] ?? 0),
         ];
     }
 }

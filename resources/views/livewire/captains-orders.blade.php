@@ -189,7 +189,13 @@
             .co-mile, .co-log-badge, .co-streak-cap { font-size: 0.78rem; }
             .co-review { min-height: 44px; }
         }
-    </style>
+        .co-daylog { background: rgba(246,183,30,0.16); border: 1px solid rgba(180,120,20,0.45); border-radius: 14px; padding: 10px 14px; margin: 0 0 12px; color: #3b2a12; }
+    .co-daylog-head { font-weight: 800; color: #7a4a0e; margin: 0 0 4px; }
+    /* Room under the last line so the floating Help button never sits on it (child-day audit). */
+    @media (max-width: 760px) { .co-body { padding-bottom: 64px; } }
+    .co-daylog ul { margin: 0; padding-left: 18px; }
+    .co-daylog-next { margin: 6px 0 0; font-weight: 700; }
+</style>
 
     @if ($collapsed)
         <button class="co-rail" data-orders-attention wire:click="toggle" title="Open Captain's Orders" aria-label="Open Captain's Orders">
@@ -230,11 +236,30 @@
                             </div>
                         @endif
 
+                        @if ($todayLog && ($isEvening || $isRestDay || $allDone))
+                            {{-- Child-day audit: the day is acknowledged — what she did, the XP, the next class. --}}
+                            <div class="co-daylog" data-testid="today-log">
+                                <p class="co-daylog-head">📖 Today's log</p>
+                                <ul>
+                                    @if ($todayLog['read'])<li>You read <b>{{ $todayLog['read'] }}</b></li>@endif
+                                    @if ($todayLog['wrote'])<li>You wrote <b>{{ $todayLog['wrote'] }}</b></li>@endif
+                                    @if ($todayLog['xp'] > 0)<li>You earned <b>+{{ $todayLog['xp'] }} XP</b></li>@endif
+                                </ul>
+                                @if ($todayLog['nextClass'])<p class="co-daylog-next">See you in class on {{ $todayLog['nextClass'] }} ⛵</p>@endif
+                            </div>
+                        @endif
+
                         @if ($isRestDay)
                             <div class="co-rest">
                                 <div class="co-rest-ico">⚓</div>
                                 <p class="co-rest-txt">Calm seas, first mate! It's the weekend — rest and enjoy it. Your streak sails on.</p>
                             </div>
+                            {{-- Child-day audit: a keen child can still reach reading and writing at the weekend. --}}
+                            <p class="co-tasks-head">🌊 Bonus tides — only if you feel like it</p>
+                            <ul class="co-checklist" data-testid="bonus-tides">
+                                <li class="co-duty"><span class="co-check">★</span><span class="co-duty-label">Bonus tide: read a story</span><a class="co-duty-do" style="text-decoration:none;" href="{{ route('student.morning-tide') }}">read</a></li>
+                                <li class="co-duty"><span class="co-check">★</span><span class="co-duty-label">Bonus writing</span><a class="co-duty-do" style="text-decoration:none;" href="{{ route('student.writing') }}">write</a></li>
+                            </ul>
                         @else
                             <p class="co-lead">
                                 {{ $isEvening ? "Evening watch — here's what's still on your orders." : "Today's orders, Captain. Clear them to keep the Voyage sailing." }}

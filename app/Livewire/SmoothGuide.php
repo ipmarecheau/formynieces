@@ -72,7 +72,42 @@ class SmoothGuide extends Component
         // An alert (a due review) always opens; otherwise a first visit offers the tip (TP-01)
         // and a previously seen or dismissed tip never comes back (SG-02).
         $this->open = $alert;
-        $this->offered = ! $alert && ! (auth()->user()?->hasSeenGuide($guide) ?? true);
+        $this->offered = ! $alert && ! (auth()->user()?->hasSeenGuide($guide) ?? true) && $this->mayOfferNow();
+    }
+
+    /** Session key naming the one tip offered this session. */
+    public const TIP_SESSION_KEY = 'smooth-tip-offered';
+
+    /**
+     * Child-day audit: one overlay at a time. At most one tip is offered per session, and the
+     * Voyage's tips wait while Smooth's daily briefing is still to be shown there.
+     */
+    private function mayOfferNow(): bool
+    {
+        $offeredThisSession = session(self::TIP_SESSION_KEY);
+        if ($offeredThisSession !== null && $offeredThisSession !== $this->guide) {
+            return false;
+        }
+
+        if (in_array($this->guide, ['voyage', 'orders'], true) && SmoothBriefing::pendingFor(auth()->user())) {
+            return false;
+        }
+
+        session([self::TIP_SESSION_KEY => $this->guide]);
+
+        return true;
+    }
+
+    /** "No thanks" turns off every first-visit tip, not just this one (child-day audit). */
+    public function declineTips(): void
+    {
+        $user = auth()->user();
+        if ($user !== null) {
+            $user->seen_guides = array_values(array_unique(array_merge($user->seen_guides ?? [], array_keys(config('guides', [])))));
+            $user->save();
+        }
+        $this->open = false;
+        $this->offered = false;
     }
 
     /** TP-01 — "Show me": open the tip in full. */

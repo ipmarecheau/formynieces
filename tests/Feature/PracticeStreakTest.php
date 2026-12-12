@@ -62,6 +62,8 @@ it('advances the practice streak when a practice attempt is recorded', function 
 })->group('scenario:ML-01');
 
 it('shows the practice day streak on the student dashboard', function () {
+    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
+
     $student = ml01Student();
     StudentStreak::create([
         'student_id' => $student->id,

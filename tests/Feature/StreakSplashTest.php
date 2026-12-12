@@ -30,14 +30,17 @@ it('sends a logging-in student with active streaks to the streak splash', functi
     ])->assertRedirect(route('student.splash'));
 })->group('scenario:ML-07');
 
-it('shows the streak splash celebrating streaks with a continue link to the map', function () {
+it('shows the one Voyage streak, a closed chest, and a continue link to the map', function () {
     $student = ml07Student();
+    StudentStreak::create(['student_id' => $student->id, 'type' => 'voyage', 'count' => 3, 'last_activity_date' => now()->toDateString()]);
 
     $this->actingAs($student)
         ->get(route('student.splash'))
         ->assertOk()
-        ->assertSeeText('5 day practice streak')   // celebrates her current streaks
-        ->assertSee(route('student.voyage'));      // continues on to her Voyage (SH-06)
+        ->assertSeeText('3 day Voyage streak')       // one headline streak (child-day audit)
+        ->assertDontSeeText('day practice streak')    // the sub-streaks live in Ship's Log
+        ->assertSeeText('Tap the chest to see your prizes!')
+        ->assertSee(route('student.voyage'));         // continues on to her Voyage (SH-06)
 })->group('scenario:ML-07');
 
 // Note: every login creates a 'login' streak (ML-04 hook fires during authentication),

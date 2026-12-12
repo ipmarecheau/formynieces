@@ -274,16 +274,11 @@
     <nav class="vy-nav">
         <span class="vy-brand">⛵ <span class="vy-your">Your</span> Voyage</span>
         <div class="vy-nav-right">
-            {{-- SH-04: her streak rides along the top of her home. --}}
-            @if(($streaks['practice'] ?? 0) > 0)
-                <span class="vy-streak" title="Practice day streak">🔥 {{ $streaks['practice'] }}<span class="vy-wide"> day streak</span></span>
-            @elseif(($streaks['login'] ?? 0) > 0)
-                <span class="vy-streak" title="Login day streak">🔥 {{ $streaks['login'] }}<span class="vy-wide"> day streak</span></span>
+            {{-- SH-04 / child-day audit: ONE headline streak — the Voyage streak. The rest live in Ship's Log. --}}
+            @if(($streaks['voyage'] ?? 0) > 0)
+                <span class="vy-streak" title="Voyage streak">🔥 {{ $streaks['voyage'] }}<span class="vy-wide"> day streak</span></span>
             @endif
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="vy-logout">Log out</button>
-            </form>
+            <x-student-profile-menu />
         </div>
     </nav>
 

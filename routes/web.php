@@ -179,8 +179,8 @@ Route::middleware('auth')->group(function () {
     // Admin/guardian: download a single lesson as a JSON bundle (LB-02). Authorised in the controller.
     Route::get('/lesson-bank/export/{lesson}', LessonExportController::class)->name('lessons.export');
 
-    // Syllabus coverage — read-only map of every objective to its lesson + progress. For students
-    // (their own) and guardians (their child). Lessons open from the Voyage, never from here.
+    // Syllabus coverage — read-only map of every objective to its lesson + progress, for guardians
+    // (their child). Children are redirected to their Voyage.
     Route::get('/syllabus', SyllabusMap::class)->name('syllabus');
 
     // Student-only — the learning loop.
@@ -227,7 +227,7 @@ Route::middleware('auth')->group(function () {
             $student = auth()->user();
 
             if (! app(DiagnosticReconciliation::class)->isPending($student)) {
-                return redirect()->route('student.map');
+                return redirect()->route('student.voyage');
             }
 
             return view('student.awaiting-guardian', [
@@ -235,7 +235,7 @@ Route::middleware('auth')->group(function () {
             ]);
         })->name('student.awaiting-guardian');
 
-        // Student's own roadmap — auth-only, never verified (synthetic emails).
+        // The old student roadmap — retired for children; it now sails them to the Voyage.
         Route::get('/my-map', [DashboardController::class, 'index'])
             ->name('student.map');
 

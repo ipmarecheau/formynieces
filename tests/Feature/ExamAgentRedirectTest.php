@@ -13,6 +13,8 @@ it('sends parents from the old exam-agent page to Progress', function () {
 });
 
 it('no longer offers children a link to the parent-only exam report', function () {
+    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
+
     $this->actingAs(User::factory()->create(['role' => 'student', 'onboarding_completed_at' => now()]))
         ->get('/my-map')
         ->assertOk()

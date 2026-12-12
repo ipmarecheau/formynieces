@@ -164,17 +164,7 @@
         }
         .is-locked .vy-label { opacity: 0.6; }
 
-        /* The Writer's Log — one writing stop on every island. Amber and calm;
-           links to this week's writing prompt (WR-01/SH-05). */
         .vy-stop { z-index: 2; }
-        /* Its long label must never take the tap meant for a level beside it. */
-        .vy-stop.is-writing { cursor: pointer; z-index: 1; }
-        .is-writing .vy-badge {
-            border-color: rgba(251, 191, 36, 0.75);
-            background: rgba(120, 66, 12, 0.72);
-            box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
-        }
-        .is-writing .vy-label { color: #fde68a; }
         /* SH-02: this week's levels shimmer with a gold ring + banner. */
         .vy-stop.is-thisweek .vy-badge { box-shadow: 0 0 0 4px rgba(253,224,71,0.9), 0 0 22px rgba(253,224,71,0.75); }
         .vy-stop.is-thisweek .vy-thisweek {
@@ -259,7 +249,6 @@
         .vy-legend-row.is-current .vy-legend-status { background: rgba(253,230,138,0.24); color: #fde68a; }
         .vy-legend-row.is-review { outline: 2px solid rgba(248,113,113,0.85); background: rgba(248,113,113,0.12); }
         .vy-legend-row.is-review .vy-legend-status { background: rgba(248,113,113,0.28); color: #fecaca; }
-        .vy-legend-row.is-writing .vy-legend-status { background: rgba(251,191,36,0.2); color: #fcd34d; }
         .vy-legend-row.is-thisweek { outline: 2px solid rgba(253,224,71,0.8); }
         .vy-legend-row.is-thisweek .vy-legend-status { background: #fde047; color: #78350f; }
         .vy-legend-row { position: relative; }
@@ -297,7 +286,10 @@
     @include('partials.voyage-flash')
     <nav class="vy-nav">
         <span class="vy-brand">{{ $island['icon'] }} {{ $island['name'] }}</span>
-        <a href="{{ route('student.voyage') }}" class="vy-back">← Back to the sea</a>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <a href="{{ route('student.voyage') }}" class="vy-back">← Back to the sea</a>
+            <x-student-profile-menu />
+        </div>
     </nav>
 
     <div class="vy-wrap">
@@ -307,7 +299,7 @@
             <livewire:smooth-guide guide="review" :alert="true" wire:key="guide-review" />
         @endif
         <h1 class="vy-title">{{ $island['name'] }}</h1>
-        <p class="vy-sub">{{ $island['conquered'] }} of {{ $island['total'] }} levels conquered — clear them in order to master this island.</p>
+        <p class="vy-sub">{{ $island['conquered'] }} of {{ $island['total'] }} levels conquered. Sail them in order — any you already know are conquered for you.</p>
 
         <div class="vy-stage">
         <div class="vy-map-col">
@@ -329,16 +321,6 @@
                 </a>
             @endforeach
 
-            @if(isset($writingStop))
-                <a href="{{ route('student.writing') }}"
-                   class="vy-stop is-writing"
-                   style="left: {{ $writingStop['x'] }}%; top: {{ $writingStop['y'] }}%;"
-                   title="Writer's Log — this week's writing prompt">
-                    <span class="vy-badge">✍️</span>
-                    <span class="vy-label">Writer's Log</span>
-                </a>
-            @endif
-
             @if(isset($stops[$currentStop]))
                 <x-my-boat class="vy-boat" style="left: {{ $stops[$currentStop]['x'] }}%; top: {{ $stops[$currentStop]['y'] }}%;" />
             @endif
@@ -356,13 +338,6 @@
                         <span class="vy-legend-status">{{ $row['thisWeek'] ? 'This week' : $row['status'] }}</span>
                     </li>
                 @endforeach
-                @if(isset($writingStop))
-                    <li class="vy-legend-row is-writing">
-                        <span class="vy-legend-num">✍️</span>
-                        <span class="vy-legend-name"><a class="vy-legend-go" href="{{ route('student.writing') }}">Writer's Log</a></span>
-                        <span class="vy-legend-status">Writing</span>
-                    </li>
-                @endif
             </ol>
         </aside>
         </div>

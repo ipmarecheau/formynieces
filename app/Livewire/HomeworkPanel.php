@@ -5,8 +5,11 @@ namespace App\Livewire;
 use App\Models\HomeworkPage;
 use App\Models\HomeworkSubmission;
 use App\Models\User;
+use App\Services\Classes\ClassTimetable;
 use App\Services\Homework\HomeworkService;
+use App\Services\Motivation\DailyPlanComposer;
 use DomainException;
+use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -130,7 +133,31 @@ class HomeworkPanel extends Component
             'student' => $student,
             'submissions' => $submissions,
             'current' => $this->openSubmission(),
+            'emptyHelp' => $submissions->isEmpty() && ! $this->asGuardian ? $this->emptyHelp($student) : null,
         ]);
+    }
+
+    /**
+     * Child-day audit: with no homework, don't dead-end — say when the next class is and offer
+     * a level to practise in the meantime.
+     *
+     * @return array{nextClass: ?string, level: ?array{topic: string, url: string}}
+     */
+    private function emptyHelp(User $student): array
+    {
+        $timetable = app(ClassTimetable::class);
+        $group = $timetable->groupFor($student);
+        $nextClass = $group !== null
+            ? $timetable->nextOccurrence($group)['starts_at']->setTimezone($timetable->timezone())->format('l \a\t g:i a')
+            : null;
+
+        $task = collect(app(DailyPlanComposer::class)->todaysLessonTasks($student->id, Carbon::today()))
+            ->first(fn (array $t): bool => ! $t['done']);
+
+        return [
+            'nextClass' => $nextClass,
+            'level' => $task ? ['topic' => (string) $task['topic'], 'url' => (string) $task['url']] : null,
+        ];
     }
 
     /** The label a viewer sees: the child never sees "missing" (HW-08). */

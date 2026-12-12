@@ -59,7 +59,7 @@
         <div class="sg-offer-text"><b>Want a tip?</b>{{ $c['title'] }}</div>
         <div class="sg-offer-btns">
             <button type="button" class="sg-offer-yes" wire:click="showTip">Show me</button>
-            <button type="button" class="sg-offer-no" wire:click="dismiss">No thanks</button>
+            <button type="button" class="sg-offer-no" wire:click="declineTips">No thanks</button>
         </div>
     </div>
 @endif

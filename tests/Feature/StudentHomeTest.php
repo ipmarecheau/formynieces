@@ -83,7 +83,7 @@ it('shows the student\'s streak on the Voyage', function () {
 
     StudentStreak::create([
         'student_id' => $student->id,
-        'type' => 'practice',
+        'type' => 'voyage',   // the one headline streak (child-day audit)
         'count' => 5,
         'last_activity_date' => now()->toDateString(),
     ]);
@@ -93,7 +93,7 @@ it('shows the student\'s streak on the Voyage', function () {
         ->assertSeeText('5 day streak');
 })->group('scenario:SH-04');
 
-it('opens this week\'s writing prompt from the island Writer\'s Log stop', function () {
+it('keeps the Writer\'s Log off the island map — daily writing lives in Captain\'s Orders', function () {
     shSeedVoyage();
     $student = shHomeStudent();
 
@@ -108,8 +108,8 @@ it('opens this week\'s writing prompt from the island Writer\'s Log stop', funct
 
     $this->actingAs($student)->get(route('student.voyage.island', $firstIsland['slug']))
         ->assertOk()
-        ->assertSee(route('student.writing'), false)  // the stop links to the prompt
-        ->assertDontSeeText('Coming soon');           // no longer a placeholder
+        ->assertDontSee(route('student.writing'), false)   // child-day audit: no writing stop on the map
+        ->assertDontSeeText('Coming soon');
 })->group('scenario:SH-05');
 
 it('flows the welcome-back splash into the Voyage, not the roadmap', function () {

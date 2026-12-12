@@ -8,6 +8,7 @@ use App\Models\SyllabusModule;
 use App\Services\GuidedTime;
 use App\Services\Practice\LearningGate;
 use App\Services\Practice\Remediation;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
@@ -132,8 +133,72 @@ class LessonWalk extends Component
         $this->objectivesDirect = $lesson?->objectives_direct ?? [];
         $this->objectivesIndirect = $lesson?->objectives_indirect ?? [];
 
+        $this->restoreProgress();
+
         // A no-lesson placeholder, or a lesson already at its last block, unlocks practice.
         $this->refreshCompletion();
+    }
+
+    /** @var array<int, int> The option last tapped on each check block (child-day audit: mark a wrong pick). */
+    public array $lastPicks = [];
+
+    /** The block a returning child picks up at, so the page scrolls to it (null on a fresh start). */
+    public ?int $resumedAt = null;
+
+    /** How long an unfinished lesson remembers where the child stopped. */
+    private const RESUME_DAYS = 30;
+
+    private function progressKey(): string
+    {
+        return 'lesson-progress:'.auth()->id().':'.$this->moduleId;
+    }
+
+    /** Whether this sitting is a real child's ordinary lesson (not a preview or a re-teach). */
+    private function tracksProgress(): bool
+    {
+        return $this->previewMode === null && ! $this->reteach && auth()->check() && $this->lessonBlocks !== [];
+    }
+
+    /**
+     * Child-day audit: a child who leaves mid-lesson picks up at the block she reached, with the
+     * interactive blocks she already got right still counted, instead of starting again at block 1.
+     */
+    private function restoreProgress(): void
+    {
+        if (! $this->tracksProgress()) {
+            return;
+        }
+
+        $saved = Cache::get($this->progressKey());
+        if (! is_array($saved)) {
+            return;
+        }
+
+        $this->revealed = max(1, min(count($this->lessonBlocks), (int) ($saved['revealed'] ?? 1)));
+        $this->resumedAt = $this->revealed > 1 ? $this->revealed - 1 : null;
+        foreach ($saved['passed'] ?? [] as $index) {
+            if (is_int($index) && $index < $this->revealed) {
+                $this->checkResults[$index] = true;
+            }
+        }
+    }
+
+    private function saveProgress(): void
+    {
+        if (! $this->tracksProgress()) {
+            return;
+        }
+
+        if ($this->lessonComplete) {
+            Cache::forget($this->progressKey());   // a finished lesson starts fresh next time
+
+            return;
+        }
+
+        Cache::put($this->progressKey(), [
+            'revealed' => $this->revealed,
+            'passed' => array_keys(array_filter($this->checkResults, fn ($result): bool => $result === true)),
+        ], now()->addDays(self::RESUME_DAYS));
     }
 
     /**
@@ -183,6 +248,7 @@ class LessonWalk extends Component
         }
 
         $this->refreshCompletion();
+        $this->saveProgress();
         $this->maybeHandOffFinal();
     }
 
@@ -211,6 +277,7 @@ class LessonWalk extends Component
         }
 
         $this->checkResults[$index] = ($choice === (int) ($block['answer'] ?? -1));
+        $this->lastPicks[$index] = $choice;   // so a wrong pick can be marked on the option itself
         $this->afterCheck($index, $block);
     }
 
@@ -340,6 +407,7 @@ class LessonWalk extends Component
         }
 
         $this->refreshCompletion();
+        $this->saveProgress();
         $this->maybeHandOffFinal();
     }
 
@@ -460,6 +528,30 @@ class LessonWalk extends Component
         }
 
         return $targets;
+    }
+
+    /**
+     * Child-day audit: a text block's "Quick words: digit means … place means …" glossary reads as
+     * one long run-on paragraph. Split it off into word/meaning pairs to show as a short list.
+     *
+     * @return array{text: string, words: list<array{word: string, meaning: string}>}
+     */
+    public static function splitGlossary(string $content): array
+    {
+        $at = strpos($content, 'Quick words:');
+        if ($at === false) {
+            return ['text' => $content, 'words' => []];
+        }
+
+        $glossary = trim(substr($content, $at + strlen('Quick words:')));
+        preg_match_all('/([^.]+?)\s+means\s+(.+?)(?:\.(?=\s|$)|$)/u', $glossary, $matches, PREG_SET_ORDER);
+
+        $words = array_map(fn (array $m): array => ['word' => trim($m[1]), 'meaning' => trim($m[2])], $matches);
+        if ($words === []) {
+            return ['text' => $content, 'words' => []];
+        }
+
+        return ['text' => rtrim(substr($content, 0, $at)), 'words' => $words];
     }
 
     private function refreshCompletion(): void

@@ -33,6 +33,8 @@ it('resets the practice streak to 1 after a missed day and marks the restart', f
 })->group('scenario:ML-02');
 
 it('greets a returning student kindly, without referencing the broken streak', function () {
+    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
+
     $student = ml02Student();
     StudentStreak::create([
         'student_id' => $student->id,
@@ -52,6 +54,8 @@ it('greets a returning student kindly, without referencing the broken streak', f
 })->group('scenario:ML-02');
 
 it('does not show the welcome-back message on a normal continuing day', function () {
+    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
+
     $student = ml02Student();
     StudentStreak::create([
         'student_id' => $student->id,

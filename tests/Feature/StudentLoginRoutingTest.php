@@ -26,6 +26,8 @@ it('routes a new student with incomplete onboarding to Smooth first (OV-01)', fu
 })->group('scenario:GO-05');
 
 it('routes an onboarded student to her populated dashboard on login', function () {
+    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
+
     $guardian = User::factory()->create([
         'role' => 'guardian',
         'age_attested_at' => now(),

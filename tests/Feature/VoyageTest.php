@@ -128,7 +128,7 @@ it('numbers each island stop on the map and names them all in a legend, leaking 
         ->assertSee($first['levels'][array_key_last($first['levels'])]['topic'])
         ->assertSee('Current')                 // the boat's stop, named in the legend
         ->assertSee('Locked')                  // stops ahead of her, named in the legend
-        ->assertSee("Writer's Log", false);    // the writing stop rides in the legend too
+        ->assertDontSee("Writer's Log", false); // child-day audit: writing lives in Captain's Orders, not on the map
 })->group('scenario:AM-08');
 
 it('sails a student back to the overworld when an island is still locked', function () {

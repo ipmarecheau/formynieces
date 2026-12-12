@@ -46,6 +46,12 @@
     .lw-card { background: #0c2440; border: 1.5px solid rgba(34,211,238,0.35); border-radius: 24px; padding: clamp(16px, 4.6vw, 30px); animation: lwFade 0.4s ease both; }
     @keyframes lwFade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     .lw-progress { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 22px; }
+    .lw-opt.is-wrong { border-color: #f87171 !important; background: rgba(248,113,113,0.16) !important; text-decoration: line-through; text-decoration-color: rgba(248,113,113,.8); }
+    .lw-gloss { background: rgba(255,255,255,0.05); border-left: 4px solid #f6b71e; border-radius: 10px; padding: 8px 14px; margin: 4px 0 12px; }
+    .lw-gloss-tag { margin: 0 0 4px; font-weight: 800; color: #fde68a; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+    .lw-gloss ul { margin: 0; padding-left: 18px; line-height: 1.6; }
+    .lw-deeper-note { font-size: .88rem; opacity: .85; margin: 6px 0; }
+    .lw-resumed { background: rgba(242,169,0,0.14); border: 1px solid rgba(242,169,0,0.4); color: #ffe7a8; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-weight: 700; }
     .lw-progress span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg,#0e7490,#67e8f9,#f6b71e); transition: width 0.4s ease; }
     .lw-title { font-family: 'Fredoka One', cursive; font-size: clamp(20px, 5.6vw, 25px); color: #67e8f9; margin: 0 0 20px; line-height: 1.3; }
     .lw-no-lesson { font-size: 18px; line-height: 1.7; color: rgba(196,181,253,0.9); margin-bottom: 18px; }
@@ -232,9 +238,15 @@
                 @php $total = count($lessonBlocks); @endphp
                 <div class="lw-progress"><span style="width: {{ $total ? round($revealed / $total * 100) : 100 }}%"></span></div>
 
+                @if ($resumedAt !== null)
+                    <div class="lw-resumed" data-testid="lesson-resumed"
+                         x-data x-init="setTimeout(() => document.getElementById('lw-block-{{ $resumedAt }}')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250)">
+                        🐢 Welcome back! You stopped here last time.
+                    </div>
+                @endif
                 @foreach (array_slice($lessonBlocks, 0, $revealed) as $i => $block)
                     @php $type = $block['type'] ?? 'text'; $content = $block['content'] ?? ''; @endphp
-                    <div class="lw-block" wire:key="block-{{ $i }}">
+                    <div class="lw-block" id="lw-block-{{ $i }}" wire:key="block-{{ $i }}">
                         @switch($type)
                             @case('heading') <p class="lw-block-head">{{ $content }}</p> @break
                             @case('key') <div class="lw-key"><span class="lw-key-tag">Remember this</span>{{ $content }}</div> @break
@@ -460,7 +472,7 @@
                                     <p class="lw-checkq-text">{{ $block['question'] ?? '' }}</p>
                                     <div class="lw-opts">
                                         @foreach ($block['options'] ?? [] as $oi => $opt)
-                                            <button type="button" class="lw-opt {{ $correct && $oi === (int) ($block['answer'] ?? -1) ? 'is-right' : '' }}" wire:click="answerCheck({{ $i }}, {{ $oi }})" @disabled($correct || $paused)>{{ $opt }}</button>
+                                            <button type="button" class="lw-opt {{ $correct && $oi === (int) ($block['answer'] ?? -1) ? 'is-right' : '' }} {{ $answered && ! $correct && ($lastPicks[$i] ?? null) === $oi ? 'is-wrong' : '' }}" wire:click="answerCheck({{ $i }}, {{ $oi }})" @disabled($correct || $paused)>{{ $opt }}</button>
                                         @endforeach
                                     </div>
                                     @if ($answered && $correct)
@@ -562,7 +574,17 @@
                                 </div>
                                 @break
 
-                            @default <p class="lw-para">{{ $content }}</p>
+                            @default
+                                @php $gloss = \App\Livewire\LessonWalk::splitGlossary((string) $content); @endphp
+                                @if ($gloss['text'] !== '')<p class="lw-para">{{ $gloss['text'] }}</p>@endif
+                                @if ($gloss['words'] !== [])
+                                    <div class="lw-gloss" data-testid="quick-words">
+                                        <p class="lw-gloss-tag">Quick words</p>
+                                        <ul>
+                                            @foreach ($gloss['words'] as $w)<li><b>{{ $w['word'] }}</b> — {{ $w['meaning'] }}</li>@endforeach
+                                        </ul>
+                                    </div>
+                                @endif
                         @endswitch
                     </div>
                 @endforeach
@@ -610,10 +632,11 @@
             @if (count($resources) > 0)
                 <details class="lw-deeper">
                     <summary>Want to go deeper? (optional)</summary>
+                    <p class="lw-deeper-note">These open other websites, outside SmoothSeas. Ask a grown-up first. 🐢</p>
                     <ul class="lw-resources">
                         @foreach ($resources as $resource)
                             @php $label = is_array($resource) ? ($resource['title'] ?? $resource['label'] ?? null) : $resource; $url = is_array($resource) ? ($resource['url'] ?? null) : null; @endphp
-                            <li class="lw-resource">@if ($url)<a href="{{ $url }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>@else<span>{{ $label }}</span>@endif</li>
+                            <li class="lw-resource">@if ($url)<a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $label }} (opens a website outside SmoothSeas)">{{ $label }} <span aria-hidden="true">↗</span></a>@else<span>{{ $label }}</span>@endif</li>
                         @endforeach
                     </ul>
                 </details>

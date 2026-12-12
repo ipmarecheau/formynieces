@@ -40,6 +40,10 @@
         .wl-well-title { font-weight: 800; color: #047857; margin-bottom: .35rem; }
         .wl-try { background: #eff6ff; border-radius: .9rem; padding: 1rem 1.25rem; color: #1e40af; }
         .wl-try-title { font-weight: 800; color: #1d4ed8; margin-bottom: .35rem; }
+        .wl-mine { background: #fff8e6; border-radius: .8rem; padding: .6rem .9rem; margin: .4rem 0 1rem; color: #2b1d0b; }
+        .wl-mine summary { cursor: pointer; font-weight: 800; color: #92400e; min-height: 32px; }
+        .wl-mine p { margin: .5rem 0 0; line-height: 1.6; }
+        .wl-count { margin: .5rem 0 0; font-size: .92rem; color: #92400e; font-weight: 700; }
     </style>
 
     <a href="{{ route('student.voyage') }}" class="wl-crumb">⛵ Back to my voyage</a>
@@ -64,6 +68,11 @@
         @if($submission && $submission->isScored())
             <div class="wl-card">
                 <span class="wl-label">{{ $dueToday ? 'Your last piece' : 'Your writing profile' }}</span>
+                {{-- Child-day audit: her own words stay with the feedback, so she can compare. --}}
+                <details class="wl-mine" data-testid="my-writing">
+                    <summary>📜 What you wrote</summary>
+                    <p>{!! nl2br(e($submission->body)) !!}</p>
+                </details>
                 <div class="wl-rubric">
                     @foreach($submission->rubricProfile() as $criterion => $score)
                         <div class="wl-crit">
@@ -112,6 +121,11 @@
                           x-data="writingDraft('ss-draft-{{ auth()->id() }}-{{ $prompt->id }}')"
                           x-on:input="keep()" x-on:writing-sent.window="clear()"
                           placeholder="Start writing your response here…"></textarea>
+                <p class="wl-count" wire:ignore data-testid="word-target"
+                   x-data="{ n: 0 }"
+                   x-init="const box = document.getElementById('wl-body'); const count = () => { n = ((box?.value || '').trim().match(/\S+/g) || []).length }; count(); box?.addEventListener('input', count)">
+                    Aim for 80–120 words · <b x-text="n">0</b> so far
+                </p>
                 @error('body') <div class="wl-error">{{ $message }}</div> @enderror
                 <button type="button" class="wl-btn" wire:click="submit" wire:target="submit" wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="submit">Send it in</span>

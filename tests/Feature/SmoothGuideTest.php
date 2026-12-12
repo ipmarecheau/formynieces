@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\CaptainsOrders;
+use App\Livewire\SmoothBriefing;
 use App\Livewire\SmoothGuide;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -84,6 +85,7 @@ it('never puts a guardian-layer metric in any guide copy', function () {
 
 it('offers a first-time tip in each place a child reaches, never again once seen or dismissed', function (string $guide) {
     $student = User::factory()->create(['role' => 'student', 'seen_guides' => null]);
+    session([SmoothBriefing::SESSION_KEY => today()->toDateString()]);   // today's briefing already seen
 
     Livewire::actingAs($student)
         ->test(SmoothGuide::class, ['guide' => $guide, 'fab' => false, 'chat' => false])
@@ -103,8 +105,33 @@ it('offers a first-time tip in each place a child reaches, never again once seen
         ->assertDontSeeText('Want a tip?');
 })->with(['orders', 'island', 'lesson', 'practice', 'crew'])->group('scenario:TP-01');
 
+it('offers at most one tip per session, and never on the Voyage while the briefing is still to come', function () {
+    $student = User::factory()->create(['role' => 'student', 'seen_guides' => null]);
+
+    // The briefing hasn't been seen today: the Voyage and Orders tips wait.
+    Livewire::actingAs($student)->test(SmoothGuide::class, ['guide' => 'voyage'])->assertSet('offered', false);
+    Livewire::actingAs($student)->test(SmoothGuide::class, ['guide' => 'orders', 'fab' => false, 'chat' => false])->assertSet('offered', false);
+
+    // Elsewhere the first tip is offered — and it is the only one this session.
+    Livewire::actingAs($student)->test(SmoothGuide::class, ['guide' => 'lesson', 'fab' => false])->assertSet('offered', true);
+    Livewire::actingAs($student)->test(SmoothGuide::class, ['guide' => 'lesson', 'fab' => false])->assertSet('offered', true);
+    Livewire::actingAs($student)->test(SmoothGuide::class, ['guide' => 'crew', 'fab' => false, 'chat' => false])->assertSet('offered', false);
+})->group('child-day-audit');
+
+it('turns off every first-visit tip when the child says no thanks', function () {
+    $student = User::factory()->create(['role' => 'student', 'seen_guides' => null]);
+
+    Livewire::actingAs($student)
+        ->test(SmoothGuide::class, ['guide' => 'lesson', 'fab' => false])
+        ->call('declineTips')
+        ->assertSet('offered', false);
+
+    expect($student->fresh()->seen_guides)->toContain('lesson', 'crew', 'orders', 'voyage', 'island', 'practice');
+})->group('child-day-audit');
+
 it('places the tips on Captain\'s Orders, lessons and crew chat, and offers the orders tip only once it is opened', function () {
     $student = User::factory()->create(['role' => 'student', 'onboarding_completed_at' => now(), 'world_revealed_at' => now(), 'seen_guides' => ['voyage']]);
+    session([SmoothBriefing::SESSION_KEY => today()->toDateString()]);   // today's briefing already seen
 
     Livewire::actingAs($student)
         ->test(CaptainsOrders::class)

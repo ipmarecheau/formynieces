@@ -51,27 +51,20 @@
         <h1 class="splash-title">
             Welcome back aboard, <span class="splash-name">{{ explode(' ', $user->name)[0] }}</span>! ⛵
         </h1>
-        <p class="splash-sub">Fair winds and a following sea — your streaks are on fire! 🔥</p>
+        <p class="splash-sub">Fair winds and a following sea — you've got treasure waiting! 🧭</p>
     </div>
 
-    {{-- Celebrate her current streaks (only the ones she's actually built). --}}
-    <div class="splash-streaks">
-        @if ($practiceStreak > 0)
-            <span class="streak"><span class="streak-emoji">🔥</span> {{ $practiceStreak }} day practice streak</span>
-        @endif
-        @if ($loginStreak > 0)
-            <span class="streak streak-login"><span class="streak-emoji">🧭</span> {{ $loginStreak }} day login streak</span>
-        @endif
-        @if ($masteryStreak > 0)
-            <span class="streak streak-mastery"><span class="streak-emoji">🏆</span> {{ $masteryStreak }} day mastery streak</span>
-        @endif
-        @if ($paceStreak > 0)
-            <span class="streak streak-pace"><span class="streak-emoji">🗺️</span> {{ $paceStreak }} week on-pace streak</span>
-        @endif
-    </div>
+    {{-- Child-day audit: ONE streak (the Voyage streak), then a closed chest of everything earned. --}}
+    @if ($voyageStreak > 0)
+        <div class="splash-streaks">
+            <span class="streak"><span class="streak-emoji">🔥</span> {{ $voyageStreak }} day Voyage streak</span>
+        </div>
+    @endif
+
+    <livewire:welcome-chest />
 
     <a href="{{ route('student.voyage') }}" class="ss-btn">Continue to my voyage ⛵</a>
-    <span class="splash-hint">Keep the streak alive today! 🌟</span>
+    <span class="splash-hint">Keep your Voyage streak alive today! 🌟</span>
 
 </main>
 @include('partials.help-button')

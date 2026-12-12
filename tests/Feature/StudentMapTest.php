@@ -7,6 +7,8 @@ use App\Models\SyllabusModule;
 use App\Models\User;
 
 it('lets an unverified student reach their own map', function () {
+    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
+
     $student = User::create([
         'name' => 'Aaliyah',
         'email' => 'aaliyah-'.uniqid().'@students.formynieces.com',
@@ -33,6 +35,8 @@ it('keeps the guardian dashboard behind verification', function () {
 })->group('scenario:GO-02');
 
 it('links a needs_work module to its practice page on the map', function () {
+    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
+
     $student = User::factory()->create([
         'role' => 'student',
         'onboarding_completed_at' => now(),
@@ -52,3 +56,10 @@ it('links a needs_work module to its practice page on the map', function () {
         ->assertSee(route('practice.walk', $module->id), false); // false = don't escape the URL
 
 })->group('scenario:LL-02');
+
+it('sends a child from the old map and /dashboard to their Voyage', function () {
+    $student = User::factory()->create(['role' => 'student', 'onboarding_completed_at' => now()]);
+
+    $this->actingAs($student)->get(route('student.map'))->assertRedirect(route('student.voyage'));
+    $this->actingAs($student)->get(route('dashboard'))->assertRedirect(route('student.voyage'));
+})->group('child-day-audit');

@@ -15,6 +15,10 @@
         .handoff a { color: var(--teal-deep); font-weight: 800; }
         .or-code { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; color: #94a3b8; font-size: 13px; font-weight: 800; }
         .or-code::before, .or-code::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .35; }
+        /* Child-day audit: "Set sail" is the one filled button; new-child and pairing are secondary. */
+        .btn.btn-ghost { background: transparent !important; color: var(--teal-deep, #0a5c68) !important; border: 2px solid currentColor; box-shadow: none; }
+        .auth-switch a { min-height: 44px; display: inline-flex; align-items: center; }
+        .foot a { display: inline-block; padding: 12px 4px; }
         .pair-code { text-align: center; font-size: 28px !important; font-weight: 800; letter-spacing: .35em; font-variant-numeric: tabular-nums; }
     </style>
     @include('partials.auth-shell')
@@ -39,7 +43,7 @@
         <h1>Sign in to your voyage</h1>
         {{-- CS-01: a child can start on their own; their grown-up confirms by email. Kept at the
              top so it is on screen without scrolling on a phone. --}}
-        <a href="{{ route('student.onboard') }}" class="btn" style="display:block; text-align:center; text-decoration:none; margin:8px 0 6px; background:#f6b71e; color:#241a0a;">I'm new: start my voyage</a>
+        <a href="{{ route('student.onboard') }}" class="btn btn-ghost" style="display:block; text-align:center; text-decoration:none; margin:8px 0 6px;">I'm new: start my voyage</a>
         <p class="or-code">or sign in</p>
         <p class="sub">Enter your login and PIN.</p>
 
@@ -99,7 +103,7 @@
                 <input type="text" id="code" name="code" value="{{ $pairCode }}" inputmode="numeric" pattern="[0-9 ]*"
                        maxlength="7" autocomplete="one-time-code" class="pair-code" placeholder="000000" required>
             </div>
-            <button type="submit" class="btn">Use code →</button>
+            <button type="submit" class="btn btn-ghost">Use code →</button>
         </form>
         @if (! $pairError && strlen((string) $pairCode) === 6)
             <script>document.getElementById('pair-form').submit();</script>

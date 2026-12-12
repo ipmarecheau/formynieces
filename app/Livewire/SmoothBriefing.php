@@ -2,10 +2,12 @@
 
 namespace App\Livewire;
 
+use App\Models\User;
 use App\Models\WeeklyTarget;
 use App\Services\Classes\StudyLoopTasks;
 use App\Services\Motivation\DailyPlanComposer;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 use Livewire\Component;
 
@@ -29,14 +31,34 @@ class SmoothBriefing extends Component
 
     public function mount(): void
     {
-        $user = auth()->user();
-        $this->show = $user !== null && $user->isStudent()
-            && session(self::SESSION_KEY) !== $this->today()->toDateString();
+        $this->show = self::pendingFor(auth()->user());
+    }
+
+    /**
+     * Whether this child still has today's briefing to see. Remembered on the server as well as
+     * in the session (child-day audit), so a new sign-in the same day doesn't bring it back.
+     */
+    public static function pendingFor(?User $user): bool
+    {
+        if ($user === null || ! $user->isStudent()) {
+            return false;
+        }
+
+        $today = Carbon::today()->toDateString();
+
+        return session(self::SESSION_KEY) !== $today
+            && Cache::get(self::cacheKey($user->id)) !== $today;
+    }
+
+    private static function cacheKey(int $userId): string
+    {
+        return "smooth-briefed:{$userId}";
     }
 
     public function dismiss(): void
     {
         session([self::SESSION_KEY => $this->today()->toDateString()]);
+        Cache::put(self::cacheKey((int) auth()->id()), $this->today()->toDateString(), $this->today()->endOfDay());
         $this->show = false;
         $this->dispatch('orders-attention');
     }

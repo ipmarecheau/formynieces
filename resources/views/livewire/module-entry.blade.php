@@ -60,7 +60,11 @@
         @if ($phase === 'maintained')
             <img class="me-smooth" src="{{ asset('images/voyage/companion/smooth-cheer.webp') }}" alt="Smooth the turtle">
             <p class="me-head">You've mastered this! ⭐</p>
-            <p class="me-lead">You've got <b>{{ $topic }}</b> locked in. Come back in <b>{{ $daysToDue }}</b> {{ $daysToDue === 1 ? 'day' : 'days' }} to keep it sharp — no need to do anything until then.</p>
+            @if ($daysToDue === null)
+                <p class="me-lead">You've conquered <b>{{ $topic }}</b>. There's nothing to do here — sail on to your next level!</p>
+            @else
+                <p class="me-lead">You've got <b>{{ $topic }}</b> locked in. Come back in <b>{{ $daysToDue }}</b> {{ $daysToDue === 1 ? 'day' : 'days' }} to keep it sharp — no need to do anything until then.</p>
+            @endif
             <a href="{{ $backHref }}" class="me-start">Back to the island →</a>
 
         @elseif ($phase === 'maintenance_due')

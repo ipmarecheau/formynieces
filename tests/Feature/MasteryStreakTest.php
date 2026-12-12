@@ -55,6 +55,8 @@ it('extends the mastery streak when a module is mastered on a consecutive day', 
 })->group('scenario:ML-05');
 
 it('shows the mastery streak on the student dashboard', function () {
+    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
+
     $student = ml05Student();
     StudentStreak::create([
         'student_id' => $student->id,

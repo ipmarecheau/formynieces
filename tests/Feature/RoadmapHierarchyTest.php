@@ -32,6 +32,8 @@ beforeEach(function () {
 // the adventure map — a supplementary browsing view, not itself an AM
 // scenario (the adventure map redesign replaced AM-01/AM-02's old meaning).
 it('groups modules under their topic prefix in the subject explorer', function () {
+    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
+
     $response = $this->actingAs($this->student)->get(route('student.map'));
 
     $response->assertOk();
@@ -45,6 +47,8 @@ it('groups modules under their topic prefix in the subject explorer', function (
 });
 
 it('does not render the difficulty rung on the map', function () {
+    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
+
     $response = $this->actingAs($this->student)->get(route('student.map'));
 
     $response->assertOk();

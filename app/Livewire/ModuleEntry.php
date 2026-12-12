@@ -37,7 +37,7 @@ class ModuleEntry extends Component
     public string $phase = 'explainer';
 
     /** Days until the mastered level's re-mastery comes due (maintained phase only). */
-    public int $daysToDue = 0;
+    public ?int $daysToDue = 0;
 
     /** True when the check being run is a maintenance re-check (3× D5), not a test-out. */
     public bool $isMaintenance = false;
@@ -104,7 +104,12 @@ class ModuleEntry extends Component
             ->where('module_id', $module->id)
             ->first();
 
-        if ($progress?->status === 'mastered' && $progress->mastered_at !== null) {
+        if ($progress?->status === 'mastered' && $progress->mastered_at === null) {
+            // Conquered without a recorded date (older data): still a conquered level, never the
+            // first-time intro (child-day audit). No review clock to show.
+            $this->phase = 'maintained';
+            $this->daysToDue = null;
+        } elseif ($progress?->status === 'mastered' && $progress->mastered_at !== null) {
             $due = $progress->mastered_at->copy()->addDays(self::MAINTENANCE_DAYS);
 
             if (now()->lt($due)) {

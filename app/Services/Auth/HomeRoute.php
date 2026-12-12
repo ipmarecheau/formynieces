@@ -2,6 +2,7 @@
 
 namespace App\Services\Auth;
 
+use App\Livewire\WelcomeChest;
 use App\Models\DiagnosticSession;
 use App\Models\StudentStreak;
 use App\Models\User;
@@ -31,12 +32,12 @@ class HomeRoute
             return route('dashboard');
         }
 
-        // An onboarded student: a streak splash when she has an active streak (SH-06),
-        // otherwise straight to her Voyage — her one home (SH-01).
+        // An onboarded student: Welcome back (a streak and a chest of prizes) when she has an
+        // active streak or unopened XP (SH-06, child-day audit), otherwise straight to her Voyage.
         if ($user->isStudent()) {
             $hasActiveStreak = StudentStreak::where('student_id', $user->id)->where('count', '>', 0)->exists();
 
-            return $hasActiveStreak ? route('student.splash') : route('student.voyage');
+            return $hasActiveStreak || WelcomeChest::hasPrizesFor($user->id) ? route('student.splash') : route('student.voyage');
         }
 
         if ($user->isAdmin()) {

@@ -11,6 +11,8 @@ use App\Models\WeeklyTarget;
  * showed empty. Latent until RR-06 activated pacing for real students.
  */
 it('shows the current weeks target on the student map', function () {
+    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
+
     $student = User::create([
         'name' => 'Aaliyah',
         'email' => 'wt-display-'.uniqid().'@students.formynieces.com',

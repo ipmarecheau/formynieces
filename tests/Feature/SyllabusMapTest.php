@@ -12,8 +12,15 @@ use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
-it('shows objective coverage, lesson status, questions and the student\'s own progress', function () {
+it('sends a child back to their Voyage — syllabus coverage is for grown-ups', function () {
     $student = User::factory()->create(['role' => 'student', 'onboarding_completed_at' => now()]);
+
+    Livewire::actingAs($student)->test(SyllabusMap::class)->assertRedirect(route('student.voyage'));
+})->group('child-day-audit');
+
+it('shows a guardian objective coverage, lesson status, questions and their child\'s progress', function () {
+    $guardian = User::factory()->create(['role' => 'guardian']);
+    $student = User::factory()->create(['role' => 'student', 'onboarding_completed_at' => now(), 'parent_id' => $guardian->id]);
     $module = SyllabusModule::factory()->create([
         'subject' => 'Math', 'topic' => 'Measurement: Area of Squares and Rectangles',
         'code' => 'MATH-900', 'sequence_order' => 1,
@@ -26,14 +33,13 @@ it('shows objective coverage, lesson status, questions and the student\'s own pr
     PracticeQuestion::factory()->count(3)->create(['module_id' => $module->id, 'difficulty' => 1]);
     StudentProgress::create(['student_id' => $student->id, 'module_id' => $module->id, 'status' => 'mastered']);
 
-    Livewire::actingAs($student)->test(SyllabusMap::class)
+    Livewire::actingAs($guardian)->test(SyllabusMap::class)
         ->assertSee('Syllabus coverage')
         ->assertSee('Measurement')                 // strand
         ->assertSee('Area of Squares and Rectangles')
         ->assertSee('MATH-900')                     // objective code
         ->assertSee('lesson')                       // has a lesson
-        ->assertSee('Mastered')                     // this student's progress
-        ->assertSee('On your Voyage');              // deep-link for the student's own view
+        ->assertSee('Mastered');                    // the child's progress
 });
 
 it('shows a guardian their child\'s progress with no launch link', function () {

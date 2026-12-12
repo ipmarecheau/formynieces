@@ -3,8 +3,13 @@
 namespace App\Livewire;
 
 use App\Models\DailyPlan;
+use App\Models\DailyReadingAssignment;
 use App\Models\StudentStreak;
+use App\Models\User;
 use App\Models\WeeklyTarget;
+use App\Models\WritingSubmission;
+use App\Models\XpEvent;
+use App\Services\Classes\ClassTimetable;
 use App\Services\Classes\ExamDrills;
 use App\Services\Classes\StudyLoopTasks;
 use App\Services\Motivation\DailyPlanComposer;
@@ -86,6 +91,45 @@ class CaptainsOrders extends Component
         return $this->asOf ? Carbon::parse($this->asOf) : Carbon::today();
     }
 
+    /**
+     * Child-day audit: the evening wrap-up — what the child actually did today, the XP it earned,
+     * and when the next class is. Null when nothing has been done yet today.
+     *
+     * @return array{read: ?string, wrote: ?string, xp: int, nextClass: ?string}|null
+     */
+    private function todayLog(User $student, Carbon $today): ?array
+    {
+        $read = DailyReadingAssignment::with('passage')
+            ->where('student_id', $student->id)
+            ->whereDate('date', $today->toDateString())
+            ->whereNotNull('completed_at')
+            ->first()?->passage?->title;
+
+        $wrote = WritingSubmission::with('prompt')
+            ->where('student_id', $student->id)
+            ->whereDate('created_at', $today->toDateString())
+            ->latest('id')
+            ->first()?->prompt?->title;
+
+        $xp = (int) XpEvent::where('student_id', $student->id)
+            ->where('awarded_on', $today->toDateString())
+            ->sum('points');
+
+        if ($read === null && $wrote === null && $xp === 0) {
+            return null;
+        }
+
+        $nextClass = null;
+        $timetable = app(ClassTimetable::class);
+        $group = $timetable->groupFor($student);
+        if ($group !== null) {
+            $next = $timetable->nextOccurrence($group, $this->asOf ? Carbon::parse($this->asOf) : now());
+            $nextClass = $next['starts_at']->setTimezone($timetable->timezone())->format('l \a\t g:i a');
+        }
+
+        return ['read' => $read, 'wrote' => $wrote, 'xp' => $xp, 'nextClass' => $nextClass];
+    }
+
     public function render(): View
     {
         $studentId = (int) auth()->id();
@@ -140,6 +184,7 @@ class CaptainsOrders extends Component
             ->map(fn (array $g) => $g + ['kind_word' => ExamDrills::kindWord($g['percent'])]);
 
         return view('livewire.captains-orders', [
+            'todayLog' => $this->todayLog($student, $today),
             'classTasks' => $classTasks,
             'grades' => $grades,
             'duties' => $duties,
