@@ -55,14 +55,18 @@ class DailyReadingService
         $seen = DailyReadingAssignment::where('student_id', $student->id)->pluck('passage_id');
         $level = $this->readingLevel($student);
 
+        // Knowledge-building passages (news, history, geography, arts, science) come first;
+        // the original story pool is the fallback once she has read them all (child-day audit).
         $passage = ReadingPassage::where('is_active', true)
             ->whereNotIn('id', $seen)
             ->where('reading_level', $level)
+            ->orderByRaw('subject IS NULL')
             ->inRandomOrder()->first()
             ?? ReadingPassage::where('is_active', true)
                 ->whereNotIn('id', $seen)
                 ->whereBetween('reading_level', [$level - 1, $level + 1])
                 ->orderByRaw('ABS(reading_level - ?)', [$level])
+                ->orderByRaw('subject IS NULL')
                 ->first();
 
         if ($passage === null) {

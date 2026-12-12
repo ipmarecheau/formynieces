@@ -134,3 +134,20 @@ it('shows the read → questions → words step indicator', function () {
         ->assertSee('Questions')   // step labels distinct from the "Reading & words" header
         ->assertSee('Words');
 })->group('scenario:DR-11');
+
+it('serves knowledge passages first and shows their subject and cited source', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-14 08:00'));   // a Monday
+    $student = mtStudent();
+    mtPassage();   // an original story at the same level
+    ReadingPassage::create([
+        'title' => 'Turtle Time', 'body' => str_repeat('turtle ', 60), 'reading_level' => 5, 'word_count' => 60,
+        'subject' => 'news', 'source' => 'Environmental Management Authority, 2026',
+        'questions' => [['prompt' => 'Q1', 'type' => 'mc', 'options' => ['a', 'b'], 'correct_index' => 0]],
+        'is_active' => true,
+    ]);
+
+    Livewire::actingAs($student)->test(MorningTide::class)
+        ->assertSeeText('Turtle Time')
+        ->assertSeeText('In the news')
+        ->assertSeeText('Adapted from: Environmental Management Authority, 2026');
+})->group('child-day-audit');

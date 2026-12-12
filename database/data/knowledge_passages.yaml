@@ -1,0 +1,1719 @@
+# Knowledge-building Morning Tide passages (child-day audit, 2026-12-12).
+#
+# Isaac's brief: safe-to-read passages that build a child's knowledge base — local and world
+# news, history, geography, the arts, science and nature. News items are short excerpts
+# rewritten in child-friendly language and CITED (source + url). Reference passages cite the
+# reference work their facts come from. Options are authored with the right answer first; the
+# app shows them shuffled (OptionShuffler), so authoring order never gives an answer away.
+#
+# Fields: title, reading_level (3-7), subject (news|history|geography|arts|science|nature),
+# source (shown to the child), source_url (optional), body, questions (2 mc + 1 written),
+# vocabulary (word, definition, context_sentence — a sentence copied from the body).
+passages:
+
+  # ── Level 3 ──
+  - title: "Turtle Time on Our Beaches"
+    reading_level: 3
+    subject: news
+    source: "Environmental Management Authority (EMA), media release, March 2026"
+    source_url: "https://www.ema.co.tt/?p=13411"
+    body: >
+      Every year, giant leatherback turtles swim to our beaches. In 2026, turtle season
+      ran from the first of March to the end of August. The mother turtles crawl up the
+      sand at night. Each one digs a hole and lays her eggs. Then she goes back to the sea.
+      Beaches like Grande Riviere and Matura are some of their favourite places. The law
+      protects these turtles, so we must never hurt them or take their eggs.
+    questions:
+      - prompt: "When do the mother turtles come up the sand?"
+        type: mc
+        options: ["at night", "at lunchtime", "in the early morning", "only when it rains"]
+        correct_index: 0
+      - prompt: "Why must we never take the turtles' eggs?"
+        type: mc
+        options: ["The law protects the turtles", "The eggs are too hot", "The eggs belong to the fishermen", "The sand is too deep"]
+        correct_index: 0
+      - prompt: "Write one way you could help keep turtles safe on the beach."
+        type: written
+    vocabulary:
+      - word: "crawl"
+        definition: "move slowly, close to the ground"
+        context_sentence: "The mother turtles crawl up the sand at night."
+      - word: "protects"
+        definition: "keeps safe from harm"
+        context_sentence: "The law protects these turtles, so we must never hurt them or take their eggs."
+      - word: "favourite"
+        definition: "liked best"
+        context_sentence: "Beaches like Grande Riviere and Matura are some of their favourite places."
+
+  - title: "Around the Moon and Home Again"
+    reading_level: 3
+    subject: news
+    source: "NASA, Artemis news, April 2026"
+    source_url: "https://www.nasa.gov/artemis-news-and-articles"
+    body: >
+      On the first of April 2026, a big rocket blasted off in the United States. Four
+      astronauts were inside a space capsule called Orion. They flew all the way around
+      the Moon. No people had travelled that far from Earth in more than fifty years. On
+      the tenth of April, the capsule splashed down in the Pacific Ocean. Boats picked up
+      the crew. The trip helps get ready for people to walk on the Moon again.
+    questions:
+      - prompt: "How many astronauts were in the capsule?"
+        type: mc
+        options: ["four", "two", "six", "ten"]
+        correct_index: 0
+      - prompt: "Where did the capsule land when it came home?"
+        type: mc
+        options: ["in the Pacific Ocean", "on the Moon", "in a desert", "on a mountain"]
+        correct_index: 0
+      - prompt: "Would you like to fly around the Moon? Write why or why not."
+        type: written
+    vocabulary:
+      - word: "astronauts"
+        definition: "people trained to travel in space"
+        context_sentence: "Four astronauts were inside a space capsule called Orion."
+      - word: "capsule"
+        definition: "a small closed spacecraft that carries people"
+        context_sentence: "On the tenth of April, the capsule splashed down in the Pacific Ocean."
+      - word: "crew"
+        definition: "a group of people who work together on a ship or spacecraft"
+        context_sentence: "Boats picked up the crew."
+
+  - title: "The Drum That Sings"
+    reading_level: 3
+    subject: arts
+    source: "Encyclopaedia Britannica, \"steel drum\""
+    body: >
+      The steelpan was invented right here in Trinidad. Long ago, people tapped on old
+      metal drums and found they could make music. They hammered the tops into bowls
+      with dents. Each dent plays a different note. Today steel bands play at Carnival,
+      at school and all around the world. The steelpan is our national instrument, and
+      we are proud of it.
+    questions:
+      - prompt: "Where was the steelpan invented?"
+        type: mc
+        options: ["Trinidad", "England", "Japan", "Canada"]
+        correct_index: 0
+      - prompt: "What does each dent on a steelpan do?"
+        type: mc
+        options: ["plays a different note", "holds water", "makes the pan lighter", "changes its colour"]
+        correct_index: 0
+      - prompt: "Write about a time you heard steelpan music. How did it make you feel?"
+        type: written
+    vocabulary:
+      - word: "invented"
+        definition: "made something new for the first time"
+        context_sentence: "The steelpan was invented right here in Trinidad."
+      - word: "hammered"
+        definition: "hit again and again with a hammer"
+        context_sentence: "They hammered the tops into bowls with dents."
+      - word: "instrument"
+        definition: "something used to make music"
+        context_sentence: "The steelpan is our national instrument, and we are proud of it."
+
+  - title: "Why Are Leaves Green?"
+    reading_level: 3
+    subject: science
+    source: "Encyclopaedia Britannica, \"photosynthesis\""
+    body: >
+      Plants make their own food. They use sunlight, water and air. Inside each leaf is a
+      green colour called chlorophyll. Chlorophyll catches the light from the sun. The
+      plant uses that energy to turn water and air into sugar. The sugar is food for the
+      plant. While it works, the leaf gives out oxygen, the air that we breathe. So every
+      green leaf is a tiny food factory.
+    questions:
+      - prompt: "What is the green colour inside a leaf called?"
+        type: mc
+        options: ["chlorophyll", "sugar", "oxygen", "soil"]
+        correct_index: 0
+      - prompt: "What does a leaf give out that we breathe?"
+        type: mc
+        options: ["oxygen", "sugar", "water", "sunlight"]
+        correct_index: 0
+      - prompt: "Why do you think a plant kept in a dark cupboard would not grow well?"
+        type: written
+    vocabulary:
+      - word: "energy"
+        definition: "the power to do work or make things happen"
+        context_sentence: "The plant uses that energy to turn water and air into sugar."
+      - word: "breathe"
+        definition: "take air in and out of your body"
+        context_sentence: "While it works, the leaf gives out oxygen, the air that we breathe."
+      - word: "factory"
+        definition: "a place where things are made"
+        context_sentence: "So every green leaf is a tiny food factory."
+
+  - title: "Two Islands, One Country"
+    reading_level: 3
+    subject: geography
+    source: "Encyclopaedia Britannica, \"Trinidad and Tobago\""
+    body: >
+      Our country is made of two main islands. Trinidad is the bigger island. Tobago is
+      the smaller one, to the north-east. The capital city is Port of Spain, in Trinidad.
+      The main town in Tobago is Scarborough. Boats and planes carry people between the
+      two islands every day. Both islands have hills, beaches and green forests.
+    questions:
+      - prompt: "What is the capital city of Trinidad and Tobago?"
+        type: mc
+        options: ["Port of Spain", "Scarborough", "San Fernando", "Arima"]
+        correct_index: 0
+      - prompt: "Which island is bigger?"
+        type: mc
+        options: ["Trinidad", "Tobago", "They are the same size", "Neither"]
+        correct_index: 0
+      - prompt: "Write one thing you would like to see on the island you have not visited yet."
+        type: written
+    vocabulary:
+      - word: "capital"
+        definition: "the city where a country's government is"
+        context_sentence: "The capital city is Port of Spain, in Trinidad."
+      - word: "carry"
+        definition: "take from one place to another"
+        context_sentence: "Boats and planes carry people between the two islands every day."
+      - word: "forests"
+        definition: "large areas covered with trees"
+        context_sentence: "Both islands have hills, beaches and green forests."
+
+  - title: "Free at Last"
+    reading_level: 3
+    subject: history
+    source: "Encyclopaedia Britannica, \"Trinidad and Tobago: History\""
+    body: >
+      Long ago, many African people were brought to these islands and forced to work
+      without pay. This was called slavery, and it was very wrong. On the first of
+      August 1834, a new law began to end slavery. Full freedom came in 1838. Today we
+      remember this on Emancipation Day, on the first of August. People wear African
+      clothes, share food and celebrate freedom.
+    questions:
+      - prompt: "Which day is Emancipation Day?"
+        type: mc
+        options: ["the first of August", "the first of January", "Christmas Day", "the last day of school"]
+        correct_index: 0
+      - prompt: "When did full freedom come?"
+        type: mc
+        options: ["1838", "1834", "1962", "1900"]
+        correct_index: 0
+      - prompt: "Why do you think it is important to remember Emancipation Day?"
+        type: written
+    vocabulary:
+      - word: "forced"
+        definition: "made to do something you did not want to do"
+        context_sentence: "Long ago, many African people were brought to these islands and forced to work without pay."
+      - word: "freedom"
+        definition: "being free to live your own life"
+        context_sentence: "Full freedom came in 1838."
+      - word: "celebrate"
+        definition: "do something special for a happy occasion"
+        context_sentence: "People wear African clothes, share food and celebrate freedom."
+
+  - title: "The Bright Red Bird"
+    reading_level: 3
+    subject: nature
+    source: "Encyclopaedia Britannica, \"ibis\""
+    body: >
+      The scarlet ibis is one of our national birds. It is bright red, with a long curved
+      beak. Many of them live in the Caroni Swamp. In the evening, big flocks fly home to
+      sleep in the trees. The sky looks like it is full of red flames. Why are they so
+      red? The ibis eats small red crabs and shrimp, and that colour shows in its feathers.
+    questions:
+      - prompt: "What shape is the scarlet ibis's beak?"
+        type: mc
+        options: ["long and curved", "short and flat", "round", "square"]
+        correct_index: 0
+      - prompt: "Why are the birds so red?"
+        type: mc
+        options: ["they eat small red crabs and shrimp", "they are painted", "they sit in the sun", "they are cold"]
+        correct_index: 0
+      - prompt: "Describe what the sky looks like when the ibis fly home."
+        type: written
+    vocabulary:
+      - word: "national"
+        definition: "belonging to a whole country"
+        context_sentence: "The scarlet ibis is one of our national birds."
+      - word: "flocks"
+        definition: "groups of birds"
+        context_sentence: "In the evening, big flocks fly home to sleep in the trees."
+      - word: "feathers"
+        definition: "the soft parts that cover a bird's body"
+        context_sentence: "The ibis eats small red crabs and shrimp, and that colour shows in its feathers."
+
+  - title: "Young Pan Players Win Big"
+    reading_level: 3
+    subject: news
+    source: "Pan on the Net, Junior Panorama 2026 results"
+    source_url: "https://www.panonthenet.com/tnt/2026/results/finals-junior-panorama-2026.htm"
+    body: >
+      In January 2026, young steel bands met for the Junior Panorama. Children and
+      teenagers practised for weeks. On the big night, each band played one long song.
+      Judges listened carefully. St Francois Valley Stars won the Under-19 prize. Invaders
+      Youth won the Under-21 prize. The players cheered and hugged. Many of them hope to
+      play in the big bands one day.
+    questions:
+      - prompt: "Which band won the Under-19 prize?"
+        type: mc
+        options: ["St Francois Valley Stars", "Invaders Youth", "The judges", "A school choir"]
+        correct_index: 0
+      - prompt: "How did the young players get ready?"
+        type: mc
+        options: ["They practised for weeks", "They slept all day", "They bought new shoes", "They watched television"]
+        correct_index: 0
+      - prompt: "If you played in a steel band, which pan would you like to play? Why?"
+        type: written
+    vocabulary:
+      - word: "practised"
+        definition: "did something many times to get better at it"
+        context_sentence: "Children and teenagers practised for weeks."
+      - word: "judges"
+        definition: "people who decide who wins"
+        context_sentence: "Judges listened carefully."
+      - word: "cheered"
+        definition: "shouted with joy"
+        context_sentence: "The players cheered and hugged."
+
+  - title: "The Tiny Hummingbird"
+    reading_level: 3
+    subject: nature
+    source: "Encyclopaedia Britannica, \"hummingbird\""
+    body: >
+      Hummingbirds are some of the smallest birds in the world. Their wings beat so fast
+      that they make a humming sound. A hummingbird can fly forwards, backwards and even
+      stay still in the air. It drinks sweet nectar from flowers with its long beak. Long
+      ago, the First Peoples called Trinidad Iere, which many say means land of the
+      hummingbird.
+    questions:
+      - prompt: "Why are they called hummingbirds?"
+        type: mc
+        options: ["their wings make a humming sound", "they sing songs", "they hum at night", "they live in hums"]
+        correct_index: 0
+      - prompt: "What does a hummingbird drink?"
+        type: mc
+        options: ["nectar from flowers", "sea water", "milk", "rain from puddles"]
+        correct_index: 0
+      - prompt: "Write two things a hummingbird can do that most birds cannot."
+        type: written
+    vocabulary:
+      - word: "smallest"
+        definition: "the most little of all"
+        context_sentence: "Hummingbirds are some of the smallest birds in the world."
+      - word: "nectar"
+        definition: "a sweet juice inside flowers"
+        context_sentence: "It drinks sweet nectar from flowers with its long beak."
+      - word: "backwards"
+        definition: "towards the back"
+        context_sentence: "A hummingbird can fly forwards, backwards and even stay still in the air."
+
+  - title: "A Scorpion That Glows"
+    reading_level: 3
+    subject: news
+    source: "Yahoo News, \"Glowing scorpion joins list of species discovered in 2026\""
+    source_url: "https://www.yahoo.com/news/science/articles/glowing-scorpion-joins-list-species-191633404.html"
+    body: >
+      Scientists found a new kind of scorpion in 2026. It lives in a dry desert in Chile,
+      in South America. When a special purple light shines on it, the scorpion glows
+      blue-green in the dark. The scientists gave it a long name: Brachistosternus ascotan.
+      Every year, people discover new animals. There is still so much to learn about our
+      world.
+    questions:
+      - prompt: "Where does the new scorpion live?"
+        type: mc
+        options: ["in a desert in Chile", "in a river in Trinidad", "on a snowy mountain", "in the sea"]
+        correct_index: 0
+      - prompt: "What happens when a special purple light shines on it?"
+        type: mc
+        options: ["it glows in the dark", "it falls asleep", "it changes into a spider", "it runs away"]
+        correct_index: 0
+      - prompt: "If you discovered a new animal, what would you name it? Why?"
+        type: written
+    vocabulary:
+      - word: "scientists"
+        definition: "people who study the world to learn how it works"
+        context_sentence: "Scientists found a new kind of scorpion in 2026."
+      - word: "desert"
+        definition: "a very dry place with little rain"
+        context_sentence: "It lives in a dry desert in Chile, in South America."
+      - word: "discover"
+        definition: "find something for the first time"
+        context_sentence: "Every year, people discover new animals."
+
+  # ── Level 4 ──
+  - title: "The Smallest Country at the World Cup"
+    reading_level: 4
+    subject: news
+    source: "NBC Sports, \"Curaçao secure first-ever World Cup berth\", November 2025"
+    source_url: "https://www.nbcsports.com/soccer/news/curacao-secure-first-ever-world-cup-berth-haiti-end-51-year-wait-panama-seal-3rd-concacaf-slot"
+    body: >
+      Curaçao is a small Caribbean island with only about 156,000 people. In November 2025,
+      its football team did something amazing. It qualified for the 2026 FIFA World Cup.
+      That made Curaçao the smallest country, by number of people, ever to reach the World
+      Cup. On the way, the team beat sides from much bigger countries, including Trinidad
+      and Tobago. The World Cup was played from June to July 2026 in the United States,
+      Canada and Mexico, with 48 teams. For a tiny island, just being there was a dream come
+      true.
+    questions:
+      - prompt: "What record did Curaçao set?"
+        type: mc
+        options: ["smallest country by people to reach the World Cup", "first team to score ten goals", "oldest football team", "biggest stadium in the world"]
+        correct_index: 0
+      - prompt: "Which three countries hosted the 2026 World Cup?"
+        type: mc
+        options: ["the United States, Canada and Mexico", "Trinidad, Tobago and Grenada", "Brazil, Chile and Peru", "England, France and Spain"]
+        correct_index: 0
+      - prompt: "How do you think the people of Curaçao felt when their team qualified? Explain."
+        type: written
+    vocabulary:
+      - word: "qualified"
+        definition: "earned a place in a competition"
+        context_sentence: "It qualified for the 2026 FIFA World Cup."
+      - word: "including"
+        definition: "as part of the group"
+        context_sentence: "On the way, the team beat sides from much bigger countries, including Trinidad and Tobago."
+      - word: "tiny"
+        definition: "very small"
+        context_sentence: "For a tiny island, just being there was a dream come true."
+
+  - title: "The Lake You Can Walk On"
+    reading_level: 4
+    subject: geography
+    source: "Encyclopaedia Britannica, \"Pitch Lake\""
+    body: >
+      In La Brea, in south Trinidad, there is a very strange lake. It is not filled with
+      water but with pitch, a thick black tar called asphalt. The Pitch Lake is the largest
+      natural lake of asphalt in the world. In many places the top is firm enough to walk on.
+      In 1595 the explorer Sir Walter Raleigh used the pitch to seal the cracks in his
+      ships. Today asphalt from the lake has been sent around the world to pave roads, and
+      visitors come to see this wonder for themselves.
+    questions:
+      - prompt: "What is the Pitch Lake filled with?"
+        type: mc
+        options: ["asphalt", "salt water", "honey", "sand"]
+        correct_index: 0
+      - prompt: "What did Sir Walter Raleigh use the pitch for?"
+        type: mc
+        options: ["to seal the cracks in his ships", "to cook his food", "to paint his house", "to make candles"]
+        correct_index: 0
+      - prompt: "Would you like to walk on the Pitch Lake? Describe what you think it would feel like."
+        type: written
+    vocabulary:
+      - word: "strange"
+        definition: "unusual or surprising"
+        context_sentence: "In La Brea, in south Trinidad, there is a very strange lake."
+      - word: "natural"
+        definition: "made by nature, not by people"
+        context_sentence: "The Pitch Lake is the largest natural lake of asphalt in the world."
+      - word: "pave"
+        definition: "cover a road with a hard surface"
+        context_sentence: "Today asphalt from the lake has been sent around the world to pave roads, and visitors come to see this wonder for themselves."
+
+  - title: "Where the Mangroves Grow"
+    reading_level: 4
+    subject: nature
+    source: "Encyclopaedia Britannica, \"mangrove\"; Caroni Swamp, Trinidad"
+    body: >
+      On the west coast of Trinidad lies the Caroni Swamp, a wetland full of mangrove trees.
+      Mangroves are special because they can grow in salty water. Their roots stand up out of
+      the mud like long, bent legs. Under the water, those roots are a safe nursery where
+      baby fish, crabs and oysters can hide. Mangroves also protect the coast. When big waves
+      roll in, the tangled roots slow them down. That is why scientists say we must not cut
+      mangroves down.
+    questions:
+      - prompt: "What is special about mangrove trees?"
+        type: mc
+        options: ["they can grow in salty water", "they grow only in snow", "they have no roots", "they grow in deserts"]
+        correct_index: 0
+      - prompt: "How do mangroves protect the coast?"
+        type: mc
+        options: ["their roots slow down big waves", "they scare away boats", "they make the sea colder", "they stop the rain"]
+        correct_index: 0
+      - prompt: "Why do you think baby fish are safer among the mangrove roots?"
+        type: written
+    vocabulary:
+      - word: "wetland"
+        definition: "land that is wet and swampy most of the time"
+        context_sentence: "On the west coast of Trinidad lies the Caroni Swamp, a wetland full of mangrove trees."
+      - word: "nursery"
+        definition: "a safe place where young ones grow"
+        context_sentence: "Under the water, those roots are a safe nursery where baby fish, crabs and oysters can hide."
+      - word: "tangled"
+        definition: "twisted together in a messy way"
+        context_sentence: "When big waves roll in, the tangled roots slow them down."
+
+  - title: "The Journey of a Raindrop"
+    reading_level: 4
+    subject: science
+    source: "Encyclopaedia Britannica, \"water cycle\""
+    body: >
+      The water you drink today may once have been in the sea, a cloud or even a dinosaur's
+      puddle. Water moves around and around in the water cycle. First, the sun warms the sea,
+      and some water turns into an invisible gas. This is called evaporation. High in the sky,
+      the gas cools and turns into tiny drops that make clouds. When the drops join and grow
+      heavy, they fall as rain. Rain runs into rivers, and rivers flow back to the sea. Then
+      the cycle starts all over again.
+    questions:
+      - prompt: "What is it called when the sun turns water into an invisible gas?"
+        type: mc
+        options: ["evaporation", "rain", "a river", "ice"]
+        correct_index: 0
+      - prompt: "Why do drops fall from a cloud as rain?"
+        type: mc
+        options: ["they join and grow heavy", "the wind pushes them up", "the sun pulls them", "the cloud gets hot"]
+        correct_index: 0
+      - prompt: "Write the journey of a raindrop in three steps, in your own words."
+        type: written
+    vocabulary:
+      - word: "invisible"
+        definition: "not able to be seen"
+        context_sentence: "First, the sun warms the sea, and some water turns into an invisible gas."
+      - word: "evaporation"
+        definition: "when a liquid turns into a gas"
+        context_sentence: "This is called evaporation."
+      - word: "cycle"
+        definition: "something that happens again and again in the same order"
+        context_sentence: "Then the cycle starts all over again."
+
+  - title: "Giants on Stilts"
+    reading_level: 4
+    subject: arts
+    source: "National Library and Information System (NALIS), \"Moko Jumbie\""
+    body: >
+      At Carnival, you may look up and see a dancer three times taller than a grown-up. This
+      is a moko jumbie, a performer who walks and dances on tall wooden stilts. The tradition
+      came to the Caribbean from West Africa, where tall stilt dancers were thought to watch
+      over the village and keep away harm. Moko jumbies wear bright, long costumes that cover
+      the stilts. Learning takes balance and courage, and many children in Trinidad and Tobago
+      now train at moko jumbie camps.
+    questions:
+      - prompt: "What does a moko jumbie walk on?"
+        type: mc
+        options: ["tall wooden stilts", "a rope", "a bicycle", "a float"]
+        correct_index: 0
+      - prompt: "Where did the moko jumbie tradition come from?"
+        type: mc
+        options: ["West Africa", "Iceland", "China", "Australia"]
+        correct_index: 0
+      - prompt: "What do you think would be the hardest part of learning to be a moko jumbie?"
+        type: written
+    vocabulary:
+      - word: "performer"
+        definition: "someone who entertains people by acting, dancing or singing"
+        context_sentence: "This is a moko jumbie, a performer who walks and dances on tall wooden stilts."
+      - word: "tradition"
+        definition: "a custom passed down over many years"
+        context_sentence: "The tradition came to the Caribbean from West Africa, where tall stilt dancers were thought to watch over the village and keep away harm."
+      - word: "courage"
+        definition: "being brave"
+        context_sentence: "Learning takes balance and courage, and many children in Trinidad and Tobago now train at moko jumbie camps."
+
+  - title: "A Sea of Seaweed"
+    reading_level: 4
+    subject: news
+    source: "ABC News / Associated Press, \"Caribbean and Gulf of Mexico beaches swathed in record levels of seaweed\", July 2026"
+    source_url: "https://abcnews.com/International/wireStory/caribbean-gulf-mexico-beaches-swathed-record-levels-seaweed-135269046"
+    body: >
+      In 2026, huge mats of brown seaweed called sargassum floated onto Caribbean beaches.
+      Scientists at the University of South Florida said the Caribbean Sea had a record
+      amount in June, about nine million tonnes in the eastern Caribbean alone. Out at sea,
+      sargassum is a home for baby turtles and fish. But when piles of it rot on the sand, it
+      gives off a gas that smells like rotten eggs. Some islands had to send workers and
+      machines to clear the beaches.
+    questions:
+      - prompt: "What is sargassum?"
+        type: mc
+        options: ["a brown seaweed", "a kind of fish", "a sea shell", "a boat"]
+        correct_index: 0
+      - prompt: "What happens when piles of sargassum rot on the sand?"
+        type: mc
+        options: ["they smell like rotten eggs", "they turn into gold", "they make the sand blue", "they sing"]
+        correct_index: 0
+      - prompt: "Sargassum can be helpful and also a problem. Write one good thing and one bad thing about it."
+        type: written
+    vocabulary:
+      - word: "record"
+        definition: "the most ever measured"
+        context_sentence: "Scientists at the University of South Florida said the Caribbean Sea had a record amount in June, about nine million tonnes in the eastern Caribbean alone."
+      - word: "rot"
+        definition: "go bad and break down"
+        context_sentence: "But when piles of it rot on the sand, it gives off a gas that smells like rotten eggs."
+      - word: "machines"
+        definition: "tools with moving parts that do work"
+        context_sentence: "Some islands had to send workers and machines to clear the beaches."
+
+  - title: "A Ship Called the Fatel Razack"
+    reading_level: 4
+    subject: history
+    source: "National Library and Information System (NALIS), \"Indian Arrival Day\""
+    body: >
+      On the 30th of May 1845, a ship called the Fatel Razack sailed into the Gulf of Paria.
+      On board were the first workers from India to come to Trinidad. After slavery ended,
+      the sugar estates needed workers, and people from India signed contracts to work on
+      them for some years. Over the next seventy years, many more ships followed. The people
+      who came brought their food, music, languages and festivals, like Divali. Today the
+      30th of May is Indian Arrival Day, a public holiday.
+    questions:
+      - prompt: "What is remembered on the 30th of May?"
+        type: mc
+        options: ["Indian Arrival Day", "Independence Day", "Emancipation Day", "Christmas"]
+        correct_index: 0
+      - prompt: "Why did the sugar estates need workers?"
+        type: mc
+        options: ["slavery had ended", "the sugar was free", "there was too much rain", "the ships were empty"]
+        correct_index: 0
+      - prompt: "Name one thing the people from India brought that we still enjoy today, and say why it matters to you."
+        type: written
+    vocabulary:
+      - word: "estates"
+        definition: "large farms"
+        context_sentence: "After slavery ended, the sugar estates needed workers, and people from India signed contracts to work on them for some years."
+      - word: "contracts"
+        definition: "written promises about work and pay"
+        context_sentence: "After slavery ended, the sugar estates needed workers, and people from India signed contracts to work on them for some years."
+      - word: "festivals"
+        definition: "special times of celebration"
+        context_sentence: "The people who came brought their food, music, languages and festivals, like Divali."
+
+  - title: "Night Fliers"
+    reading_level: 4
+    subject: nature
+    source: "Encyclopaedia Britannica, \"bat\""
+    body: >
+      When the sun goes down, the bats come out. Trinidad and Tobago is home to dozens of
+      kinds of bats, more than any other kind of mammal on the islands. Some eat insects,
+      catching thousands of mosquitoes in one night. Others eat fruit and drop the seeds far
+      away, which helps new trees to grow. Some bats drink nectar and carry pollen from flower
+      to flower. Many bats find their way in the dark by making clicks and listening for the
+      echoes. Bats are busy helpers of the forest.
+    questions:
+      - prompt: "How do many bats find their way in the dark?"
+        type: mc
+        options: ["by listening for echoes of their clicks", "by using torches", "by smelling the moon", "by following cars"]
+        correct_index: 0
+      - prompt: "How do fruit bats help new trees to grow?"
+        type: mc
+        options: ["they drop seeds far away", "they water the trees", "they dig holes", "they eat the leaves"]
+        correct_index: 0
+      - prompt: "Some people are afraid of bats. Write a message telling them why bats are helpful."
+        type: written
+    vocabulary:
+      - word: "mammal"
+        definition: "an animal with hair or fur that feeds its babies milk"
+        context_sentence: "Trinidad and Tobago is home to dozens of kinds of bats, more than any other kind of mammal on the islands."
+      - word: "pollen"
+        definition: "a fine yellow powder that flowers need to make seeds"
+        context_sentence: "Some bats drink nectar and carry pollen from flower to flower."
+      - word: "echoes"
+        definition: "sounds that bounce back"
+        context_sentence: "Many bats find their way in the dark by making clicks and listening for the echoes."
+
+  - title: "The Volcano Under the Sea"
+    reading_level: 4
+    subject: science
+    source: "UWI Seismic Research Centre, \"Kick 'em Jenny\""
+    body: >
+      Not all volcanoes are tall mountains. North of Grenada, hidden under the sea, is a
+      volcano called Kick 'em Jenny. It is one of the most active volcanoes in the Caribbean.
+      Deep under the Earth, rock gets so hot that it melts into magma. When magma pushes up,
+      a volcano can erupt. Scientists at the University of the West Indies watch Kick 'em
+      Jenny closely. If it becomes restless, they warn boats to stay away from the area.
+    questions:
+      - prompt: "Where is Kick 'em Jenny?"
+        type: mc
+        options: ["under the sea north of Grenada", "on top of Mount Everest", "in Port of Spain", "on the Moon"]
+        correct_index: 0
+      - prompt: "What is magma?"
+        type: mc
+        options: ["melted rock", "salt water", "cold ice", "a kind of fish"]
+        correct_index: 0
+      - prompt: "Why is it important for scientists to watch underwater volcanoes?"
+        type: written
+    vocabulary:
+      - word: "active"
+        definition: "busy; likely to erupt"
+        context_sentence: "It is one of the most active volcanoes in the Caribbean."
+      - word: "erupt"
+        definition: "burst out suddenly"
+        context_sentence: "When magma pushes up, a volcano can erupt."
+      - word: "restless"
+        definition: "not calm; moving or changing"
+        context_sentence: "If it becomes restless, they warn boats to stay away from the area."
+
+  - title: "Medals in Glasgow"
+    reading_level: 4
+    subject: news
+    source: "Trinidad Guardian, Commonwealth Games reports, July–August 2026"
+    source_url: "https://guardian.co.tt/sports/paul-pulido-and-phillip-secure-bronze-medal-in-team-sprint-6.2.2636748.df41bc7102"
+    body: >
+      In the summer of 2026, athletes from Trinidad and Tobago travelled to Glasgow, in
+      Scotland, for the Commonwealth Games. On the cycling track, Zion Pulido, Njisane Phillip
+      and Nicholas Paul raced as a team and won a bronze medal in the team sprint. On the
+      running track, Jereem Richards won silver in the 400 metres. The women's 4 x 100 metres
+      relay team also won bronze. Back home, families stayed up to cheer them on.
+    questions:
+      - prompt: "Where were the 2026 Commonwealth Games held?"
+        type: mc
+        options: ["Glasgow, Scotland", "Port of Spain", "Paris, France", "Tokyo, Japan"]
+        correct_index: 0
+      - prompt: "Which medal did Jereem Richards win?"
+        type: mc
+        options: ["silver", "gold", "bronze", "no medal"]
+        correct_index: 0
+      - prompt: "In a relay, team-mates pass a baton. Why do you think teamwork matters in a relay?"
+        type: written
+    vocabulary:
+      - word: "athletes"
+        definition: "people who are good at sports"
+        context_sentence: "In the summer of 2026, athletes from Trinidad and Tobago travelled to Glasgow, in Scotland, for the Commonwealth Games."
+      - word: "sprint"
+        definition: "a short, very fast race"
+        context_sentence: "On the cycling track, Zion Pulido, Njisane Phillip and Nicholas Paul raced as a team and won a bronze medal in the team sprint."
+      - word: "relay"
+        definition: "a race where team-mates take turns"
+        context_sentence: "The women's 4 x 100 metres relay team also won bronze."
+
+  # ── Level 5 ──
+  - title: "SEA Results Climb"
+    reading_level: 5
+    subject: news
+    source: "Ministry of Education, \"2026 Examination Results Show Gains Across SEA, CAPE and CSEC\", September 2026"
+    source_url: "https://storage.moe.gov.tt/wpdevelopment/2026/09/2026-Examination-Results-Show-Gains-Across-SEA-CAPE-and-CSEC.pdf"
+    body: >
+      Every year, thousands of children in Standard Five sit the Secondary Entrance
+      Assessment, or SEA. In September 2026, the Ministry of Education shared some good news.
+      The average scores went up in all three subjects. More children also scored above
+      fifty per cent: about 71 out of every 100 students, up from about 66 the year before.
+      Three students even earned a perfect score of 100 per cent. Teachers said steady
+      practice, a little every day, made a big difference. The results show that hard work,
+      done bit by bit, really does add up.
+    questions:
+      - prompt: "Which class sits the SEA?"
+        type: mc
+        options: ["Standard Five", "Form Five", "Infants", "Standard One"]
+        correct_index: 0
+      - prompt: "About how many out of every 100 students scored above fifty per cent in 2026?"
+        type: mc
+        options: ["about 71", "about 66", "about 30", "all 100"]
+        correct_index: 0
+      - prompt: "The teachers said a little practice every day makes a big difference. Do you agree? Explain with an example from your own life."
+        type: written
+    vocabulary:
+      - word: "average"
+        definition: "the usual or middle amount"
+        context_sentence: "The average scores went up in all three subjects."
+      - word: "perfect"
+        definition: "with no mistakes at all"
+        context_sentence: "Three students even earned a perfect score of 100 per cent."
+      - word: "steady"
+        definition: "regular and not stopping"
+        context_sentence: "Teachers said steady practice, a little every day, made a big difference."
+
+  - title: "A New Flag Rises"
+    reading_level: 5
+    subject: history
+    source: "Encyclopaedia Britannica, \"Trinidad and Tobago: Independence\""
+    body: >
+      For more than a hundred and fifty years, Trinidad and Tobago was a colony ruled by
+      Britain. Decisions about the islands were made far away, in London. On the 31st of
+      August 1962, that changed. Trinidad and Tobago became an independent country, free to
+      make its own laws. The British flag came down, and our red, white and black flag was
+      raised for the first time. Dr Eric Williams became the first Prime Minister. In 1976
+      the country became a republic, with a President instead of the British queen as head of
+      state. Every 31st of August, we celebrate Independence Day.
+    questions:
+      - prompt: "When did Trinidad and Tobago become independent?"
+        type: mc
+        options: ["31st August 1962", "1st August 1838", "30th May 1845", "1st January 2000"]
+        correct_index: 0
+      - prompt: "Who was the first Prime Minister?"
+        type: mc
+        options: ["Dr Eric Williams", "Sir Walter Raleigh", "Hasely Crawford", "Derek Walcott"]
+        correct_index: 0
+      - prompt: "Why do you think it mattered to people that the country could make its own laws?"
+        type: written
+    vocabulary:
+      - word: "colony"
+        definition: "a country ruled by another, faraway country"
+        context_sentence: "For more than a hundred and fifty years, Trinidad and Tobago was a colony ruled by Britain."
+      - word: "independent"
+        definition: "free and able to rule itself"
+        context_sentence: "Trinidad and Tobago became an independent country, free to make its own laws."
+      - word: "republic"
+        definition: "a country with an elected leader, not a king or queen"
+        context_sentence: "In 1976 the country became a republic, with a President instead of the British queen as head of state."
+
+  - title: "Songs That Tell the News"
+    reading_level: 5
+    subject: arts
+    source: "Encyclopaedia Britannica, \"calypso\""
+    body: >
+      Before there was television in every home, people in Trinidad often heard the news in a
+      song. Calypso grew from West African traditions of storytelling through music, and it
+      was shaped here in Trinidad. Calypsonians made up clever, funny verses about everyday
+      life, politics and important events. A good calypso could make a whole crowd laugh, and
+      also make them think. In 1948 the calypsonian Lord Kitchener sailed to England and sang
+      "London Is the Place for Me" as he stepped off the ship. Calypso later helped give birth
+      to soca, the music that fills the streets at Carnival today.
+    questions:
+      - prompt: "Where did calypso's tradition of storytelling through music come from?"
+        type: mc
+        options: ["West Africa", "Antarctica", "the Moon", "Russia"]
+        correct_index: 0
+      - prompt: "Which music grew out of calypso?"
+        type: mc
+        options: ["soca", "opera", "rock and roll", "the national anthem"]
+        correct_index: 0
+      - prompt: "Write two lines of your own calypso about something that happened at your school."
+        type: written
+    vocabulary:
+      - word: "verses"
+        definition: "groups of lines in a song or poem"
+        context_sentence: "Calypsonians made up clever, funny verses about everyday life, politics and important events."
+      - word: "politics"
+        definition: "the work of running a country and making its laws"
+        context_sentence: "Calypsonians made up clever, funny verses about everyday life, politics and important events."
+      - word: "clever"
+        definition: "quick and smart"
+        context_sentence: "Calypsonians made up clever, funny verses about everyday life, politics and important events."
+
+  - title: "Why the Moon Changes Shape"
+    reading_level: 5
+    subject: science
+    source: "NASA Science, \"Moon phases\""
+    body: >
+      Some nights the Moon is a thin smile, and some nights it is a bright round coin. The
+      Moon does not really change shape. It does not make its own light either. Instead, the
+      Sun always lights up one half of the Moon. As the Moon travels around the Earth, which
+      takes about a month, we see different amounts of its lit half. When we can see none of
+      it, we call it a new moon. When we can see all of it, it is a full moon. These changes
+      are called the phases of the Moon.
+    questions:
+      - prompt: "Where does the Moon's light come from?"
+        type: mc
+        options: ["the Sun", "the Moon makes its own", "the Earth's lamps", "the stars"]
+        correct_index: 0
+      - prompt: "About how long does the Moon take to travel around the Earth?"
+        type: mc
+        options: ["about a month", "about a day", "about a year", "about an hour"]
+        correct_index: 0
+      - prompt: "Explain to a younger child, in your own words, why the Moon seems to change shape."
+        type: written
+    vocabulary:
+      - word: "instead"
+        definition: "in place of something else"
+        context_sentence: "Instead, the Sun always lights up one half of the Moon."
+      - word: "travels"
+        definition: "moves from place to place"
+        context_sentence: "As the Moon travels around the Earth, which takes about a month, we see different amounts of its lit half."
+      - word: "phases"
+        definition: "stages in a series of changes"
+        context_sentence: "These changes are called the phases of the Moon."
+
+  - title: "The Mountains of the North"
+    reading_level: 5
+    subject: geography
+    source: "Encyclopaedia Britannica, \"Northern Range\""
+    body: >
+      Across the top of Trinidad runs a long chain of green mountains called the Northern
+      Range. Its highest peak, El Cerro del Aripo, rises about 940 metres above the sea. The
+      mountains are covered in thick rainforest, home to howler monkeys, colourful birds and
+      tumbling waterfalls. When rain falls on the Northern Range, it soaks into the ground and
+      fills the rivers that give many homes their water. Scientists say the Northern Range is
+      really the tail end of the mountains of Venezuela, showing that Trinidad was once joined
+      to South America.
+    questions:
+      - prompt: "What is the highest peak of the Northern Range?"
+        type: mc
+        options: ["El Cerro del Aripo", "Mount Everest", "the Pitch Lake", "Maracas Bay"]
+        correct_index: 0
+      - prompt: "Why is rain on the Northern Range important for people?"
+        type: mc
+        options: ["it fills the rivers that give homes water", "it makes the mountains taller", "it keeps monkeys quiet", "it turns into asphalt"]
+        correct_index: 0
+      - prompt: "What clue shows that Trinidad was once joined to South America? Explain it in your own words."
+        type: written
+    vocabulary:
+      - word: "peak"
+        definition: "the pointed top of a mountain"
+        context_sentence: "Its highest peak, El Cerro del Aripo, rises about 940 metres above the sea."
+      - word: "rainforest"
+        definition: "a thick forest where a lot of rain falls"
+        context_sentence: "The mountains are covered in thick rainforest, home to howler monkeys, colourful birds and tumbling waterfalls."
+      - word: "soaks"
+        definition: "sinks in and makes something very wet"
+        context_sentence: "When rain falls on the Northern Range, it soaks into the ground and fills the rivers that give many homes their water."
+
+  - title: "The Next Moon Crew"
+    reading_level: 5
+    subject: news
+    source: "PBS NewsHour, \"NASA announces Artemis III test flight astronauts\", June 2026"
+    source_url: "https://www.pbs.org/newshour/science/watch-nasa-announces-artemis-iii-test-flight-astronauts"
+    body: >
+      After four astronauts flew around the Moon in April 2026, NASA named the crew for its
+      next mission. In June 2026, the space agency announced that Randy Bresnik, Frank Rubio,
+      Andre Douglas and Luca Parmitano, from the European Space Agency, would fly on Artemis
+      III. This mission will not land on the Moon. Instead, the crew will circle the Earth and
+      practise joining up with the spacecraft that will one day carry astronauts down to the
+      Moon's surface. It is planned for late 2027. If all goes well, a landing could follow in
+      2028.
+    questions:
+      - prompt: "What will the Artemis III crew practise?"
+        type: mc
+        options: ["joining up with another spacecraft", "landing on Mars", "swimming in the ocean", "building a moon base"]
+        correct_index: 0
+      - prompt: "Which space agency is Luca Parmitano from?"
+        type: mc
+        options: ["the European Space Agency", "the Caribbean Space Club", "a school club", "a football team"]
+        correct_index: 0
+      - prompt: "Why do you think astronauts practise near Earth before trying a Moon landing?"
+        type: written
+    vocabulary:
+      - word: "mission"
+        definition: "an important job or trip"
+        context_sentence: "After four astronauts flew around the Moon in April 2026, NASA named the crew for its next mission."
+      - word: "agency"
+        definition: "an organisation that does a special job"
+        context_sentence: "In June 2026, the space agency announced that Randy Bresnik, Frank Rubio, Andre Douglas and Luca Parmitano, from the European Space Agency, would fly on Artemis III."
+      - word: "surface"
+        definition: "the outside or top layer of something"
+        context_sentence: "Instead, the crew will circle the Earth and practise joining up with the spacecraft that will one day carry astronauts down to the Moon's surface."
+
+  - title: "Giants of the Sea"
+    reading_level: 5
+    subject: nature
+    source: "Oceanic Society, leatherback tracking update, 2026"
+    source_url: "https://www.oceanicsociety.org/news-and-announcements/six-new-leatherbacks-are-now-live-on-our-tracking-platform-and-you-can-name-one/"
+    body: >
+      The leatherback is the largest turtle on Earth. An adult can be longer than a tall man
+      and heavier than five grown men. Unlike other turtles, it has no hard shell. Its back is
+      covered in tough, rubbery skin, which is how it got its name. Leatherbacks eat mostly
+      jellyfish, and they swim thousands of kilometres across the ocean. In 2026, scientists
+      attached small satellite tags to six leatherbacks that nested in Trinidad. Each tag sends
+      a signal to space, so people can follow the turtles on a map as they swim north after
+      nesting.
+    questions:
+      - prompt: "What do leatherbacks mostly eat?"
+        type: mc
+        options: ["jellyfish", "grass", "coconuts", "rocks"]
+        correct_index: 0
+      - prompt: "How do scientists follow the turtles on a map?"
+        type: mc
+        options: ["with satellite tags", "by swimming behind them", "with fishing nets", "by asking fishermen"]
+        correct_index: 0
+      - prompt: "How is a leatherback different from other turtles? Give two ways."
+        type: written
+    vocabulary:
+      - word: "rubbery"
+        definition: "bendy and tough like rubber"
+        context_sentence: "Its back is covered in tough, rubbery skin, which is how it got its name."
+      - word: "attached"
+        definition: "fastened on"
+        context_sentence: "In 2026, scientists attached small satellite tags to six leatherbacks that nested in Trinidad."
+      - word: "signal"
+        definition: "a message sent by sound, light or radio"
+        context_sentence: "Each tag sends a signal to space, so people can follow the turtles on a map as they swim north after nesting."
+
+  - title: "The Fastest Man in Montreal"
+    reading_level: 5
+    subject: history
+    source: "Trinidad and Tobago Olympic Committee; Encyclopaedia Britannica, \"Hasely Crawford\""
+    body: >
+      In 1976 the Olympic Games were held in Montreal, Canada. A young sprinter named Hasely
+      Crawford lined up for the final of the men's 100 metres, the race that decides the
+      fastest man in the world. When the gun fired, he exploded from the blocks and crossed
+      the line first. Hasely Crawford won Trinidad and Tobago's very first Olympic gold medal.
+      Back home, people danced in the streets. Today the national stadium in Port of Spain is
+      named after him, so that young athletes remember that someone from our small country
+      once beat the whole world.
+    questions:
+      - prompt: "Which race did Hasely Crawford win?"
+        type: mc
+        options: ["the men's 100 metres", "the marathon", "the high jump", "swimming"]
+        correct_index: 0
+      - prompt: "What is named after Hasely Crawford?"
+        type: mc
+        options: ["the national stadium", "a ship", "a mountain", "a school bus"]
+        correct_index: 0
+      - prompt: "Why do you think the stadium was named after him? How might it inspire young athletes?"
+        type: written
+    vocabulary:
+      - word: "sprinter"
+        definition: "a runner in short, fast races"
+        context_sentence: "A young sprinter named Hasely Crawford lined up for the final of the men's 100 metres, the race that decides the fastest man in the world."
+      - word: "exploded"
+        definition: "burst out suddenly and with great force"
+        context_sentence: "When the gun fired, he exploded from the blocks and crossed the line first."
+      - word: "decides"
+        definition: "settles or chooses"
+        context_sentence: "A young sprinter named Hasely Crawford lined up for the final of the men's 100 metres, the race that decides the fastest man in the world."
+
+  - title: "A Reef Is Alive"
+    reading_level: 5
+    subject: science
+    source: "World Resources Institute, \"Tobago: A Sustainable Future for Buccoo Reef\""
+    source_url: "https://www.wri.org/research/reefs-risk-revisited/tobago-sustainable-future-buccoo-reef"
+    body: >
+      A coral reef may look like rock, but it is alive. It is built by tiny animals called
+      coral polyps, which grow hard skeletons and live together in huge colonies. Inside the
+      polyps live even smaller plant-like helpers called algae, which make food from sunlight
+      and give coral its colours. When the sea gets too warm, the algae leave and the coral
+      turns white. This is called bleaching. Tobago's Buccoo Reef shelters fish, protects the
+      shore from storm waves and brings visitors to the island, so people work hard to keep it
+      healthy.
+    questions:
+      - prompt: "What builds a coral reef?"
+        type: mc
+        options: ["tiny animals called coral polyps", "fishermen", "sea turtles", "waves"]
+        correct_index: 0
+      - prompt: "What is coral bleaching?"
+        type: mc
+        options: ["coral turning white when the sea is too warm", "coral being painted", "coral growing taller", "coral moving to a new place"]
+        correct_index: 0
+      - prompt: "List two ways Buccoo Reef helps Tobago, and one thing people can do to protect it."
+        type: written
+    vocabulary:
+      - word: "colonies"
+        definition: "large groups of living things that live together"
+        context_sentence: "It is built by tiny animals called coral polyps, which grow hard skeletons and live together in huge colonies."
+      - word: "bleaching"
+        definition: "turning white or pale"
+        context_sentence: "This is called bleaching."
+      - word: "shelters"
+        definition: "gives a safe place to"
+        context_sentence: "Tobago's Buccoo Reef shelters fish, protects the shore from storm waves and brings visitors to the island, so people work hard to keep it healthy."
+
+  - title: "The Lungs of the Earth"
+    reading_level: 5
+    subject: geography
+    source: "Encyclopaedia Britannica, \"Amazon Rainforest\""
+    body: >
+      Just south of us, across Venezuela and Brazil and several other countries, stretches the
+      Amazon rainforest, the largest tropical rainforest in the world. The mighty Amazon River
+      winds through it, carrying more water than any other river on Earth. The forest is home to
+      jaguars, pink river dolphins, poison dart frogs and millions of kinds of insects. Its
+      trees take in huge amounts of carbon dioxide and give out oxygen, which is why people
+      sometimes call it the lungs of the Earth. When forests are cut down, that help is lost.
+    questions:
+      - prompt: "What is the Amazon rainforest famous for?"
+        type: mc
+        options: ["being the largest tropical rainforest in the world", "being covered in snow", "having no animals", "being a desert"]
+        correct_index: 0
+      - prompt: "Why is the Amazon called the lungs of the Earth?"
+        type: mc
+        options: ["its trees take in carbon dioxide and give out oxygen", "it is shaped like lungs", "it is very windy", "people breathe there"]
+        correct_index: 0
+      - prompt: "What do you think would happen to the animals if large parts of the rainforest were cut down?"
+        type: written
+    vocabulary:
+      - word: "stretches"
+        definition: "spreads over a long distance"
+        context_sentence: "Just south of us, across Venezuela and Brazil and several other countries, stretches the Amazon rainforest, the largest tropical rainforest in the world."
+      - word: "mighty"
+        definition: "very big and strong"
+        context_sentence: "The mighty Amazon River winds through it, carrying more water than any other river on Earth."
+      - word: "tropical"
+        definition: "from the hot, wet parts of the world near the equator"
+        context_sentence: "Just south of us, across Venezuela and Brazil and several other countries, stretches the Amazon rainforest, the largest tropical rainforest in the world."
+
+  # ── Level 6 ──
+  - title: "One Point Makes the Difference"
+    reading_level: 6
+    subject: news
+    source: "Trinidad Guardian, \"Exodus celebrates sixth Panorama crown\", 2026; Sokah2Soca"
+    source_url: "https://www.guardian.co.tt/article/exodus-celebrates-sixth-panorama-crown-6.2.2541861.be681d0ab5"
+    body: >
+      Panorama is the biggest steelpan competition in the world, and in 2026 it ended in a
+      nail-biting finish. Republic Bank Exodus Steel Orchestra won the Large Band final, by a
+      single point, to keep the title it had won the year before. It was the band's sixth
+      Panorama crown. Hundreds of players had rehearsed for weeks in their panyard, polishing
+      every bar of their arrangement. Young players had their own triumphs, too: at the
+      National Schools Panorama, Holy Faith Convent in Penal won the secondary schools title.
+      For many pannists, the competition is less about the trophy than about the joy of making
+      music together.
+    questions:
+      - prompt: "By how much did Exodus win the Large Band final?"
+        type: mc
+        options: ["by a single point", "by fifty points", "by ten minutes", "they did not win"]
+        correct_index: 0
+      - prompt: "Which school won the secondary schools title?"
+        type: mc
+        options: ["Holy Faith Convent, Penal", "Exodus", "Invaders Youth", "Queen's Royal College"]
+        correct_index: 0
+      - prompt: "The passage says the competition is less about the trophy than the joy of making music together. What do you think that means?"
+        type: written
+    vocabulary:
+      - word: "nail-biting"
+        definition: "very exciting and tense"
+        context_sentence: "Panorama is the biggest steelpan competition in the world, and in 2026 it ended in a nail-biting finish."
+      - word: "rehearsed"
+        definition: "practised for a performance"
+        context_sentence: "Hundreds of players had rehearsed for weeks in their panyard, polishing every bar of their arrangement."
+      - word: "triumphs"
+        definition: "great wins or successes"
+        context_sentence: "Young players had their own triumphs, too: at the National Schools Panorama, Holy Faith Convent in Penal won the secondary schools title."
+
+  - title: "A Thousand Mysteries of the Deep"
+    reading_level: 6
+    subject: news
+    source: "Natural History Museum, London, \"Dozens of deep-sea species discovered as new crustaceans named\", March 2026"
+    source_url: "https://www.nhm.ac.uk/discover/news/2026/march/dozens-deep-sea-species-discovered-new-crustaceans-named.html"
+    body: >
+      The deep sea is the largest home for life on Earth, yet we have explored only a tiny
+      part of it. In 2026, scientists named two dozen new kinds of amphipods, small shrimp-like
+      animals that live in the cold, dark depths. Some were named after the scientists' own
+      family members. The work is part of a project that aims to describe one thousand unknown
+      deep-sea animals by the year 2030. Naming a species is important: once an animal has a
+      name, scientists can study it, share what they learn and work out how to protect it.
+    questions:
+      - prompt: "What are amphipods?"
+        type: mc
+        options: ["small shrimp-like animals", "giant whales", "deep-sea plants", "underwater robots"]
+        correct_index: 0
+      - prompt: "Why is giving a species a name important?"
+        type: mc
+        options: ["scientists can study it and work out how to protect it", "it makes the animal bigger", "it lets the animal live on land", "it is only for fun"]
+        correct_index: 0
+      - prompt: "The deep sea is dark and cold. Write about what kind of machine or tool you would design to explore it."
+        type: written
+    vocabulary:
+      - word: "explored"
+        definition: "travelled through to find out about"
+        context_sentence: "The deep sea is the largest home for life on Earth, yet we have explored only a tiny part of it."
+      - word: "depths"
+        definition: "the deepest parts"
+        context_sentence: "In 2026, scientists named two dozen new kinds of amphipods, small shrimp-like animals that live in the cold, dark depths."
+      - word: "describe"
+        definition: "say or write what something is like"
+        context_sentence: "The work is part of a project that aims to describe one thousand unknown deep-sea animals by the year 2030."
+
+  - title: "The Island Everyone Wanted"
+    reading_level: 6
+    subject: history
+    source: "Encyclopaedia Britannica, \"Tobago: History\""
+    body: >
+      Few small islands have had a history as stormy as Tobago's. In the 1600s and 1700s,
+      powerful European nations, the Dutch, the French, the British and even settlers from
+      Courland, a small duchy near the Baltic Sea, fought over it again and again. Tobago
+      changed hands so many times that some historians count more than thirty. Why was it so
+      wanted? Its sheltered bays were perfect for ships, and its rich soil could grow sugar,
+      cotton and tobacco. Old forts, like Fort King George above Scarborough, still stand as
+      reminders of those battles. In 1889 Tobago was joined with Trinidad as one colony.
+    questions:
+      - prompt: "Why did European nations want Tobago?"
+        type: mc
+        options: ["its sheltered bays and rich soil", "its snow and ice", "its large cities", "its gold mines"]
+        correct_index: 0
+      - prompt: "When was Tobago joined with Trinidad as one colony?"
+        type: mc
+        options: ["1889", "1962", "1600", "2026"]
+        correct_index: 0
+      - prompt: "Imagine you are visiting Fort King George. Write what you might see and think about there."
+        type: written
+    vocabulary:
+      - word: "nations"
+        definition: "countries and their peoples"
+        context_sentence: "In the 1600s and 1700s, powerful European nations, the Dutch, the French, the British and even settlers from Courland, a small duchy near the Baltic Sea, fought over it again and again."
+      - word: "historians"
+        definition: "people who study the past"
+        context_sentence: "Tobago changed hands so many times that some historians count more than thirty."
+      - word: "reminders"
+        definition: "things that help you remember"
+        context_sentence: "Old forts, like Fort King George above Scarborough, still stand as reminders of those battles."
+
+  - title: "How a Hurricane Is Born"
+    reading_level: 6
+    subject: science
+    source: "NOAA National Hurricane Center; Encyclopaedia Britannica, \"tropical cyclone\""
+    body: >
+      A hurricane begins as a cluster of thunderstorms over warm tropical sea, where the water
+      is at least about 26 degrees Celsius. Warm, wet air rises quickly, leaving an area of low
+      pressure beneath it. More air rushes in to fill the gap, and because the Earth is
+      spinning, the whole system begins to turn. If the winds reach 119 kilometres per hour,
+      the storm is called a hurricane. At its centre is the eye, a strangely calm patch of
+      clear sky. Trinidad lies near the southern edge of the hurricane belt, so big hurricanes
+      are rare here, but in 1963 Hurricane Flora caused terrible damage in Tobago.
+    questions:
+      - prompt: "What kind of sea does a hurricane need to form?"
+        type: mc
+        options: ["warm tropical sea", "frozen sea", "a calm lake", "a muddy river"]
+        correct_index: 0
+      - prompt: "What is the eye of a hurricane like?"
+        type: mc
+        options: ["a calm patch of clear sky", "the windiest part", "full of hail", "a big wave"]
+        correct_index: 0
+      - prompt: "Write three things a family should do to get ready if a storm warning is given."
+        type: written
+    vocabulary:
+      - word: "cluster"
+        definition: "a group of things close together"
+        context_sentence: "A hurricane begins as a cluster of thunderstorms over warm tropical sea, where the water is at least about 26 degrees Celsius."
+      - word: "pressure"
+        definition: "the force of air pushing down"
+        context_sentence: "Warm, wet air rises quickly, leaving an area of low pressure beneath it."
+      - word: "rare"
+        definition: "not happening often"
+        context_sentence: "Trinidad lies near the southern edge of the hurricane belt, so big hurricanes are rare here, but in 1963 Hurricane Flora caused terrible damage in Tobago."
+
+  - title: "A Poet of the Caribbean"
+    reading_level: 6
+    subject: arts
+    source: "NobelPrize.org, \"Derek Walcott – Facts\""
+    body: >
+      Derek Walcott was born in St Lucia in 1930, but much of his working life was spent in
+      Trinidad. In 1959 he started the Trinidad Theatre Workshop in Port of Spain, where actors
+      trained and performed his plays. Walcott wrote about the light, the sea, the languages
+      and the people of the Caribbean, showing that our islands were worthy of great poetry. In
+      1992 he was awarded the Nobel Prize in Literature, one of the highest honours a writer
+      can receive. His long poem Omeros retells an ancient Greek story using Caribbean
+      fishermen as its heroes.
+    questions:
+      - prompt: "What prize did Derek Walcott win in 1992?"
+        type: mc
+        options: ["the Nobel Prize in Literature", "an Olympic gold medal", "the Road March", "the Panorama title"]
+        correct_index: 0
+      - prompt: "What did Walcott start in 1959?"
+        type: mc
+        options: ["the Trinidad Theatre Workshop", "a steel band", "a football club", "a newspaper"]
+        correct_index: 0
+      - prompt: "Walcott showed that the Caribbean was worth writing about. Write a short description of a place on your island that you think is beautiful."
+        type: written
+    vocabulary:
+      - word: "worthy"
+        definition: "good enough to deserve something"
+        context_sentence: "Walcott wrote about the light, the sea, the languages and the people of the Caribbean, showing that our islands were worthy of great poetry."
+      - word: "honours"
+        definition: "awards given to show great respect"
+        context_sentence: "In 1992 he was awarded the Nobel Prize in Literature, one of the highest honours a writer can receive."
+      - word: "ancient"
+        definition: "very, very old"
+        context_sentence: "His long poem Omeros retells an ancient Greek story using Caribbean fishermen as its heroes."
+
+  - title: "Two Seasons, Not Four"
+    reading_level: 6
+    subject: geography
+    source: "Trinidad and Tobago Meteorological Service, \"Climate of Trinidad and Tobago\""
+    body: >
+      Children in storybooks often talk about spring, summer, autumn and winter. In Trinidad and
+      Tobago, we have just two seasons. Our islands lie only about ten degrees north of the
+      equator, where the sun is high in the sky all year, so it stays warm in every month. What
+      changes is the rain. The dry season usually runs from about January to May, when grass
+      turns brown and bush fires can start. The wet season, from about June to December, brings
+      heavy showers and sometimes floods. Farmers plan their planting around these seasons.
+    questions:
+      - prompt: "Why does it stay warm in Trinidad and Tobago all year?"
+        type: mc
+        options: ["the islands are close to the equator", "the islands are near the North Pole", "the sea is always frozen", "it never rains"]
+        correct_index: 0
+      - prompt: "Which months are usually the dry season?"
+        type: mc
+        options: ["about January to May", "about June to December", "only in August", "every Sunday"]
+        correct_index: 0
+      - prompt: "Which season do you like better, the dry season or the wet season? Give two reasons."
+        type: written
+    vocabulary:
+      - word: "equator"
+        definition: "an imaginary line around the middle of the Earth"
+        context_sentence: "Our islands lie only about ten degrees north of the equator, where the sun is high in the sky all year, so it stays warm in every month."
+      - word: "showers"
+        definition: "short falls of rain"
+        context_sentence: "The wet season, from about June to December, brings heavy showers and sometimes floods."
+      - word: "planting"
+        definition: "putting seeds or young plants in the ground"
+        context_sentence: "Farmers plan their planting around these seasons."
+
+  - title: "Haiti Returns to the World Stage"
+    reading_level: 6
+    subject: news
+    source: "WLRN, \"Curaçao, Haiti qualify for the World Cup\", November 2025"
+    source_url: "https://www.wlrn.org/americas/2025-11-19/curacao-haiti-world-cup"
+    body: >
+      For fifty-one years, Haiti's football fans waited. Their team had last played at a World
+      Cup in 1974. Then, in November 2025, Haiti won its qualifying group and earned a place at
+      the 2026 tournament. The achievement was even more remarkable because the team could not
+      play its home games in Haiti, where it was not safe; instead, it played its "home"
+      matches in Curaçao. Players said they were proud to give their country something to
+      celebrate together. Sport, they showed, can bring hope even in difficult times.
+    questions:
+      - prompt: "When had Haiti last played at a World Cup?"
+        type: mc
+        options: ["1974", "2022", "1838", "2010"]
+        correct_index: 0
+      - prompt: "Where did Haiti play its home matches?"
+        type: mc
+        options: ["in Curaçao", "in Haiti's capital", "in Trinidad", "on a ship"]
+        correct_index: 0
+      - prompt: "How can sport bring hope to people during difficult times? Use the passage and your own ideas."
+        type: written
+    vocabulary:
+      - word: "achievement"
+        definition: "something good done through hard work"
+        context_sentence: "The achievement was even more remarkable because the team could not play its home games in Haiti, where it was not safe; instead, it played its \"home\" matches in Curaçao."
+      - word: "remarkable"
+        definition: "worth noticing because it is unusual"
+        context_sentence: "The achievement was even more remarkable because the team could not play its home games in Haiti, where it was not safe; instead, it played its \"home\" matches in Curaçao."
+      - word: "tournament"
+        definition: "a competition with many teams or players"
+        context_sentence: "Then, in November 2025, Haiti won its qualifying group and earned a place at the 2026 tournament."
+
+  - title: "Watching Seaweed From Space"
+    reading_level: 6
+    subject: science
+    source: "NASA Earth Observatory, \"Sizing Up the Sargassum Belt\", 2026"
+    source_url: "https://science.nasa.gov/earth/earth-observatory/sizing-up-the-sargassum-belt/"
+    body: >
+      How do you measure seaweed spread across an entire ocean? You look from space. Satellites
+      circling the Earth photograph the Atlantic every day, and scientists study how the colour
+      of the water changes where floating sargassum gathers. From these images, they estimate
+      how much seaweed there is. NASA reported that the amount in June 2026 made it the
+      second-highest sargassum year in the satellite record, just behind 2025. These forecasts
+      help island governments and hotels prepare clean-up crews before the seaweed reaches
+      their beaches.
+    questions:
+      - prompt: "How do scientists measure sargassum across the ocean?"
+        type: mc
+        options: ["with satellite images from space", "by counting every piece by hand", "with fishing rods", "by asking tourists"]
+        correct_index: 0
+      - prompt: "Which year had the most sargassum in the satellite record?"
+        type: mc
+        options: ["2025", "2026", "1962", "2030"]
+        correct_index: 0
+      - prompt: "Why is it useful for islands to know the seaweed is coming before it arrives?"
+        type: written
+    vocabulary:
+      - word: "satellites"
+        definition: "machines that travel around the Earth in space"
+        context_sentence: "Satellites circling the Earth photograph the Atlantic every day, and scientists study how the colour of the water changes where floating sargassum gathers."
+      - word: "estimate"
+        definition: "make a careful guess about an amount"
+        context_sentence: "From these images, they estimate how much seaweed there is."
+      - word: "forecasts"
+        definition: "statements about what will probably happen"
+        context_sentence: "These forecasts help island governments and hotels prepare clean-up crews before the seaweed reaches their beaches."
+
+  - title: "Twelve Seconds That Changed the World"
+    reading_level: 6
+    subject: history
+    source: "Smithsonian National Air and Space Museum, \"The Wright Brothers\""
+    body: >
+      On the 17th of December 1903, on a windy beach at Kitty Hawk in the United States, two
+      brothers named Orville and Wilbur Wright tried something people had dreamed of for
+      centuries. Orville lay flat on the wing of their wooden flying machine as its engine
+      roared. The plane lifted into the air and flew for twelve seconds, travelling about 36
+      metres. It was the first time a powered aeroplane with a pilot had flown under control.
+      The brothers had spent years testing kites and gliders in their bicycle shop. Today,
+      jumbo jets carry millions of people across oceans every day.
+    questions:
+      - prompt: "How long did the first powered flight last?"
+        type: mc
+        options: ["twelve seconds", "twelve hours", "twelve days", "one year"]
+        correct_index: 0
+      - prompt: "Where had the brothers tested their ideas?"
+        type: mc
+        options: ["in their bicycle shop", "on the Moon", "at a hospital", "in a library in London"]
+        correct_index: 0
+      - prompt: "The Wright brothers tested and failed many times before they succeeded. Write about something you kept trying until you got it right."
+        type: written
+    vocabulary:
+      - word: "centuries"
+        definition: "periods of a hundred years"
+        context_sentence: "On the 17th of December 1903, on a windy beach at Kitty Hawk in the United States, two brothers named Orville and Wilbur Wright tried something people had dreamed of for centuries."
+      - word: "powered"
+        definition: "moved by an engine"
+        context_sentence: "It was the first time a powered aeroplane with a pilot had flown under control."
+      - word: "gliders"
+        definition: "light aircraft that fly without engines"
+        context_sentence: "The brothers had spent years testing kites and gliders in their bicycle shop."
+
+  - title: "The Bird That Clicks in the Dark"
+    reading_level: 6
+    subject: nature
+    source: "Encyclopaedia Britannica, \"oilbird\""
+    body: >
+      Deep inside caves in Trinidad's Northern Range lives one of the strangest birds on Earth:
+      the oilbird, known locally as the guacharo. Oilbirds spend the day in total darkness,
+      resting on rocky ledges. At night they fly out to feed on fruit, especially from palm
+      trees, and they are the only birds in the world that fly at night to eat fruit. To find
+      their way in the pitch-black caves, they make sharp clicking sounds and listen for the
+      echoes, much like bats do. Visitors to the Asa Wright Nature Centre can sometimes see
+      them in Dunston Cave.
+    questions:
+      - prompt: "What do oilbirds eat?"
+        type: mc
+        options: ["fruit", "fish", "insects only", "seeds from the beach"]
+        correct_index: 0
+      - prompt: "How do oilbirds find their way in dark caves?"
+        type: mc
+        options: ["they click and listen for echoes", "they glow", "they follow a rope", "they use their noses"]
+        correct_index: 0
+      - prompt: "The oilbird and the bat both use echoes. Explain how this helps an animal that lives in the dark."
+        type: written
+    vocabulary:
+      - word: "ledges"
+        definition: "narrow flat shelves on a rock wall"
+        context_sentence: "Oilbirds spend the day in total darkness, resting on rocky ledges."
+      - word: "especially"
+        definition: "most of all"
+        context_sentence: "At night they fly out to feed on fruit, especially from palm trees, and they are the only birds in the world that fly at night to eat fruit."
+      - word: "pitch-black"
+        definition: "completely dark"
+        context_sentence: "To find their way in the pitch-black caves, they make sharp clicking sounds and listen for the echoes, much like bats do."
+
+  # ── Level 7 ──
+  - title: "Following the Leatherbacks North"
+    reading_level: 7
+    subject: news
+    source: "Environmental Management Authority, media release, 2026; Oceanic Society, 2026"
+    source_url: "https://www.ema.co.tt/?p=13411"
+    body: >
+      Each year, from March to August, the beaches of Trinidad and Tobago become one of the most
+      important nesting grounds in the world for the leatherback turtle. In 2026 the
+      Environmental Management Authority reminded the public that leatherbacks are legally
+      protected as an Environmentally Sensitive Species, and that harming a turtle or taking its
+      eggs can lead to a fine of up to one hundred thousand dollars or two years in jail. The
+      same season, researchers fitted satellite tags to six nesting leatherbacks. Their daily
+      positions, shared online, let scientists and schoolchildren alike follow the turtles as
+      they finished nesting and migrated north into the Atlantic. Such tracking reveals where
+      leatherbacks feed and which dangers, like fishing nets and plastic, lie along their
+      routes. Protecting a species that crosses whole oceans, scientists point out, takes many
+      countries working together.
+    questions:
+      - prompt: "What can happen to someone who harms a leatherback or takes its eggs?"
+        type: mc
+        options: ["a large fine or time in jail", "a reward", "a free trip", "nothing at all"]
+        correct_index: 0
+      - prompt: "What does satellite tracking help scientists learn?"
+        type: mc
+        options: ["where leatherbacks feed and what dangers they meet", "how to cook turtle eggs", "how deep the beach sand is", "what colour the turtles like"]
+        correct_index: 0
+      - prompt: "Why does protecting the leatherback take many countries working together? Use details from the passage."
+        type: written
+    vocabulary:
+      - word: "migrated"
+        definition: "moved from one region to another, often with the seasons"
+        context_sentence: "Their daily positions, shared online, let scientists and schoolchildren alike follow the turtles as they finished nesting and migrated north into the Atlantic."
+      - word: "reveals"
+        definition: "shows something that was hidden"
+        context_sentence: "Such tracking reveals where leatherbacks feed and which dangers, like fishing nets and plastic, lie along their routes."
+      - word: "legally"
+        definition: "by law"
+        context_sentence: "In 2026 the Environmental Management Authority reminded the public that leatherbacks are legally protected as an Environmentally Sensitive Species, and that harming a turtle or taking its eggs can lead to a fine of up to one hundred thousand dollars or two years in jail."
+
+  - title: "The First Peoples of Iere"
+    reading_level: 7
+    subject: history
+    source: "National Library and Information System (NALIS), \"The First Peoples\"; Encyclopaedia Britannica"
+    body: >
+      Long before any European ship arrived, Trinidad and Tobago were home to Indigenous peoples
+      who had travelled up from the South American mainland thousands of years earlier. They
+      fished, farmed cassava and corn, made pottery and knew the forests intimately. Many places
+      still carry names from their languages: Arima, Tunapuna, Chaguanas, Tamana and Mayaro are
+      just a few. The First Peoples called Trinidad Iere, often translated as land of the
+      hummingbird. After 1498, when Christopher Columbus reached the island, disease, forced
+      labour and war devastated their communities. Yet they were never wiped out. Today the
+      Santa Rosa First Peoples Community in Arima keeps their traditions alive, and every
+      October the country celebrates First Peoples' heritage.
+    questions:
+      - prompt: "What does the name Iere often mean?"
+        type: mc
+        options: ["land of the hummingbird", "land of sugar", "island of storms", "place of gold"]
+        correct_index: 0
+      - prompt: "Which community in Arima keeps First Peoples traditions alive?"
+        type: mc
+        options: ["the Santa Rosa First Peoples Community", "the Exodus Steel Orchestra", "the Pitch Lake village", "the Caroni Swamp rangers"]
+        correct_index: 0
+      - prompt: "Choose one place name from the passage. Why do you think it is important that these names are still used today?"
+        type: written
+    vocabulary:
+      - word: "Indigenous"
+        definition: "the first people to live in a place"
+        context_sentence: "Long before any European ship arrived, Trinidad and Tobago were home to Indigenous peoples who had travelled up from the South American mainland thousands of years earlier."
+      - word: "intimately"
+        definition: "very closely and deeply"
+        context_sentence: "They fished, farmed cassava and corn, made pottery and knew the forests intimately."
+      - word: "devastated"
+        definition: "caused terrible damage to"
+        context_sentence: "After 1498, when Christopher Columbus reached the island, disease, forced labour and war devastated their communities."
+
+  - title: "When the Ground Shakes"
+    reading_level: 7
+    subject: science
+    source: "UWI Seismic Research Centre, \"Earthquakes in the Eastern Caribbean\""
+    body: >
+      The Earth's outer shell is not one solid piece. It is broken into enormous slabs called
+      tectonic plates, which drift a few centimetres every year, about as fast as your
+      fingernails grow. The eastern Caribbean sits where the Caribbean Plate meets the South
+      American and North American Plates. As these plates grind past and slide beneath one
+      another, stress builds up in the rock until it suddenly slips, sending out waves of energy
+      that we feel as an earthquake. The same movements formed the volcanic islands of the
+      Lesser Antilles. Scientists at the University of the West Indies Seismic Research Centre
+      in St Augustine run instruments across the region that record every tremor, helping
+      governments plan safer buildings and teach people to drop, cover and hold on.
+    questions:
+      - prompt: "What are tectonic plates?"
+        type: mc
+        options: ["enormous slabs of the Earth's outer shell", "dinner plates used by scientists", "pieces of the Moon", "layers of clouds"]
+        correct_index: 0
+      - prompt: "What should people do during an earthquake, according to the passage?"
+        type: mc
+        options: ["drop, cover and hold on", "run outside under power lines", "stand in a doorway on a balcony", "climb a tall tree"]
+        correct_index: 0
+      - prompt: "Explain, step by step, how moving plates can cause an earthquake."
+        type: written
+    vocabulary:
+      - word: "enormous"
+        definition: "very, very large"
+        context_sentence: "It is broken into enormous slabs called tectonic plates, which drift a few centimetres every year, about as fast as your fingernails grow."
+      - word: "stress"
+        definition: "a strong pushing or pulling force"
+        context_sentence: "As these plates grind past and slide beneath one another, stress builds up in the rock until it suddenly slips, sending out waves of energy that we feel as an earthquake."
+      - word: "tremor"
+        definition: "a small shaking of the ground"
+        context_sentence: "Scientists at the University of the West Indies Seismic Research Centre in St Augustine run instruments across the region that record every tremor, helping governments plan safer buildings and teach people to drop, cover and hold on."
+
+  - title: "A Boy From Chaguanas Who Won the Nobel Prize"
+    reading_level: 7
+    subject: arts
+    source: "NobelPrize.org, \"V. S. Naipaul – Facts\""
+    body: >
+      Vidiadhar Surajprasad Naipaul was born in Chaguanas in 1932, the grandson of indentured
+      labourers who had come from India. A brilliant student, he won a scholarship to study at
+      Oxford University in England, and he decided early that he would become a writer. His
+      most famous novel, A House for Mr Biswas, published in 1961, tells the story of a man in
+      Trinidad who struggles all his life for one simple thing: a house of his own. The book was
+      inspired by Naipaul's own father. Over a long career he wrote dozens of novels and travel
+      books, and in 2001 he was awarded the Nobel Prize in Literature. Readers still argue about
+      some of his opinions, but few doubt the power of his writing.
+    questions:
+      - prompt: "What is A House for Mr Biswas about?"
+        type: mc
+        options: ["a man who struggles all his life for a house of his own", "a ship lost at sea", "a cricket match", "a trip to the Moon"]
+        correct_index: 0
+      - prompt: "Where did Naipaul study after winning a scholarship?"
+        type: mc
+        options: ["Oxford University in England", "a school in Tobago", "a university in Brazil", "he never studied"]
+        correct_index: 0
+      - prompt: "Why might a house of his own matter so much to Mr Biswas? What does a home mean to you?"
+        type: written
+    vocabulary:
+      - word: "scholarship"
+        definition: "money given to a student to pay for study"
+        context_sentence: "A brilliant student, he won a scholarship to study at Oxford University in England, and he decided early that he would become a writer."
+      - word: "inspired"
+        definition: "given the idea for something"
+        context_sentence: "The book was inspired by Naipaul's own father."
+      - word: "career"
+        definition: "the work someone does for most of their life"
+        context_sentence: "Over a long career he wrote dozens of novels and travel books, and in 2001 he was awarded the Nobel Prize in Literature."
+
+  - title: "Ten Days Beyond the Moon"
+    reading_level: 7
+    subject: news
+    source: "NASA, Artemis II mission updates, April 2026"
+    source_url: "https://www.nasa.gov/artemis-news-and-articles"
+    body: >
+      On the first of April 2026, NASA's giant Space Launch System rocket lifted off from Florida
+      carrying the Orion capsule and four astronauts: Reid Wiseman, Victor Glover, Christina Koch
+      and Jeremy Hansen of Canada. Their Artemis II mission was the first time humans had left
+      Earth's orbit since 1972. Over ten days, the crew looped around the far side of the Moon,
+      testing Orion's life-support and navigation systems. The most dangerous moment came at the
+      end. Returning at nearly forty thousand kilometres per hour, the capsule's heat shield had
+      to survive temperatures of around 2,700 degrees Celsius as it plunged through the
+      atmosphere. Parachutes then slowed Orion to a gentle splashdown in the Pacific Ocean off
+      San Diego on the tenth of April. The data collected will guide future crews who will land.
+    questions:
+      - prompt: "What protected the capsule from the great heat on its way back to Earth?"
+        type: mc
+        options: ["its heat shield", "its windows", "the parachutes", "the astronauts' helmets"]
+        correct_index: 0
+      - prompt: "Why was Artemis II a historic mission?"
+        type: mc
+        options: ["humans left Earth's orbit for the first time since 1972", "it landed on Mars", "it was the first rocket ever", "it carried a steel band"]
+        correct_index: 0
+      - prompt: "Which part of the Artemis II mission do you think was the most dangerous, and why?"
+        type: written
+    vocabulary:
+      - word: "orbit"
+        definition: "the curved path of something travelling around a planet or star"
+        context_sentence: "Their Artemis II mission was the first time humans had left Earth's orbit since 1972."
+      - word: "navigation"
+        definition: "finding the way from one place to another"
+        context_sentence: "Over ten days, the crew looped around the far side of the Moon, testing Orion's life-support and navigation systems."
+      - word: "plunged"
+        definition: "dropped suddenly and fast"
+        context_sentence: "Returning at nearly forty thousand kilometres per hour, the capsule's heat shield had to survive temperatures of around 2,700 degrees Celsius as it plunged through the atmosphere."
+
+  - title: "Islands at the Edge of a Continent"
+    reading_level: 7
+    subject: geography
+    source: "Encyclopaedia Britannica, \"Trinidad\"; \"Gulf of Paria\""
+    body: >
+      Look at a map and you will notice how close Trinidad is to Venezuela: at the narrowest
+      point, barely eleven kilometres of water separate them. That is no accident. Trinidad sits
+      on the continental shelf of South America, and during the last Ice Age, when so much water
+      was locked up in ice that sea levels were far lower, it was joined to the mainland. As the
+      ice melted, the sea rose and filled the low land, creating the sheltered Gulf of Paria.
+      The two narrow channels into the gulf have dramatic names: the Dragon's Mouth to the north
+      and the Serpent's Mouth to the south. This ancient link explains why Trinidad shares so
+      many plants and animals, from howler monkeys to ocelots, with South America rather than
+      with the other Caribbean islands.
+    questions:
+      - prompt: "Why was Trinidad once joined to South America?"
+        type: mc
+        options: ["sea levels were much lower during the Ice Age", "people built a bridge", "a volcano pushed it there", "it floated across"]
+        correct_index: 0
+      - prompt: "What are the two channels into the Gulf of Paria called?"
+        type: mc
+        options: ["the Dragon's Mouth and the Serpent's Mouth", "the Lion's Gate and the Tiger's Tail", "the North Gate and the South Gate", "the Ibis Pass and the Turtle Pass"]
+        correct_index: 0
+      - prompt: "Use the passage to explain why Trinidad has animals like howler monkeys that many other Caribbean islands do not have."
+        type: written
+    vocabulary:
+      - word: "continental"
+        definition: "belonging to a continent, one of the Earth's great land masses"
+        context_sentence: "Trinidad sits on the continental shelf of South America, and during the last Ice Age, when so much water was locked up in ice that sea levels were far lower, it was joined to the mainland."
+      - word: "dramatic"
+        definition: "exciting and striking"
+        context_sentence: "The two narrow channels into the gulf have dramatic names: the Dragon's Mouth to the north and the Serpent's Mouth to the south."
+      - word: "sheltered"
+        definition: "protected from wind and waves"
+        context_sentence: "As the ice melted, the sea rose and filled the low land, creating the sheltered Gulf of Paria."
+
+  - title: "Power From the Sun and Wind"
+    reading_level: 7
+    subject: science
+    source: "U.S. Energy Information Administration, \"Renewable energy explained\""
+    body: >
+      For more than a century, Trinidad and Tobago's economy has relied on oil and natural gas,
+      fuels formed from the remains of tiny sea creatures buried millions of years ago. Fossil
+      fuels release a great deal of energy when burned, but they also release carbon dioxide,
+      a gas that traps heat and is warming the planet. They will also, one day, run out. That is
+      why countries everywhere are turning to renewable energy, which comes from sources that
+      are naturally replaced. Solar panels turn sunlight directly into electricity, while wind
+      turbines use moving air to spin generators. For sunny islands like ours, cooled by steady
+      trade winds, these sources are especially promising. The challenge is storing power for
+      night-time and still days, which is why scientists are working on better batteries.
+    questions:
+      - prompt: "What is renewable energy?"
+        type: mc
+        options: ["energy from sources that are naturally replaced", "energy that can only be used once", "energy from burning plastic", "energy stored in rocks forever"]
+        correct_index: 0
+      - prompt: "What is one challenge of solar and wind power?"
+        type: mc
+        options: ["storing power for night-time and still days", "they are too noisy for fish", "they only work in snow", "they make oil"]
+        correct_index: 0
+      - prompt: "Should Trinidad and Tobago use more solar and wind power? Give your opinion and two reasons from the passage."
+        type: written
+    vocabulary:
+      - word: "economy"
+        definition: "the way a country makes and spends money"
+        context_sentence: "For more than a century, Trinidad and Tobago's economy has relied on oil and natural gas, fuels formed from the remains of tiny sea creatures buried millions of years ago."
+      - word: "renewable"
+        definition: "able to be replaced naturally"
+        context_sentence: "That is why countries everywhere are turning to renewable energy, which comes from sources that are naturally replaced."
+      - word: "promising"
+        definition: "likely to be good or successful"
+        context_sentence: "For sunny islands like ours, cooled by steady trade winds, these sources are especially promising."
+
+  - title: "Seven Medals in Scotland"
+    reading_level: 7
+    subject: news
+    source: "Trinidad Guardian, \"Silver for Richards, Paul and bronze for relay women in Scotland\", 2026"
+    source_url: "https://guardian.co.tt/sports/silver-for-richards-paul-and-bronze-for-relay-women-in-scotland-6.2.2637835.a6746fb134"
+    body: >
+      The Commonwealth Games bring together athletes from dozens of nations that were once part
+      of the British Empire, and they have been held, in one form or another, since 1930. At the
+      2026 Games in Glasgow, Trinidad and Tobago's team was smaller than usual, around three
+      dozen athletes in six sports, yet it came home with seven medals: three silver and four
+      bronze. On the track, Jereem Richards took silver in the men's 400 metres and Shaniqua
+      Bascombe silver in the women's 200 metres, while the women's sprint relay quartet earned
+      bronze. In the velodrome, the men's team sprint trio rode to bronze. Together with Jamaica,
+      Trinidad and Tobago won the most medals of any Caribbean country, proof that a small
+      nation can still stand tall among much larger ones.
+    questions:
+      - prompt: "How many medals did Trinidad and Tobago win at the 2026 Commonwealth Games?"
+        type: mc
+        options: ["seven", "three", "seventy", "one"]
+        correct_index: 0
+      - prompt: "Since when have the Commonwealth Games been held?"
+        type: mc
+        options: ["1930", "2026", "1776", "1962"]
+        correct_index: 0
+      - prompt: "The passage says a small nation can still stand tall among larger ones. What do you think helps a small team succeed?"
+        type: written
+    vocabulary:
+      - word: "empire"
+        definition: "a group of countries ruled by one powerful country"
+        context_sentence: "The Commonwealth Games bring together athletes from dozens of nations that were once part of the British Empire, and they have been held, in one form or another, since 1930."
+      - word: "quartet"
+        definition: "a group of four"
+        context_sentence: "On the track, Jereem Richards took silver in the men's 400 metres and Shaniqua Bascombe silver in the women's 200 metres, while the women's sprint relay quartet earned bronze."
+      - word: "velodrome"
+        definition: "an indoor track for bicycle racing"
+        context_sentence: "In the velodrome, the men's team sprint trio rode to bronze."
+
+  - title: "The Richest Traveller in History"
+    reading_level: 7
+    subject: history
+    source: "Encyclopaedia Britannica, \"Mansa Musa\""
+    body: >
+      In the 1300s, the West African empire of Mali was one of the wealthiest places on Earth,
+      rich in gold and salt and in the trade that flowed across the Sahara Desert. Its most
+      famous ruler, Mansa Musa, set out in 1324 on a pilgrimage to Mecca. Travellers' accounts
+      describe a caravan of thousands of people and camels loaded with gold. Musa gave away so
+      much gold as he passed through Cairo that its value there fell for years afterwards. He
+      returned home with scholars and architects, and under his rule the city of Timbuktu grew
+      into a celebrated centre of learning, with libraries holding thousands of handwritten
+      books. His story reminds us that Africa's history is full of powerful kingdoms and great
+      ideas.
+    questions:
+      - prompt: "What was Mali rich in?"
+        type: mc
+        options: ["gold and salt", "snow and ice", "oil and gas", "rubber and coffee"]
+        correct_index: 0
+      - prompt: "What did Timbuktu become famous for?"
+        type: mc
+        options: ["a centre of learning with libraries", "a seaside resort", "a car factory", "a football stadium"]
+        correct_index: 0
+      - prompt: "Mansa Musa brought scholars home instead of only keeping his gold. What does that tell you about what he valued?"
+        type: written
+    vocabulary:
+      - word: "wealthiest"
+        definition: "richest"
+        context_sentence: "In the 1300s, the West African empire of Mali was one of the wealthiest places on Earth, rich in gold and salt and in the trade that flowed across the Sahara Desert."
+      - word: "pilgrimage"
+        definition: "a journey to a holy place"
+        context_sentence: "Its most famous ruler, Mansa Musa, set out in 1324 on a pilgrimage to Mecca."
+      - word: "scholars"
+        definition: "people who study and know a great deal"
+        context_sentence: "He returned home with scholars and architects, and under his rule the city of Timbuktu grew into a celebrated centre of learning, with libraries holding thousands of handwritten books."
+
+  - title: "From Canboulay to the Road March"
+    reading_level: 7
+    subject: arts
+    source: "National Library and Information System (NALIS), \"History of Carnival\"; Encyclopaedia Britannica, \"Carnival\""
+    body: >
+      Carnival in Trinidad began in the late 1700s with French planters' masquerade balls, from
+      which enslaved people were shut out. After emancipation in 1838, freed Africans took
+      Carnival into the streets and made it their own. Their Canboulay, from the French cannes
+      brûlées, meaning burnt canes, recalled the nights when enslaved workers had been driven
+      out to fight cane fires, and it was celebrated with torches, drums and stick-fighting. The
+      colonial authorities tried to ban it, and in 1881 the Canboulay riots broke out when police
+      tried to stop the processions. The people refused to give up their festival. From those
+      roots grew J'ouvert, calypso, steelpan and the great masquerade bands of today. Carnival
+      is joyful, but it is also a celebration of freedom that was hard-won.
+    questions:
+      - prompt: "What does Canboulay mean?"
+        type: mc
+        options: ["burnt canes", "happy dancing", "new year", "sweet sugar"]
+        correct_index: 0
+      - prompt: "What happened in 1881?"
+        type: mc
+        options: ["the Canboulay riots", "the first steelpan was made", "independence", "the first Road March on television"]
+        correct_index: 0
+      - prompt: "Why does the passage call Carnival a celebration of freedom that was hard-won? Explain using two details."
+        type: written
+    vocabulary:
+      - word: "masquerade"
+        definition: "a party or parade where people wear costumes and masks"
+        context_sentence: "Carnival in Trinidad began in the late 1700s with French planters' masquerade balls, from which enslaved people were shut out."
+      - word: "authorities"
+        definition: "the people with power to make and enforce rules"
+        context_sentence: "The colonial authorities tried to ban it, and in 1881 the Canboulay riots broke out when police tried to stop the processions."
+      - word: "processions"
+        definition: "lines of people moving forward together, often in celebration"
+        context_sentence: "The colonial authorities tried to ban it, and in 1881 the Canboulay riots broke out when police tried to stop the processions."

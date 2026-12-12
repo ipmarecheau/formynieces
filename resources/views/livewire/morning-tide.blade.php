@@ -7,6 +7,8 @@
         .mt-sub { font-size: 0.8rem; font-weight: 800; color: #bfe6ff; text-transform: uppercase; letter-spacing: 1px; }
         .mt-card { background: rgba(12, 20, 50, 0.55); border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: clamp(14px, 4.4vw, 18px); }
         .mt-passage-title { font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: #f8fafc; margin-bottom: 10px; }
+        .mt-subject { display: inline-block; font-size: .85rem; font-weight: 800; color: #0c2440; background: #fde68a; border-radius: 999px; padding: 3px 12px; margin-bottom: 8px; }
+        .mt-source { margin-top: 12px; font-size: .85rem; color: #bcd3e6; font-style: italic; }
         .mt-passage-body { font-size: 1.08rem; line-height: 1.7; color: #eaf4ff; white-space: pre-line; }
         .mt-peek { font-size: 0.98rem; line-height: 1.6; color: #dbe9f7; white-space: pre-line; background: rgba(255,255,255,0.06); border: 1px dashed rgba(255,255,255,0.25); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
         .mt-q { font-family: 'Fredoka One', cursive; font-size: 1.1rem; color: #f8fafc; margin-bottom: 14px; }
@@ -79,8 +81,15 @@
 
     @elseif ($phase === 'read')
         <div class="mt-card">
+            @if ($passage->subject)
+                <div class="mt-subject" data-testid="passage-subject">{{ \App\Models\ReadingPassage::SUBJECT_LABELS[$passage->subject] ?? ucfirst($passage->subject) }}</div>
+            @endif
             <div class="mt-passage-title">{{ $passage->title }}</div>
             <div class="mt-passage-body">{{ $passage->body }}</div>
+            @if ($passage->source)
+                {{-- Cited, so children learn where knowledge comes from. Plain text: no link out of the app. --}}
+                <p class="mt-source" data-testid="passage-source">Adapted from: {{ $passage->source }}</p>
+            @endif
             <button class="mt-btn" wire:click="startCheck">I've read it →</button>
         </div>
 
