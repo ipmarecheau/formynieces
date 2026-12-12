@@ -11,6 +11,7 @@ use App\Services\Practice\PracticeQuestions;
 use App\Services\Practice\QuestionExposure;
 use App\Services\Practice\RecordPracticeAttempt;
 use App\Services\Practice\Remediation;
+use App\Support\OptionShuffler;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -112,6 +113,8 @@ class PracticeWalk extends Component
             'content_hash' => $atRung->content_hash,
             'prompt' => $atRung->prompt,
             'options' => $atRung->options,
+            // Shown in a shuffled order; the view sends back the ORIGINAL index.
+            'order' => OptionShuffler::displayOrder(count($atRung->options ?? []), auth()->id().':practice:'.$atRung->id),
             'correct_index' => $atRung->correct_index,
             'explanation' => $atRung->explanation,
         ];

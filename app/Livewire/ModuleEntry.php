@@ -8,6 +8,7 @@ use App\Models\SyllabusModule;
 use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Practice\CompetencyCheck;
 use App\Services\Practice\LearningGate;
+use App\Support\OptionShuffler;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -58,6 +59,9 @@ class ModuleEntry extends Component
 
     /** Her first-try answers, keyed by question id. */
     public array $checkAnswers = [];
+
+    /** How many check questions she got right, shown on the outcome ("You got 2 of 6"). */
+    public int $checkCorrect = 0;
 
     /** Whether the completed check tested her out. */
     public bool $mastered = false;
@@ -127,6 +131,8 @@ class ModuleEntry extends Component
             'id' => $q->id,
             'prompt' => $q->prompt,
             'options' => $q->options,
+            // Shown shuffled; the view sends back the ORIGINAL index, so grading is unchanged.
+            'order' => OptionShuffler::displayOrder(count($q->options ?? []), auth()->id().':check:'.$q->id),
         ])->all();
 
         $this->checkIndex = 0;
@@ -157,6 +163,10 @@ class ModuleEntry extends Component
     {
         $served = PracticeQuestion::whereIn('id', array_column($this->checkQuestions, 'id'))->get();
         $service = app(CompetencyCheck::class);
+
+        $this->checkCorrect = $served->filter(
+            fn (PracticeQuestion $q): bool => ($this->checkAnswers[$q->id] ?? null) === $q->correct_index
+        )->count();
 
         $this->mastered = $this->isMaintenance
             ? $service->gradeMaintenance(auth()->id(), $this->moduleId, $served, $this->checkAnswers)

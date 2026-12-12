@@ -48,7 +48,7 @@ function dvWalkToWords($page)
 {
     return $page->click("I've read it →")
         ->click('A cliff')->click('Next →')
-        ->click('Duty')->click('Chart it →');
+        ->click('Duty')->click('Save my answers →');
 }
 
 it('DV-01: the day\'s words come from the day\'s passage, each shown in its context sentence', function () {

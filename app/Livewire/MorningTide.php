@@ -8,6 +8,7 @@ use App\Services\Motivation\DailyPlanComposer;
 use App\Services\Motivation\StreakEconomyService;
 use App\Services\Reading\DailyReadingService;
 use App\Services\Reading\VocabularyService;
+use App\Support\OptionShuffler;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
@@ -287,6 +288,12 @@ class MorningTide extends Component
         return view('livewire.morning-tide', [
             'passage' => $assignment?->passage,
             'questions' => $assignment?->passage->questions ?? [],
+            // Options are shown shuffled (stored answers are authored with the right one first);
+            // the radio's value stays the ORIGINAL index, so scoring and the diary are unchanged.
+            'optionOrder' => OptionShuffler::displayOrder(
+                count($assignment?->passage->questions[$this->qIndex]['options'] ?? []),
+                ($this->assignmentId ?? 0).':tide:'.$this->qIndex,
+            ),
             'candidates' => $this->phase === 'pick' ? $this->words($this->candidateIds) : collect(),
             'currentWord' => $this->phase === 'vocab' ? $this->words($this->chosenIds)[$this->vocabIndex] ?? null : null,
             'chosenTotal' => count($this->chosenIds),

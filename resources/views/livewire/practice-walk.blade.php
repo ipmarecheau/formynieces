@@ -127,9 +127,9 @@
                 <p class="pw-tries">Try 1 of 2</p>
             @endif
             <div class="pw-options">
-                @foreach ($question['options'] as $index => $optionText)
-                    <button type="button" class="pw-option" wire:click="choose({{ $index }})" wire:loading.attr="disabled"
-                       >{{ $optionText }}</button>
+                @foreach ($question['order'] ?? array_keys($question['options']) as $index)
+                    <button type="button" class="pw-option" wire:click="choose({{ $index }})" wire:key="pw-{{ $question['id'] }}-{{ $index }}" wire:loading.attr="disabled"
+                       >{{ $question['options'][$index] }}</button>
                 @endforeach
             </div>
             <p class="pw-checking" wire:loading wire:target="choose">Checking your answer… 🐢</p>

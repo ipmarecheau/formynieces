@@ -43,6 +43,25 @@ final class OptionShuffler
         return ['options' => $shuffled, 'correct_index' => $newIndex];
     }
 
+    /**
+     * The order to SHOW a question's options in, as a list of original option indexes.
+     * Deterministic for the seed, so a Livewire re-render never reshuffles. Views loop
+     * over this list and send the ORIGINAL index back, so marking never needs a mapping.
+     *
+     * @return list<int>
+     */
+    public static function displayOrder(int $count, string $seed): array
+    {
+        $order = range(0, max(0, $count - 1));
+        if ($count < 2) {
+            return $count === 1 ? [0] : [];
+        }
+
+        usort($order, static fn (int $a, int $b): int => self::hashIndex($seed, $a) <=> self::hashIndex($seed, $b));
+
+        return $order;
+    }
+
     /** A stable 32-bit hash for (seed, index) used to order options deterministically. */
     private static function hashIndex(string $seed, int $index): int
     {

@@ -96,10 +96,10 @@
             <div class="mt-q">{{ $q['prompt'] ?? '' }}</div>
 
             @if (($q['type'] ?? 'mc') === 'mc')
-                @foreach ($q['options'] ?? [] as $i => $option)
+                @foreach ($optionOrder as $i)
                     <label class="mt-opt" wire:key="q{{ $qIndex }}-o{{ $i }}">
                         <input type="radio" wire:model="currentAnswer" value="{{ $i }}" wire:key="r{{ $qIndex }}-{{ $i }}">
-                        <span>{{ $option }}</span>
+                        <span>{{ $q['options'][$i] }}</span>
                     </label>
                 @endforeach
             @else
@@ -114,11 +114,17 @@
             </div>
 
             <button class="mt-btn" wire:click="nextQuestion">
-                {{ $qIndex < count($questions) - 1 ? 'Next →' : 'Chart it →' }}
+                {{ $qIndex < count($questions) - 1 ? 'Next →' : 'Save my answers →' }}
             </button>
         </div>
 
     @elseif ($phase === 'pick')
+        @if ($message)
+            <div class="mt-card mt-reply" data-testid="tide-reply">
+                <div class="mt-progress">🐢 Smooth read your answers</div>
+                <p>{{ $message }}</p>
+            </div>
+        @endif
         <div class="mt-card">
             <div class="mt-progress">Choose 2 words to master today</div>
             @foreach ($candidates as $word)

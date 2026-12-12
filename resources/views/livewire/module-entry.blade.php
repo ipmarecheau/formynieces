@@ -77,7 +77,7 @@
             </p>
             <ul class="me-steps">
                 <li class="me-step"><span class="me-dot">1</span><span>First, a <b>quick check</b> — six questions, two easy, two medium, two tricky. Ace them all and you've <b>already mastered it</b> — no lesson needed!</span></li>
-                <li class="me-step"><span class="me-dot">2</span><span>If not, that's totally fine. You pick how to learn it: a <b>lesson</b>, some <b>worked examples</b>, or jump into <b>practice</b>.</span></li>
+                <li class="me-step"><span class="me-dot">2</span><span>If not, that's totally fine. We learn it together, step by step: the <b>lesson</b>, then <b>worked examples</b>, then <b>practice</b>.</span></li>
                 <li class="me-step"><span class="me-dot">3</span><span>In practice you climb from easy to tricky. Every question gives you a <b>second try</b>, and nothing is ever "wrong" — just <b>not yet</b>.</span></li>
                 <li class="me-step"><span class="me-dot">4</span><span>Get three tricky ones right <b>first try</b> in a row and the level is <b>yours</b>. 🎉 (Miss both tries on a question and Smooth pauses to <b>reteach</b> it.)</span></li>
             </ul>
@@ -90,9 +90,9 @@
             @if ($current)
                 <div class="me-prompt">{!! $current['prompt'] !!}</div>
                 <div class="me-options">
-                    @foreach ($current['options'] as $i => $option)
+                    @foreach ($current['order'] ?? array_keys($current['options']) as $i)
                         <button type="button" class="me-option" wire:click="answerCheck({{ $i }})" wire:key="opt-{{ $checkIndex }}-{{ $i }}"
-                           >{{ $option }}</button>
+                           >{{ $current['options'][$i] }}</button>
                     @endforeach
                 </div>
                 <p class="me-checking" wire:loading wire:target="answerCheck">Checking your answer… 🐢</p>
@@ -104,6 +104,9 @@
             @if (! $mastered)
                 <img class="me-smooth" src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle">
                 <p class="me-head">That's okay — let's learn it together!</p>
+                @if (count($checkQuestions) > 0)
+                    <p class="me-lead" data-testid="check-score">You got <b>{{ $checkCorrect }} of {{ count($checkQuestions) }}</b> right. Let's learn the rest.</p>
+                @endif
                 @if ($workedExamplesLocked || $practiceLocked)
                     <p class="me-lead">Let's learn <b>{{ $topic }}</b> step by step: start with the <b>lesson</b>, then the <b>worked examples</b>, then <b>practice</b> — each one opens up the next!</p>
                 @else
