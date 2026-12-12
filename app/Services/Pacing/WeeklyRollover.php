@@ -247,7 +247,7 @@ class WeeklyRollover
     }
 
     /**
-     * WT-06: the pace yardstick for this child's class plan — the Std 5 accelerated class keeps
+     * WT-07: the pace yardstick for this child's class plan — the Std 5 accelerated class keeps
      * the Std-5 yardstick; the Std 3 & 4 class is measured against its 12-month plan.
      */
     private function requiredPace(User $student): int

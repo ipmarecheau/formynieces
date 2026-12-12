@@ -1,4 +1,4 @@
-{{-- CR-02..05 + XP-11..13 — the child's crew, crew chat and this week's boards. Phone-first. --}}
+{{-- CW-02..05 + XP-11..13 — the child's crew, crew chat and this week's boards. Phone-first. --}}
 <div class="hw" wire:poll.6s>
     <livewire:smooth-guide guide="crew" :fab="false" :chat="false" wire:key="guide-crew" />
     <style>

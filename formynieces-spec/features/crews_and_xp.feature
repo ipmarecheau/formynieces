@@ -49,7 +49,7 @@ Feature: Crews and XP — groups that persist after class, and simple weekly boa
 
   Rule: Crews persist after class, with a safe chatroom
 
-    @scenario:CR-01
+    @scenario:CW-01
     Scenario: The teacher sets crews once a term
       Given a class of children with different XP
       When the teacher sets this term's crews
@@ -57,14 +57,14 @@ Feature: Crews and XP — groups that persist after class, and simple weekly boa
       And the teacher can move any child to another crew
       And class breakouts can start from the crews, or be split by topic for one class
 
-    @scenario:CR-02
+    @scenario:CW-02
     Scenario: A crew chats in the app
       Given a child is in a crew
       When they post a message between 3 pm and 8 pm
       Then their crew sees it in the crew chat
       And there are no private messages, only the crew room
 
-    @scenario:CR-03
+    @scenario:CW-03
     Scenario: Every message is screened
       When a child posts a message
       Then the child-safety moderator screens it, failing closed
@@ -72,12 +72,12 @@ Feature: Crews and XP — groups that persist after class, and simple weekly boa
       And a concerning message raises a flag for a trusted adult (AG-15)
       And the child is told kindly that it was not sent
 
-    @scenario:CR-04
+    @scenario:CW-04
     Scenario: Chat is open 3 pm to 8 pm and a parent can switch it off
       When a child tries to post outside 3 pm to 8 pm, or their parent has switched chat off
       Then the message is not posted and the child is told why
 
-    @scenario:CR-05
+    @scenario:CW-05
     Scenario: The teacher sees every crew chat
       When the teacher opens Crews
       Then they see every message from the class's crews, blocked ones included, with why they were blocked

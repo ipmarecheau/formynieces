@@ -24,7 +24,7 @@ use App\Services\Safety\SafetyResult;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 
-/** Phase 4 — XP-10..13, CR-01..05, CL-20. 14 Dec 2026 is a Monday; T&T time. */
+/** Phase 4 — XP-10..13, CW-01..05, CL-20. 14 Dec 2026 is a Monday; T&T time. */
 function p4At(string $local): void
 {
     Carbon::setTestNow(Carbon::parse($local, 'America/Port_of_Spain'));
@@ -151,7 +151,7 @@ it('keeps an opted-out child off the boards and hides the boards from them, whil
     Livewire::test(CrewRoom::class)->assertSee('30 XP')->assertDontSee("This week's board", false);
 })->group('scenario:XP-13');
 
-/* ───────────── CR-01 ───────────── */
+/* ───────────── CW-01 ───────────── */
 
 it('sets crews of about six with a spread of XP, and lets the teacher move a child', function () {
     p4At('2026-12-14 10:00');
@@ -170,7 +170,7 @@ it('sets crews of about six with a spread of XP, and lets the teacher move a chi
     Livewire::test(Crews::class)->set('group', 'foundation')->call('moveTo', $mover->id, $crews[1]->id);
 
     expect(app(CrewBuilder::class)->crewOf($mover)->id)->toBe($crews[1]->id);
-})->group('scenario:CR-01');
+})->group('scenario:CW-01');
 
 it('starts class breakouts from the crews, keeping only children who joined', function () {
     p4At('2026-12-14 17:20');
@@ -183,9 +183,9 @@ it('starts class breakouts from the crews, keeping only children who joined', fu
 
     Livewire::test(LiveClass::class)->set('group', 'foundation')->call('groupsFromCrews')
         ->assertSet('groups', [['label' => 'The Dolphins', 'module_id' => null, 'student_ids' => [$a->id]]]);
-})->group('scenario:CR-01');
+})->group('scenario:CW-01');
 
-/* ───────────── CR-02 / CR-03 / CR-04 ───────────── */
+/* ───────────── CW-02 / CW-03 / CW-04 ───────────── */
 
 it('posts a screened message to the crew chat between 3 pm and 8 pm', function () {
     p4At('2026-12-14 16:00');
@@ -198,7 +198,7 @@ it('posts a screened message to the crew chat between 3 pm and 8 pm', function (
 
     $this->actingAs($b);
     Livewire::test(CrewRoom::class)->assertSee('Who finished the fractions drill?')->assertSee('Ava');
-})->group('scenario:CR-02');
+})->group('scenario:CW-02');
 
 it('never shows links, phone numbers or messages the moderator rejects, and tells the child kindly', function () {
     p4At('2026-12-14 16:00');
@@ -215,7 +215,7 @@ it('never shows links, phone numbers or messages the moderator rejects, and tell
     Livewire::test(CrewRoom::class)->set('message', 'something unkind')->call('send')
         ->assertSee("That message wasn't sent")
         ->assertDontSee('see www.example.com');
-})->group('scenario:CR-03');
+})->group('scenario:CW-03');
 
 it('fails closed when the moderator is unavailable', function () {
     p4At('2026-12-14 16:00');
@@ -224,7 +224,7 @@ it('fails closed when the moderator is unavailable', function () {
     Crew::create(['class_group' => 'foundation', 'name' => 'Dolphins'])->members()->attach([$a->id]);
 
     expect(app(CrewChat::class)->send($a, 'hello crew')->status)->toBe(CrewMessage::BLOCKED);
-})->group('scenario:CR-03');
+})->group('scenario:CW-03');
 
 it('keeps chat closed outside 3 pm to 8 pm and when a parent switches it off', function () {
     $a = p4Child('Ava');
@@ -237,9 +237,9 @@ it('keeps chat closed outside 3 pm to 8 pm and when a parent switches it off', f
     $this->actingAs($a->guardian);
     Livewire::test(GuardianClassCard::class, ['studentId' => $a->id])->call('toggleCrewChat');
     expect(fn () => app(CrewChat::class)->send($a->fresh(), 'hi'))->toThrow(DomainException::class, 'switched off');
-})->group('scenario:CR-04');
+})->group('scenario:CW-04');
 
-/* ───────────── CR-05 ───────────── */
+/* ───────────── CW-05 ───────────── */
 
 it('shows the teacher every crew message, blocked ones with the reason', function () {
     p4At('2026-12-14 16:00');
@@ -252,7 +252,7 @@ it('shows the teacher every crew message, blocked ones with the reason', functio
 
     Livewire::test(Crews::class)->set('group', 'foundation')
         ->assertSee('hello all')->assertSee('www.example.com')->assertSee('blocked (link or contact details)');
-})->group('scenario:CR-05');
+})->group('scenario:CW-05');
 
 /* ───────────── CL-20 ───────────── */
 

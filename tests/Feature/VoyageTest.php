@@ -93,7 +93,7 @@ it('glows a mastered level red on the map while it is due for review', function 
         ->assertSee('three tricky questions', false); // ...with the steps
 
     Carbon::setTestNow();
-})->group('scenario:LL-25');
+})->group('scenario:LL-29');
 
 it('opens an unlocked island as a mini-voyage listing its own levels', function () {
     $this->seed(SyllabusModuleSeeder::class);

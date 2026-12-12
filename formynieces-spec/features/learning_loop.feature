@@ -147,7 +147,8 @@ Feature: Module learning loop
     When she returns to them later
     Then she can work through them again with no penalty and no limit
 
-  @v1.1 @scenario:TU-05
+  @retired @v1.1 @scenario:TU-05
+  # Retired 2026-12-10 (feature cleanup phase 2, never built): nice-to-have; the tutorial walk already asks her to answer.
   Scenario: An interactive worked example asks her to drive the method
     Given a worked example has interactive steps
     When she is asked to choose the next step
@@ -240,7 +241,7 @@ Feature: Module learning loop
     And she is told to come back in N days to keep it
     And she is shown neither the loop explainer nor the competency check
 
-  @scenario:LL-24
+  @scenario:LL-28
   Scenario: Re-mastery unlocks only on the due day, for a five-day grace
     Given she mastered a module two weeks ago
     When she opens that level on or after its due day
@@ -248,7 +249,7 @@ Feature: Module learning loop
     And re-mastering it (three difficulty-5 questions first-try-correct) resets the two-week window
     And the check could not have been started before the due day
 
-  @scenario:LL-25
+  @scenario:LL-29
   Scenario: A level due for review glows on her map during its grace period
     Given a mastered module has reached its due day
     And its five-day grace period has not expired

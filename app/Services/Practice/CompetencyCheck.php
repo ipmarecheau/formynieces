@@ -32,7 +32,7 @@ class CompetencyCheck
     /** The hardest rung — the maintenance re-check draws only these. */
     public const MASTERY_DIFFICULTY = 5;
 
-    /** How many D5 questions the maintenance re-check asks (LL-24). */
+    /** How many D5 questions the maintenance re-check asks (LL-28). */
     public const MAINTENANCE_QUESTIONS = 3;
 
     public function __construct(
@@ -91,7 +91,7 @@ class CompetencyCheck
 
     /**
      * The maintenance re-check: three unseen D5 questions to keep a mastered level sharp
-     * (LL-24). Recycles the least-recently-seen D5 when the pool is exhausted, so a
+     * (LL-28). Recycles the least-recently-seen D5 when the pool is exhausted, so a
      * long-mastered level can always be re-checked.
      *
      * @return Collection<int,PracticeQuestion>

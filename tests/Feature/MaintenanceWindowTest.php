@@ -116,7 +116,7 @@ it('unlocks the re-mastery check on the due day, and re-mastering resets the win
         ->and($progress->mastered_at->gt($oldMastered))->toBeTrue();   // window reset
 
     Carbon::setTestNow();
-})->group('scenario:LL-24');
+})->group('scenario:LL-28');
 
 it('does not offer the re-mastery check before the due day', function () {
     Carbon::setTestNow('2026-08-12 10:00:00');
@@ -136,7 +136,7 @@ it('does not offer the re-mastery check before the due day', function () {
         ->assertSet('isMaintenance', false);
 
     Carbon::setTestNow();
-})->group('scenario:LL-24');
+})->group('scenario:LL-28');
 
 /**
  * LL-17 — a mastered competency that is not maintained slips to review: after the

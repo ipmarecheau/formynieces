@@ -10,7 +10,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * CR-01 — the teacher sets crews once a term: about six children each, mixed ability and
+ * CW-01 — the teacher sets crews once a term: about six children each, mixed ability and
  * balanced by XP. Children are dealt out in XP order, snaking back and forth, so every crew
  * gets a spread. The teacher can then move any child. One-off topic breakouts in class do not
  * change crews.

@@ -1,4 +1,4 @@
-{{-- CR-01/05 — crews for one class and every crew chat. --}}
+{{-- CW-01/05 — crews for one class and every crew chat. --}}
 <x-filament-panels::page>
     <style>
         .cw { display: grid; gap: 16px; font-size: 14px; }

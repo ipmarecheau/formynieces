@@ -9,8 +9,8 @@
 | `roadmap_reveal.feature` | @mvp | reveal animation @roadmap | student, system |
 | `adventure_map.feature` | @mvp | revision mode @roadmap | student |
 | `student_home.feature` | @mvp | — | student |
-| `mobile_child_app.feature` | @mvp | two-week Flutter MVP: Today, short practice, feedback, streak/voyage habit, child-safe navigation | student |
-| `mobile_parent_app.feature` | @mvp | two-week Flutter MVP: child cards, overview, weak topics, readiness, writing summary, notifications | guardian |
+| `mobile_child_app.feature` | @retired | (retired 2026-12-10, never built: the Kids app ships as the Capacitor shell; covered by native_app and friction) two-week Flutter MVP: Today, short practice, feedback, streak/voyage habit, child-safe navigation | student |
+| `mobile_parent_app.feature` | @retired | (retired 2026-12-10, never built: the Parent app ships as the Capacitor shell; covered by native_app, friction and push_notifications) two-week Flutter MVP: child cards, overview, weak topics, readiness, writing summary, notifications | guardian |
 | `voyage_companion.feature` | @v1.1 | AI voice @roadmap | student |
 | `smooth_guide.feature` | @mvp | — (SG-01…05 + TP-01 first-time tips) | student |
 | `celebrations.feature` | @mvp | maintenance ack @v1.1 | student |
@@ -37,14 +37,40 @@
 | `cosmetic_rewards.feature` | @mvp | Smooth's Chest marketplace: Doubloons earned by mastery (not grind), spent on outfits/ship/island cosmetics; Captain's rank; achievement-gated, purely visual, no real money / loot boxes, out of the honest layer (CR-01…10) | student |
 | `seo.feature` | @mvp | technical/on-page SEO: per-page titles+meta, canonical, OG/Twitter, JSON-LD, sitemap.xml, robots (SEO-01…05); strategy in SEO_STRATEGY.md | system |
 | `blog.feature` | @mvp | public blog/resources: markdown articles (database/data/blog) seeded to an articles table, category filter, per-article SEO + Article JSON-LD, future-dated drafts hidden, in sitemap (BLOG-01…05) | system |
-| `exam_readiness.feature` | @roadmap | — | student |
+| `exam_readiness.feature` | @retired | (retired 2026-12-10, never built: replaced by exam_drills and the gradebook) — | student |
 | `admin_content.feature` | mixed | modules @mvp · anchors, monitor @v1.1 | admin |
 | `question_bank.feature` | @v1.1 | — | admin |
 | `past_paper_bank.feature` | @roadmap | PP-01/04/09/11/13/14/15/16/19/22-25 slices built: approved composition, portable JSON export/backup, deterministic arithmetic variants held for QC, printable PDF, traceable code, upload storage, OCR handoff with confidence review, guardian confirmation, deterministic grading, topic snapshots and practice trends. Full document OCR and richer learning signals remain next. | guardian, student, admin, system |
 | `writing_bank.feature` | @v1.1 | import/populate @v1.1 (WB-01/02 built) · serving, grading deferred (WB-03/04) | admin, student |
-| `essay_word_bank.feature` | @roadmap | curated, syllabus-aligned essay + word banks (EW-01…05) — durable successor to the LLM-carried reading pool | admin, system |
-| `progression.feature` | @roadmap | XP, multipliers, weekly leagues | student |
-| `focus_timer.feature` | @roadmap | optional Pomodoro blocks | student |
+| `essay_word_bank.feature` | @retired | (retired 2026-12-10, never built: daily writing is AI-marked from writing_bank prompts) curated, syllabus-aligned essay + word banks (EW-01…05) — durable successor to the LLM-carried reading pool | admin, system |
+| `progression.feature` | @retired | (retired 2026-12-10, never built: XP is motivation only; crews_and_xp weekly boards (XP-10…13) replace leagues and multipliers) XP, multipliers, weekly leagues | student |
+| `focus_timer.feature` | @retired | (retired 2026-12-10, never built: the guided-time cap and class times already pace the day) optional Pomodoro blocks | student |
+| `app_tour.feature` | @retired | — (TR-01…10: cross-page tour and welcome; retired 2026-12-11, replaced by TP-01 tips) | student |
+| `guardian_account.feature` | @mvp | — (GA-01…06: details, password, billing) | guardian |
+| `guardian_family.feature` | @mvp | — (GF-01…07: add/manage children) | guardian |
+| `parent_notifications.feature` | @mvp | — (PD-01/02: end-of-day and gone-inactive summary; renumbered from PN-01/02 to end a clash with push) | guardian |
+| `push_notifications.feature` | @mvp | — (PN-01…08: self-hosted APNs/FCM push, token pruning) | guardian, student, system |
+| `local_reminders.feature` | @mvp | — (LR-01…08: on-device reminders for the day's voyage) | student |
+| `in_app_help.feature` | @mvp | — (HC-01…05: help request from anywhere) | student, guardian |
+| `student_activity_log.feature` | @mvp | — (AL-01…03: one child's journey for admin) | admin |
+| `persona_agent.feature` | @mvp | — (PA-01…06: nightly stand-in users walk the app) | system |
+| `live_classes.feature` | @classes | CL-01…20 (one scenario @roadmap) | teacher, student, guardian |
+| `homework.feature` | @classes | HW-01…12 (one scenario @roadmap) | teacher, student, guardian |
+| `class_plans.feature` | @classes | CP-01…08: class plans, study loop, one to-do list | teacher, student, guardian |
+| `exam_drills.feature` | @classes | ED-01…04: fortnightly drills + gradebook | teacher, student, guardian |
+| `crews_and_xp.feature` | @classes | CW-01…05 crews + moderated chat (renumbered from CR-01…05, which belong to cosmetic_rewards) · XP-10…13 weekly boards · TC-01 treasure chest per reward | teacher, student, guardian |
+| `native_app.feature` | @mobile | NA-01…10: Kids and Parent apps behave like apps | student, guardian |
+| `friction.feature` | @mobile | FR-01…14: low-friction sign-up, return, notifications | student, guardian |
+| `onboarding_wizard.feature` | @onboarding | WZ-01…10: guided profile wizard (built: OnboardingWizard service on the guardian dashboard; WZ-05/08/10 untested) | guardian |
+| `guided_user_testing.feature` | @tooling | UT-01…10: guided test-drive for non-technical testers | admin, tester |
+| `quality_observability.feature` | @retired | (retired 2026-12-10, never built: covered by the staging mirror, the QA report inbox and ai_governance) QC-01…09: quality control and observability | system |
+| `content_audit.feature` | @retired | (retired 2026-12-10, never built: the admin Content Audit page stays; these scenarios are not planned) CA-01…06: what to bank before AI improvises | admin, system |
+| `content_feedback.feature` | @retired | (retired 2026-12-10, never built: no owner to act on reactions; in_app_help covers problems) CF-01…06: light reactions on content | student, guardian |
+| `lead_capture.feature` | @roadmap | LG-01…14: free SEA Mock + placement report | guardian |
+| `pace_rebate.feature` | @retired | (retired 2026-12-10, never built: billing is manual; no subscription rebate planned) PR-01…07: on-pace subscription rebate | guardian |
+| `free_tier.feature` | @retired | FP-01…17: free plan (retired; flag-gated code remains) | student, guardian |
+
+> Tags like `@classes`, `@mobile`, `@onboarding`, `@tooling` and `@ops` carry no tier, so `specs:trace --mvp` counts them as MVP.
 
 **Run the MVP suite:** `--tags @mvp` (Behat) or filter by group `mvp` (Pest).
 

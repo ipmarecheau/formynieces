@@ -9,14 +9,14 @@ Feature: Parent daily task notifications
   Background:
     Given a student linked to a guardian, with paced lessons for today
 
-  @scenario:PN-01
+  @scenario:PD-01
   Scenario: The guardian is emailed when the day's tasks are all done
     Given the student has completed her daily minimum and every paced lesson today
     When the daily summary runs
     Then her guardian is emailed that today's plan is complete
     And no second email is sent for the same day
 
-  @scenario:PN-02
+  @scenario:PD-02
   Scenario: The guardian is emailed when the student goes inactive with work open
     Given the student was active today but has been idle for a while with lessons unfinished
     When the daily summary runs

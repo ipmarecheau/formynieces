@@ -12,7 +12,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
 /**
- * PN-01/PN-02 — email each guardian a summary of the day's paced tasks: once the
+ * PD-01/PD-02 — email each guardian a summary of the day's paced tasks: once the
  * student finishes them all, or once she has gone inactive for a while with work
  * still open. At most one email per student per day. Schedule this to run every
  * few minutes; the once-a-day guard keeps it from repeating.

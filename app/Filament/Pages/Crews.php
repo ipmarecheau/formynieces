@@ -16,7 +16,7 @@ use Illuminate\Support\Collection;
 use UnitEnum;
 
 /**
- * CR-01/05 — the teacher sets each class's crews once a term (about six, mixed ability, balanced
+ * CW-01/05 — the teacher sets each class's crews once a term (about six, mixed ability, balanced
  * by XP), moves any child, and reads every crew chat — blocked messages included.
  */
 class Crews extends Page

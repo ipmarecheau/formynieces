@@ -10,20 +10,17 @@
 | GET | `/admin` | filament.admin.pages.dashboard |
 | GET | `/admin/ai-usage/ai-usages` | filament.admin.resources.ai-usage.ai-usages.index |
 | GET | `/admin/cap-reviews` | filament.admin.resources.cap-reviews.index |
-| GET | `/admin/chat-conversations` | filament.admin.resources.chat-conversations.index |
 | GET | `/admin/class-plan-topics` | filament.admin.resources.class-plan-topics.index |
 | GET | `/admin/class-plan-topics/create` | filament.admin.resources.class-plan-topics.create |
 | GET | `/admin/class-plan-topics/{record}/edit` | filament.admin.resources.class-plan-topics.edit |
 | GET | `/admin/contact-messages` | filament.admin.resources.contact-messages.index |
 | GET | `/admin/content-audit` | filament.admin.pages.content-audit |
+| GET | `/admin/crews` | filament.admin.pages.crews |
 | GET | `/admin/gradebook` | filament.admin.pages.gradebook |
 | GET | `/admin/homework-assignments` | filament.admin.resources.homework-assignments.index |
 | GET | `/admin/homework-assignments/create` | filament.admin.resources.homework-assignments.create |
 | GET | `/admin/homework-assignments/{record}/edit` | filament.admin.resources.homework-assignments.edit |
 | GET | `/admin/import-questions` | filament.admin.pages.import-questions |
-| GET | `/admin/leads` | filament.admin.resources.leads.index |
-| GET | `/admin/leads/create` | filament.admin.resources.leads.create |
-| GET | `/admin/leads/{record}/edit` | filament.admin.resources.leads.edit |
 | GET | `/admin/lesson-creation-guide` | filament.admin.pages.lesson-creation-guide |
 | GET | `/admin/lesson-import-guide` | filament.admin.pages.lesson-import-guide |
 | GET | `/admin/lessons` | filament.admin.resources.lessons.index |
@@ -34,6 +31,7 @@
 | GET | `/admin/live-class` | filament.admin.pages.live-class |
 | GET | `/admin/login` | filament.admin.auth.login |
 | POST | `/admin/logout` | filament.admin.auth.logout |
+| GET | `/admin/marking-inbox` | filament.admin.pages.marking-inbox |
 | GET | `/admin/onboarding-calls` | filament.admin.resources.onboarding-calls.index |
 | GET | `/admin/pacing-settings` | filament.admin.pages.pacing-settings |
 | GET | `/admin/past-paper-draft-review` | filament.admin.pages.past-paper-draft-review |
@@ -45,8 +43,6 @@
 | GET | `/admin/past-papers` | filament.admin.resources.past-papers.index |
 | GET | `/admin/past-papers/create` | filament.admin.resources.past-papers.create |
 | GET | `/admin/past-papers/{record}/edit` | filament.admin.resources.past-papers.edit |
-| GET | `/admin/persona-findings` | filament.admin.resources.persona-findings.index |
-| GET | `/admin/persona-runs` | filament.admin.resources.persona-runs.index |
 | GET | `/admin/practice-questions` | filament.admin.resources.practice-questions.index |
 | GET | `/admin/practice-questions/create` | filament.admin.resources.practice-questions.create |
 | GET | `/admin/practice-questions/{record}/edit` | filament.admin.resources.practice-questions.edit |
@@ -70,6 +66,7 @@
 | GET | `/admin/weekly-targets` | filament.admin.resources.weekly-targets.index |
 | GET | `/admin/weekly-targets/create` | filament.admin.resources.weekly-targets.create |
 | GET | `/admin/weekly-targets/{record}/edit` | filament.admin.resources.weekly-targets.edit |
+| GET | `/app/ping` | app.ping |
 | GET | `/auth/{provider}/callback` | social.callback |
 | GET | `/auth/{provider}/redirect` | social.redirect |
 | GET | `/awaiting-guardian` | student.awaiting-guardian |
@@ -78,8 +75,6 @@
 | GET | `/book-a-call` | book.call |
 | POST | `/book-a-call` | book.store |
 | GET | `/brand` | brand |
-| POST | `/chat/message` | chat.message |
-| POST | `/chat/session` | chat.start |
 | GET | `/child-setup` | child.setup |
 | POST | `/child-setup` | child.store |
 | GET | `/class/join` | class.join |
@@ -87,6 +82,7 @@
 | POST | `/confirm-password` |  |
 | GET | `/contact` | contact |
 | POST | `/contact` | contact.send |
+| GET | `/crew` | student.crew |
 | GET | `/dashboard` | dashboard |
 | GET | `/diagnostic` | diagnostic.intro |
 | GET | `/diagnostic/start` | diagnostic.start |
@@ -95,6 +91,10 @@
 | GET, POST, PUT, PATCH, DELETE, OPTIONS | `/exam-agent` | exam-agent |
 | GET | `/exam-drill/{drill}` | student.exam-drill |
 | GET | `/family` | guardian.family |
+| POST | `/family/confirm` | family.confirm.store |
+| GET | `/family/confirm/complete` | family.confirm.complete |
+| GET | `/family/confirm/{child}` | family.confirm |
+| GET | `/family/not-mine/{child}` | family.not-mine |
 | GET | `/faq` | faq |
 | GET | `/filament/exports/{export}/download` | filament.exports.download |
 | GET | `/filament/imports/{import}/failed-rows/download` | filament.imports.failed-rows.download |
@@ -103,16 +103,19 @@
 | GET | `/go` | student.login |
 | GET | `/go/handoff/{child}` | student.handoff |
 | GET | `/go/handoff/{child}/commit` | student.handoff.commit |
+| GET, POST, PUT, PATCH, DELETE, OPTIONS | `/go/new` | student.signup |
+| GET | `/go/pair` | student.pair |
+| POST | `/go/pair` | student.pair.store |
+| GET | `/go/waiting` | student.pending |
+| POST | `/go/waiting` | student.pending.resend |
 | GET | `/guardian/children` | guardian.children |
 | POST | `/guardian/children/{child}/reset` | guardian.children.reset |
 | POST | `/guardian/children/{child}/reveal` | guardian.children.reveal |
 | GET | `/guardian/dashboard` | guardian.dashboard |
-| GET | `/guardian/journal-question/{question}/clip` | guardian.journal.clip |
 | GET | `/guardian/progress` | guardian.progress |
 | POST | `/guardian/reconciliation/{student}/keep` | guardian.reconciliation.keep |
 | POST | `/guardian/reconciliation/{student}/proceed` | guardian.reconciliation.proceed |
 | GET | `/guardian/students/{student}/homework` | guardian.homework |
-| GET | `/guardian/students/{student}/journal` | guardian.journal |
 | GET | `/guardian/students/{student}/past-papers` | guardian.past-papers |
 | POST | `/guardian/students/{student}/past-papers` | guardian.past-papers.store |
 | GET | `/guardian/students/{student}/past-papers/{sitting}` | guardian.past-papers.show |
@@ -127,7 +130,6 @@
 | GET | `/homework` | student.homework |
 | GET | `/homework/pages/{page}` | homework.page |
 | GET | `/homework/{assignment}/worksheet` | homework.worksheet |
-| GET | `/journal` | student.journal |
 | GET | `/lesson-bank/export/{lesson}` | lessons.export |
 | GET | `/livewire/livewire.js` |  |
 | GET | `/livewire/livewire.min.js.map` |  |
@@ -139,8 +141,8 @@
 | POST | `/logout` | logout |
 | GET | `/morning-tide` | student.morning-tide |
 | GET | `/my-map` | student.map |
+| GET | `/onboard` | student.onboard |
 | PUT | `/password` | password.update |
-| GET | `/placement-report` | placement-report |
 | GET | `/practice/{module}` | practice.walk |
 | GET | `/practice/{module}/enter` | practice.enter |
 | GET | `/practice/{module}/lesson` | practice.lesson |
@@ -154,7 +156,6 @@
 | GET | `/register` | register |
 | POST | `/register` |  |
 | POST | `/register/check-email` | register.check-email |
-| GET | `/reminders/feed` | reminders.feed |
 | POST | `/reset-password` | password.store |
 | GET | `/reset-password/{token}` | password.reset |
 | GET | `/sanctum/csrf-cookie` | sanctum.csrf-cookie |
@@ -163,14 +164,12 @@
 | PUT | `/storage/{path}` | storage.local.upload |
 | GET | `/syllabus` | syllabus |
 | GET | `/terms` | terms |
-| GET | `/user-testing` | user-testing |
-| GET | `/user-testing/enter/{scenario}` | user-testing.enter |
-| GET | `/user-testing/{feature}` | user-testing.feature |
 | GET | `/verify-email` | verification.notice |
 | GET | `/verify-email/{id}/{hash}` | verification.verify |
 | GET | `/version` | version |
 | GET | `/voyage` | student.voyage |
 | GET | `/voyage/{island}` | student.voyage.island |
-| GET | `/welcome` | student.welcome |
+| GET, POST, PUT, PATCH, DELETE, OPTIONS | `/welcome` | student.welcome |
 | GET | `/welcome-back` | student.splash |
+| GET | `/world` | student.world |
 | GET | `/writing` | student.writing |

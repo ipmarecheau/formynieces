@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Phase 4 — XP-10..13 (an XP ledger that only rises, weekly boards by nickname) and CR-01..05
+ * Phase 4 — XP-10..13 (an XP ledger that only rises, weekly boards by nickname) and CW-01..05
  * (crews of about six that persist after class, each with a moderated chatroom).
  */
 return new class extends Migration

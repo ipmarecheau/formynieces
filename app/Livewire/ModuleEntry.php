@@ -94,7 +94,7 @@ class ModuleEntry extends Component
 
         // A mastered level is LOCKED for its two-week window: greet her with a
         // "come back in N days" confirmation instead of the loop (LL-23). On or
-        // after the due day the re-mastery check unlocks (LL-24).
+        // after the due day the re-mastery check unlocks (LL-28).
         $progress = StudentProgress::query()
             ->where('student_id', auth()->id())
             ->where('module_id', $module->id)
@@ -107,7 +107,7 @@ class ModuleEntry extends Component
                 $this->phase = 'maintained';
                 $this->daysToDue = max(1, (int) ceil(now()->diffInDays($due)));
             } else {
-                // Due day reached: the re-mastery check unlocks (LL-24).
+                // Due day reached: the re-mastery check unlocks (LL-28).
                 $this->phase = 'maintenance_due';
                 $this->isMaintenance = true;
             }

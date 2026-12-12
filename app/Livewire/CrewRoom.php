@@ -12,7 +12,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
- * CR-02..05 + XP-11..13 — the child's crew: who is in it, the crew chat, and this week's
+ * CW-02..05 + XP-11..13 — the child's crew: who is in it, the crew chat, and this week's
  * individual and crew boards (inside the app only, by nickname). Phone-first.
  */
 #[Layout('components.layouts.diagnostic')]

@@ -10,17 +10,29 @@
 
 `id`, `subject`, `sea_section`, `strand`, `difficulty`, `prompt`, `options`, `correct_index`, `distractor_notes`, `is_active`, `created_at`, `updated_at`
 
+### `app_pair_codes`
+
+`id`, `student_id`, `created_by`, `code`, `expires_at`, `used_at`, `created_at`, `updated_at`
+
 ### `articles`
 
 `id`, `slug`, `title`, `meta_description`, `excerpt`, `category`, `keywords`, `author`, `cover`, `read_minutes`, `body_html`, `published_at`, `created_at`, `updated_at`
 
-### `chat_conversations`
+### `class_attendances`
 
-`id`, `visitor_name`, `contact`, `child_standard`, `worry`, `status`, `last_message_at`, `created_at`, `updated_at`
+`id`, `class_session_id`, `student_id`, `joined_at`, `created_at`, `updated_at`
 
-### `chat_messages`
+### `class_messages`
 
-`id`, `chat_conversation_id`, `role`, `body`, `created_at`, `updated_at`
+`id`, `class_session_id`, `student_id`, `kind`, `syllabus_module_id`, `body`, `seen_at`, `created_at`, `updated_at`
+
+### `class_plan_topics`
+
+`id`, `class_group`, `syllabus_module_id`, `class_date`, `position`, `created_at`, `updated_at`
+
+### `class_sessions`
+
+`id`, `class_group`, `class_date`, `starts_at`, `ends_at`, `covered`, `groups`, `reminder_sent_at`, `absence_checked_at`, `summary_sent_at`, `created_at`, `updated_at`, `cancelled_at`, `cancel_reason`
 
 ### `co_parents`
 
@@ -30,9 +42,21 @@
 
 `id`, `name`, `email`, `topic`, `message`, `handled`, `created_at`, `updated_at`
 
+### `crew_members`
+
+`id`, `crew_id`, `student_id`, `created_at`, `updated_at`
+
+### `crew_messages`
+
+`id`, `crew_id`, `student_id`, `body`, `status`, `blocked_reason`, `created_at`, `updated_at`
+
+### `crews`
+
+`id`, `class_group`, `name`, `created_at`, `updated_at`
+
 ### `daily_plans`
 
-`id`, `student_id`, `date`, `is_writing_day`, `duties`, `completed_at`, `created_at`, `updated_at`, `focus_hint`, `parent_summary_sent_at`
+`id`, `student_id`, `date`, `is_writing_day`, `duties`, `completed_at`, `created_at`, `updated_at`, `parent_summary_sent_at`
 
 ### `daily_reading_assignments`
 
@@ -50,17 +74,41 @@
 
 `id`, `student_id`, `status`, `item_plan`, `current_item`, `writing_sample`, `completed_at`, `created_at`, `updated_at`
 
+### `exam_drill_attempts`
+
+`id`, `exam_drill_id`, `student_id`, `answers`, `score`, `total`, `started_at`, `finished_at`, `created_at`, `updated_at`
+
+### `exam_drills`
+
+`id`, `class_group`, `held_on`, `question_ids`, `minutes`, `created_at`, `updated_at`
+
+### `homework_assignments`
+
+`id`, `class_group`, `title`, `instructions`, `due_on`, `worksheet_path`, `reminder_sent_at`, `created_at`, `updated_at`, `syllabus_module_id`, `kind`, `questions`
+
+### `homework_pages`
+
+`id`, `homework_submission_id`, `path`, `mime`, `position`, `created_at`, `updated_at`
+
+### `homework_submissions`
+
+`id`, `homework_assignment_id`, `student_id`, `uploaded_by`, `submitted_at`, `is_late`, `mark`, `comment`, `marked_at`, `ai_reading`, `ai_suggested_mark`, `ai_suggested_comment`, `created_at`, `updated_at`
+
 ### `invoices`
 
 `id`, `user_id`, `number`, `amount_cents`, `currency`, `status`, `period_start`, `period_end`, `issued_at`, `due_at`, `paid_at`, `created_at`, `updated_at`
 
-### `leads`
-
-`id`, `email`, `whatsapp`, `child_name`, `child_level`, `source`, `mock_session_id`, `mock_score`, `placement_band`, `weakest_strands`, `next_step`, `weekly_opt_in`, `converted_user_id`, `converted_at`, `created_at`, `updated_at`
-
 ### `lessons`
 
 `id`, `module_id`, `title`, `blocks`, `is_published`, `created_at`, `updated_at`, `objectives_direct`, `objectives_indirect`
+
+### `live_answers`
+
+`id`, `live_question_id`, `student_id`, `chosen_index`, `is_correct`, `created_at`, `updated_at`
+
+### `live_questions`
+
+`id`, `class_session_id`, `practice_question_id`, `prompt`, `options`, `correct_index`, `status`, `closes_at`, `revealed_at`, `recorded_at`, `created_at`, `updated_at`, `syllabus_module_id`
 
 ### `misconceptions`
 
@@ -98,17 +146,9 @@
 
 `id`, `title`, `subject`, `provenance`, `source_ref`, `is_published`, `created_at`, `updated_at`
 
-### `persona_findings`
-
-`id`, `persona_run_id`, `severity`, `area`, `observation`, `suggestion`, `admin_verdict`, `admin_notes`, `created_at`, `updated_at`
-
-### `persona_runs`
-
-`id`, `persona`, `status`, `summary`, `cost_usd`, `started_at`, `finished_at`, `created_at`, `updated_at`
-
 ### `practice_attempts`
 
-`id`, `student_id`, `practice_question_id`, `module_id`, `difficulty`, `is_correct`, `created_at`, `updated_at`, `attempt`
+`id`, `student_id`, `practice_question_id`, `module_id`, `difficulty`, `is_correct`, `created_at`, `updated_at`, `attempt`, `chosen_index`
 
 ### `practice_questions`
 
@@ -137,18 +177,6 @@
 ### `safety_flags`
 
 `id`, `student_id`, `category`, `excerpt`, `resolved_at`, `created_at`, `updated_at`
-
-### `school_journal_entries`
-
-`id`, `student_id`, `uploaded_by`, `image_path`, `assessment_date`, `term`, `subject`, `strand`, `assessment_type`, `score`, `teacher_comment`, `ocr_text`, `ocr_confidence`, `digitisation_status`, `created_at`, `updated_at`
-
-### `school_journal_questions`
-
-`id`, `school_journal_entry_id`, `number`, `prompt`, `student_answer`, `correct_answer`, `is_correct`, `syllabus_module_id`, `topic_label`, `topic_confidence`, `reasoning_note`, `clip_path`, `clip_box`, `created_at`, `updated_at`
-
-### `school_strand_signals`
-
-`id`, `student_id`, `school_journal_entry_id`, `strand`, `direction`, `strength`, `created_at`, `updated_at`, `syllabus_module_id`
 
 ### `settings`
 
@@ -202,13 +230,13 @@
 
 `id`, `subject`, `topic`, `sea_section`, `sequence_order`, `created_at`, `updated_at`, `pacing_week`, `description`, `resources`, `code`
 
+### `teacher_notes`
+
+`id`, `student_id`, `week_start`, `body`, `author_id`, `created_at`, `updated_at`
+
 ### `users`
 
-`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `role`, `parent_id`, `age_attested_at`, `onboarding_completed_at`, `target_sea_year`, `known_weak_areas`, `weekly_module_cap_override`, `guardian_reconciled_at`, `paused_at`, `seen_guides`, `learning_profile`, `reading_level`, `welcomed_at`, `tour_stage`, `phone`, `phone_verified_at`, `email_verification_code`, `email_verification_code_expires_at`, `terms_accepted_at`, `terms_version`, `plan`, `first_bill_at`, `child_password_enc`, `birth_year`, `current_school`, `trial_ends_at`, `social_provider`, `social_id`, `is_test`, `push_opt_out`, `quiet_hours_start`, `quiet_hours_end`, `reminders_opt_out`
-
-### `verification_runs`
-
-`id`, `tester_name`, `feature`, `scenario_id`, `result`, `notes`, `screenshot_path`, `created_at`, `updated_at`, `tester_email`, `tester_timezone`, `expected_at`, `first_reminder_sent_at`, `second_reminder_sent_at`, `spec_hash`, `impl_hash`, `verified_commit`, `change_notified_hash`
+`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `role`, `parent_id`, `age_attested_at`, `onboarding_completed_at`, `target_sea_year`, `known_weak_areas`, `weekly_module_cap_override`, `guardian_reconciled_at`, `paused_at`, `seen_guides`, `learning_profile`, `reading_level`, `welcomed_at`, `tour_stage`, `phone`, `phone_verified_at`, `email_verification_code`, `email_verification_code_expires_at`, `terms_accepted_at`, `terms_version`, `plan`, `first_bill_at`, `child_password_enc`, `birth_year`, `current_school`, `social_provider`, `social_id`, `is_test`, `push_opt_out`, `quiet_hours_start`, `quiet_hours_end`, `class_group`, `class_push_opt_out`, `nickname`, `leaderboard_opt_out`, `crew_chat_opt_out`, `preferred_name`, `boat_name`, `boat_colour`, `reminder_time`, `world_revealed_at`, `guardian_email`, `pending_since`
 
 ### `vocabulary_reviews`
 
@@ -237,4 +265,8 @@
 ### `writing_submissions`
 
 `id`, `student_id`, `writing_prompt_id`, `body`, `status`, `content_score`, `language_score`, `grammar_score`, `organisation_score`, `did_well`, `try_next`, `scored_at`, `created_at`, `updated_at`
+
+### `xp_events`
+
+`id`, `student_id`, `source`, `reference`, `points`, `awarded_on`, `created_at`, `updated_at`, `celebrated_at`
 

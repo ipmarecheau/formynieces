@@ -99,7 +99,7 @@
             <a class="gcc-link" href="{{ route('guardian.homework', $student) }}">Open homework — upload or see marks →</a>
         </div>
 
-        {{-- XP-13 / CR-04: the family's switches for the weekly boards and crew chat --}}
+        {{-- XP-13 / CW-04: the family's switches for the weekly boards and crew chat --}}
         <div class="gcc-sec" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
             <span class="gcc-muted">{{ $student->name }} on the class's weekly XP boards (nickname only)</span>
             <button type="button" class="gcc-toggle" wire:click="toggleLeaderboard">{{ $student->leaderboard_opt_out ? 'Off — turn on' : 'On — turn off' }}</button>

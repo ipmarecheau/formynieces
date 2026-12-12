@@ -210,4 +210,4 @@ it('measures a Standards 3 & 4 child against their 12-month plan, not the Standa
         ->and(app(CapResolver::class)->resolve($acceleratedChild->fresh()))->toBe(5);
 
     Notification::assertNotSentTo($guardian, PaceWarningNotification::class);
-})->group('scenario:WT-06');
+})->group('scenario:WT-07');

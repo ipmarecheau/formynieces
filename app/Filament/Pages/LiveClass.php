@@ -207,7 +207,7 @@ class LiveClass extends Page
         }
     }
 
-    /** CR-01: breakouts start from the class's crews; the teacher can still split by topic. */
+    /** CW-01: breakouts start from the class's crews; the teacher can still split by topic. */
     public function groupsFromCrews(): void
     {
         $session = $this->requireSession();

@@ -46,7 +46,7 @@ function pdsCompleteMinimum(User $student): void
     ]);
 }
 
-it('PN-01: emails the guardian when the student finishes the day\'s paced tasks', function () {
+it('PD-01: emails the guardian when the student finishes the day\'s paced tasks', function () {
     Notification::fake();
     [$guardian, $student] = pdsPair();
     pdsTarget($student, 'Fractions', 'mastered');
@@ -56,9 +56,9 @@ it('PN-01: emails the guardian when the student finishes the day\'s paced tasks'
 
     Notification::assertSentTo($guardian, DailyTasksSummaryNotification::class,
         fn ($n) => $n->reason === 'done' && $n->minimumMet === true && $n->openTopics === []);
-})->group('scenario:PN-01');
+})->group('scenario:PD-01');
 
-it('PN-02: emails the guardian when the student goes inactive with work open', function () {
+it('PD-02: emails the guardian when the student goes inactive with work open', function () {
     Notification::fake();
     [$guardian, $student] = pdsPair();
     pdsTarget($student, 'Fractions', 'needs_work');
@@ -72,9 +72,9 @@ it('PN-02: emails the guardian when the student goes inactive with work open', f
 
     Notification::assertSentTo($guardian, DailyTasksSummaryNotification::class,
         fn ($n) => $n->reason === 'inactive' && in_array('Fractions', $n->openTopics, true));
-})->group('scenario:PN-02');
+})->group('scenario:PD-02');
 
-it('PN-01: does not email twice for the same day', function () {
+it('PD-01: does not email twice for the same day', function () {
     Notification::fake();
     [$guardian, $student] = pdsPair();
     pdsTarget($student, 'Fractions', 'mastered');
@@ -84,9 +84,9 @@ it('PN-01: does not email twice for the same day', function () {
     $this->artisan('students:daily-summary')->assertSuccessful();
 
     Notification::assertSentToTimes($guardian, DailyTasksSummaryNotification::class, 1);
-})->group('scenario:PN-01');
+})->group('scenario:PD-01');
 
-it('PN-02: stays quiet while the student is still active and not done', function () {
+it('PD-02: stays quiet while the student is still active and not done', function () {
     Notification::fake();
     [$guardian, $student] = pdsPair();
     pdsTarget($student, 'Fractions', 'needs_work');
@@ -95,7 +95,7 @@ it('PN-02: stays quiet while the student is still active and not done', function
     $this->artisan('students:daily-summary --inactive-minutes=30')->assertSuccessful();
 
     Notification::assertNothingSent();
-})->group('scenario:PN-02');
+})->group('scenario:PD-02');
 
 it('FR-10: also pushes the day\'s news to the guardian\'s Parent app, opening their dashboard', function () {
     Notification::fake();

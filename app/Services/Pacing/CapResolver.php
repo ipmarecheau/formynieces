@@ -16,7 +16,7 @@ class CapResolver
             return (int) $student->weekly_module_cap_override;
         }
 
-        // WT-06: the Std 3 & 4 class runs a gentler 12-month plan with its own weekly cap.
+        // WT-07: the Std 3 & 4 class runs a gentler 12-month plan with its own weekly cap.
         $group = app(ClassTimetable::class)->groupFor($student);
         $groupCap = $group ? config("classes.groups.{$group}.weekly_cap") : null;
 

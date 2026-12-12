@@ -8,7 +8,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * PN-01/PN-02 — the parent's end-of-day (or gone-inactive) note: did today's
+ * PD-01/PD-02 — the parent's end-of-day (or gone-inactive) note: did today's
  * paced tasks get done? Guardian-layer and honest, but kind: it names what was
  * completed and what is still open, and ties it to staying ready for the exam,
  * never shaming the child.

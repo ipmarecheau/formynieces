@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** CR-03: one message in a crew chat. A blocked message is kept for the teacher, never shown. */
+/** CW-03: one message in a crew chat. A blocked message is kept for the teacher, never shown. */
 class CrewMessage extends Model
 {
     public const SHOWN = 'shown';

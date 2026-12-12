@@ -38,7 +38,7 @@ class GuardianClassCard extends Component
         $student->update(['leaderboard_opt_out' => ! $student->leaderboard_opt_out]);
     }
 
-    /** CR-04: switch crew chat off (or on) for this child. */
+    /** CW-04: switch crew chat off (or on) for this child. */
     public function toggleCrewChat(): void
     {
         $student = $this->child();
