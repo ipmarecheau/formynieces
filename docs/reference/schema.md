@@ -168,7 +168,7 @@
 
 ### `reading_passages`
 
-`id`, `title`, `body`, `reading_level`, `word_count`, `questions`, `is_active`, `created_at`, `updated_at`
+`id`, `title`, `body`, `reading_level`, `word_count`, `questions`, `is_active`, `created_at`, `updated_at`, `subject`, `source`, `source_url`
 
 ### `reteach_sessions`
 
