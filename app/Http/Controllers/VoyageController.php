@@ -71,6 +71,7 @@ final class VoyageController extends Controller
             'streaks' => $streaks,
             'companion' => $companion,
             'streakMilestone' => $streakMilestone,
+            'continueLevel' => $this->map->currentLevel($user, $islands),
         ]);
     }
 

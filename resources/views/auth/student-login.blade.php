@@ -16,7 +16,9 @@
         .or-code { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; color: #94a3b8; font-size: 13px; font-weight: 800; }
         .or-code::before, .or-code::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .35; }
         /* Child-day audit: "Set sail" is the one filled button; new-child and pairing are secondary. */
-        .btn.btn-ghost { background: transparent !important; color: var(--teal-deep, #0a5c68) !important; border: 2px solid currentColor; box-shadow: none; }
+        /* Journey audit: scoped to beat the auth shell's `body > .card .btn` gold, which won before. */
+        body > .card .btn.btn-ghost { background: transparent !important; color: var(--teal-deep, #0a5c68) !important;
+            border: 2px solid currentColor !important; box-shadow: none !important; }
         .auth-switch a { min-height: 44px; display: inline-flex; align-items: center; }
         .foot a { display: inline-block; padding: 12px 4px; }
         .pair-code { text-align: center; font-size: 28px !important; font-weight: 800; letter-spacing: .35em; font-variant-numeric: tabular-nums; }

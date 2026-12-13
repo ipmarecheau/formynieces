@@ -298,6 +298,8 @@ class MorningTide extends Component
             'currentWord' => $this->phase === 'vocab' ? $this->words($this->chosenIds)[$this->vocabIndex] ?? null : null,
             'chosenTotal' => count($this->chosenIds),
             'breakdown' => $this->phase === 'done' && $assignment !== null ? $this->buildBreakdown($assignment) : null,
+            // Journey audit: a finished tide chains on to the next order instead of only "back".
+            'nextOrder' => $this->phase === 'done' ? CaptainsOrders::nextOrderFor(auth()->user(), 'morning_tide') : null,
             'message' => ($assignment?->comprehension_feedback) ?: $this->messageFor($this->score),
         ]);
     }

@@ -86,6 +86,12 @@
         .vy-sub { text-align: center; color: rgba(243,232,255,0.85); font-size: 0.95rem; margin-bottom: 22px; }
 
         /* VC-01..03: the companion panel — a warm greeting over honest data. */
+        .vy-continue { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; max-width: 760px; margin: 0 auto 12px;
+            padding: 12px 16px; min-height: 56px; border-radius: 16px; text-decoration: none; color: #0b2540;
+            background: linear-gradient(135deg, #fde68a, #f6b71e); box-shadow: 0 10px 24px -14px rgba(0,0,0,.6); }
+        .vy-continue-kicker { grid-column: 1; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: #6b4a12; }
+        .vy-continue-topic { grid-column: 1; font-family: 'Fredoka One', 'Fredoka', cursive; font-size: 1.1rem; line-height: 1.2; }
+        .vy-continue-go { grid-column: 2; grid-row: 1 / span 2; font-size: 1.5rem; font-weight: 900; }
         .vy-companion {
             display: flex; align-items: center; gap: 14px;
             max-width: 720px; margin: 0 auto 22px;
@@ -319,6 +325,15 @@
             })();
         </script>
 
+        {{-- Journey audit: one tap back into the level she is on, instead of four. --}}
+        @if ($continueLevel)
+            <a class="vy-continue" data-testid="continue-level" href="{{ route('practice.enter', $continueLevel['id']) }}">
+                <span class="vy-continue-kicker">Continue · {{ $continueLevel['island'] }}</span>
+                <span class="vy-continue-topic">{{ \Illuminate\Support\Str::after($continueLevel['topic'], ': ') }}</span>
+                <span class="vy-continue-go" aria-hidden="true">→</span>
+            </a>
+        @endif
+
         <div class="vy-stage">
             <div class="vy-map-col">
                 <x-map-viewport :fx="$islands[$currentIndex]['x'] ?? 50" :fy="$islands[$currentIndex]['y'] ?? 50">
@@ -380,7 +395,7 @@
                                         {{-- AM-12: a locked island never shows a bare conquered count
                                              beside its lock; any already-mastered levels are framed as
                                              skills she brings, not progress waiting. --}}
-                                        @if ($island['conquered'] > 0){{ $island['conquered'] }} known @endif
+                                        @if ($island['conquered'] > 0){{ $island['conquered'] }} done already @endif
                                     @else
                                         {{ $island['conquered'] }} / {{ $island['total'] }}
                                     @endif
@@ -389,7 +404,7 @@
                                     @if($island['this_week'] ?? false) This week
                                     @elseif($island['current']) Sailing here
                                     @elseif($island['state'] === 'mastered') Mastered
-                                    @elseif($island['state'] === 'locked') Locked
+                                    @elseif($island['state'] === 'locked') {{ $loop->first ? 'Locked' : 'Opens after '.$islands[$loop->index - 1]['name'] }}
                                     @else Ready @endif
                                 </span>
                             </li>

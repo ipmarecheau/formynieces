@@ -5,24 +5,27 @@
         .hw { max-width: 640px; margin: 0 auto; padding: 16px 14px 60px; font-family: 'Nunito', system-ui, sans-serif; color: #0b1b24; }
         .hw h1 { font-size: 1.5rem; font-weight: 900; margin: 4px 0 14px; color: #fff; }
         .hw-back { display: inline-flex; align-items: center; min-height: 44px; color: #7fd3dd; font-weight: 800; text-decoration: none; }
-        .hw-card { background: #fff; border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 8px 24px -16px rgba(7,29,39,.45); }
+        /* Journey audit: dark ocean cards, like the rest of the child's app. */
+        .hw { color: #e6f2fb; }
+        .hw-card { background: #12335a; border: 1px solid rgba(127,211,221,.18); border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 8px 24px -16px rgba(7,29,39,.45); }
         .hw-card h2 { font-size: 1.05rem; font-weight: 900; margin: 0 0 8px; }
-        .hw-muted { color: #56697a; font-size: .92rem; }
+        .hw-muted { color: #a9c3d6; font-size: .92rem; }
         .cr-xp { display: flex; gap: 10px; }
-        .cr-xp div { flex: 1; background: #e3f3f5; border-radius: 14px; padding: 10px 12px; }
-        .cr-xp b { display: block; font-size: 1.5rem; color: #086773; }
+        .cr-xp div { flex: 1; background: #0c2440; border-radius: 14px; padding: 10px 12px; }
+        .cr-xp b { display: block; font-size: 1.5rem; color: #fde68a; }
         .cr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        .cr-chips span { background: #f3efe6; border-radius: 99px; padding: 5px 10px; font-weight: 700; font-size: .9rem; }
+        .cr-chips span { background: #0c2440; border-radius: 99px; padding: 5px 10px; font-weight: 700; font-size: .9rem; }
         .cr-chat { display: grid; gap: 8px; max-height: 340px; overflow-y: auto; margin-bottom: 10px; }
-        .cr-msg { background: #f7f5f0; border-radius: 12px; padding: 8px 10px; }
-        .cr-msg.me { background: #e3f3f5; }
-        .cr-msg b { font-size: .82rem; color: #086773; }
+        .cr-msg { background: #0c2440; border-radius: 12px; padding: 8px 10px; }
+        .cr-msg.me { background: #0d4a5c; }
+        .cr-msg b { font-size: .82rem; color: #7fd3dd; }
+        .cr-goal { margin: 10px 0 0; font-weight: 800; color: #fde68a; }
         .cr-form { display: flex; gap: 8px; }
-        .cr-form input { flex: 1; min-height: 46px; border: 2px solid #e6e1d7; border-radius: 12px; padding: 0 12px; font: inherit; }
+        .cr-form input { flex: 1; min-height: 46px; border: 2px solid #2a4f74; background: #0c2440; color: #e6f2fb; border-radius: 12px; padding: 0 12px; font: inherit; }
         .cr-form button { min-height: 46px; border: 0; border-radius: 12px; padding: 0 16px; background: #0d8796; color: #fff; font-weight: 800; }
         .cr-board { width: 100%; border-collapse: collapse; }
-        .cr-board td { padding: 6px 4px; border-top: 1px solid #f0ece3; }
-        .cr-board tr.me td { font-weight: 900; color: #086773; }
+        .cr-board td { padding: 6px 4px; border-top: 1px solid rgba(127,211,221,.15); }
+        .cr-board tr.me td { font-weight: 900; color: #fde68a; }
         .cr-board td:last-child { text-align: right; }
     </style>
 
@@ -83,6 +86,12 @@
                     <tr class="{{ $row['me'] ? 'me' : '' }}"><td>{{ $row['rank'] }}.</td><td>{{ $row['name'] }}{{ $row['me'] ? ' (you)' : '' }}</td><td>{{ $row['xp'] }} XP</td></tr>
                 @endforeach
             </table>
+            @if ($notYetSailed > 0)
+                <p class="hw-muted" style="margin-top:6px;">+ {{ $notYetSailed }} {{ \Illuminate\Support\Str::plural('sailor', $notYetSailed) }} still to set sail this week</p>
+            @endif
+            @if ($boardGoal)
+                <p class="cr-goal" data-testid="board-goal">🎯 {{ $boardGoal }}</p>
+            @endif
             <p class="hw-muted" style="margin-top:8px;">Everyone starts again on Monday.</p>
         </div>
         @if ($crewBoard->isNotEmpty())

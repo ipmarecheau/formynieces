@@ -105,6 +105,30 @@ final class AdventureMapBuilder
     }
 
     /**
+     * The level she is on: the first not-yet-mastered level of the current island, for a
+     * one-tap "Continue" (journey audit). Null when every level is conquered.
+     *
+     * @param  array<int, array<string, mixed>>|null  $islands  an already-built voyage, to save a rebuild
+     * @return array{id:int, topic:string, island:string}|null
+     */
+    public function currentLevel(User $student, ?array $islands = null): ?array
+    {
+        foreach ($islands ?? $this->buildVoyage($student) as $island) {
+            if (! $island['current'] || $island['state'] === 'locked') {
+                continue;
+            }
+
+            foreach ($island['levels'] as $level) {
+                if (! $level['mastered']) {
+                    return ['id' => $level['id'], 'topic' => $level['topic'], 'island' => $island['name']];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * The slug of the island a given module lives on, so a level can send her back
      * to the island map she came from rather than the overworld. Null if the module
      * isn't placed (defensive).

@@ -397,10 +397,10 @@ it('reframes an already-known level on a locked island instead of a bare count',
     expect($islands[1]['state'])->toBe('locked')
         ->and($islands[1]['conquered'])->toBeGreaterThan(0);
 
-    // Its legend row reframes as "N known", never a bare "N / total" beside the lock.
+    // Its legend row reframes as "N done already", never a bare "N / total" beside the lock.
     $this->actingAs($student)->get(route('student.voyage'))
         ->assertOk()
-        ->assertSee('known');
+        ->assertSee('done already');
 })->group('scenario:AM-12');
 
 // SH-07 — the Captain's Orders sidebar is part of the Voyage home.

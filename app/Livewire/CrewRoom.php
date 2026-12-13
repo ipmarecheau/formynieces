@@ -7,7 +7,10 @@ use App\Services\Classes\ClassTimetable;
 use App\Services\Crews\CrewBuilder;
 use App\Services\Crews\CrewChat;
 use App\Services\Crews\Leaderboards;
+use App\Services\Crews\XpLedger;
 use DomainException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -41,6 +44,7 @@ class CrewRoom extends Component
         $crew = $crews->crewOf($student);
         $group = $timetable->groupFor($student);
         $showBoards = $group !== null && ! $student->leaderboard_opt_out;
+        $individual = $showBoards ? $boards->individual($group, $student) : collect();
 
         return view('livewire.crew-room', [
             'crew' => $crew,
@@ -50,10 +54,37 @@ class CrewRoom extends Component
                 : collect(),
             'closedReason' => $chat->closedReason($student),
             'showBoards' => $showBoards,
-            'individual' => $showBoards ? $boards->individual($group, $student) : collect(),
+            // Journey audit: rows at 0 XP are not shown to everyone (her own row always is), and the
+            // board names a goal instead of only a rank.
+            'individual' => $individual->filter(fn (array $row): bool => $row['xp'] > 0 || $row['me'])->values(),
+            'notYetSailed' => $individual->filter(fn (array $row): bool => $row['xp'] === 0 && ! $row['me'])->count(),
+            'boardGoal' => self::boardGoal($individual),
             'crewBoard' => $showBoards ? $boards->crews($group, $student) : collect(),
             'weeklyXp' => $boards->weeklyXp($student),
             'lifetimeXp' => $boards->lifetimeXp($student),
         ]);
+    }
+
+    /**
+     * What to aim for on this week's board: the XP to catch the sailor just ahead, in lessons.
+     *
+     * @param  Collection<int, array{rank: int, name: string, xp: int, me: bool}>  $board
+     */
+    public static function boardGoal(Collection $board): ?string
+    {
+        $mine = $board->search(fn (array $row): bool => $row['me']);
+        if ($mine === false) {
+            return null;
+        }
+
+        if ($mine === 0) {
+            return $board[0]['xp'] > 0 ? "You're leading this week! ⭐" : null;
+        }
+
+        $ahead = $board[$mine - 1];
+        $gap = $ahead['xp'] - $board[$mine]['xp'] + 1;
+        $lessons = (int) ceil($gap / XpLedger::POINTS['introduce']);
+
+        return "{$gap} XP to catch {$ahead['name']} — about {$lessons} ".Str::plural('lesson', $lessons).'.';
     }
 }

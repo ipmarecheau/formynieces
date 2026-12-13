@@ -42,7 +42,7 @@ it('shuffles the quick check and still marks the original answer', function () {
         $component->call('answerCheck', $answer);
     }
 
-    $component->assertSet('checkCorrect', 2)->assertSee('You got')->assertSee('2 of 6');
+    $component->assertSet('checkCorrect', 2)->assertSee('You knew')->assertSee('2 of 6');
 });
 
 it('repairs a garbled option and the ambiguous 4,611 question', function () {

@@ -29,7 +29,11 @@
     .me-choice-text b { font-family: 'Fredoka One', cursive; font-size: 17px; color: #e6f2fb; }
     .me-choice-text small { font-size: 14px; color: rgba(196,181,253,0.75); margin-top: 2px; }
     button.me-choice { width: 100%; text-align: left; font: inherit; cursor: pointer; }
-    .me-choice.is-locked { background: rgba(255,255,255,0.03); border-color: rgba(148,163,184,0.25); border-style: dashed; opacity: 0.6; }
+    .me-choice.is-locked { background: rgba(255,255,255,0.03); border-color: rgba(148,163,184,0.25); border-style: dashed; opacity: 0.8; }
+    .me-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 6px; }
+    .me-dots span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 900;
+        background: rgba(255,255,255,0.08); color: rgba(230,242,251,0.6); }
+    .me-dots span.is-right { background: rgba(52,211,153,0.25); color: #6ee7b7; }
     @media (hover: hover) { .me-choice.is-locked:hover { background: rgba(255,255,255,0.05); border-color: rgba(148,163,184,0.4); transform: none; } }
     .me-lock-note { background: rgba(251,191,36,0.12); border: 1.5px solid rgba(251,191,36,0.45); color: #fde68a; border-radius: 14px; padding: 12px 16px; margin: 8px 0 4px; font-size: 15px; }
     .me-lock-popup { background: rgba(15,23,42,0.96); border: 1.5px solid rgba(34,211,238,0.5); border-radius: 16px; padding: 18px; margin-top: 6px; text-align: center; }
@@ -109,7 +113,16 @@
                 <img class="me-smooth" src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle">
                 <p class="me-head">That's okay — let's learn it together!</p>
                 @if (count($checkQuestions) > 0)
-                    <p class="me-lead" data-testid="check-score">You got <b>{{ $checkCorrect }} of {{ count($checkQuestions) }}</b> right. Let's learn the rest.</p>
+                    {{-- Journey audit: credit what she knew, show each answer gently, and say how long the road is. --}}
+                    <p class="me-dots" aria-hidden="true">@foreach ($checkResults as $right)<span class="{{ $right ? 'is-right' : '' }}">{{ $right ? '✓' : '·' }}</span>@endforeach</p>
+                    <p class="me-lead" data-testid="check-score">
+                        @if ($checkCorrect > 0)
+                            You knew <b>{{ $checkCorrect }} of {{ count($checkQuestions) }}</b> already — nice!
+                        @else
+                            This one's new to you — that's what lessons are for.
+                        @endif
+                        @if ($lessonSteps > 0) The lesson is {{ $lessonSteps }} short steps. @endif
+                    </p>
                 @endif
                 @if ($workedExamplesLocked || $practiceLocked)
                     <p class="me-lead">Let's learn <b>{{ $topic }}</b> step by step: start with the <b>lesson</b>, then the <b>worked examples</b>, then <b>practice</b> — each one opens up the next!</p>
@@ -129,8 +142,8 @@
 
                     @if ($workedExamplesLocked)
                         <button type="button" class="me-choice is-locked" @click="lockNote = @js($workedExamplesLockMessage)">
-                            <span class="me-choice-emoji">🔒</span>
-                            <span class="me-choice-text"><b>Worked examples</b><small>Finish the lesson first</small></span>
+                            <span class="me-choice-emoji">2️⃣</span>
+                            <span class="me-choice-text"><b>Worked examples</b><small>Next, after the lesson</small></span>
                         </button>
                     @else
                         <a href="{{ route('practice.tutorial', $moduleId) }}" class="me-choice">
@@ -141,8 +154,8 @@
 
                     @if ($practiceLocked)
                         <button type="button" class="me-choice is-locked" @click="lockNote = @js($practiceLockMessage)">
-                            <span class="me-choice-emoji">🔒</span>
-                            <span class="me-choice-text"><b>Practice</b><small>Finish the worked examples first</small></span>
+                            <span class="me-choice-emoji">3️⃣</span>
+                            <span class="me-choice-text"><b>Practice</b><small>Then practice — the fun part</small></span>
                         </button>
                     @else
                         <a href="{{ route('practice.walk', $moduleId) }}" class="me-choice">

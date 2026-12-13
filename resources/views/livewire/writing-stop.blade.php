@@ -73,14 +73,6 @@
                     <summary>📜 What you wrote</summary>
                     <p>{!! nl2br(e($submission->body)) !!}</p>
                 </details>
-                <div class="wl-rubric">
-                    @foreach($submission->rubricProfile() as $criterion => $score)
-                        <div class="wl-crit">
-                            <div class="wl-crit-head"><span>{{ $criterion }}</span><span>{{ $score }} / 10</span></div>
-                            <div class="wl-bar"><div class="wl-bar-fill" style="width: {{ $score * 10 }}%;"></div></div>
-                        </div>
-                    @endforeach
-                </div>
 
                 <div class="wl-fb">
                     <div class="wl-well">
@@ -95,6 +87,15 @@
                         <div class="wl-try-title">🎯 One thing to try next time</div>
                         <p>{{ $submission->try_next }}</p>
                     </div>
+                </div>
+                {{-- Journey audit: praise and one next step first; the rubric as kind levels, never a score out of ten. --}}
+                <div class="wl-rubric">
+                    @foreach($submission->rubricProfile() as $criterion => $score)
+                        <div class="wl-crit">
+                            <div class="wl-crit-head"><span>{{ $criterion }}</span><span>{{ \App\Models\WritingSubmission::rubricLevel($score) }}</span></div>
+                            <div class="wl-bar"><div class="wl-bar-fill" style="width: {{ $score * 10 }}%;"></div></div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         @elseif($queued)

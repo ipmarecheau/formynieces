@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\Lesson;
 use App\Models\PracticeQuestion;
 use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
@@ -63,6 +64,17 @@ class ModuleEntry extends Component
 
     /** How many check questions she got right, shown on the outcome ("You got 2 of 6"). */
     public int $checkCorrect = 0;
+
+    /**
+     * Journey audit: right or not, per question in the order she answered — shown as gentle dots
+     * at the end so she can tell how she did.
+     *
+     * @var list<bool>
+     */
+    public array $checkResults = [];
+
+    /** How many short steps the lesson has, so the road ahead looks as long as it really is. */
+    public int $lessonSteps = 0;
 
     /** Whether the completed check tested her out. */
     public bool $mastered = false;
@@ -181,6 +193,12 @@ class ModuleEntry extends Component
         $this->checkCorrect = $served->filter(
             fn (PracticeQuestion $q): bool => ($this->checkAnswers[$q->id] ?? null) === $q->correct_index
         )->count();
+        $byId = $served->keyBy('id');
+        $this->checkResults = array_map(
+            fn (array $q): bool => ($this->checkAnswers[$q['id']] ?? null) === $byId[$q['id']]?->correct_index,
+            $this->checkQuestions,
+        );
+        $this->lessonSteps = count(Lesson::where('module_id', $this->moduleId)->where('is_published', true)->value('blocks') ?? []);
 
         $this->mastered = $this->isMaintenance
             ? $service->gradeMaintenance(auth()->id(), $this->moduleId, $served, $this->checkAnswers)

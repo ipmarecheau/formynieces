@@ -8,8 +8,10 @@ use App\Models\User;
 use App\Services\Classes\ClassTimetable;
 use App\Services\Homework\HomeworkService;
 use App\Services\Motivation\DailyPlanComposer;
+use App\Services\Pacing\AdventureMapBuilder;
 use DomainException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -154,9 +156,16 @@ class HomeworkPanel extends Component
         $task = collect(app(DailyPlanComposer::class)->todaysLessonTasks($student->id, Carbon::today()))
             ->first(fn (array $t): bool => ! $t['done']);
 
+        // Journey audit: with no paced task today, suggest the level she is on.
+        $current = $task === null ? app(AdventureMapBuilder::class)->currentLevel($student) : null;
+
         return [
             'nextClass' => $nextClass,
-            'level' => $task ? ['topic' => (string) $task['topic'], 'url' => (string) $task['url']] : null,
+            'level' => match (true) {
+                $task !== null => ['topic' => (string) $task['topic'], 'url' => (string) $task['url']],
+                $current !== null => ['topic' => Str::after($current['topic'], ': '), 'url' => route('practice.enter', $current['id'])],
+                default => null,
+            },
         ];
     }
 

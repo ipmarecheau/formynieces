@@ -13,6 +13,7 @@ use App\Services\Classes\ClassTimetable;
 use App\Services\Classes\ExamDrills;
 use App\Services\Classes\StudyLoopTasks;
 use App\Services\Motivation\DailyPlanComposer;
+use App\Services\Pacing\AdventureMapBuilder;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Session;
@@ -44,8 +45,28 @@ class CaptainsOrders extends Component
     public const DUTY_LABELS = [
         'morning_tide' => 'Morning Tide',
         'map' => 'Sail the map',
-        'writing' => "Ship's writing",
+        'writing' => "Writer's Log",
     ];
+
+    /**
+     * Journey audit: what each order asks of her — about how long, and the XP it can earn where
+     * the ledger really awards some (a finished lesson is +20 XP). Never an invented reward.
+     *
+     * @var array<string, string>
+     */
+    public const DUTY_HINTS = [
+        'morning_tide' => 'about 10 min',
+        'map' => 'about 20 min · +20 XP a lesson',
+        'writing' => 'about 15 min',
+    ];
+
+    /** The day the sheet last opened itself, so it opens on the first visit of each day. */
+    #[Session(key: 'captains-orders.opened-on')]
+    public ?string $openedOn = null;
+
+    /** The day "Orders cleared!" was last celebrated, so it plays once a day. */
+    #[Session(key: 'captains-orders.celebrated-on')]
+    public ?string $celebratedOn = null;
 
     /** Sub-streak display: label => the StudentStreak type it reads. */
     private const SUBSTREAKS = [
@@ -70,9 +91,15 @@ class CaptainsOrders extends Component
         // TP-01: a child fresh from onboarding meets the map first; the orders start rolled up
         // until they've had the orders tip, so Smooth offers it the first time they open them.
         $user = auth()->user();
-        if ($user?->isStudent() && $user->world_revealed_at !== null && ! $user->hasSeenGuide('orders')) {
+        $today = $this->today()->toDateString();
+        if ($user?->isStudent() && $user->world_revealed_at !== null && ! $user->hasSeenGuide('orders')
+            && $user->world_revealed_at->isToday()) {
             $this->collapsed = true;
+        } elseif ($this->openedOn !== $today) {
+            // Journey audit: the first visit of each day opens on today's orders.
+            $this->collapsed = false;
         }
+        $this->openedOn = $today;
     }
 
     public function toggle(): void
@@ -84,6 +111,35 @@ class CaptainsOrders extends Component
     {
         $tab = $tab === 'logs' ? 'journal' : $tab; // the old Logs tab now lives inside the Ship's Log
         $this->tab = in_array($tab, self::TABS, true) ? $tab : 'orders';
+    }
+
+    /**
+     * Journey audit: the next unfinished order of today's, after the one she just did, so a
+     * finished task can chain on ("Next: Writer's Log →"). Null when nothing is left.
+     *
+     * @return array{label:string, url:string}|null
+     */
+    public static function nextOrderFor(User $student, string $justDone): ?array
+    {
+        $plan = app(DailyPlanComposer::class)->forDay($student->id, Carbon::today());
+
+        foreach ($plan->duties ?? [] as $key => $done) {
+            if ($done || $key === $justDone || ! isset(self::DUTY_LABELS[$key])) {
+                continue;
+            }
+
+            $url = match ($key) {
+                'morning_tide' => route('student.morning-tide'),
+                'writing' => route('student.writing'),
+                default => ($level = app(AdventureMapBuilder::class)->currentLevel($student)) !== null
+                    ? route('practice.enter', $level['id'])
+                    : route('student.voyage'),
+            };
+
+            return ['label' => self::DUTY_LABELS[$key], 'url' => $url];
+        }
+
+        return null;
     }
 
     private function today(): Carbon
@@ -141,11 +197,30 @@ class CaptainsOrders extends Component
         // CO-02 — today's paced lessons, as a check-off task list toward the exam.
         $lessonTasks = $composer->todaysLessonTasks($studentId, $today);
 
+        // Journey audit: "Sail the map" leads straight to the level she is on.
+        $currentLevel = array_key_exists('map', $plan->duties ?? [])
+            ? app(AdventureMapBuilder::class)->currentLevel(auth()->user())
+            : null;
+
         $duties = collect($plan->duties)->map(fn ($done, $key) => [
             'key' => $key,
             'label' => self::DUTY_LABELS[$key] ?? ucfirst($key),
+            'hint' => self::DUTY_HINTS[$key] ?? null,
             'done' => (bool) $done,
+            'url' => match ($key) {
+                'morning_tide' => route('student.morning-tide'),
+                'writing' => route('student.writing'),
+                'map' => $currentLevel !== null ? route('practice.enter', $currentLevel['id']) : route('student.voyage'),
+                default => null,
+            },
         ])->values();
+        $ordersDone = $duties->where('done', true)->count();
+
+        // Journey audit: a short "Orders cleared!" moment, once a day, the first time all are done.
+        $celebrate = $duties->isNotEmpty() && $ordersDone === $duties->count() && $this->celebratedOn !== $today->toDateString();
+        if ($celebrate) {
+            $this->celebratedOn = $today->toDateString();
+        }
 
         // This week's goal + progress — a kind count, never a pace number (CO-11).
         $weekStart = $today->copy()->startOfWeek()->toDateString();
@@ -201,6 +276,9 @@ class CaptainsOrders extends Component
             'isRestDay' => $plan->duties === [],
             'isEvening' => ($this->asOf ? Carbon::parse($this->asOf)->hour : Carbon::now()->hour) >= 17,
             'allDone' => $plan->isMinimumMet(),
+            'ordersDone' => $ordersDone,
+            'ordersTotal' => $duties->count(),
+            'celebrate' => $celebrate,
             'weeklyGoal' => $weeklyGoal,
             'weeklyDone' => $weeklyDone,
             'weeklyPct' => $weeklyGoal > 0 ? (int) round($weeklyDone / $weeklyGoal * 100) : 0,

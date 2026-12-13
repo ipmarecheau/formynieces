@@ -68,19 +68,23 @@
 </style>
 
 <div class="ssh-spacer" aria-hidden="true"></div>
-<button type="button" class="ssh-fab" id="sshFab" aria-label="Get help">
+{{-- Journey audit: this is a note to the team, not learning help — Smooth is the helper. --}}
+<button type="button" class="ssh-fab" id="sshFab" aria-label="Tell the team">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9.09 9a3 3 0 1 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
     </svg>
-    <span class="ssh-fab-label">Help</span>
+    <span class="ssh-fab-label">Tell the team</span>
 </button>
 
-<div class="ssh-panel" id="sshPanel" role="dialog" aria-label="Get help">
+<div class="ssh-panel" id="sshPanel" role="dialog" aria-label="Tell the team">
     <div class="ssh-head">
-        <span class="t">Need a hand?</span>
+        <span class="t">Tell the team</span>
         <button type="button" class="x" id="sshClose" aria-label="Close">✕</button>
     </div>
     <div class="ssh-body" id="sshBody">
+        @if (auth()->user()?->isStudent())
+            <p class="ssh-hint" data-testid="ask-smooth-hint" style="margin:0 0 10px;">Stuck on a question about your learning? Ask Smooth the turtle 🐢 — this box goes to the grown-ups who build SmoothSeas.</p>
+        @endif
         <div class="ssh-kinds" role="tablist">
             <button type="button" class="ssh-kind on" data-kind="issue">Something's wrong</button>
             <button type="button" class="ssh-kind" data-kind="question">Question</button>

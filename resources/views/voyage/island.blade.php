@@ -29,12 +29,14 @@
             ? 'review'
             : ($level['mastered'] ? 'mastered' : ($index === $currentStop ? 'current' : 'locked'));
         $stopCoord = $stops[$index] ?? ['x' => 50, 'y' => 50];
+        // Journey audit: a conquered stop ahead of where the boat sits was already known — say so.
+        $alreadyKnew = $state === 'mastered' && $index > $currentStop;
         $stopRows[] = [
             'number' => $index + 1,
             'topic' => $level['topic'],
             'state' => $state,
             'badge' => match ($state) { 'mastered' => '⭐', 'review' => '⭐', 'current' => '▶', default => '🔒' },
-            'status' => match ($state) { 'mastered' => 'Conquered', 'review' => 'Needs review', 'current' => 'Current', default => 'Locked' },
+            'status' => match ($state) { 'mastered' => $alreadyKnew ? 'You already knew this ⭐' : 'Conquered', 'review' => 'Needs review', 'current' => 'Current', default => 'Locked' },
             'thisWeek' => in_array($level['id'], $thisWeekModuleIds ?? [], true),
             'href' => $state === 'locked' ? null : route('practice.enter', $level['id']),
             'x' => $stopCoord['x'],
@@ -299,7 +301,7 @@
             <livewire:smooth-guide guide="review" :alert="true" wire:key="guide-review" />
         @endif
         <h1 class="vy-title">{{ $island['name'] }}</h1>
-        <p class="vy-sub">{{ $island['conquered'] }} of {{ $island['total'] }} levels conquered. Sail them in order — any you already know are conquered for you.</p>
+        <p class="vy-sub">{{ $island['conquered'] }} of {{ $island['total'] }} levels conquered. Sail them in order. Stars ahead are ones you already knew.</p>
 
         <div class="vy-stage">
         <div class="vy-map-col">

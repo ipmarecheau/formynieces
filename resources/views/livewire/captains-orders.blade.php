@@ -97,7 +97,7 @@
         }
         .co-tab.is-on { color: #f4e8c8; background: linear-gradient(135deg, #6b4a2b, #8a6531); }
 
-        .co-body { padding: 0 14px; }
+        .co-body { padding: 0 14px 64px; } /* journey audit: room under the last order for the Help button */
         .co-lead { font-size: 0.86rem; font-weight: 700; margin: 2px 0 10px; }
 
         /* Weekly mission block */
@@ -119,6 +119,12 @@
         .co-duty-do { cursor: pointer; border: none; border-radius: 6px; padding: 3px 8px; font-size: 0.68rem; font-weight: 800; color: #f4e8c8; background: #6b4a2b; }
 
         .co-gate { margin: 12px 0 0; padding: 9px 10px; font-size: 0.8rem; font-weight: 700; background: rgba(201,121,31,0.16); border-left: 4px solid #c9791f; border-radius: 6px; color: #7a4a1a; }
+        .co-ring { margin-left: auto; flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+            background: conic-gradient(#2f7d5b calc(var(--p) * 1%), rgba(107,74,43,0.18) 0); }
+        .co-ring span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #f4e8c8;
+            font-family: 'Fredoka One', cursive; font-size: 0.85rem; color: #6b4a2b; }
+        .co-ring.is-full span { color: #2f7d5b; }
+        .co-duty-hint { display: block; font-size: 0.72rem; font-weight: 700; color: #8a6531; }
         .co-alldone { margin: 12px 0 0; font-family: 'Fredoka One', cursive; color: #2f7d5b; text-align: center; }
         .co-review { margin: 12px 0 0; width: 100%; cursor: pointer; background: none; border: 1.5px solid #b98a4b; border-radius: 8px; padding: 7px; font-weight: 800; color: #7a5a2e; }
 
@@ -215,8 +221,16 @@
                     <div class="co-crest"><img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth" style="width:34px;height:34px;object-fit:contain;"></div>
                     <div>
                         <div class="co-title-main">Captain's Orders</div>
-                        <div class="co-title-sub">{{ $isEvening ? 'Evening watch' : 'Morning muster' }}</div>
+                        <div class="co-title-sub">{{ $isEvening ? 'Evening' : 'Today' }}</div>
                     </div>
+                    {{-- Journey audit: a finish line — how many of today's orders are done. --}}
+                    @if ($ordersTotal > 0)
+                        <div class="co-ring {{ $ordersDone === $ordersTotal ? 'is-full' : '' }}" data-testid="orders-ring"
+                             style="--p: {{ (int) round($ordersDone / $ordersTotal * 100) }}"
+                             aria-label="{{ $ordersDone }} of {{ $ordersTotal }} orders done">
+                            <span>{{ $ordersDone }}/{{ $ordersTotal }}</span>
+                        </div>
+                    @endif
                 </header>
 
                 <nav class="co-tabs">
@@ -257,27 +271,24 @@
                             {{-- Child-day audit: a keen child can still reach reading and writing at the weekend. --}}
                             <p class="co-tasks-head">🌊 Bonus tides — only if you feel like it</p>
                             <ul class="co-checklist" data-testid="bonus-tides">
-                                <li class="co-duty"><span class="co-check">★</span><span class="co-duty-label">Bonus tide: read a story</span><a class="co-duty-do" style="text-decoration:none;" href="{{ route('student.morning-tide') }}">read</a></li>
-                                <li class="co-duty"><span class="co-check">★</span><span class="co-duty-label">Bonus writing</span><a class="co-duty-do" style="text-decoration:none;" href="{{ route('student.writing') }}">write</a></li>
+                                <li class="co-duty"><span class="co-check">★</span><span class="co-duty-label">Bonus Morning Tide: read a story</span><a class="co-duty-do" style="text-decoration:none;" href="{{ route('student.morning-tide') }}">read</a></li>
+                                <li class="co-duty"><span class="co-check">★</span><span class="co-duty-label">Bonus Writer's Log</span><a class="co-duty-do" style="text-decoration:none;" href="{{ route('student.writing') }}">write</a></li>
                             </ul>
                         @else
                             <p class="co-lead">
-                                {{ $isEvening ? "Evening watch — here's what's still on your orders." : "Today's orders, Captain. Clear them to keep the Voyage sailing." }}
+                                {{ $isEvening ? "This evening — here's what's still on your orders." : "Today's orders, Captain. Clear them to keep the Voyage sailing." }}
                             </p>
                             <ul class="co-checklist">
                                 @foreach ($duties as $duty)
                                     <li class="co-duty {{ $duty['done'] ? 'is-done' : '' }}">
                                         <span class="co-check">{{ $duty['done'] ? '✓' : '' }}</span>
-                                        <span class="co-duty-label">{{ $duty['label'] }}</span>
-                                        @if (! $duty['done'])
-                                            @if ($duty['key'] === 'morning_tide')
-                                                <a class="co-duty-do" style="text-decoration:none;" href="{{ route('student.morning-tide') }}">start</a>
-                                            @elseif ($duty['key'] === 'map')
-                                                <span class="co-duty-note">at sea</span>
-                                            @elseif ($duty['key'] === 'writing')
-                                                {{-- SH-05: the duty opens the prompt; only sending a piece in ticks it off. --}}
-                                                <a class="co-duty-do" style="text-decoration:none;" href="{{ route('student.writing') }}">start</a>
-                                            @endif
+                                        <span class="co-duty-label">{{ $duty['label'] }}
+                                            @if ($duty['hint'])<small class="co-duty-hint">{{ $duty['hint'] }}</small>@endif
+                                        </span>
+                                        {{-- SH-05: the writing order opens the prompt; only sending a piece ticks it off.
+                                             Journey audit: every order, "Sail the map" included, has its own button. --}}
+                                        @if (! $duty['done'] && $duty['url'])
+                                            <a class="co-duty-do" style="text-decoration:none;" href="{{ $duty['url'] }}">{{ $duty['key'] === 'map' ? 'sail' : 'start' }}</a>
                                         @endif
                                     </li>
                                 @endforeach
@@ -322,6 +333,11 @@
 
                             @if ($allDone)
                                 <p class="co-alldone">All orders cleared — a fine day's sailing! 🌊</p>
+                                @if ($celebrate)
+                                    <x-celebration title="Orders cleared! ⚓" sub="Every one of today's orders is done, Captain. A fine day's sailing!">
+                                        <button type="button" onclick="this.closest('.ce-overlay').remove()">Aye aye!</button>
+                                    </x-celebration>
+                                @endif
                             @elseif ($isEvening)
                                 <button class="co-review" wire:click="showTab('journal')">Look back on today ›</button>
                             @endif

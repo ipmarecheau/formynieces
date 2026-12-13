@@ -45,7 +45,8 @@
     .lw-topic { font-family: 'Fredoka One', cursive; font-size: clamp(20px, 5.6vw, 26px); line-height: 1.25; color: #e6f2fb; margin-bottom: clamp(16px, 4.5vw, 22px); }
     .lw-card { background: #0c2440; border: 1.5px solid rgba(34,211,238,0.35); border-radius: 24px; padding: clamp(16px, 4.6vw, 30px); animation: lwFade 0.4s ease both; }
     @keyframes lwFade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-    .lw-progress { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 22px; }
+    .lw-progress { height: 12px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 22px; }
+    .lw-step-count { margin: 0 0 6px; font-weight: 800; font-size: .85rem; color: #a5f3fc; }
     .lw-opt.is-wrong { border-color: #f87171 !important; background: rgba(248,113,113,0.16) !important; text-decoration: line-through; text-decoration-color: rgba(248,113,113,.8); }
     .lw-gloss { background: rgba(255,255,255,0.05); border-left: 4px solid #f6b71e; border-radius: 10px; padding: 8px 14px; margin: 4px 0 12px; }
     .lw-gloss-tag { margin: 0 0 4px; font-weight: 800; color: #fde68a; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
@@ -236,6 +237,10 @@
             @elseif ($lessonTitle)
                 <h2 class="lw-title">{{ $lessonTitle }}</h2>
                 @php $total = count($lessonBlocks); @endphp
+                {{-- Journey audit: a chunkier bar that says where she is, like Morning Tide's stepper. --}}
+                @if ($total > 0)
+                    <p class="lw-step-count" data-testid="lesson-step-count">Step {{ max(1, min($revealed, $total)) }} of {{ $total }}</p>
+                @endif
                 <div class="lw-progress"><span style="width: {{ $total ? round($revealed / $total * 100) : 100 }}%"></span></div>
 
                 @if ($resumedAt !== null)

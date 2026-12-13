@@ -210,7 +210,10 @@
             @endif
 
             <div style="text-align:center;">
-                <a href="{{ route('student.voyage') }}" class="mt-link">← Back to the Voyage</a>
+                @if ($nextOrder)
+                    <a href="{{ $nextOrder['url'] }}" class="mt-btn" data-testid="next-order" style="display:inline-flex;text-decoration:none;">Next: {{ $nextOrder['label'] }} →</a>
+                @endif
+                {{-- Journey audit: one way back (the crumb at the top), not two. --}}
             </div>
         </div>
     @endif

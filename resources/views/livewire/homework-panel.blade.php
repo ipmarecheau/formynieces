@@ -133,7 +133,7 @@
                     <p>Your next class is <b>{{ $emptyHelp['nextClass'] }}</b>. ⛵</p>
                 @endif
                 @if ($emptyHelp && $emptyHelp['level'])
-                    <a class="hw-primary" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;" href="{{ $emptyHelp['level']['url'] }}">Practise {{ $emptyHelp['level']['topic'] }} →</a>
+                    <a class="hw-primary" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;" href="{{ $emptyHelp['level']['url'] }}">While you wait: {{ $emptyHelp['level']['topic'] }} →</a>
                 @elseif ($emptyHelp)
                     <a class="hw-primary" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;" href="{{ route('student.voyage') }}">Sail to my Voyage →</a>
                 @endif

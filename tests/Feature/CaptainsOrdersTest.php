@@ -35,7 +35,7 @@ it('shows an evening review in the evening brief', function () {
     $this->actingAs(coStudent());
 
     Livewire::test(CaptainsOrders::class)
-        ->assertSee('Evening watch')
+        ->assertSee('This evening')
         ->assertSee('Look back on today');
 
     Carbon::setTestNow();

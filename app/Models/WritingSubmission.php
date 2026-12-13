@@ -87,6 +87,19 @@ class WritingSubmission extends Model
     }
 
     /**
+     * Journey audit: a 10-year-old reads "4 / 10" as failing, so the child sees a kind level
+     * for each criterion instead of the number (the guardian keeps the scores).
+     */
+    public static function rubricLevel(int $score): string
+    {
+        return match (true) {
+            $score >= 8 => 'Strong ⭐',
+            $score >= 5 => 'Getting there ⛵',
+            default => 'Growing 🌱',
+        };
+    }
+
+    /**
      * The rubric profile as a display-ready list of [label => score], or null if
      * not yet scored.
      *
