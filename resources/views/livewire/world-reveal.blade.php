@@ -64,8 +64,8 @@
             <div class="ov-card" wire:key="wr-map">
                 <h1 class="ov-title">Your voyage, {{ $this->displayName() }}</h1>
                 <x-voyage-chart :drawn="4" :named="true" :boat-name="auth()->user()->boat_name ?? 'Your boat'" :boat-colour="auth()->user()->boat_colour" />
-                <div class="ov-bubble">{{ auth()->user()->boat_name ?? 'Your boat' }} is moored at {{ \App\Support\VoyageChart::islandName(0) }}. Every island is a topic, and Treasure Isle is SEA day!</div>
-                <button type="button" class="ov-btn" wire:click="toReminder">Start day 1 →</button>
+                <div class="ov-bubble">{{ auth()->user()->boat_name ?? 'Your boat' }} is moored at {{ \App\Support\VoyageChart::islandName(0) }}. Every island holds a few levels, and Crystal Peak is SEA day!</div>
+                <button type="button" class="ov-btn" wire:click="toReminder">Next →</button>
             </div>
 
         @elseif ($step === 2)

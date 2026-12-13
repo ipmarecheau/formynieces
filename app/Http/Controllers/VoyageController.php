@@ -8,6 +8,7 @@ use App\Models\StudentStreak;
 use App\Models\WeeklyTarget;
 use App\Services\Motivation\StreakEconomyService;
 use App\Services\Pacing\AdventureMapBuilder;
+use App\Services\Pacing\IslandLock;
 use App\Support\VoyageCompanion;
 use App\Support\VoyageInteriors;
 use Illuminate\Http\RedirectResponse;
@@ -87,7 +88,10 @@ final class VoyageController extends Controller
         abort_unless($current !== null, 404);
 
         if ($current['state'] === 'locked') {
-            return redirect()->route('student.voyage');
+            $index = collect($islands)->search(fn (array $candidate): bool => $candidate['slug'] === $island);
+
+            return redirect()->route('student.voyage')
+                ->with('lockMessage', IslandLock::messageFor($current['name'], $islands[$index - 1]['name'] ?? null));
         }
 
         $stops = VoyageInteriors::stopsFor($current['slug'], count($current['levels']));

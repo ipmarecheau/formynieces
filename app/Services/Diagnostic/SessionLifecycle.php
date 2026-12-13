@@ -2,6 +2,7 @@
 
 namespace App\Services\Diagnostic;
 
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -30,6 +31,20 @@ class SessionLifecycle
         private SessionPlanner $planner,
         private DiagnosticReconciliation $reconciliation,
     ) {}
+
+    /**
+     * A child who has finished onboarding and has no open diagnostic (e.g. a guardian-requested
+     * retake) is settled: the diagnostic pages send her back to her Voyage rather than starting
+     * a fresh placement that could re-place her (journey audit).
+     */
+    public static function isSettledFor(User $student): bool
+    {
+        return $student->hasCompletedOnboarding()
+            && ! DB::table('diagnostic_sessions')
+                ->where('student_id', $student->id)
+                ->where('status', 'in_progress')
+                ->exists();
+    }
 
     /**
      * Start a new diagnostic for a student, or resume an existing open one.

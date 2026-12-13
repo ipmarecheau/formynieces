@@ -31,6 +31,14 @@ class WorldReveal extends Component
     public function mount(): void
     {
         $user = auth()->user();
+        $this->chestOpened = XpEvent::where('student_id', $user->id)->where('source', 'welcome')->exists();
+
+        // Journey audit: once the reveal and its chest are done, /world is just her Voyage.
+        if ($user->world_revealed_at !== null && ($this->chestOpened || $user->welcomed_at !== null)) {
+            $this->redirectRoute('student.voyage');
+
+            return;
+        }
 
         // The reveal plays once: a later visit opens straight onto the finished map.
         if ($user->world_revealed_at !== null) {
@@ -38,8 +46,6 @@ class WorldReveal extends Component
         } else {
             $user->forceFill(['world_revealed_at' => now()])->save();
         }
-
-        $this->chestOpened = XpEvent::where('student_id', $user->id)->where('source', 'welcome')->exists();
     }
 
     public function showMap(): void

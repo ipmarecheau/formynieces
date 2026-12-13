@@ -22,17 +22,16 @@ use Illuminate\Support\Str;
 final class VoyageCompanion
 {
     /**
-     * @param  array{practice?:int, login?:int, mastery?:int}  $streaks
+     * Journey audit: the greeting speaks the same one streak as Ship's Log — the Voyage streak —
+     * never a practice or login count that can disagree with it on the same screen.
+     *
+     * @param  array{practice?:int, login?:int, mastery?:int, voyage?:int}  $streaks
      * @param  array<int, string>  $thisWeekTopics
      * @return array{greeting:string, streak:?string, plan:?string, avatar:string}
      */
     public static function for(string $name, array $streaks, array $thisWeekTopics): array
     {
-        $bestStreak = max(
-            (int) ($streaks['practice'] ?? 0),
-            (int) ($streaks['login'] ?? 0),
-            (int) ($streaks['mastery'] ?? 0),
-        );
+        $bestStreak = (int) ($streaks['voyage'] ?? 0);
 
         $plan = self::planLine($thisWeekTopics);
 

@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace App\Support;
 
 /**
- * The strand-world taxonomy shared by the diagnostic (island banner) and the
- * adventure map (island worlds): every strand buckets into one of four named
- * islands, each with its own icon. One source of truth so the diagnostic and
- * the map feel like the same world.
+ * The strand taxonomy for the diagnostic banner: every strand buckets into one of four
+ * kinds of question, each with its own icon. These are subjects, not places, so the only
+ * islands a child ever meets are the Voyage's own (journey audit).
  */
 final class IslandTaxonomy
 {
@@ -17,20 +16,20 @@ final class IslandTaxonomy
     private const WORD_HARBOUR = ['Spelling', 'Punctuation', 'Capitalisation', 'Grammar'];
 
     /**
-     * @return array{0:string,1:string} [island name, icon]
+     * @return array{0:string,1:string} [question kind, icon]
      */
     public static function resolve(string $strand, string $subject): array
     {
         if ($subject === 'Writing' || $strand === 'Writing') {
-            return ["Writer's Bay", '🪶'];
+            return ['Writing', '🪶'];
         }
         if (in_array($strand, self::STORY_COVE, true)) {
-            return ['Story Cove', '📖'];
+            return ['Stories', '📖'];
         }
         if (in_array($strand, self::WORD_HARBOUR, true)) {
-            return ['Word Harbour', '✏️'];
+            return ['Words', '✏️'];
         }
 
-        return ['Number Isle', '🔢'];
+        return ['Numbers', '🔢'];
     }
 }

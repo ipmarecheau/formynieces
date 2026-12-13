@@ -186,6 +186,10 @@ Route::middleware('auth')->group(function () {
     // Student-only — the learning loop.
     Route::middleware('role:student')->group(function () {
         Route::get('/diagnostic', function () {
+            if (SessionLifecycle::isSettledFor(auth()->user())) {
+                return redirect()->route('student.voyage');
+            }
+
             return view('student.diagnostic-intro');
         })->name('diagnostic.intro');
 
@@ -205,6 +209,10 @@ Route::middleware('auth')->group(function () {
             ->name('practice.walk');
 
         Route::get('/diagnostic/start', function () {
+            if (SessionLifecycle::isSettledFor(auth()->user())) {
+                return redirect()->route('student.voyage');
+            }
+
             try {
                 app(SessionLifecycle::class)
                     ->startOrResume(auth()->id());

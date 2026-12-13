@@ -59,7 +59,7 @@
     @if (! $opened)
         <p class="wc-tap">Tap the chest to see your prizes!</p>
     @elseif ($prizes === [])
-        <p class="wc-steady" data-testid="chest-empty">No new treasure since last time — your XP is holding steady. Finish a lesson or some practice to fill the next chest! 🐢</p>
+        <p class="wc-steady" data-testid="chest-empty">Your XP is holding steady. Next chest: finish a lesson or Morning Tide to fill it! 🐢</p>
     @else
         <ul class="wc-prizes" data-testid="chest-prizes">
             @foreach ($prizes as $i => $prize)

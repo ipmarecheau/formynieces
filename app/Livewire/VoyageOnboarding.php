@@ -59,9 +59,9 @@ class VoyageOnboarding extends Component
 
     /** @var array<string, array{label: string, tag: string, reaction: string}> */
     public const LIKES = [
-        'maths' => ['label' => 'Maths 🔢', 'tag' => 'likes Maths most', 'reaction' => 'A numbers fan! We will have fun on Number Isle.'],
-        'reading' => ['label' => 'Reading 📖', 'tag' => 'likes Reading most', 'reaction' => 'A reader! Story Cove is going to be your kind of place.'],
-        'writing' => ['label' => 'Writing ✏️', 'tag' => 'likes Writing most', 'reaction' => "A writer! Wait until you see Writer's Bay."],
+        'maths' => ['label' => 'Maths 🔢', 'tag' => 'likes Maths most', 'reaction' => 'A numbers fan! We will have fun with numbers.'],
+        'reading' => ['label' => 'Reading 📖', 'tag' => 'likes Reading most', 'reaction' => 'A reader! The stories on your Voyage are going to be your kind of thing.'],
+        'writing' => ['label' => 'Writing ✏️', 'tag' => 'likes Writing most', 'reaction' => "A writer! Wait until you see your Writer's Log."],
         'all' => ['label' => 'All of it! 🌈', 'tag' => 'likes every subject', 'reaction' => 'All of it? Then every island is waiting for you!'],
     ];
 

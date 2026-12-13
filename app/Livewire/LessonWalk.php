@@ -6,6 +6,7 @@ use App\Models\Lesson;
 use App\Models\ModuleStageCompletion;
 use App\Models\SyllabusModule;
 use App\Services\GuidedTime;
+use App\Services\Pacing\IslandLock;
 use App\Services\Practice\LearningGate;
 use App\Services\Practice\Remediation;
 use Illuminate\Support\Facades\Cache;
@@ -113,6 +114,15 @@ class LessonWalk extends Component
     {
         $this->previewMode = in_array($mode, ['student', 'reteach'], true) ? $mode : null;
         $this->presenting = $this->previewMode === 'student' && request()->boolean('present');
+
+        // Journey audit: a level on a locked island doesn't open by link unless she was sent to it.
+        if ($this->previewMode === null && auth()->user()?->isStudent()
+            && ($islandLocked = app(IslandLock::class)->lockedMessageFor(auth()->user(), $module->id))) {
+            session()->flash('lockMessage', $islandLocked);
+            $this->redirectRoute('student.voyage');
+
+            return;
+        }
 
         $this->moduleId = $module->id;
         $this->topic = $module->topic;

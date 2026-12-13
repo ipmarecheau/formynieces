@@ -201,11 +201,11 @@
 
     {{-- Step 3 — the islands --}}
     <div class="di-step" data-step="2">
-        <h1>Three places to explore 🌊</h1>
+        <h1>Three kinds of questions 🌊</h1>
         <div class="islands" style="margin-bottom:24px;">
-            <span class="island island-1">🔢 Number Isle</span>
-            <span class="island island-2">✏️ Word Harbour</span>
-            <span class="island island-3">📖 Story Cove</span>
+            <span class="island island-1">🔢 Numbers</span>
+            <span class="island island-2">✏️ Words</span>
+            <span class="island island-3">📖 Stories</span>
         </div>
         <p class="lead" style="margin-bottom:24px;">
             We'll visit each one together. Some questions feel easy; some really make

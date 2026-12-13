@@ -167,13 +167,20 @@ class CaptainsOrders extends Component
             'reached' => $voyageStreak >= $m,
         ]);
 
-        $logs = DailyPlan::where('student_id', $studentId)
-            ->orderByDesc('date')->take(7)->get()
-            ->map(fn ($p) => [
-                'date' => Carbon::parse($p->date)->format('D j M'),
-                'rest' => $p->duties === [],
-                'done' => $p->isMinimumMet(),
-            ]);
+        // Journey audit: a day she did anything (any XP — reading, writing, a level) is never a
+        // "rest day", weekend or not.
+        $plans = DailyPlan::where('student_id', $studentId)->orderByDesc('date')->take(7)->get();
+        $activeDays = XpEvent::where('student_id', $studentId)
+            ->whereIn('awarded_on', $plans->map(fn ($p) => Carbon::parse($p->date)->toDateString()))
+            ->where('points', '>', 0)
+            ->pluck('awarded_on')
+            ->map(fn ($d) => Carbon::parse($d)->toDateString())
+            ->unique();
+        $logs = $plans->map(fn ($p) => [
+            'date' => Carbon::parse($p->date)->format('D j M'),
+            'rest' => $p->duties === [] && ! $activeDays->contains(Carbon::parse($p->date)->toDateString()),
+            'done' => $p->isMinimumMet(),
+        ]);
 
         // CP-03..06: the class side of the one to-do list (class, introduce, drill, homework).
         $student = auth()->user();

@@ -124,7 +124,7 @@ it('saves each answer to the learning profile and Smooth reacts to it', function
         ->assertSeeText('Which do you like more?')
         ->call('answerLikes', 'reading')
         ->assertSet('stage', 'feel')
-        ->assertSeeText('Story Cove is going to be your kind of place')
+        ->assertSeeText('The stories on your Voyage are going to be your kind of thing')
         ->assertSeeText('How does maths feel?')
         ->call('answerMathsFeel', 'tricky')
         ->assertSet('stage', 'chart')
@@ -148,9 +148,9 @@ it('breaks the quiz into four legs, each break naming the island found and the q
         ->assertSet('routeBreak', 1)
         ->assertSet('routesDrawn', 1)
         ->assertSeeText('Route 1 drawn!')
-        ->assertSeeText('You found Word Harbour')
+        ->assertSeeText('You found Lantern Rock')
         ->assertSeeText(($total - $firstLeg).' questions to go')
-        ->assertSeeText('Inking the route to Word Harbour')
+        ->assertSeeText('Inking the route to Lantern Rock')
         ->assertSeeHtml('ov-draw')
         ->call('continueFromInterstitial')
         ->assertSet('routeBreak', 0)
@@ -159,7 +159,7 @@ it('breaks the quiz into four legs, each break naming the island found and the q
     ovAnswer($sessionId, (int) round($total / 2) - $firstLeg);
     Livewire::actingAs($student)->test(DiagnosticWalk::class)
         ->assertSet('routeBreak', 2)
-        ->assertSeeText('You found Story Cove');
+        ->assertSeeText('You found Palm Point');
 })->group('scenario:OV-04');
 
 it('splits any quiz length into three breaks plus the finish', function () {
@@ -173,7 +173,7 @@ it('splits any quiz length into three breaks plus the finish', function () {
 it('keeps islands not yet reached hidden as "?" until their route is drawn', function () {
     $first = $this->blade('<x-voyage-chart :drawn="1" :named="true" />');
     expect(substr_count((string) $first, 'data-hidden-island'))->toBe(3);
-    $first->assertSeeText('Word Harbour')->assertDontSeeText('Story Cove')->assertDontSeeText('Treasure Isle');
+    $first->assertSeeText('Lantern Rock')->assertDontSeeText('Palm Point')->assertDontSeeText('Crystal Peak');
 
     $all = $this->blade('<x-voyage-chart :drawn="4" :named="true" />');
     expect(substr_count((string) $all, 'data-hidden-island'))->toBe(0);
@@ -206,7 +206,7 @@ it('plays the world reveal once, then opens on the named map with the boat at th
     $map = Livewire::actingAs($student->fresh())->test(WorldReveal::class)
         ->assertSet('step', 1)
         ->assertDontSeeText('Explore my world')
-        ->assertSeeText('Sea Star is moored at Number Isle');
+        ->assertSeeText('Sea Star is moored at Feather Isle');
 
     foreach (VoyageChart::ISLANDS as $island) {
         $map->assertSee($island['name']);
@@ -269,9 +269,9 @@ it('opens a day-one chest worth +50 XP that can never pay twice', function () {
         ->assertSee(route('student.voyage'), false)
         ->call('openChest');
 
+    // Journey audit: once the chest is open, /world is simply her Voyage — no second chest.
     Livewire::actingAs($student)->test(WorldReveal::class)
-        ->assertSet('chestOpened', true)
-        ->call('openChest');
+        ->assertRedirect(route('student.voyage'));
 
     expect(XpEvent::where('student_id', $student->id)->where('source', 'welcome')->sum('points'))->toBe(50);
 })->group('scenario:OV-09');

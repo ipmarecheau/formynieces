@@ -24,6 +24,9 @@ class NativeAppScreens
     /** Parent-only pages a child is sent home from. */
     private const PARENT_PAGES = ['guardian/*', 'family', 'account', 'child-setup', 'go/handoff/*'];
 
+    /** Pages a signed-in child is sent home from: the parent landing, sign-in forms and email check. */
+    private const CHILD_HOME_INSTEAD = ['', 'go', 'login', 'dashboard', 'verify-email'];
+
     public function __construct(private readonly HomeRoute $home) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -49,8 +52,9 @@ class NativeAppScreens
         $user = $request->user();
         $path = trim($request->path(), '/');
 
-        // A child never sees a parent page (or a parent's email check) — browser or app.
-        if ($user?->isStudent() && ($request->is(...self::PARENT_PAGES) || ($path === 'verify-email' && $user->hasVerifiedEmail()))) {
+        // A child never sees a parent page, a parent's email check, the marketing page or a
+        // sign-in form once signed in — browser or app, verified email or not (journey audit).
+        if ($user?->isStudent() && ($request->is(...self::PARENT_PAGES) || in_array($path, self::CHILD_HOME_INSTEAD, true))) {
             return redirect()->to($this->home->for($user));
         }
 

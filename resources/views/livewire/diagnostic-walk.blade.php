@@ -161,7 +161,7 @@
 
     @elseif ($question === null)
     <div class="dw-card dw-route">
-        {{-- OV-04/06 — break 4: the last route reaches Treasure Isle, then the world reveal. --}}
+        {{-- OV-04/06 — break 4: the last route reaches Crystal Peak, then the world reveal. --}}
         <p class="dw-route-tag">Break {{ \App\Support\VoyageChart::ROUTES }} of {{ \App\Support\VoyageChart::ROUTES }}</p>
         <p class="dw-done">Your route is complete! 🎉</p>
         <x-voyage-chart :drawn="\App\Support\VoyageChart::ROUTES" :animate="\App\Support\VoyageChart::ROUTES" :width="240" />

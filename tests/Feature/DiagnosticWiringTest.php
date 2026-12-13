@@ -1,8 +1,8 @@
 <?php
+
 // tests/Feature/DiagnosticWiringTest.php
 
 use App\Models\User;
-use App\Services\Diagnostic\SessionLifecycle;
 use Database\Seeders\ElaAnchorQuestionSeeder;
 use Database\Seeders\MathAnchorQuestionSeeder;
 use Database\Seeders\ModulePrerequisiteSeeder;
@@ -19,10 +19,10 @@ beforeEach(function () {
 
     $this->student = User::create([
         'name' => 'Aaliyah',
-        'email' => 'aaliyah-' . uniqid() . '@students.formynieces.com',
+        'email' => 'aaliyah-'.uniqid().'@students.formynieces.com',
         'password' => bcrypt('secret'),
         'role' => 'student',
-        'onboarding_completed_at' => now(),
+        'onboarding_completed_at' => null, // a child still to be placed — the diagnostic onboards her
     ]);
 });
 

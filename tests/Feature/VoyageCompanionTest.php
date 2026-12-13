@@ -3,6 +3,7 @@
 use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Models\WeeklyTarget;
+use App\Services\Motivation\StreakEconomyService;
 use App\Services\Motivation\StreakService;
 use App\Support\VoyageCompanion;
 use Database\Seeders\ModulePrerequisiteSeeder;
@@ -32,8 +33,8 @@ it('greets a returning student by name and names her live streak warmly', functi
     $this->seed(ModulePrerequisiteSeeder::class);
 
     $student = vcStudent();
-    app(StreakService::class)->recordActivity($student->id, 'practice', Carbon::yesterday());
-    app(StreakService::class)->recordActivity($student->id, 'practice', Carbon::today());
+    app(StreakService::class)->recordActivity($student->id, StreakEconomyService::MASTER_STREAK, Carbon::yesterday());
+    app(StreakService::class)->recordActivity($student->id, StreakEconomyService::MASTER_STREAK, Carbon::today());
 
     $this->actingAs($student)->get(route('student.voyage'))
         ->assertOk()
@@ -84,17 +85,17 @@ it('invents no streak or plan for a student who has neither', function () {
 })->group('scenario:VC-03');
 
 it('composes greeting by name, a streak line only when active, and a plan only when topics exist', function () {
-    $withAll = VoyageCompanion::for('Maya', ['practice' => 7], ['Number Concepts: Rounding to the Nearest Thousand']);
+    $withAll = VoyageCompanion::for('Maya', ['voyage' => 7], ['Number Concepts: Rounding to the Nearest Thousand']);
     expect($withAll['greeting'])->toContain('Maya')
         ->and($withAll['streak'])->toContain('in a row')
         ->and($withAll['plan'])->toContain('Rounding to the Nearest Thousand')
         ->and($withAll['plan'])->not->toContain('Number Concepts')
         ->and($withAll['avatar'])->toBe('cheer');   // streak takes priority
 
-    $planOnly = VoyageCompanion::for('Maya', ['practice' => 0], ['Fractions: Equivalent Fractions']);
+    $planOnly = VoyageCompanion::for('Maya', ['voyage' => 0], ['Fractions: Equivalent Fractions']);
     expect($planOnly['avatar'])->toBe('chart');     // a plan, no streak -> points at the chart
 
-    $empty = VoyageCompanion::for('Maya', ['practice' => 0, 'login' => 0, 'mastery' => 0], []);
+    $empty = VoyageCompanion::for('Maya', ['practice' => 3, 'login' => 5, 'mastery' => 0, 'voyage' => 0], []);
     expect($empty['greeting'])->toContain('Maya')
         ->and($empty['streak'])->toBeNull()
         ->and($empty['plan'])->toBeNull()

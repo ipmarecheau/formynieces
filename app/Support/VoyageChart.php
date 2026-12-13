@@ -6,18 +6,19 @@ namespace App\Support;
 
 /**
  * OV-04..06 — the sea chart the placement quiz draws. Five islands joined by four routes:
- * the quiz is split into four legs, and each leg finished draws the next route. Islands
- * share their names with IslandTaxonomy so the chart and the quiz banner feel like one world.
+ * the quiz is split into four legs, and each leg finished draws the next route. The islands
+ * are the real Voyage's first four stops and its last (Crystal Peak, SEA day), so the chart a
+ * new child sees is the same world she then sails (journey audit).
  */
 final class VoyageChart
 {
     /** @var array<int, array{name: string, x: int, y: int}> */
     public const ISLANDS = [
-        ['name' => 'Number Isle', 'x' => 46, 'y' => 222],
-        ['name' => 'Word Harbour', 'x' => 128, 'y' => 206],
-        ['name' => 'Story Cove', 'x' => 186, 'y' => 146],
-        ['name' => "Writer's Bay", 'x' => 66, 'y' => 104],
-        ['name' => 'Treasure Isle', 'x' => 160, 'y' => 40],
+        ['name' => 'Feather Isle', 'x' => 46, 'y' => 222],
+        ['name' => 'Lantern Rock', 'x' => 128, 'y' => 206],
+        ['name' => 'Palm Point', 'x' => 186, 'y' => 146],
+        ['name' => 'Coral Reef', 'x' => 66, 'y' => 104],
+        ['name' => 'Crystal Peak', 'x' => 160, 'y' => 40],
     ];
 
     /** The curve control point for each route (route n joins island n-1 to island n). */

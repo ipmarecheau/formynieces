@@ -5,7 +5,7 @@
     on the standalone voyage pages (overworld + island).
 --}}
 @php
-    $voyageFlash = session('writingGate') ?? session('lockMessage') ?? session('voyageNote');
+    $voyageFlash = session('writingGate') ?? session('lockMessage') ?? session('voyageNote') ?? session('status');
 @endphp
 @if ($voyageFlash)
     <div class="vy-flash" id="vy-flash" role="status">

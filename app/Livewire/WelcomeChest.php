@@ -11,8 +11,8 @@ use Livewire\Component;
 /**
  * Welcome back (child-day audit, 2026-12-12): a closed treasure chest holds every reward earned
  * since the child last opened one. Tapping it reveals the prizes and the XP counter climbs from
- * the old total to the new one. XP never goes down: with nothing new the chest is empty and the
- * counter simply holds steady.
+ * the old total to the new one. XP never goes down: with nothing new the chest is already open,
+ * the counter holds steady, and it says what fills the next chest (journey audit).
  */
 class WelcomeChest extends Component
 {
@@ -38,6 +38,10 @@ class WelcomeChest extends Component
         $lifetime = (int) XpEvent::where('student_id', auth()->id())->sum('points');
         $this->xpBefore = $lifetime - (int) $this->pending()->sum('points');
         $this->xpAfter = $this->xpBefore;
+
+        // Journey audit: the chest only teases prizes when it holds some. With nothing new it
+        // starts open and says what fills the next one, so it never promises then disappoints.
+        $this->opened = ! $this->pending()->exists();
     }
 
     /** Open the chest: show the prizes, add them to XP, and mark them celebrated (once only). */

@@ -63,12 +63,12 @@ it('opens a closed chest of prizes on Welcome back and adds them all to XP, once
 
     expect(XpEvent::where('student_id', $student->id)->whereNull('celebrated_at')->count())->toBe(0);
 
-    // Next visit: nothing new — the chest is empty and XP holds steady (it never goes down).
+    // Next visit: nothing new — the chest starts open and XP holds steady (it never goes down).
     Livewire::actingAs($student)->test(WelcomeChest::class)
-        ->call('open')
+        ->assertSet('opened', true)
         ->assertSet('xpBefore', 74)
         ->assertSet('xpAfter', 74)
-        ->assertSeeText('your XP is holding steady');
+        ->assertSeeText('Your XP is holding steady');
 })->group('child-day-audit');
 
 it('sends a returning child with unopened prizes to Welcome back', function () {

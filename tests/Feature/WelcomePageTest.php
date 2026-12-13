@@ -20,15 +20,17 @@ it('builds every landing-page link from the app URL, never a hard-coded domain',
 });
 
 it('shows the user greeting and a logout on the landing page when authenticated', function () {
-    $student = User::factory()->create([
-        'role' => 'student',
+    // A signed-in child is sailed to her Voyage instead (journey audit); a parent sees the landing.
+    $guardian = User::factory()->create([
+        'role' => 'guardian',
         'name' => 'Aaliyah Thomas',
         'onboarding_completed_at' => now(),
+        'email_verified_at' => now(),
     ]);
 
-    $this->actingAs($student)->get('/')
+    $this->actingAs($guardian)->get('/')
         ->assertOk()
-        ->assertSee('Aaliyah')          // greeting shows her first name
+        ->assertSee('Aaliyah')          // greeting shows their first name
         ->assertSee('Log out')
         ->assertSee('My Dashboard')
         ->assertSee('Go to your dashboard')

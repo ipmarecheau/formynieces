@@ -6,6 +6,7 @@ use App\Models\PracticeQuestion;
 use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
 use App\Services\Pacing\AdventureMapBuilder;
+use App\Services\Pacing\IslandLock;
 use App\Services\Practice\CompetencyCheck;
 use App\Services\Practice\LearningGate;
 use App\Support\OptionShuffler;
@@ -84,6 +85,14 @@ class ModuleEntry extends Component
         $this->moduleId = $module->id;
         $this->topic = $module->topic;
         $this->islandSlug = app(AdventureMapBuilder::class)->islandSlugForModule(auth()->user(), $module->id);
+
+        // Journey audit: a level on a locked island doesn't open by link unless she was sent to it.
+        if ($islandLocked = app(IslandLock::class)->lockedMessageFor(auth()->user(), $module->id)) {
+            session()->flash('lockMessage', $islandLocked);
+            $this->redirectRoute('student.voyage');
+
+            return;
+        }
 
         // CO-05 / WR-07 / AM-11 (2026-12-08): writing is a daily duty and never gates a level,
         // so practice the teacher sends and the study loop's introduce step always open.

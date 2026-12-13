@@ -57,9 +57,37 @@ class StreakEconomyService
             }
         }
 
+        $this->bridgeWeekend($studentId, $on);
         $this->streaks->recordActivity($studentId, self::MASTER_STREAK, $on);
 
         return true;
+    }
+
+    /**
+     * Weekends are rest days with no orders, so "your streak sails on" across them: when the
+     * only days since her last full day are Saturdays and Sundays, the master streak carries
+     * on instead of restarting (journey audit).
+     */
+    private function bridgeWeekend(int $studentId, Carbon $on): void
+    {
+        $master = StudentStreak::query()
+            ->where('student_id', $studentId)
+            ->where('type', self::MASTER_STREAK)
+            ->first();
+
+        $last = $master?->last_activity_date;
+        if ($last === null || ! $last->copy()->addDay()->lt($on->copy()->startOfDay())) {
+            return;
+        }
+
+        for ($day = $last->copy()->addDay(); $day->lt($on->copy()->startOfDay()); $day->addDay()) {
+            if (! $day->isWeekend()) {
+                return;
+            }
+        }
+
+        $master->last_activity_date = $on->copy()->subDay();
+        $master->save();
     }
 
     /**

@@ -2,6 +2,7 @@
 
 use App\Models\StudentStreak;
 use App\Models\User;
+use App\Models\XpEvent;
 
 function ml07Student(): User
 {
@@ -33,6 +34,8 @@ it('sends a logging-in student with active streaks to the streak splash', functi
 it('shows the one Voyage streak, a closed chest, and a continue link to the map', function () {
     $student = ml07Student();
     StudentStreak::create(['student_id' => $student->id, 'type' => 'voyage', 'count' => 3, 'last_activity_date' => now()->toDateString()]);
+    // The chest is only closed when it holds a prize (journey audit).
+    XpEvent::create(['student_id' => $student->id, 'source' => 'introduce', 'reference' => 'ml07', 'points' => 20, 'awarded_on' => now()->toDateString()]);
 
     $this->actingAs($student)
         ->get(route('student.splash'))

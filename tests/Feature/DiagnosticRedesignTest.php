@@ -1,11 +1,10 @@
 <?php
+
 // tests/Feature/DiagnosticRedesignTest.php
 
 use App\Livewire\DiagnosticWalk;
 use App\Models\User;
-use App\Services\Diagnostic\ItemWalk;
 use App\Services\Diagnostic\SessionLifecycle;
-use App\Services\Diagnostic\SessionPlanner;
 use Database\Seeders\ElaAnchorQuestionSeeder;
 use Database\Seeders\MathAnchorQuestionSeeder;
 use Database\Seeders\ModulePrerequisiteSeeder;
@@ -23,7 +22,7 @@ beforeEach(function () {
 
     $this->student = User::create([
         'name' => 'Aaliyah',
-        'email' => 'aaliyah-' . uniqid() . '@students.formynieces.com',
+        'email' => 'aaliyah-'.uniqid().'@students.formynieces.com',
         'password' => bcrypt('secret'),
         'role' => 'student',
         'onboarding_completed_at' => now(),
@@ -33,10 +32,10 @@ beforeEach(function () {
 });
 
 it('shows the island banner for the current strand', function () {
-    // First planned item is a Math/Number slot — should map to Number Isle.
+    // First planned item is a Math/Number slot — should show the Numbers banner.
     Livewire::actingAs($this->student)
         ->test(DiagnosticWalk::class)
-        ->assertSee('Number Isle');
+        ->assertSee('Numbers');
 })->group('scenario:DG-02');
 
 it('shows the true plan total for the voyage trail, not a hardcoded number', function () {

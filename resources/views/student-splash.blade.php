@@ -51,7 +51,7 @@
         <h1 class="splash-title">
             Welcome back aboard, <span class="splash-name">{{ explode(' ', $user->name)[0] }}</span>! ⛵
         </h1>
-        <p class="splash-sub">Fair winds and a following sea — you've got treasure waiting! 🧭</p>
+        <p class="splash-sub">Fair winds and a following sea{{ \App\Livewire\WelcomeChest::hasPrizesFor($user->id) ? " — you've got treasure waiting!" : '!' }} 🧭</p>
     </div>
 
     {{-- Child-day audit: ONE streak (the Voyage streak), then a closed chest of everything earned. --}}
