@@ -1,6 +1,46 @@
-# Session Handoff — 2026-12-12 · Child onboarding wizard, tips, reward chest, Smooth's briefing all pushed; awaiting browser checks
+# Session Handoff — 2026-12-14 · Three UX audits → fixes built + combined (UNCOMMITTED in a worktree); re-audits done; one critical regression to fix first
 
 Latest session on top. This section supersedes older ones where they conflict.
+
+## 2026-12-14 — READ THIS FIRST
+
+**Live on prod:** smoothseas.org @ 84bb2a3 (= main = origin/main = landing/simple-devices). Main tree clean (only untracked *.mjs probes).
+
+**All new work is UNCOMMITTED** in the integration worktree:
+`/root/dev/formynieces/.claude/worktrees/agent-a0d90a93b5c39d773` (branch `worktree-agent-a0d90a93b5c39d773`, base 84bb2a3).
+94 files changed + 21 new. Full suite there: 1117 passed / 14 skipped / 0 failed (incl. browser tests). Pint clean.
+It combines three fix threads (their own worktrees agent-acbe49d… / agent-ae7b627… / agent-a838148… are now redundant, can be removed after commit):
+- **Learning loop** LL-30..49 (re-teach keeps rung + resumes + expires 3d, 2 typed proofs, AnswerMatcher, every miss teaches, honest try-2/streak/mastery copy, answers kept server-side, quick-check resume, calm chat, contrast). New migration adds 2 cols to `reteach_sessions` — run ONLY on the preview DB copy so far.
+- **Captain's Orders** CO-16..32 (390px overflow fixed, today = today, one shared "next lesson" service `TodaysOrders`, briefing = orders, one pop-up per visit, glow doesn't move, ticks match effort, class Join window, child titles `config/module_titles.php`, hand-offs, a11y). CO-06/13/14 reworded → STALE, need re-verify.
+- **Parent app redesign** PH-01..07 (4 tabs Home/Progress/Class/Settings, child chips via `ChildContext`, one `ChildProgressReport` for all numbers, honest new-child state, settings w/ confirmations, Google-signup password/delete, homework in parent shell).
+
+**Preview server:** http://172.233.163.6:8014 (`php artisan serve` from the integration worktree, private SQLite copy at its `database/database.sqlite`; row in repo-ports.tsv). Logins: children amara25 / amara26 PIN 2468 via /go; parents emu-parent@ / free-parent@smoothseas.test, password `password`. I reset `pending_since` for amara25/26 on the COPY only (CS-08 3-day grace gate had locked them).
+
+**Re-audits (run against :8014):** loop 22/28 fixed, 5 partly, **1 regressed**; Orders 18/26 fixed, 8 partly, 11 new; parent 15/21 fixed, 6 partly.
+
+**NEXT TASK (proposed, awaiting Isaac's go):** one fix round in the integration worktree, then full suite, then ONE combined G4 commit review (~12 commits, plans in the thread reports; each `Executed-By: Claude`). Fix list:
+1. **CRITICAL** — re-teach chat never opens: panel stays hidden under the dim layer (`resources/views/livewire/clarify-chat.blade.php:87`); child is trapped, reload wipes answers.
+2. "Next level →" after mastery opens empty module 91 "Number" (no questions/lesson) — check if 91 exists on prod.
+3. Re-teach resume isn't real: re-teach lesson checks not saved; proof repeats the question already answered right.
+4. Orders: ring total changes at class time (0/3 → 0/4); Join bounces while a second "Class is starting!" Join shows → keep class out of the ring, show Join only when a session is open.
+5. Orders: half-done work still says "Start" (`TodaysOrders.php:198-203`).
+6. Parent: actions use the session child, not the one on screen (`GuardianDashboard.php:110-143`, `GuardianLearningControls.php:21-57`); profile wizard saves tricky areas to the first child (`FamilyProfileWizard.php:55-58`).
+Then the Medium items in the re-audit reports as time allows.
+
+**Isaac's open decisions:**
+- Approve changed tests (none deleted): ClarifyChatTest LL-15 rewritten; GuardianDashboardOverviewTest streak→days-active + ?section redirects; GD-09/PauseResume now target GuardianLearningControls; 3 Orders copy assertions.
+- Which proposals to build: tag ~6,000 wrong options for misconception coaching; re-teach just one block; read-aloud; mastery "3 of last 4"; 3 orders/day + bottom bar; parent weekly digest; parent stuck-alerts.
+- Reset CS-08 grace on the REAL dev DB? amara25/26, ky57, isaac86 are past 3 days on :8000.
+- `tests/Browser/Screenshots/` untracked in agent-a838148… worktree — keep out of commits.
+
+**Audit reports** (private artifacts):
+- Originals: Orders https://claude.ai/artifact/QP2E8Bqqt6iiSAgsqHsSnf · Loop https://claude.ai/artifact/H5gW86gtpqxo2yCTSpbFUV · Parent https://claude.ai/artifact/DZCfe8P42DLNrVfP8gT9EA
+- Re-audits: Orders https://claude.ai/artifact/JctUfVfLNBbdNXJFcB96Ma · Loop https://claude.ai/artifact/DvW5kTZq12L5VGbWQg3kin · Parent https://claude.ai/artifact/Ck5cCMtm7kfzHiQjhxn6ha
+- Local copies + research/design notes: `/root/dev/audits-2026-12-14/` (loop-research.md, parent-research.md, parent-design.md, all six HTML reports, parent contact-sheet).
+
+**Side discussion — live-class video (no code, decisions pending):** see memory `live-class-video-platform.md`.
+
+---
 
 ## 2026-12-12 — READ THIS FIRST
 
