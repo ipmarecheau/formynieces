@@ -33,7 +33,7 @@ it('puts a thumb-reachable help button on every screen', function () {
     ];
     foreach ($surfaces as $surface) {
         expect(file_get_contents(base_path($surface)))
-            ->toContain("@include('partials.help-button')");
+            ->toContain("@include('partials.help-button'");
     }
 })->group('scenario:HC-01');
 

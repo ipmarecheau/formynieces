@@ -1,6 +1,13 @@
 {{-- In-app help button — appears on every authed/public screen. A user types a message
      or records a voice note the instant they hit friction; it posts to /help/ticket and
-     lands in the admin Support inbox. Self-contained styles + CSRF; safe on any layout. --}}
+     lands in the admin Support inbox. Self-contained styles + CSRF; safe on any layout.
+
+     Level climb audit — $placement:
+       'docked'   learning screens (lesson, examples, practice, Morning Tide): the button sits at the
+                  very end of the page, so it never floats over an answer or a Next button.
+       'under'    the Voyage: it floats, but under the Orders sheet and pop-ups, not over them.
+       'floating' everywhere else (the default). --}}
+@php $placement = $placement ?? 'floating'; @endphp
 <style>
     .ssh-fab {
         position: fixed; left: 18px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 2147483000;
@@ -17,6 +24,8 @@
         .ssh-fab { width: 44px; height: 44px; padding: 0; justify-content: center; opacity: .92; }
         .ssh-fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     }
+    .ssh-fab.is-docked { position: relative; left: auto; bottom: auto; margin: 28px 0 calc(28px + env(safe-area-inset-bottom)) 18px; z-index: 1; }
+    .ssh-fab.is-under { z-index: 30; }
     .ssh-spacer { display: block; height: calc(132px + env(safe-area-inset-bottom)); pointer-events: none; }
     .ssh-fab svg { width: 18px; height: 18px; }
     .ssh-panel {
@@ -67,9 +76,11 @@
     @media (prefers-reduced-motion: reduce) { .ssh-panel, .ssh-fab { transition: none; } .ssh-rec.recording .dot { animation: none; } }
 </style>
 
+@if ($placement !== 'docked')
 <div class="ssh-spacer" aria-hidden="true"></div>
+@endif
 {{-- Journey audit: this is a note to the team, not learning help — Smooth is the helper. --}}
-<button type="button" class="ssh-fab" id="sshFab" aria-label="Tell the team">
+<button type="button" class="ssh-fab {{ $placement === 'docked' ? 'is-docked' : ($placement === 'under' ? 'is-under' : '') }}" id="sshFab" aria-label="Tell the team">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9.09 9a3 3 0 1 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
     </svg>

@@ -27,7 +27,7 @@ final class AdventureMapBuilder
      * the 13 island stops, so every island holds a contiguous run of ~7 modules
      * and the trail follows the true curriculum order. Islands are gated kindly
      * and sequentially: island N unlocks once island N-1 is fully conquered.
-     * A "conquered" module is one directly mastered.
+     * A "conquered" module is one directly mastered, or mastered and now due a polish (mastered_review).
      *
      * @return array<int, array{
      *     slug:string, name:string, icon:string, x:float, y:float,
@@ -54,14 +54,17 @@ final class AdventureMapBuilder
             $conquered = 0;
             foreach ($chunk as $module) {
                 $progress = $progressByModule[$module->id] ?? null;
-                $mastered = ($progress?->status) === 'mastered';
+                // Level climb audit: a lapsed review keeps its star — the island still counts it
+                // conquered, and flags it for a polish instead of taking it away.
+                $lapsed = ($progress?->status) === 'mastered_review';
+                $mastered = ($progress?->status) === 'mastered' || $lapsed;
                 $conquered += $mastered ? 1 : 0;
                 $levels[] = [
                     'id' => $module->id,
                     'topic' => $module->topic,
                     'subject' => $module->subject,
                     'mastered' => $mastered,
-                    'review' => $progress?->isDueForReview() ?? false,
+                    'review' => $lapsed || ($progress?->isDueForReview() ?? false),
                 ];
             }
 

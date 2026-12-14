@@ -89,7 +89,7 @@
             <div class="ov-card" wire:key="wr-chest">
                 @if (! $chestOpened)
                     <h1 class="ov-title">A treasure chest for your first day!</h1>
-                    <button type="button" class="wr-chest" wire:click="openChest" aria-label="Open the treasure chest">🧰</button>
+                    <button type="button" class="wr-chest" wire:click="openChest" aria-label="Open the treasure chest"><x-chest-art :size="120" /></button>
                     <p class="ov-note">Tap the chest to open it.</p>
                 @else
                     <h1 class="ov-title">Treasure!</h1>

@@ -52,12 +52,14 @@
     {{-- SH-08: the installed apps have no browser back button, so every screen needs its own way out. --}}
     @include('partials.voyage-crumb')
     <p class="pw-topic">{{ $topic }}</p>
-    <p class="pw-rung">{{ $isMastered ? 'Mastered!' : 'Level ' . $rungOrdinal . ' of 3' }}</p>
+    {{-- Level climb audit: a "level" is a stop on an island; practice rungs are Easy, Medium, Tricky. --}}
+    @php $rungName = [1 => 'Easy', 2 => 'Medium', 3 => 'Tricky'][$rungOrdinal] ?? 'Easy'; @endphp
+    <p class="pw-rung">{{ $isMastered ? 'Mastered!' : $rungName . ' · step ' . $rungOrdinal . ' of 3' }}</p>
     @unless ($isMastered)
-        <p class="pw-rules">Two tries per question · miss both and Smooth reteaches · three <b>first-try</b> wins at Level 3 masters this.</p>
+        <p class="pw-rules">Two tries per question · miss a few and Smooth helps you relearn it · three <b>first-try</b> wins on Tricky masters this.</p>
     @endunless
 
-    <div class="pw-ladder" aria-label="{{ $isMastered ? 'Mastered' : 'Level ' . $rungOrdinal . ' of 3' }}">
+    <div class="pw-ladder" aria-label="{{ $isMastered ? 'Mastered' : $rungName . ', step ' . $rungOrdinal . ' of 3' }}">
         @for ($r = 1; $r <= 3; $r++)
             <div class="pw-rung-pip {{ ($isMastered || $r < $rungOrdinal) ? 'done' : ($r === $rungOrdinal ? 'active' : '') }}"></div>
         @endfor
@@ -75,7 +77,7 @@
         <div class="pw-card pw-splash">
             <img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle" class="pw-splash-img">
             <p class="pw-splash-head">Let's take a little detour together!</p>
-            <p class="pw-splash-body">A couple of these were tricky — no worries at all. We'll revisit the lesson together, with Smooth right beside you, so it really clicks. This isn't a test. 🐢</p>
+            <p class="pw-splash-body">A couple of these were tricky — no worries at all. We'll look at the key ideas again — the whole lesson on one page, so you can go straight to the tricky part — with Smooth right beside you. This isn't a test. 🐢</p>
             <button type="button" class="pw-next" wire:click="enterReteach">Let's revisit it →</button>
         </div>
 
@@ -91,7 +93,7 @@
     @elseif ($isMastered)
         <div class="pw-card">
             <p class="pw-master-head">You mastered this! 🎉</p>
-            <p class="pw-master-sub">You climbed all three levels of {{ $topic }}. Brilliant work, explorer!</p>
+            <p class="pw-master-sub">You climbed Easy, Medium and Tricky on {{ $topic }}. Brilliant work, explorer!</p>
             <a href="{{ route('student.voyage') }}" class="pw-next">Back to my voyage →</a>
         </div>
 

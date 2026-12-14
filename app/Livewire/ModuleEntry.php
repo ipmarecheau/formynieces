@@ -3,14 +3,17 @@
 namespace App\Livewire;
 
 use App\Models\Lesson;
+use App\Models\ModuleStageCompletion;
 use App\Models\PracticeQuestion;
 use App\Models\StudentProgress;
+use App\Models\StudentQuestionExposure;
 use App\Models\SyllabusModule;
 use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Pacing\IslandLock;
 use App\Services\Practice\CompetencyCheck;
 use App\Services\Practice\LearningGate;
 use App\Support\OptionShuffler;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -35,7 +38,7 @@ class ModuleEntry extends Component
 
     public string $topic;
 
-    /** maintained | maintenance_due | explainer | check | outcome */
+    /** maintained | maintenance_due | explainer | progress | check | outcome */
     public string $phase = 'explainer';
 
     /** Days until the mastered level's re-mastery comes due (maintained phase only). */
@@ -43,6 +46,22 @@ class ModuleEntry extends Component
 
     /** True when the check being run is a maintenance re-check (3× D5), not a test-out. */
     public bool $isMaintenance = false;
+
+    /** Level climb audit: a conquered level whose review lapsed — she keeps her star and polishes it. */
+    public bool $isReview = false;
+
+    /**
+     * Level climb audit: where she is in a level she has started — each stage done or not, and the
+     * one to do next (lesson | tutorial | practice).
+     *
+     * @var array{check:bool, lesson:bool, tutorial:bool}
+     */
+    public array $stagesDone = ['check' => false, 'lesson' => false, 'tutorial' => false];
+
+    public string $nextStage = 'lesson';
+
+    /** The lesson step she stopped on, when she left the lesson part-way ("step 4 of 8"). */
+    public ?int $lessonResumeStep = null;
 
     /** Free plan: the explainer/lesson/tutorial are walled — she gets the quiz only (FP-02/06/07). */
 
@@ -141,8 +160,60 @@ class ModuleEntry extends Component
                 $this->phase = 'maintenance_due';
                 $this->isMaintenance = true;
             }
+        } elseif ($progress?->status === 'mastered_review') {
+            // Level climb audit: a lapsed review is still a level she conquered. She polishes it with
+            // the three-question re-check, never the first-time intro and test-out.
+            $this->phase = 'maintenance_due';
+            $this->isMaintenance = true;
+            $this->isReview = true;
+        } else {
+            // needs_work means she has practised here; a diagnostic guess (inferred) is not a start.
+            $this->placeInLevel($gate, $module->id, $progress?->status === 'needs_work');
+        }
+    }
+
+    /**
+     * Level climb audit: once she has started a level, show where she is — the stages she has
+     * done and one button for the next — instead of the first-time intro and a fresh quick check.
+     */
+    private function placeInLevel(LearningGate $gate, int $moduleId, bool $hasPractised): void
+    {
+        $studentId = (int) auth()->id();
+
+        $this->stagesDone = [
+            'check' => $gate->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_CHECK)
+                || $this->tookCheckBefore($studentId, $moduleId),
+            'lesson' => $gate->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_LESSON),
+            'tutorial' => $gate->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_TUTORIAL),
+        ];
+
+        if (! $hasPractised && ! in_array(true, $this->stagesDone, true)) {
+            return;   // a level she has never started: the explainer and the quick check
         }
 
+        $this->phase = 'progress';
+        $this->nextStage = match (true) {
+            $hasPractised && ! $this->practiceLocked => 'practice',   // she is already climbing
+            ! $this->stagesDone['lesson'] => 'lesson',
+            ! $this->stagesDone['tutorial'] => 'tutorial',
+            default => 'practice',
+        };
+
+        $saved = Cache::get('lesson-progress:'.$studentId.':'.$moduleId);
+        if ($this->nextStage === 'lesson' && is_array($saved) && (int) ($saved['revealed'] ?? 1) > 1) {
+            $this->lessonResumeStep = (int) $saved['revealed'];
+        }
+
+        $this->lessonSteps = count(Lesson::where('module_id', $moduleId)->where('is_published', true)->value('blocks') ?? []);
+    }
+
+    /** A check taken before the check marker existed still shows as done: she was served its questions. */
+    private function tookCheckBefore(int $studentId, int $moduleId): bool
+    {
+        return StudentQuestionExposure::where('student_id', $studentId)
+            ->where('context', 'check')
+            ->whereIn('content_hash', PracticeQuestion::where('module_id', $moduleId)->pluck('content_hash'))
+            ->exists();
     }
 
     /** Serve the check — the D1/D3/D5 test-out, or the 3×D5 maintenance re-check. */
@@ -199,6 +270,10 @@ class ModuleEntry extends Component
             $this->checkQuestions,
         );
         $this->lessonSteps = count(Lesson::where('module_id', $this->moduleId)->where('is_published', true)->value('blocks') ?? []);
+
+        if (! $this->isMaintenance) {
+            app(LearningGate::class)->markCompleted((int) auth()->id(), $this->moduleId, ModuleStageCompletion::STAGE_CHECK);
+        }
 
         $this->mastered = $this->isMaintenance
             ? $service->gradeMaintenance(auth()->id(), $this->moduleId, $served, $this->checkAnswers)

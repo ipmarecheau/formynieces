@@ -13,9 +13,9 @@ return [
         'title' => 'How practice works',
         'pose' => 'chart',
         'lines' => [
-            'You climb three levels — Level 1, then 2, then 3 — getting a little trickier each time.',
+            'You climb three levels of difficulty — Easy, then Medium, then Tricky — getting a little trickier each time.',
             'Every question gives you two tries, so a slip is never the end — have another go!',
-            'To master a stop, get three right on your FIRST try at the top level. You’ve got this! 🐢',
+            'To master a stop, get three right on your FIRST try on Tricky. You’ve got this! 🐢',
         ],
     ],
 

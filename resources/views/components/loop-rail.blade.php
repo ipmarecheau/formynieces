@@ -1,4 +1,4 @@
-@props(['stage' => 'check', 'reteach' => false, 'viaCheck' => false])
+@props(['stage' => 'check', 'reteach' => false, 'viaCheck' => false, 'lessonLabel' => 'Lesson'])
 
 {{--
   LL-08 — the learning-loop route map. A step bar across the top of every module screen
@@ -13,10 +13,11 @@
     stage     'check' | 'lesson' | 'practice' | 'mastered' — her current stage.
     reteach   true while she is re-learning after a practice miss (lights the loopback).
     viaCheck  true when she reached Mastered straight from the check (lights the direct route).
+    lessonLabel  what stage 2 is called right now — "Examples" during the worked examples.
 --}}
 @php
     $order = ['check', 'lesson', 'practice', 'mastered'];
-    $labels = ['Check', 'Lesson', 'Practice', 'Mastered'];
+    $labels = ['Check', $lessonLabel, 'Practice', 'Mastered'];
     $cur = array_search($stage, $order, true);
     $cur = $cur === false ? 0 : $cur;
     $mastered = $stage === 'mastered';

@@ -204,7 +204,7 @@
             <div class="lw-hero-text">
                 <p class="lw-hero-tag">Revisiting together 🐢</p>
                 <h1 class="lw-hero-head">Let's relearn this one — no worries, it's not a test!</h1>
-                <p class="lw-hero-sub">We'll walk through the lesson again, one step at a time. Whenever something feels fuzzy, tap <strong>Ask Smooth</strong> — it's right here to help you understand every part.</p>
+                <p class="lw-hero-sub">Here's the whole lesson on one page — go straight to the part that felt tricky. Whenever something feels fuzzy, tap <strong>Ask Smooth</strong> — it's right here to help you understand every part.</p>
             </div>
         </div>
     @endif
@@ -243,6 +243,17 @@
                 @endif
                 <div class="lw-progress"><span style="width: {{ $total ? round($revealed / $total * 100) : 100 }}%"></span></div>
 
+                @if ($reteachOpenAll)
+                    <div class="lw-resumed" data-testid="reteach-open-all">
+                        🐢 Here's the whole lesson at once. Skim the key ideas, then answer the checks — start with the one that felt tricky.
+                    </div>
+                @endif
+                @if ($finishedBefore)
+                    <div class="lw-resumed" data-testid="lesson-finished-before">
+                        ✓ You finished this lesson already! Read it again if you like, or
+                        <a href="{{ route('practice.enter', $moduleId) }}" style="color:inherit;font-weight:800;">go on to your next step →</a>
+                    </div>
+                @endif
                 @if ($resumedAt !== null)
                     <div class="lw-resumed" data-testid="lesson-resumed"
                          x-data x-init="setTimeout(() => document.getElementById('lw-block-{{ $resumedAt }}')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250)">
@@ -490,7 +501,8 @@
                             @case('fillblank')
                                 @php $answered = array_key_exists($i, $checkResults); $correct = $checkResults[$i] ?? false;
                                      $parts = explode('___', $block['prompt'] ?? ''); $hasBank = ! empty($block['options']); @endphp
-                                <div class="lw-inter" x-data="{ val: '' }" wire:key="fb-{{ $i }}">
+                                {{-- Level climb audit: a blank she already got right shows her answer, even after a resume. --}}
+                                <div class="lw-inter" x-data="{ val: @js($correct ? (string) ($block['answer'] ?? '') : '') }" wire:key="fb-{{ $i }}">
                                     <span class="lw-inter-tag lw-check-tag">Fill in the blank</span>
                                     <p class="lw-inter-text">{{ $parts[0] ?? '' }}<span class="lw-blank" x-text="val || '____'"></span>{{ $parts[1] ?? '' }}</p>
                                     @if ($hasBank)
@@ -666,5 +678,5 @@
 </div>
 @endif
 
-<livewire:smooth-guide guide="lesson" :fab="false" wire:key="guide-lesson" />
+<livewire:smooth-guide guide="lesson" :fab="false" :quiet="$revealed > 1" wire:key="guide-lesson" />
 </div>

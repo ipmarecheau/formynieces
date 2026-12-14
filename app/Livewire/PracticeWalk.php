@@ -28,6 +28,9 @@ class PracticeWalk extends Component
     /** Display ordinal 1..3 for the difficulty rung (1->1, 3->2, 5->3). */
     public int $rungOrdinal = 1;
 
+    /** Level climb audit: the practice rungs' names (a "level" is a stop on an island). */
+    private const RUNG_NAMES = [1 => 'Easy', 2 => 'Medium', 3 => 'Tricky'];
+
     public int $currentStreak = 0;
 
     public bool $isMastered = false;
@@ -105,8 +108,11 @@ class PracticeWalk extends Component
         // marked seen only when she ANSWERS it (recorded in choose()), never on mere serve
         // — otherwise viewing, refreshing, or re-mounting the page silently burns questions
         // and dead-ends practice on "coming soon" without any learning (the bug Cayla hit).
-        $atRung = app(QuestionExposure::class)
-            ->pickUnseen(auth()->id(), $candidates, allowRecycle: false, excludeContexts: ['tutorial']);
+        // Level climb audit: prefer a question she hasn't met as a worked example either; only when
+        // none is left does a worked-example question come back (so the pool never dead-ends).
+        $exposure = app(QuestionExposure::class);
+        $atRung = $exposure->pickUnseen(auth()->id(), $candidates, allowRecycle: false)
+            ?? $exposure->pickUnseen(auth()->id(), $candidates, allowRecycle: false, excludeContexts: ['tutorial']);
 
         $this->question = $atRung === null ? null : [
             'id' => $atRung->id,
@@ -192,7 +198,7 @@ class PracticeWalk extends Component
             $this->celebration = [
                 'type' => 'mastery',
                 'title' => 'You mastered it! 🎉',
-                'sub' => "You climbed all three levels of {$this->topic}. Brilliant work, explorer!",
+                'sub' => "You climbed Easy, Medium and Tricky on {$this->topic}. Brilliant work, explorer!",
             ];
 
             return;
@@ -201,7 +207,7 @@ class PracticeWalk extends Component
             $this->celebration = [
                 'type' => 'levelup',
                 'title' => 'Level up! ⭐',
-                'sub' => 'You cleared Level '.($this->rungOrdinal - 1)." — on to Level {$this->rungOrdinal}!",
+                'sub' => 'You cleared '.self::RUNG_NAMES[$this->rungOrdinal - 1].' — on to '.self::RUNG_NAMES[$this->rungOrdinal].'!',
             ];
 
             return;

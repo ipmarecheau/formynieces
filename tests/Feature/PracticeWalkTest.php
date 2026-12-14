@@ -31,7 +31,7 @@ it('shows the first rung-1 question when a student opens a module to practise', 
     Livewire::actingAs($student)
         ->test(PracticeWalk::class, ['module' => $module])
         ->assertSee('Fractions: Adding Like Denominators')
-        ->assertSee('Level 1 of 3')
+        ->assertSee('Easy · step 1 of 3')
         ->assertSee('What is one half plus one half?')
         ->assertDontSee('A rung-3 question');
 })->group('scenario:LL-03');

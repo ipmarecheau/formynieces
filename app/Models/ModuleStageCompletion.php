@@ -14,6 +14,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ModuleStageCompletion extends Model
 {
+    /** Level climb audit: she has taken the quick check, so the level page can show where she is. */
+    public const STAGE_CHECK = 'check';
+
     public const STAGE_LESSON = 'lesson';
 
     public const STAGE_TUTORIAL = 'tutorial';

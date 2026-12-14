@@ -82,7 +82,7 @@
             dxStars.appendChild(s);
         }
     </script>
-    @include('partials.help-button')
+    @include('partials.help-button', ['placement' => 'docked'])
     @livewireScripts
 </body>
 </html>

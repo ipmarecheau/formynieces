@@ -328,7 +328,7 @@
         {{-- Journey audit: one tap back into the level she is on, instead of four. --}}
         @if ($continueLevel)
             <a class="vy-continue" data-testid="continue-level" href="{{ route('practice.enter', $continueLevel['id']) }}">
-                <span class="vy-continue-kicker">Continue · {{ $continueLevel['island'] }}</span>
+                <span class="vy-continue-kicker">{{ ($continueStarted ?? true) ? 'Continue' : 'Start' }} · {{ $continueLevel['island'] }}</span>
                 <span class="vy-continue-topic">{{ \Illuminate\Support\Str::after($continueLevel['topic'], ': ') }}</span>
                 <span class="vy-continue-go" aria-hidden="true">→</span>
             </a>
@@ -421,6 +421,6 @@
             title="{{ $streakMilestone }}-day voyage streak! 🎉"
             sub="You've sailed {{ $streakMilestone }} days in a row, Captain. What a run!" />
     @endif
-    @include('partials.help-button')
+    @include('partials.help-button', ['placement' => 'under'])
 </body>
 </html>

@@ -53,7 +53,12 @@ class IslandLock
 
     private function wasSentTo(User $student, int $moduleId): bool
     {
-        if (WeeklyTarget::where('student_id', $student->id)->where('module_id', $moduleId)->exists()) {
+        // Pacing audit: only weeks that have started count. The rollover plans targets weeks ahead,
+        // and a level set for a future week has not been sent to her yet.
+        if (WeeklyTarget::where('student_id', $student->id)
+            ->where('module_id', $moduleId)
+            ->where('week_start_date', '<=', now()->startOfWeek()->toDateString())
+            ->exists()) {
             return true;
         }
 

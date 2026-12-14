@@ -53,10 +53,27 @@ class WeeklyRollover
         }
 
         $baseCap = $this->capResolver->resolve($student);
+        $ceiling = $this->capResolver->ceiling($student);
 
         $masteredModuleIds = StudentProgress::where('student_id', $student->id)
             ->where('status', 'mastered')
             ->pluck('module_id');
+
+        // --- WT-03: honest re-pace (guardian layer only) ------------------
+        // Pacing audit: the pace is worked out from every level she still has to do, before any
+        // placement, so running the rollover twice in a week gives the same answer.
+        $remaining = SyllabusModule::whereNotIn('id', $masteredModuleIds)->count();
+        $effectiveCap = $this->rePace($student, $remaining, $masteredModuleIds->count(), $baseCap, $ceiling, $now);
+
+        $group = app(ClassTimetable::class)->groupFor($student);
+        $classPlan = app(ClassPlan::class);
+        $followsPlan = $classPlan->hasPlan($group);
+
+        // Pacing audit: a week set at an old, higher pace (or before the ceiling existed) is
+        // trimmed back to today's pace; the trimmed levels go back in the queue for later weeks.
+        if (! $followsPlan) {
+            $this->trimOverfullWeeks($student, $weekStart, $effectiveCap);
+        }
 
         $alreadyPlaced = WeeklyTarget::where('student_id', $student->id)
             ->where('week_start_date', '>=', $weekStart->toDateString())
@@ -80,15 +97,9 @@ class WeeklyRollover
                 ->pluck('id')
         );
 
-        // --- WT-03: honest re-pace (guardian layer only) ------------------
-        $effectiveCap = $this->rePace($student, $queue, $masteredModuleIds->count(), $baseCap, $now);
-
         // CP-02: a child whose class has a plan follows it — this week's plan topics, plus
         // unfinished work carried over (up to the cap); otherwise the syllabus order.
-        $group = app(ClassTimetable::class)->groupFor($student);
-        $classPlan = app(ClassPlan::class);
-
-        if ($classPlan->hasPlan($group)) {
+        if ($followsPlan) {
             $this->placeForPlan($student, $classPlan->moduleIdsForWeek($group, $weekStart), $carriedIds, $excludeIds, $weekStart, $effectiveCap);
         } else {
             $this->placeAcrossWeeks($student, $queue, $weekStart, $effectiveCap, $now);
@@ -108,9 +119,10 @@ class WeeklyRollover
      */
     private function rePace(
         User $student,
-        Collection $queue,
+        int $remaining,
         int $masteredCount,
         int $baseCap,
+        int $ceiling,
         Carbon $now,
     ): int {
         $journey = StudentJourney::where('student_id', $student->id)->first();
@@ -125,14 +137,26 @@ class WeeklyRollover
         $journey->pace_recalculated_at = $now;
 
         $currentWeek = $this->pacingClock->currentPacingWeek($student, $now);
-        $weeksToExam = max(1, $this->pacingClock->weeksToExam($student, $now));
+        $weeksLeft = $this->pacingClock->weeksLeft($student, $now);
+
+        // Pacing audit: once the exam date has passed there is no deadline to squeeze against —
+        // she goes back to her normal week, and the guardian-side pace flags are cleared.
+        if ($weeksLeft === null) {
+            $journey->cap_review_required = false;
+            $journey->required_pace = null;
+            $journey->pace_status = null;
+            $journey->weeks_behind = null;
+            $journey->save();
+
+            return $baseCap;
+        }
+
+        $weeksToExam = $weeksLeft;
 
         $requiredPace = $this->requiredPace($student);
         $expectedMastered = ($currentWeek - 1) * $requiredPace;
         $deficit = max(0, $expectedMastered - $masteredCount);
         $weeksBehind = intdiv($deficit, $requiredPace);
-
-        $remaining = $queue->count();
 
         // --- AC-04: flag for admin cap review when feasible pace > cap ----
         $neededCap = (int) ceil($remaining / $weeksToExam);
@@ -140,8 +164,7 @@ class WeeklyRollover
         $journey->required_pace = $neededCap > $baseCap ? $neededCap : null;
 
         if ($weeksBehind >= self::LAG_TRIGGER) {
-            $neededCap = (int) ceil($remaining / $weeksToExam);
-            $effectiveCap = max($baseCap, $neededCap);
+            $effectiveCap = min($ceiling, max($baseCap, $neededCap));
 
             $journey->pace_status = 'warning';
             $journey->weeks_behind = $weeksBehind;
@@ -171,7 +194,39 @@ class WeeklyRollover
         // the pace to the smallest cap that still places everything, so her
         // journey stays complete (no stop is dropped). No warning — she is not
         // behind, only working against a shorter calendar.
-        return max($baseCap, $neededCap);
+        //
+        // Pacing audit: the pace rises with the time left, up to her standard's ceiling. Past the
+        // ceiling the cap-review flag above tells the grown-ups; the child is never set more.
+        return min($ceiling, max($baseCap, $neededCap));
+    }
+
+    /**
+     * Pacing audit: delete the unfinished targets in this and later weeks that sit over the cap,
+     * latest-placed first, so an over-full week shrinks back to the pace she is on now.
+     */
+    private function trimOverfullWeeks(User $student, Carbon $weekStart, int $cap): void
+    {
+        $weeks = WeeklyTarget::where('student_id', $student->id)
+            ->where('week_start_date', '>=', $weekStart->toDateString())
+            ->selectRaw('week_start_date, count(*) as total')
+            ->groupBy('week_start_date')
+            ->having('total', '>', $cap)
+            ->pluck('week_start_date')
+            ->map(fn ($week): string => Carbon::parse($week)->toDateString());
+
+        foreach ($weeks as $week) {
+            $targets = WeeklyTarget::where('student_id', $student->id)
+                ->where('week_start_date', $week)
+                ->orderBy('id')
+                ->get();
+
+            $excess = $targets->count() - $cap;
+
+            $targets->where('is_completed', false)
+                ->sortByDesc('id')
+                ->take($excess)
+                ->each(fn (WeeklyTarget $target) => $target->delete());
+        }
     }
 
     /**
@@ -190,7 +245,9 @@ class WeeklyRollover
             return;
         }
 
-        $weeksToExam = max(1, $this->pacingClock->weeksToExam($student, $now));
+        // Pacing audit: with no deadline ahead, plan only as far as her normal pace needs.
+        $weeksToExam = $this->pacingClock->weeksLeft($student, $now)
+            ?? (int) ceil($queue->count() / $cap);
 
         $counts = [];
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\ModuleStageCompletion;
+use App\Models\StudentProgress;
 use App\Models\StudentStreak;
 use App\Models\WeeklyTarget;
 use App\Services\Motivation\StreakEconomyService;
@@ -65,13 +67,22 @@ final class VoyageController extends Controller
         // Voyage — named warmly, never as a metric.
         $streakMilestone = app(StreakEconomyService::class)->claimStreakMilestone($user->id);
 
+        $continueLevel = $this->map->currentLevel($user, $islands);
+
+        // Level climb audit: "Continue" only once she has started that level; before, "Start".
+        $continueStarted = $continueLevel !== null && (
+            ModuleStageCompletion::where('student_id', $user->id)->where('module_id', $continueLevel['id'])->exists()
+            || StudentProgress::where('student_id', $user->id)->where('module_id', $continueLevel['id'])->where('status', 'needs_work')->exists()
+        );
+
         return view('voyage.overworld', [
             'user' => $user,
             'islands' => $islands,
             'streaks' => $streaks,
             'companion' => $companion,
             'streakMilestone' => $streakMilestone,
-            'continueLevel' => $this->map->currentLevel($user, $islands),
+            'continueLevel' => $continueLevel,
+            'continueStarted' => $continueStarted,
         ]);
     }
 

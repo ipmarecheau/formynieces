@@ -6,8 +6,10 @@ use App\Models\StudentPause;
 use App\Models\StudentProgress;
 use App\Models\StudentStreak;
 use App\Models\WeeklyTarget;
+use App\Models\XpEvent;
 use App\Services\Diagnostic\DiagnosticReconciliation;
 use App\Services\Motivation\StreakEconomyService;
+use App\Services\Pacing\AdventureMapBuilder;
 use Filament\Facades\Filament;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,7 +38,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Welcome a returning child: their Voyage streak and a chest of everything earned since last time.
+     * Welcome a child (a returning one, or a brand-new one): their Voyage streak and a chest of everything earned since last time.
      */
     public function studentSplash(Request $request): View
     {
@@ -47,7 +49,15 @@ class DashboardController extends Controller
             ->where('type', StreakEconomyService::MASTER_STREAK)
             ->value('count') ?? 0);
 
-        return view('student-splash', compact('user', 'voyageStreak'));
+        // Level climb audit: a child with no XP, no streak and no progress is new — welcome her
+        // aboard and name her first stop, instead of "welcome back" and an empty chest.
+        $isFirstVisit = $voyageStreak === 0
+            && ! XpEvent::where('student_id', $user->id)->exists()
+            && ! StudentProgress::where('student_id', $user->id)->whereIn('status', ['mastered', 'mastered_review', 'needs_work'])->exists();
+
+        $firstStop = $isFirstVisit ? app(AdventureMapBuilder::class)->currentLevel($user) : null;
+
+        return view('student-splash', compact('user', 'voyageStreak', 'isFirstVisit', 'firstStop'));
     }
 
     private function studentDashboard($user): View

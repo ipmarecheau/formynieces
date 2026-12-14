@@ -20,7 +20,7 @@
         <div class="tc-card">
             @if (! $opened)
                 <h2 class="tc-title">You earned a treasure chest!</h2>
-                <button type="button" class="tc-chest" wire:click="open" aria-label="Open the treasure chest">🧰</button>
+                <button type="button" class="tc-chest" wire:click="open" aria-label="Open the treasure chest"><x-chest-art :size="120" /></button>
                 <p class="tc-note">Tap the chest to open it.</p>
             @else
                 <h2 class="tc-title">Treasure! 🎉</h2>

@@ -153,6 +153,7 @@
         .co-log-done { background: rgba(52,125,91,0.2); color: #245c43; }
         .co-log-rest { background: rgba(90,61,33,0.14); color: #7a5a2e; }
         .co-log-open { background: rgba(158,59,35,0.14); color: #9e3b23; }
+        .co-log-some { background: rgba(246,183,30,0.2); color: #7a5200; }
         .co-empty { font-size: 0.82rem; color: #7a5a2e; text-align: center; padding: 14px 4px; }
 
         @media (max-width: 640px) {
@@ -245,7 +246,7 @@
                         @if ($weeklyGoal > 0)
                             <div class="co-week">
                                 <div class="co-week-title">⚓ This week's mission</div>
-                                <div class="co-week-prog">{{ $weeklyDone }} of {{ $weeklyGoal }} islands conquered</div>
+                                <div class="co-week-prog">{{ $weeklyDone }} of {{ $weeklyGoal }} {{ $weeklyGoal === 1 ? 'level' : 'levels' }} done</div>
                                 <div class="co-week-bar"><span style="width: {{ $weeklyPct }}%"></span></div>
                             </div>
                         @endif
@@ -385,8 +386,10 @@
                                             <span class="co-log-badge co-log-rest">rest day</span>
                                         @elseif ($log['done'])
                                             <span class="co-log-badge co-log-done">✓ cleared</span>
+                                        @elseif ($log['some'] ?? false)
+                                            <span class="co-log-badge co-log-some">a bit done</span>
                                         @else
-                                            <span class="co-log-badge co-log-open">at sea</span>
+                                            <span class="co-log-badge co-log-open">not cleared</span>
                                         @endif
                                     </li>
                                 @endforeach

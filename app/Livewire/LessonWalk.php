@@ -145,6 +145,14 @@ class LessonWalk extends Component
 
         $this->restoreProgress();
 
+        // Level climb audit: a re-teach opens the whole lesson at once, so she goes straight to the
+        // idea she missed instead of tapping through every step again. The checks still need
+        // answering before Smooth's final question.
+        if ($this->reteach && $this->lessonBlocks !== []) {
+            $this->revealed = count($this->lessonBlocks);
+            $this->reteachOpenAll = true;
+        }
+
         // A no-lesson placeholder, or a lesson already at its last block, unlocks practice.
         $this->refreshCompletion();
     }
@@ -154,6 +162,12 @@ class LessonWalk extends Component
 
     /** The block a returning child picks up at, so the page scrolls to it (null on a fresh start). */
     public ?int $resumedAt = null;
+
+    /** Level climb audit: this re-teach shows every step at once. */
+    public bool $reteachOpenAll = false;
+
+    /** Level climb audit: she finished this lesson on an earlier visit, so it opens saying so. */
+    public bool $finishedBefore = false;
 
     /** How long an unfinished lesson remembers where the child stopped. */
     private const RESUME_DAYS = 30;
@@ -181,6 +195,9 @@ class LessonWalk extends Component
 
         $saved = Cache::get($this->progressKey());
         if (! is_array($saved)) {
+            $this->finishedBefore = app(LearningGate::class)
+                ->stageCompleted((int) auth()->id(), $this->moduleId, ModuleStageCompletion::STAGE_LESSON);
+
             return;
         }
 

@@ -31,7 +31,12 @@ class SmoothBriefing extends Component
 
     public function mount(): void
     {
-        $this->show = self::pendingFor(auth()->user());
+        // Level climb audit: when the Voyage opens with a message for her (a locked island, the
+        // next class), she reads that first; the briefing waits for her next visit to the map.
+        $hasMessage = session()->has('lockMessage') || session()->has('writingGate')
+            || session()->has('voyageNote') || session()->has('status');
+
+        $this->show = ! $hasMessage && self::pendingFor(auth()->user());
     }
 
     /**

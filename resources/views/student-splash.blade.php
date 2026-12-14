@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Welcome back aboard! ⛵ {{ config('app.name', 'SmoothSeas') }}</title>
+    <title>{{ $isFirstVisit ? 'Welcome aboard!' : 'Welcome back aboard!' }} ⛵ {{ config('app.name', 'SmoothSeas') }}</title>
     <x-brand.head />
     <style>
         body { display: flex; align-items: center; justify-content: center; padding: 1rem; }
@@ -49,9 +49,13 @@
 
     <div class="splash-hero">
         <h1 class="splash-title">
-            Welcome back aboard, <span class="splash-name">{{ explode(' ', $user->name)[0] }}</span>! ⛵
+            {{ $isFirstVisit ? 'Welcome aboard' : 'Welcome back aboard' }}, <span class="splash-name">{{ explode(' ', $user->name)[0] }}</span>! ⛵
         </h1>
+        @if ($isFirstVisit)
+        <p class="splash-sub" data-testid="first-stop">Your voyage starts today{{ $firstStop ? ' — first stop: '.$firstStop['island'].', '.$firstStop['topic'] : '' }}! 🧭</p>
+        @else
         <p class="splash-sub">Fair winds and a following sea{{ \App\Livewire\WelcomeChest::hasPrizesFor($user->id) ? " — you've got treasure waiting!" : '!' }} 🧭</p>
+        @endif
     </div>
 
     {{-- Child-day audit: ONE streak (the Voyage streak), then a closed chest of everything earned. --}}
@@ -61,10 +65,15 @@
         </div>
     @endif
 
-    <livewire:welcome-chest />
+    @if ($isFirstVisit)
+        <a href="{{ route('student.voyage') }}" class="ss-btn">Start my voyage ⛵</a>
+        <span class="splash-hint">Finish a lesson to fill your first treasure chest! 🌟</span>
+    @else
+        <livewire:welcome-chest />
 
-    <a href="{{ route('student.voyage') }}" class="ss-btn">Continue to my voyage ⛵</a>
-    <span class="splash-hint">Keep your Voyage streak alive today! 🌟</span>
+        <a href="{{ route('student.voyage') }}" class="ss-btn">Continue to my voyage ⛵</a>
+        <span class="splash-hint">{{ $voyageStreak > 0 ? 'Keep your Voyage streak alive today! 🌟' : 'Start a Voyage streak today! 🌟' }}</span>
+    @endif
 
 </main>
 @include('partials.help-button')

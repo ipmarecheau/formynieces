@@ -40,6 +40,15 @@
     .me-lock-popup p { color: #e6f2fb; font-size: 16px; margin: 0 0 12px; }
     .me-lock-ok { background: linear-gradient(135deg, #22d3ee, #a855f7); color: #fff; border: none; border-radius: 12px; min-height: 44px; padding: 10px 22px; font-family: 'Fredoka One', cursive; font-size: 15px; cursor: pointer; }
     [x-cloak] { display: none !important; }
+    .me-stages { list-style: none; padding: 0; margin: 0 0 26px; display: flex; flex-direction: column; gap: 10px; }
+    .me-stage { display: flex; align-items: center; gap: 12px; font-size: 16px; color: rgba(243,232,255,0.7); }
+    .me-stage-mark { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-weight: 900; background: rgba(255,255,255,0.08); }
+    .me-stage.is-done { color: rgba(243,232,255,0.92); }
+    .me-stage.is-done .me-stage-mark { background: rgba(52,211,153,0.25); color: #6ee7b7; }
+    .me-stage.is-next { color: #fff; font-weight: 800; }
+    .me-stage.is-next .me-stage-mark { background: #f6b71e; color: #0c2440; }
+    .me-stage-tag { margin-left: 8px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #fde68a; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     @media (max-width: 640px) {
         /* The button that moves her on is always under her thumb, however long the card. */
         .me-card > .me-start { position: sticky; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; width: 100%; max-width: none; min-height: 54px; display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 0 10px #0c2440, 0 -10px 18px 6px #0c2440; }
@@ -54,7 +63,15 @@
 @php
     $meMastered = $phase === 'maintained' || ($phase === 'outcome' && ($mastered ?? false));
 @endphp
-<x-loop-rail :stage="$meMastered ? 'mastered' : 'check'" :via-check="$meMastered" />
+@php
+    $railStage = match (true) {
+        $meMastered => 'mastered',
+        $phase === 'progress' && $nextStage === 'practice' => 'practice',
+        $phase === 'progress' => 'lesson',
+        default => 'check',
+    };
+@endphp
+<x-loop-rail :stage="$railStage" :via-check="$meMastered" />
 
 <div class="me-wrap">
     @include('partials.voyage-crumb')
@@ -73,11 +90,57 @@
 
         @elseif ($phase === 'maintenance_due')
             <img class="me-smooth" src="{{ asset('images/voyage/companion/smooth-cheer.webp') }}" alt="Smooth the turtle">
-            <p class="me-head">Time to keep it sharp! ✨</p>
-            <p class="me-lead">You mastered <b>{{ $topic }}</b> a while back. Answer three tricky ones first try to prove you've still got it — and keep your star.</p>
-            <button type="button" class="me-start" wire:click="beginCheck">Start the re-check →</button>
+            @if ($isReview)
+                <p class="me-head">Time to polish this one ⭐</p>
+                <p class="me-lead" data-testid="review-lead">You conquered <b>{{ $topic }}</b> — your star is still yours. It's been a while, so let's polish it: just <b>three tricky questions</b>, first try. No lesson, no starting over.</p>
+                <button type="button" class="me-start" wire:click="beginCheck">Polish my star →</button>
+            @else
+                <p class="me-head">Time to keep it sharp! ✨</p>
+                <p class="me-lead">You mastered <b>{{ $topic }}</b> a while back. Answer three tricky ones first try to prove you've still got it — and keep your star.</p>
+                <button type="button" class="me-start" wire:click="beginCheck">Start the re-check →</button>
+            @endif
+
+        @elseif ($phase === 'progress')
+            @php
+                $nextRoute = match ($nextStage) {
+                    'tutorial' => route('practice.tutorial', $moduleId),
+                    'practice' => route('practice.walk', $moduleId),
+                    default => route('practice.lesson', $moduleId),
+                };
+                $nextLabel = match ($nextStage) {
+                    'tutorial' => 'Next: worked examples →',
+                    'practice' => 'Next: practice →',
+                    default => $lessonResumeStep && $lessonSteps > 0
+                        ? "Carry on with the lesson (step {$lessonResumeStep} of {$lessonSteps}) →"
+                        : 'Next: the lesson →',
+                };
+                $rows = [
+                    ['key' => 'check', 'label' => 'Quick check', 'done' => $stagesDone['check']],
+                    ['key' => 'lesson', 'label' => 'Lesson', 'done' => $stagesDone['lesson']],
+                    ['key' => 'tutorial', 'label' => 'Worked examples', 'done' => $stagesDone['tutorial']],
+                    ['key' => 'practice', 'label' => 'Practice: easy → tricky', 'done' => false],
+                ];
+            @endphp
+            <img class="me-smooth" src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle">
+            <p class="me-head">Welcome back to this level!</p>
+            <p class="me-lead">Here's where you are on <b>{{ $topic }}</b>:</p>
+            @if ($lockMessage)
+                <div class="me-lock-note">{{ $lockMessage }}</div>
+            @endif
+            <ul class="me-stages" data-testid="level-stages">
+                @foreach ($rows as $row)
+                    <li class="me-stage {{ $row['done'] ? 'is-done' : '' }} {{ $row['key'] === $nextStage ? 'is-next' : '' }}">
+                        <span class="me-stage-mark" aria-hidden="true">{{ $row['done'] ? '✓' : ($row['key'] === $nextStage ? '▶' : '·') }}</span>
+                        <span>{{ $row['label'] }}@if ($row['done'])<span class="sr-only"> — done</span>@elseif ($row['key'] === $nextStage)<span class="me-stage-tag">next</span>@endif</span>
+                    </li>
+                @endforeach
+            </ul>
+            <a href="{{ $nextRoute }}" class="me-start" data-testid="level-next">{{ $nextLabel }}</a>
 
         @elseif ($phase === 'explainer')
+            @if ($lockMessage)
+                <div class="me-lock-note">{{ $lockMessage }}</div>
+            @endif
             <p class="me-head">How this level works</p>
             <p class="me-lead">
                 Every level is the same little adventure. Here's the plan, so you always
@@ -87,7 +150,7 @@
                 <li class="me-step"><span class="me-dot">1</span><span>First, a <b>quick check</b> — six questions, two easy, two medium, two tricky. Ace them all and you've <b>already mastered it</b> — no lesson needed!</span></li>
                 <li class="me-step"><span class="me-dot">2</span><span>If not, that's totally fine. We learn it together, step by step: the <b>lesson</b>, then <b>worked examples</b>, then <b>practice</b>.</span></li>
                 <li class="me-step"><span class="me-dot">3</span><span>In practice you climb from easy to tricky. Every question gives you a <b>second try</b>, and nothing is ever "wrong" — just <b>not yet</b>.</span></li>
-                <li class="me-step"><span class="me-dot">4</span><span>Get three tricky ones right <b>first try</b> in a row and the level is <b>yours</b>. 🎉 (Miss both tries on a question and Smooth pauses to <b>reteach</b> it.)</span></li>
+                <li class="me-step"><span class="me-dot">4</span><span>Get three tricky ones right <b>first try</b> in a row and the level is <b>yours</b>. 🎉 (Miss a few and Smooth helps you <b>relearn</b> it.)</span></li>
             </ul>
             <p class="me-lead" style="font-weight:700;">It's not a test or a grade — the quick check just helps Smooth start you in the right place. Takes about 2 minutes.</p>
             <button type="button" class="me-start" wire:click="beginCheck">Start the quick check →</button>

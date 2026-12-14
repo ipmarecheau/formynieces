@@ -52,6 +52,22 @@ class PacingClock
         return (int) $now->diffInWeeks($exam);
     }
 
+    /**
+     * Weeks left to plan into: at least 1 while the exam is still ahead (or today), and null once
+     * the exam date has passed — a past exam is no deadline, so nothing is squeezed against it.
+     */
+    public function weeksLeft(User $student, ?Carbon $now = null): ?int
+    {
+        $now = $now ?? Carbon::today();
+        $exam = $this->journey($student)->exam_date->copy()->startOfDay();
+
+        if ($exam->lt($now->copy()->startOfDay())) {
+            return null;
+        }
+
+        return max(1, $this->weeksToExam($student, $now));
+    }
+
     private function journey(User $student): StudentJourney
     {
         return StudentJourney::where('student_id', $student->id)->firstOrFail();

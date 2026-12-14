@@ -169,10 +169,12 @@
         .vy-stop { z-index: 2; }
         /* SH-02: this week's levels shimmer with a gold ring + banner. */
         .vy-stop.is-thisweek .vy-badge { box-shadow: 0 0 0 4px rgba(253,224,71,0.9), 0 0 22px rgba(253,224,71,0.75); }
+        /* Level climb audit: stops sit close together, so a word-pill on each one overlapped its
+           neighbours and covered their numbers. A small gold dot marks it; the legend says "This week". */
         .vy-stop.is-thisweek .vy-thisweek {
-            position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
-            font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 2cqw; white-space: nowrap;
-            background: #fde047; color: #78350f; padding: 0.4cqw 1.4cqw; border-radius: 999px;
+            position: absolute; top: -4px; right: -4px; width: 2.4cqw; height: 2.4cqw; min-width: 10px; min-height: 10px;
+            background: #fde047; border: 2px solid #78350f; border-radius: 999px;
+            overflow: hidden; color: transparent; font-size: 0;
             box-shadow: 0 2px 8px rgba(120,53,15,0.35);
         }
         .vy-soon {
@@ -344,6 +346,6 @@
         </aside>
         </div>
     </div>
-    @include('partials.help-button')
+    @include('partials.help-button', ['placement' => 'under'])
 </body>
 </html>

@@ -53,7 +53,7 @@
                 @if ($week['goal'] > 0)
                     <div class="sb-h">🗺️ This week</div>
                     <div class="sb-week">
-                        {{ $week['done'] }} of {{ $week['goal'] }} islands conquered
+                        {{ $week['done'] }} of {{ $week['goal'] }} {{ $week['goal'] === 1 ? 'level' : 'levels' }} done
                         @if ($week['topics'] !== [])
                             <small>Still to sail: {{ implode(' · ', $week['topics']) }}</small>
                         @endif

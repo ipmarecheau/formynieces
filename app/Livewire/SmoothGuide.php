@@ -62,9 +62,13 @@ class SmoothGuide extends Component
         'chart' => 'smooth-chart.webp',
     ];
 
-    public function mount(string $guide, bool $alert = false, bool $chat = true, bool $locked = false, bool $fab = true): void
+    /** Level climb audit: true when she is already mid-way (a resumed lesson) — no tip pops up. */
+    public bool $quiet = false;
+
+    public function mount(string $guide, bool $alert = false, bool $chat = true, bool $locked = false, bool $fab = true, bool $quiet = false): void
     {
         $this->guide = $guide;
+        $this->quiet = $quiet;
         $this->alert = $alert;
         $this->chat = $chat;
         $this->locked = $locked;
@@ -84,6 +88,11 @@ class SmoothGuide extends Component
      */
     private function mayOfferNow(): bool
     {
+        // Level climb audit: never pop a tip over a lesson she is part-way through.
+        if ($this->quiet) {
+            return false;
+        }
+
         $offeredThisSession = session(self::TIP_SESSION_KEY);
         if ($offeredThisSession !== null && $offeredThisSession !== $this->guide) {
             return false;

@@ -49,7 +49,7 @@ it('briefs the child once a day with today\'s jobs and this week\'s mission, the
     $this->actingAs($student)->get(route('student.voyage'))->assertOk()
         ->assertSeeText('Ahoy, Mara!')
         ->assertSeeText("Today's important jobs", false)
-        ->assertSeeText('0 of 1 islands conquered')
+        ->assertSeeText('0 of 1 level done')
         ->assertSeeText('Number: Place value')
         ->assertSeeText("You can always find me in Captain's Orders", false);
 

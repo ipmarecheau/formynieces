@@ -118,7 +118,7 @@ class TutorialWalk extends Component
 
             $examples[] = [
                 'problem' => strip_tags((string) $question->prompt),
-                'steps' => $generator->forQuestion($question, auth()->user())->steps,
+                'steps' => self::holdBackAnswer($generator->forQuestion($question, auth()->user())->steps, $options[$correctIndex] ?? '', (string) $question->prompt),
                 'options' => $options,
                 'correctIndex' => $correctIndex,
                 'answer' => $options[$correctIndex] ?? '',
@@ -126,6 +126,52 @@ class TutorialWalk extends Component
         }
 
         return $examples;
+    }
+
+    /**
+     * Level climb audit: the steps before her turn must not say the answer. Any step that states it
+     * (and everything after) moves into the final step, which is only shown once she has picked.
+     *
+     * @param  list<string>  $steps
+     * @return list<string>
+     */
+    public static function holdBackAnswer(array $steps, string $answer, string $problem = ''): array
+    {
+        $needle = self::normaliseForMatch($answer);
+        if ($needle === '' || count($steps) < 2 || self::states($problem, $needle)) {
+            return $steps;   // an answer the question itself contains ("the digit 1") can't be told apart
+        }
+
+        $last = count($steps) - 1;
+        foreach ($steps as $i => $step) {
+            if ($i === $last) {
+                break;
+            }
+            if (self::states($step, $needle)) {
+                $before = array_slice($steps, 0, $i);
+                $reveal = implode(' ', array_slice($steps, $i));
+
+                return $before === []
+                    ? ['Read the question carefully — what is it asking you to find?', $reveal]
+                    : [...$before, $reveal];
+            }
+        }
+
+        return $steps;
+    }
+
+    /** Whether the text states the (normalised) answer as a whole word or number. */
+    private static function states(string $text, string $needle): bool
+    {
+        return (bool) preg_match('/(?<![\w.])'.preg_quote($needle, '/').'(?![\w]|\.\d)/u', self::normaliseForMatch($text));
+    }
+
+    /** Lower-case, tags stripped, and thousands separators dropped between digits ("1 000" = "1,000" = "1000"). */
+    private static function normaliseForMatch(string $text): string
+    {
+        $text = mb_strtolower(trim(strip_tags($text)));
+
+        return (string) preg_replace('/(?<=\d)[\s,\x{00A0}\x{202F}](?=\d{3})/u', '', $text);
     }
 
     /**

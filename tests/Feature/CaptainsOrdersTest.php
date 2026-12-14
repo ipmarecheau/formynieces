@@ -78,7 +78,7 @@ it('states this week\'s goal and progress in the orders tab', function () {
 
     Livewire::test(CaptainsOrders::class)
         ->assertSee('mission')
-        ->assertSee('1 of 3 islands conquered');
+        ->assertSee('1 of 3 levels done');
 
     Carbon::setTestNow();
 })->group('scenario:CO-11');

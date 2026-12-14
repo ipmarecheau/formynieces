@@ -255,6 +255,10 @@ class CaptainsOrders extends Component
             'date' => Carbon::parse($p->date)->format('D j M'),
             'rest' => $p->duties === [] && ! $activeDays->contains(Carbon::parse($p->date)->toDateString()),
             'done' => $p->isMinimumMet(),
+            // Level climb audit: a day she did some work but didn't clear the orders is "a bit done",
+            // never "at sea" (which a child reads as "I sailed that day").
+            'some' => $activeDays->contains(Carbon::parse($p->date)->toDateString())
+                || collect($p->duties ?? [])->contains(true),
         ]);
 
         // CP-03..06: the class side of the one to-do list (class, introduce, drill, homework).

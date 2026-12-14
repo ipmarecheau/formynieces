@@ -3,7 +3,7 @@
     @include('partials.guided-locked', ['moduleId' => $moduleId])
 @else
 @include('partials.guided-heartbeat')
-<x-loop-rail stage="lesson" />
+<x-loop-rail stage="lesson" lesson-label="Examples" />
 <style>
     .tw-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: clamp(8px, 3vw, 32px) clamp(14px, 4vw, 20px) 48px; }
     .tw-topic { font-family: 'Fredoka One', cursive; font-size: 20px; color: #e6f2fb; text-align: center; margin-bottom: 6px; }

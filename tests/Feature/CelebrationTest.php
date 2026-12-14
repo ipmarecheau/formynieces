@@ -44,7 +44,7 @@ it('plays a level-up celebration when a difficulty level is cleared', function (
 
     $c->assertSet('celebration.type', 'levelup')
         ->assertSee('Level up!')
-        ->assertSeeText('on to Level 2');
+        ->assertSeeText('on to Medium');
 
     // Continue dismisses the celebration and returns to practice.
     $c->call('continueAfterCelebration')
