@@ -19,7 +19,7 @@
         <p class="gl-open">Practice is always open — keep your streak going!</p>
         <div class="gl-cta">
             <a href="{{ route('practice.walk', $moduleId) }}" class="gl-btn">Keep practising →</a>
-            <a href="{{ route('student.voyage') }}" class="gl-btn secondary">Back to my voyage</a>
+            <a href="{{ route('student.voyage') }}" class="gl-btn secondary">Back to my Voyage</a>
         </div>
     </div>
 </div>

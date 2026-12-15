@@ -9,6 +9,7 @@ use App\Services\LlmBudget;
 use App\Services\LlmService;
 use App\Services\Practice\Remediation;
 use App\Services\Safety\ChildSafetyModerator;
+use App\Support\AnswerMatcher;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -17,16 +18,18 @@ use Livewire\Component;
  * structured remediation (LL-15).
  *
  * Outside a re-teach it answers questions about THIS lesson only, grounded + profile-tailored +
- * child-safety screened, never handing over answers. Inside a re-teach it is fully STRUCTURED
- * (tap buttons, bank-sourced, no LLM): when the lesson pauses on a miss it runs a principle check
- * plus one worked example, then hands the baton back; at lesson's end it walks through three fresh
- * examples before the proof. History is ephemeral (component state) — no transcript is stored.
+ * child-safety screened, never handing over answers. Inside a re-teach it is STRUCTURED: when the
+ * lesson pauses on a miss it asks one same-rule word, explains the rule and asks her to say it back,
+ * then hands the baton back. Learning loop audit: the end-of-lesson chat review was dropped — the
+ * typed proof that follows tests the same items (LL-33). History is ephemeral (component state).
  */
 class ClarifyChat extends Component
 {
     public int $moduleId;
 
     public string $topic = '';
+
+    public string $subject = '';
 
     /** @var array<int,array{role:string,content:string}> */
     public array $messages = [];
@@ -38,7 +41,7 @@ class ClarifyChat extends Component
     /** True while this lesson is the relearn stage of a re-teach — the chat is structured, not free. */
     public bool $reteach = false;
 
-    /** Which structured flow is driving: 'dormant' | 'remediation' | 'final'. */
+    /** Which structured flow is driving: 'dormant' | 'remediation'. */
     public string $reteachMode = 'dormant';
 
     /** Remediation step: 'check' (type the same-rule word) | 'sayback' (say the rule in her own words). */
@@ -52,15 +55,6 @@ class ClarifyChat extends Component
 
     /** How many unclear "say it back" tries so far — after a few, Smooth accepts so she is never stuck. */
     public int $remSaybackTries = 0;
-
-    /** @var array<int,array{prompt:string,answer:string,rule:string}> End-of-lesson review items — from the lesson's OWN practice items (same rules), guided type-the-answer, never the answer given. */
-    public array $finalItems = [];
-
-    /** Index of the review item on screen. */
-    public int $finalAt = 0;
-
-    /** Wrong tries on the current review item — a hint after one, the answer revealed after two. */
-    public int $finalTries = 0;
 
     private const UNSAFE_INPUT_REPLY = "Let's keep our chat about the lesson 🐢 — which part can I help explain?";
 
@@ -78,6 +72,7 @@ class ClarifyChat extends Component
         $module = SyllabusModule::findOrFail($moduleId);
         $this->moduleId = $module->id;
         $this->topic = $module->topic;
+        $this->subject = (string) $module->subject;
         $this->reteach = app(Remediation::class)->activeSession(auth()->id(), $module->id) !== null;
     }
 
@@ -120,7 +115,8 @@ class ClarifyChat extends Component
     private function handleRemediationInput(string $typed): void
     {
         if ($this->remStep === 'check') {
-            if ($this->normalise($typed) === $this->normalise($this->remItem['answer'] ?? '')) {
+            // LL-34: marked fairly — "6,000" = "6000", "2 x 6" for "2 x ___", stray full stops ignored.
+            if (AnswerMatcher::matches($typed, (string) ($this->remItem['answer'] ?? ''), (string) ($this->remItem['prompt'] ?? ''))) {
                 $this->reply("Yes! 🎉 That's it.");
                 $this->finishRemediation();
 
@@ -168,7 +164,16 @@ class ClarifyChat extends Component
 
             return;
         }
-        $this->reply('Close! Try saying it in your own words once more. 🌱');
+        // LL-43: never praise an answer that isn't close — give her a start to build on instead.
+        $this->reply("Let's try once more — here's a start: “{$this->ruleOpening()}…” Finish it in your own words. 🌱");
+    }
+
+    /** The first few words of the rule, as a sentence starter for say-it-back (LL-43). */
+    private function ruleOpening(): string
+    {
+        $words = preg_split('/\s+/', trim($this->remRule)) ?: [];
+
+        return implode(' ', array_slice($words, 0, max(3, min(6, intdiv(count($words), 2)))));
     }
 
     /** Remediation step done — hand the lesson back to re-ask the SAME block (LL-15/26). */
@@ -190,8 +195,10 @@ class ClarifyChat extends Component
             return true;   // budget spent — accept so she is never left stuck
         }
 
+        // LL-43: the judge is told the real subject — it used to call every rule "a spelling rule".
+        $subject = $this->subject !== '' ? $this->subject : 'school';
         $result = app(LlmService::class)->completeJson(
-            'You judge whether a 10-year-old restated a spelling rule closely enough. Respond ONLY as JSON: {"match": true} or {"match": false}.',
+            "You judge whether a 10-year-old restated a {$subject} rule closely enough. An answer like \"dunno\", \"idk\" or one unrelated to the rule is NOT a match. Respond ONLY as JSON: {\"match\": true} or {\"match\": false}.",
             "The rule: \"{$rule}\"\nThe child said: \"{$said}\"\nDoes the child's answer capture the rule's main idea (different wording and small mistakes are fine)?",
             maxTokens: 40,
             studentId: $studentId,
@@ -199,100 +206,6 @@ class ClarifyChat extends Component
         );
 
         return ($result['match'] ?? false) === true;
-    }
-
-    /** Trim + lower-case for a forgiving typed-answer match. */
-    private function normalise(string $value): string
-    {
-        return mb_strtolower(trim($value));
-    }
-
-    // ------------------------------------------------------- re-teach: end-of-lesson review (D)
-
-    /**
-     * The lesson finished — guide her through a few of the lesson's OWN practice items (same rules) as
-     * a type-the-answer review. Smooth explains + guides on a miss, never just gives the answer (LL-15).
-     */
-    #[On('reteach-final')]
-    public function startFinal(): void
-    {
-        if ($this->reteachMode === 'final') {
-            return;
-        }
-
-        $this->finalItems = $this->lessonPracticeItems(3);
-        if ($this->finalItems === []) {
-            $this->dispatch('final-done');   // nothing authored to review — proceed to the proof
-
-            return;
-        }
-
-        $this->finalAt = 0;
-        $this->finalTries = 0;
-        $this->reteachMode = 'final';
-        $this->reply("You worked the whole lesson! 🎉 Let's review a few together before you prove it.");
-    }
-
-    /** Grade a typed review answer: right → praise + next; wrong → a rule hint, then reveal on the second miss. */
-    private function handleFinalInput(string $typed): void
-    {
-        $item = $this->finalItems[$this->finalAt] ?? null;
-        if ($item === null) {
-            return;
-        }
-
-        if ($this->normalise($typed) === $this->normalise($item['answer'])) {
-            $this->reply('Yes! 🎉 Nice work.');
-            $this->advanceFinalItem();
-
-            return;
-        }
-
-        $this->finalTries++;
-        if ($this->finalTries < 2) {
-            $this->reply("Not quite — remember: {$item['rule']} Try that one again. 🐢");
-
-            return;
-        }
-        $this->reply("That one's tricky — it's “{$item['answer']}”. Let's keep going!");
-        $this->advanceFinalItem();
-    }
-
-    /** Move to the next review item, or finish and hand her to the proof. */
-    private function advanceFinalItem(): void
-    {
-        $this->finalAt++;
-        $this->finalTries = 0;
-        if ($this->finalAt >= count($this->finalItems)) {
-            $this->reteachMode = 'dormant';
-            $this->reply("Great reviewing! 🎉 Now let's prove it.");
-            $this->dispatch('final-done');
-        }
-    }
-
-    /**
-     * A spread of the lesson's OWN practice items (one per interactive block, so it covers the lesson's
-     * rules) as {prompt, answer, rule} — the review stays coherent with what the lesson taught (LL-24).
-     *
-     * @return array<int,array{prompt:string,answer:string,rule:string}>
-     */
-    private function lessonPracticeItems(int $limit): array
-    {
-        $lesson = Lesson::where('module_id', $this->moduleId)->where('is_published', true)->first();
-
-        $items = [];
-        foreach ($lesson?->blocks ?? [] as $block) {
-            $first = array_values($block['practiceItems'] ?? [])[0] ?? null;
-            if ($first !== null) {
-                $items[] = [
-                    'prompt' => (string) ($first['prompt'] ?? ''),
-                    'answer' => (string) ($first['answer'] ?? ''),
-                    'rule' => (string) ($block['rule'] ?? ''),
-                ];
-            }
-        }
-
-        return array_slice($items, 0, $limit);
     }
 
     // ---------------------------------------------------------------------- free chat (LE-04)
@@ -312,11 +225,6 @@ class ClarifyChat extends Component
         // is active she is doing fine, so gently point her back to the lesson (LL-15/24/25).
         if ($this->reteachMode === 'remediation') {
             $this->handleRemediationInput($question);
-
-            return;
-        }
-        if ($this->reteachMode === 'final') {
-            $this->handleFinalInput($question);
 
             return;
         }

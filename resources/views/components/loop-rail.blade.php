@@ -121,7 +121,7 @@
             .lr-sq.is-done { background: linear-gradient(rgba(87,214,160,.16), rgba(87,214,160,.16)), #0a1a2a; border-color: #57d6a0; }
             .lr-sq.is-now { background: linear-gradient(rgba(246,183,30,.16), rgba(246,183,30,.16)), #0a1a2a; border-color: #f6b71e; box-shadow: 0 0 0 5px rgba(246,183,30,.16); }
             .lr-num, .lr-sq.is-now .lr-num { width: auto; height: auto; border: 0; background: none; color: inherit; font-size: 1.05rem; font-weight: 600; }
-            .lr-lbl { font-size: .72rem; letter-spacing: .02em; }
+            .lr-lbl { font-size: 13px; }
             .lr-token {
                 display: block; position: absolute; transform: translate(-50%,-50%);
                 font-size: 1.5rem; z-index: 4; transition: top 1s cubic-bezier(.5,1.25,.35,1), left 1s cubic-bezier(.5,1.25,.35,1);

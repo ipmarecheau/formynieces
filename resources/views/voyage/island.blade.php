@@ -61,6 +61,7 @@
             min-height: 100vh;
             color: #e6f2fb;
             background: linear-gradient(180deg, #1b2a6b 0%, #223a8c 30%, #1f5fa8 70%, #1a7fb0 100%);
+            overflow-x: clip; /* LL-48: nothing may widen the page on a phone */
         }
 
         .vy-nav {
@@ -264,6 +265,9 @@
             .vy-nav { gap: 8px; padding: 8px 12px; }
             .vy-brand { font-size: clamp(1rem, 4.8vw, 1.2rem); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .vy-back { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; font-size: 0.88rem; }
+            /* LL-48: the nav fitted 417px on a 390px phone — shorten the back label and let the right group shrink. */
+            .vy-nav > div { min-width: 0; flex-shrink: 1; }
+            .vy-back-long { display: none; }
             /* The island's name is already in the bar above. */
             .vy-title { display: none; }
             .vy-sub { font-size: 0.95rem; margin-bottom: 10px; }
@@ -291,7 +295,7 @@
     <nav class="vy-nav">
         <span class="vy-brand">{{ $island['icon'] }} {{ $island['name'] }}</span>
         <div style="display:flex;align-items:center;gap:8px;">
-            <a href="{{ route('student.voyage') }}" class="vy-back">← Back to the sea</a>
+            <a href="{{ route('student.voyage') }}" class="vy-back" aria-label="Back to the sea">← <span class="vy-back-long">Back to </span>the sea</a>
             <x-student-profile-menu />
         </div>
     </nav>

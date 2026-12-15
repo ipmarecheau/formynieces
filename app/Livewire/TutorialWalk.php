@@ -7,10 +7,12 @@ use App\Models\PracticeQuestion;
 use App\Models\SyllabusModule;
 use App\Services\GuidedTime;
 use App\Services\LlmService;
+use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Practice\LearningGate;
 use App\Services\Practice\PracticeQuestions;
 use App\Services\Practice\QuestionExposure;
 use App\Services\Practice\WorkedExampleGenerator;
+use App\Support\OptionShuffler;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -52,6 +54,9 @@ class TutorialWalk extends Component
 
     public string $remark = '';
 
+    /** The island this level lives on, for the way back (LL-38). */
+    public ?string $islandSlug = null;
+
     /** True once her 2-hour daily guided pool is spent — the tutorial locks for the day (AG-06). */
     public bool $guidedLocked = false;
 
@@ -60,6 +65,7 @@ class TutorialWalk extends Component
 
         $this->moduleId = $module->id;
         $this->topic = $module->topic;
+        $this->islandSlug = app(AdventureMapBuilder::class)->islandSlugForModule(auth()->user(), $module->id);
 
         // Sequence gate (LE-03): worked examples stay locked until she has finished the lesson.
         $gate = app(LearningGate::class);
@@ -118,8 +124,14 @@ class TutorialWalk extends Component
 
             $examples[] = [
                 'problem' => strip_tags((string) $question->prompt),
-                'steps' => self::holdBackAnswer($generator->forQuestion($question, auth()->user())->steps, $options[$correctIndex] ?? '', (string) $question->prompt),
+                'steps' => self::holdBackAnswer(
+                    self::withoutPraise($generator->forQuestion($question, auth()->user())->steps),
+                    $options[$correctIndex] ?? '',
+                    (string) $question->prompt,
+                ),
                 'options' => $options,
+                // LL-45: shown shuffled like practice; predict() still receives the original index.
+                'order' => OptionShuffler::displayOrder(count($options), auth()->id().':tutorial:'.$question->id),
                 'correctIndex' => $correctIndex,
                 'answer' => $options[$correctIndex] ?? '',
             ];
@@ -138,8 +150,14 @@ class TutorialWalk extends Component
     public static function holdBackAnswer(array $steps, string $answer, string $problem = ''): array
     {
         $needle = self::normaliseForMatch($answer);
-        if ($needle === '' || count($steps) < 2 || self::states($problem, $needle)) {
-            return $steps;   // an answer the question itself contains ("the digit 1") can't be told apart
+        if ($needle === '' || count($steps) < 2) {
+            return $steps;
+        }
+
+        // LL-45: a "which one" question names every option, so the answer appearing in the problem
+        // doesn't mean it can't leak — hold back the step that CONCLUDES it ("So, 13 is prime!").
+        if (self::states($problem, $needle)) {
+            return self::holdBackConclusion($steps, $needle);
         }
 
         $last = count($steps) - 1;
@@ -158,6 +176,53 @@ class TutorialWalk extends Component
         }
 
         return $steps;
+    }
+
+    /**
+     * For a question whose options are all in its text: move the first step that states the answer
+     * as a conclusion (so / therefore / that means / is the answer / ends with "!") — and everything
+     * after it — into the final, held-back step.
+     *
+     * @param  list<string>  $steps
+     * @return list<string>
+     */
+    private static function holdBackConclusion(array $steps, string $needle): array
+    {
+        $last = count($steps) - 1;
+        foreach ($steps as $i => $step) {
+            if ($i === $last) {
+                break;
+            }
+            $plain = self::normaliseForMatch($step);
+            $concludes = (bool) preg_match('/\b(so|therefore|that means|which means|the answer|is correct|must be)\b|!/u', $plain);
+            if ($concludes && self::states($step, $needle)) {
+                $before = array_slice($steps, 0, $i);
+                $reveal = implode(' ', array_slice($steps, $i));
+
+                return $before === []
+                    ? ['Look at each choice in turn — which one fits?', $reveal]
+                    : [...$before, $reveal];
+            }
+        }
+
+        return $steps;
+    }
+
+    /**
+     * LL-45: generated steps sometimes end "Great job!" whatever she picks — praise belongs to
+     * Smooth's reaction to her actual answer, so it is stripped from the steps.
+     *
+     * @param  list<string>  $steps
+     * @return list<string>
+     */
+    public static function withoutPraise(array $steps): array
+    {
+        $praise = '/\s*(great job|well done|nice work|good job|awesome|you did it|you got it|great work|fantastic)[!.]*\s*(🎉|⭐|🐢)?\s*$/iu';
+
+        return array_values(array_filter(
+            array_map(fn (string $step): string => trim((string) preg_replace($praise, '', $step)), $steps),
+            fn (string $step): bool => $step !== '',
+        ));
     }
 
     /** Whether the text states the (normalised) answer as a whole word or number. */

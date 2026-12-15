@@ -6,9 +6,11 @@ use App\Models\Lesson;
 use App\Models\ModuleStageCompletion;
 use App\Models\SyllabusModule;
 use App\Services\GuidedTime;
+use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Pacing\IslandLock;
 use App\Services\Practice\LearningGate;
 use App\Services\Practice\Remediation;
+use App\Support\AnswerMatcher;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -86,11 +88,31 @@ class LessonWalk extends Component
     /** The interaction block index she must re-answer once remediation finishes, or null. */
     public ?int $pausedBlock = null;
 
-    /** Guards the one-time end-of-lesson hand-off to the chat's three guided examples. */
+    /** Guards the one-time end-of-lesson hand-off to the typed proof. */
     public bool $finalTriggered = false;
 
-    /** True once the chat's three final examples are done — the proof CTA appears only then. */
+    /** True once the re-teach lesson part is done — the proof popup appears (LL-31/33). */
     public bool $finalDone = false;
+
+    /**
+     * LL-35: what to show under a missed lesson step — the authored coaching line for her mistake,
+     * the block's rule, or (after a second miss on a check or blank) the full explanation.
+     *
+     * @var array<int, string>
+     */
+    public array $coach = [];
+
+    /** @var array<int, bool> Blocks whose answer was shown after a second miss — she carries on (LL-35). */
+    public array $revealedAnswers = [];
+
+    /** @var array<int, list<int>> Options she already picked wrongly on each check — turned off (LL-35). */
+    public array $wrongPicks = [];
+
+    /** The island this level lives on, for the way back (LL-38). */
+    public ?string $islandSlug = null;
+
+    /** Block types whose answer is shown after a second miss, so tapping through options can't "earn" green. */
+    private const REVEAL_TYPES = ['check', 'fillblank'];
 
     /** In a re-teach: a brief hand-off splash shown right after a miss, BEFORE the chat takes focus (LL-15). */
     public bool $handoffSplash = false;
@@ -129,6 +151,9 @@ class LessonWalk extends Component
         $this->subject = $module->subject;
         $this->description = $module->description;
         $this->resources = $module->resources ?? [];
+        if ($this->previewMode === null && auth()->user()?->isStudent()) {
+            $this->islandSlug = app(AdventureMapBuilder::class)->islandSlugForModule(auth()->user(), $module->id);
+        }
         // In preview the guided-time cap and remediation-session lookups are bypassed; the re-teach
         // flow is driven by the chosen mode rather than a real student's active session.
         $this->guidedLocked = $this->previewMode === null && app(GuidedTime::class)->isExhausted(auth()->id());
@@ -303,8 +328,15 @@ class LessonWalk extends Component
             return;
         }
 
+        if (in_array($choice, $this->wrongPicks[$index] ?? [], true) || ($this->checkResults[$index] ?? false) === true) {
+            return;   // LL-35: a pick already marked wrong (or a solved check) can't be tapped again
+        }
+
         $this->checkResults[$index] = ($choice === (int) ($block['answer'] ?? -1));
         $this->lastPicks[$index] = $choice;   // so a wrong pick can be marked on the option itself
+        if (! $this->checkResults[$index]) {
+            $this->wrongPicks[$index][] = $choice;
+        }
         $this->afterCheck($index, $block);
     }
 
@@ -335,9 +367,16 @@ class LessonWalk extends Component
             return;
         }
 
-        $expected = mb_strtolower(trim((string) ($block['answer'] ?? '')));
-        $given = mb_strtolower(trim($value));
-        $this->checkResults[$index] = ($given !== '' && $given === $expected);
+        if (($this->checkResults[$index] ?? false) === true) {
+            return;
+        }
+
+        // LL-34: marked fairly — case, stray punctuation and number formats don't make a right answer wrong.
+        $accept = array_values(array_map('strval', (array) ($block['accept'] ?? [])));
+        $this->checkResults[$index] = AnswerMatcher::matches($value, (string) ($block['answer'] ?? ''), (string) ($block['prompt'] ?? ''), $accept);
+        if (! $this->checkResults[$index]) {
+            $this->lastPicks[$index] = $value;
+        }
         $this->afterCheck($index, $block);
     }
 
@@ -412,6 +451,12 @@ class LessonWalk extends Component
     {
         $correct = ($this->checkResults[$index] ?? false) === true;
 
+        if ($correct) {
+            unset($this->coach[$index]);
+        } else {
+            $this->coachAfterMiss($index, $block);
+        }
+
         if ($this->reteach && $correct && $this->remediationCycle > 0) {
             $this->remediationCycle = 0;   // a correct re-ask resolves the remediation
         } elseif ($this->reteach && ! $correct && $this->remediationCycle > 0) {
@@ -436,6 +481,73 @@ class LessonWalk extends Component
         $this->refreshCompletion();
         $this->saveProgress();
         $this->maybeHandOffFinal();
+    }
+
+    /**
+     * LL-35 (research: elaborated feedback beats "try again"; capped tries stop guessing):
+     *  - first miss: the authored coaching line that fits her pick, else the block's rule;
+     *  - second miss on a check or blank (outside a re-teach): the answer and its explanation,
+     *    and she carries on — no more tapping through every option to reach green.
+     */
+    private function coachAfterMiss(int $index, array $block): void
+    {
+        if ($this->reteach) {
+            $this->coach[$index] = $this->coachLine($block, $index);
+
+            return;   // the re-teach has its own two-tries-then-Smooth flow (LL-15)
+        }
+
+        $this->blockAttempts[$index] = ($this->blockAttempts[$index] ?? 0) + 1;
+
+        if ($this->blockAttempts[$index] >= 2 && in_array($block['type'] ?? '', self::REVEAL_TYPES, true)) {
+            $this->revealedAnswers[$index] = true;
+            $this->checkResults[$index] = true;   // resolved: she has the answer and why, and moves on
+            $explain = trim((string) ($block['explain'] ?? ''));
+            $this->coach[$index] = $explain !== '' ? $explain : (string) ($block['rule'] ?? '');
+
+            return;
+        }
+
+        $this->coach[$index] = $this->blockAttempts[$index] >= 2 && trim((string) ($block['explain'] ?? '')) !== ''
+            ? (string) $block['explain']
+            : $this->coachLine($block, $index);
+    }
+
+    /** The authored coaching line that best fits the option she picked, else the block's rule. */
+    private function coachLine(array $block, int $index): string
+    {
+        $picked = ($block['type'] ?? '') === 'check'
+            ? (string) (($block['options'] ?? [])[(int) ($this->lastPicks[$index] ?? -1)] ?? '')
+            : (string) ($this->lastPicks[$index] ?? '');
+
+        $best = '';
+        $bestScore = 0;
+        foreach ((array) ($block['misconceptions'] ?? []) as $misconception) {
+            $score = self::wordOverlap((string) ($misconception['if'] ?? ''), $picked);
+            if ($score > $bestScore && trim((string) ($misconception['coach'] ?? '')) !== '') {
+                $best = (string) $misconception['coach'];
+                $bestScore = $score;
+            }
+        }
+
+        if ($best !== '') {
+            return $best;
+        }
+
+        $rule = trim((string) ($block['rule'] ?? ''));
+
+        return $rule !== '' ? 'Remember: '.$rule : '';
+    }
+
+    /** How many meaningful words two short texts share. */
+    private static function wordOverlap(string $a, string $b): int
+    {
+        $words = fn (string $t): array => array_unique(array_filter(
+            preg_split('/[^\p{L}\p{N}\']+/u', mb_strtolower($t)) ?: [],
+            fn (string $w): bool => mb_strlen($w) > 2 && ! in_array($w, ['the', 'and', 'it', 'is', 'are', 'that', 'this', 'picks', 'chooses', 'with', 'for', 'not', 'one'], true),
+        ));
+
+        return count(array_intersect($words($a), $words($b)));
     }
 
     /** She tapped through the hand-off splash — start the first same-rule remediation cycle (LL-15). */
@@ -503,16 +615,22 @@ class LessonWalk extends Component
     }
 
     /**
-     * When a re-teach lesson finishes, hand off to Smooth's chat to walk through three fresh bank
-     * examples together before the proof — ALWAYS, on any path. Fires once; the proof CTA stays frozen
-     * until the chat signals final-done (LL-15).
+     * When a re-teach lesson finishes, record it (so the level page and the proof know, LL-31) and go
+     * straight to the "prove it" popup. The old three-example chat review is gone: the proof tests
+     * the same lesson words, so it only made the detour longer (LL-33).
      */
     private function maybeHandOffFinal(): void
     {
         if ($this->reteach && $this->lessonComplete && ! $this->finalTriggered) {
             $this->finalTriggered = true;
-            $this->paused = true;
-            $this->dispatch('reteach-final');
+            if ($this->previewMode === null) {
+                $session = app(Remediation::class)->activeSession(auth()->id(), $this->moduleId);
+                if ($session !== null) {
+                    app(Remediation::class)->markLessonDone($session);
+                }
+            }
+            $this->finalDone = true;
+            $this->paused = false;
         }
     }
 
@@ -522,19 +640,27 @@ class LessonWalk extends Component
     {
         if ($this->pausedBlock !== null) {
             unset($this->checkResults[$this->pausedBlock]);   // she must answer it again to advance
+            unset($this->wrongPicks[$this->pausedBlock]);     // a fresh go: every option is open again
         }
         $this->paused = false;
         $this->refreshCompletion();
-        $this->dispatch('lesson-resumed');   // scroll the lesson back into view
+        // LL-42: scroll to the check she has to answer again, not the top of the lesson.
+        $this->dispatch('lesson-resumed', block: $this->pausedBlock);
     }
 
-    /** Smooth finished the review — show the "lesson complete, back to practice" popup (LL-15). */
-    #[On('final-done')]
-    public function onFinalDone(): void
+    /** LL-42: in a re-teach the whole lesson is open, so progress counts the checks, not the steps. */
+    public function checksProgress(): array
     {
-        $this->finalDone = true;
-        $this->paused = false;
-        // No scroll — a completion popup takes over (see the blade), then she heads back to practice.
+        $total = 0;
+        $done = 0;
+        foreach ($this->lessonBlocks as $index => $block) {
+            if (in_array($block['type'] ?? '', self::INTERACTIVE_TYPES, true)) {
+                $total++;
+                $done += ($this->checkResults[$index] ?? false) === true ? 1 : 0;
+            }
+        }
+
+        return ['done' => $done, 'total' => $total];
     }
 
     /**

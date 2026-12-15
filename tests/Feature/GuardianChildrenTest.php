@@ -14,16 +14,16 @@ it('renders the children logins page with the guardian\'s children', function ()
         ->assertOk()
         ->assertSee('Amara')
         ->assertSee($child->email)
-        ->assertSee('Reveal password')
+        ->assertSee('Show password')
         ->assertSee('Reset password');
 })->group('scenario:GO-04');
 
-it('surfaces a Children\'s logins link in the guardian portal navigation', function () {
+it('surfaces the logins link in Settings, one tap from the nav', function () {
     $guardian = User::factory()->create(['role' => 'guardian', 'age_attested_at' => now()]);
     User::factory()->create(['role' => 'student', 'parent_id' => $guardian->id]);
 
     $this->actingAs($guardian)
-        ->get(route('guardian.dashboard'))
+        ->get(route('guardian.account'))   // PH-05: Settings → Logins and passwords
         ->assertOk()
         ->assertSee(route('guardian.children'));
 })->group('scenario:GO-04');

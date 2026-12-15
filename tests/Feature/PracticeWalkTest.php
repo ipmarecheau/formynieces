@@ -31,7 +31,9 @@ it('shows the first rung-1 question when a student opens a module to practise', 
     Livewire::actingAs($student)
         ->test(PracticeWalk::class, ['module' => $module])
         ->assertSee('Fractions: Adding Like Denominators')
-        ->assertSee('Easy · step 1 of 3')
+        ->assertSeeInOrder(['Easy', 'Medium', 'Tricky'])   // LL-49: rungs, never "steps"
+        ->assertDontSee('step 1 of 3')
+        ->assertSee('0 of 3 in a row')                     // LL-37: the dots say what they count
         ->assertSee('What is one half plus one half?')
         ->assertDontSee('A rung-3 question');
 })->group('scenario:LL-03');
@@ -52,8 +54,8 @@ it('shows the explanation and advances after a correct answer', function () {
     $component = Livewire::actingAs($student)
         ->test(PracticeWalk::class, ['module' => $module])
         ->call('choose', 1)               // correct
-        ->assertSee('Nice work!')
-        ->assertSee('B is right because it is the second option.')
+        ->assertSee('Nice!')                                            // LL-40: a quick first-try "Nice!"
+        ->assertSee('B is right because it is the second option.')      // the working, behind "How?"
         ->assertSet('currentStreak', 1);  // streak advanced
 
     $component->call('next')->assertSet('feedback', null);  // back to answering
@@ -78,7 +80,7 @@ it('frames a wrong answer as not-yet, never failure, and resets the streak', fun
         ->assertSee('Not yet')
         ->assertSet('awaitingRetry', true)
         ->assertDontSee('The answer is B.')  // explanation withheld until the retry is used
-        ->call('choose', 0)               // second-try miss → explanation, streak stays 0
+        ->call('choose', 2)               // second-try miss (a different option, LL-36) → explanation, streak stays 0
         ->assertSee('Not yet')
         ->assertSee('The answer is B.')
         ->assertDontSee('Wrong')
@@ -152,6 +154,6 @@ it('does not force a re-teach for a normal student on a single miss', function (
     Livewire::actingAs($student)
         ->test(PracticeWalk::class, ['module' => $module])
         ->call('choose', 0)
-        ->call('choose', 0)
+        ->call('choose', 2)
         ->assertSet('reteachSplash', false);
 })->group('scenario:LL-14');

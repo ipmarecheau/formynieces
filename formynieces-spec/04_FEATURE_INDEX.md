@@ -48,6 +48,7 @@
 | `app_tour.feature` | @retired | — (TR-01…10: cross-page tour and welcome; retired 2026-12-11, replaced by TP-01 tips) | student |
 | `guardian_account.feature` | @mvp | — (GA-01…06: details, password, billing) | guardian |
 | `guardian_family.feature` | @mvp | — (GF-01…07: add/manage children) | guardian |
+| `parent_home.feature` | @mvp | — (PH-01…07: parent app redesign: four tabs, child chips, one report for every number, honest new-child state, Settings with learning controls) | guardian |
 | `parent_notifications.feature` | @mvp | — (PD-01/02: end-of-day and gone-inactive summary; renumbered from PN-01/02 to end a clash with push) | guardian |
 | `push_notifications.feature` | @mvp | — (PN-01…08: self-hosted APNs/FCM push, token pruning) | guardian, student, system |
 | `local_reminders.feature` | @mvp | — (LR-01…08: on-device reminders for the day's voyage) | student |

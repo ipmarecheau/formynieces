@@ -1,13 +1,12 @@
 @mvp @guardian
 Feature: Guardian dashboard — the honest layer
-  The Guardian Bridge — a sidebar app on the light editorial brand system. Its
-  Overview is a high-level summary answering the four Sunday questions honestly
-  (target completed, position against pace, the exam agent's recommendation, and
-  the latest writing feedback), and the heavier functions live in their own
-  sidebar sections: This week (topics + reading + writing), Pace (per-subject
-  bars, trajectory, and a collapsible year → month → week calendar), Progress
-  (the drill-down buckets), Estimator (projected SEA placement), and Controls
-  (pause/resume, retake, pause history).
+  The parent app (redesigned 2026-12-14, see parent_home.feature) on the light
+  editorial brand system. Home answers the four Sunday questions honestly (this
+  week's topics, position against the child's own pace, a short weekly note, and
+  the latest writing feedback). Progress holds the drill-down buckets, the
+  catch-up plan, writing, the exam projection and the folded year calendar.
+  Class holds the live class and homework. Settings holds the learning controls
+  (pause/resume, retake, pause history), logins and the account.
   Pace is measured against the STUDENT's own journey (PacingClock, journey_start),
   never a global calendar, and is recalculated once a week and dated on screen.
   Every figure is labelled so it cannot be misread; the honest layer never

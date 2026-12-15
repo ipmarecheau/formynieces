@@ -17,31 +17,31 @@
 {{-- No how-to guide FAB here: on lesson pages the chat widget (clarify-chat) owns the bottom-right. --}}
 <style>
     .lw-wrap { min-height: 100vh; padding: clamp(8px, 3vw, 28px) clamp(14px, 4vw, 20px) 104px; max-width: 1120px; margin: 0 auto; }
-    .lw-hero { display: flex; gap: 20px; align-items: center; background: linear-gradient(135deg, rgba(246,183,30,0.18), rgba(192,132,252,0.12)); border: 1.5px solid rgba(246,183,30,0.42); border-radius: 22px; padding: 20px 24px; margin-bottom: 24px; }
+    .lw-hero { display: flex; gap: 20px; align-items: center; background: linear-gradient(135deg, rgba(246,183,30,0.18), rgba(103,232,249,0.12)); border: 1.5px solid rgba(246,183,30,0.42); border-radius: 22px; padding: 20px 24px; margin-bottom: 24px; }
     .lw-hero-img { width: 96px; height: 96px; object-fit: contain; flex-shrink: 0; animation: lwBob 2.4s ease-in-out infinite; }
-    .lw-hero-tag { font-family: 'Fredoka One', cursive; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: #f6b71e; margin: 0 0 6px; }
+    .lw-hero-tag { font-family: 'Fredoka One', cursive; font-size: 14px; color: #f6b71e; margin: 0 0 6px; }
     .lw-hero-head { font-family: 'Fredoka One', cursive; font-size: 23px; line-height: 1.3; color: #fde68a; margin: 0 0 8px; }
-    .lw-hero-sub { font-size: 15.5px; line-height: 1.6; color: rgba(243,232,255,0.92); margin: 0; }
+    .lw-hero-sub { font-size: 15.5px; line-height: 1.6; color: rgba(234,243,255,0.92); margin: 0; }
     .lw-hero-sub strong { color: #67e8f9; }
     .lw-modal-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(4,14,30,0.72); display: flex; align-items: center; justify-content: center; padding: 20px; }
     .lw-modal { background: #0c2440; border: 2px solid rgba(246,183,30,0.5); border-radius: 24px; padding: 32px 28px; max-width: 440px; text-align: center; animation: lwFade 0.35s ease both; box-shadow: 0 16px 50px rgba(0,0,0,0.5); }
     .lw-modal-img { width: 112px; height: 112px; object-fit: contain; margin: 0 auto 14px; display: block; }
     .lw-modal-head { font-family: 'Fredoka One', cursive; font-size: 26px; color: #fcd34d; margin: 0 0 12px; }
-    .lw-modal-sub { font-size: 16.5px; line-height: 1.6; color: rgba(243,232,255,0.92); margin: 0 0 24px; }
+    .lw-modal-sub { font-size: 16.5px; line-height: 1.6; color: rgba(234,243,255,0.92); margin: 0 0 24px; }
     .lw-handoff { text-align: center; padding: 12px 0; animation: lwFade 0.35s ease both; }
     .lw-handoff-img { width: 108px; height: 108px; object-fit: contain; margin: 0 auto 14px; display: block; animation: lwBob 2.2s ease-in-out infinite; }
-    .lw-handoff-head { font-family: 'Fredoka One', cursive; font-size: 23px; color: #f0abfc; margin: 0 0 12px; line-height: 1.25; }
-    .lw-handoff-sub { font-size: 16.5px; line-height: 1.65; color: rgba(243,232,255,0.92); margin: 0 auto 24px; max-width: 42ch; }
+    .lw-handoff-head { font-family: 'Fredoka One', cursive; font-size: 23px; color: #fcd34d; margin: 0 0 12px; line-height: 1.25; }
+    .lw-handoff-sub { font-size: 16.5px; line-height: 1.65; color: rgba(234,243,255,0.92); margin: 0 auto 24px; max-width: 42ch; }
     @media (max-width: 640px) {
         /* Phone: keep the encouragement, give the screen back to the lesson. */
         .lw-hero { gap: 12px; padding: 12px 14px; margin-bottom: 14px; border-radius: 18px; }
         .lw-hero-img { width: 56px; height: 56px; align-self: flex-start; }
-        .lw-hero-tag { font-size: 12px; margin-bottom: 2px; }
+        .lw-hero-tag { font-size: 13px; margin-bottom: 2px; }
         .lw-hero-head { font-size: 17px; margin-bottom: 4px; }
         .lw-hero-sub { font-size: 14.5px; line-height: 1.45; }
         .lw-modal { padding: 22px 18px; max-height: 88vh; max-height: 88dvh; overflow-y: auto; }
     }
-    .lw-subject { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(196,181,253,0.7); margin-bottom: 6px; }
+    .lw-subject { font-size: 14px; font-weight: 700; color: rgba(186,214,235,0.85); margin-bottom: 6px; }
     .lw-topic { font-family: 'Fredoka One', cursive; font-size: clamp(20px, 5.6vw, 26px); line-height: 1.25; color: #e6f2fb; margin-bottom: clamp(16px, 4.5vw, 22px); }
     .lw-card { background: #0c2440; border: 1.5px solid rgba(34,211,238,0.35); border-radius: 24px; padding: clamp(16px, 4.6vw, 30px); animation: lwFade 0.4s ease both; }
     @keyframes lwFade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
@@ -49,18 +49,18 @@
     .lw-step-count { margin: 0 0 6px; font-weight: 800; font-size: .85rem; color: #a5f3fc; }
     .lw-opt.is-wrong { border-color: #f87171 !important; background: rgba(248,113,113,0.16) !important; text-decoration: line-through; text-decoration-color: rgba(248,113,113,.8); }
     .lw-gloss { background: rgba(255,255,255,0.05); border-left: 4px solid #f6b71e; border-radius: 10px; padding: 8px 14px; margin: 4px 0 12px; }
-    .lw-gloss-tag { margin: 0 0 4px; font-weight: 800; color: #fde68a; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+    .lw-gloss-tag { margin: 0 0 4px; font-weight: 800; color: #fde68a; font-size: 14px; }
     .lw-gloss ul { margin: 0; padding-left: 18px; line-height: 1.6; }
     .lw-deeper-note { font-size: .88rem; opacity: .85; margin: 6px 0; }
     .lw-resumed { background: rgba(242,169,0,0.14); border: 1px solid rgba(242,169,0,0.4); color: #ffe7a8; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-weight: 700; }
     .lw-progress span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg,#0e7490,#67e8f9,#f6b71e); transition: width 0.4s ease; }
     .lw-title { font-family: 'Fredoka One', cursive; font-size: clamp(20px, 5.6vw, 25px); color: #67e8f9; margin: 0 0 20px; line-height: 1.3; }
-    .lw-no-lesson { font-size: 18px; line-height: 1.7; color: rgba(196,181,253,0.9); margin-bottom: 18px; }
+    .lw-no-lesson { font-size: 18px; line-height: 1.7; color: rgba(186,214,235,0.9); margin-bottom: 18px; }
     .lw-block { animation: lwFade 0.35s ease both; }
     .lw-para { font-size: clamp(17px, 4.5vw, 19px); line-height: 1.75; letter-spacing: 0.01em; color: #eaf3ff; margin: 0 0 18px; max-width: 62ch; }
-    .lw-block-head { font-family: 'Fredoka One', cursive; font-size: 19px; color: #f0abfc; margin: 8px 0 12px; }
+    .lw-block-head { font-family: 'Fredoka One', cursive; font-size: 19px; color: #fcd34d; margin: 8px 0 12px; }
     .lw-example { background: rgba(34,211,238,0.06); border: 1.5px solid rgba(34,211,238,0.3); border-radius: 16px; padding: 18px 20px; margin: 0 0 18px; }
-    .lw-example-tag, .lw-check-tag, .lw-key-tag { display: inline-block; font-family: 'Fredoka One', cursive; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+    .lw-example-tag, .lw-check-tag, .lw-key-tag { display: inline-block; font-family: 'Fredoka One', cursive; font-size: 14px; margin-bottom: 10px; }
     .lw-example-tag { color: #67e8f9; }
     .lw-steps { margin: 10px 0 0 22px; display: flex; flex-direction: column; gap: 9px; color: #eaf3ff; font-size: 18px; line-height: 1.65; }
     .lw-key { background: rgba(246,183,30,0.12); border-left: 4px solid #f6b71e; border-radius: 10px; padding: 14px 18px; margin: 0 0 18px; font-size: 18px; color: #fde68a; line-height: 1.75; }
@@ -76,7 +76,11 @@
     .lw-opt:disabled { cursor: default; }
     .lw-feedback { margin: 14px 0 0; font-size: 17px; font-weight: 700; }
     .lw-feedback.ok { color: #86efac; }
-    .lw-feedback.no { color: #fca5a5; }
+    .lw-feedback.no { color: #fde68a; }
+    .lw-coach { margin: 8px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(246,183,30,0.10); border: 1.5px solid rgba(246,183,30,0.35); font-size: 16px; line-height: 1.55; color: #fde68a; }
+    .lw-coach.is-reveal { background: rgba(103,232,249,0.08); border-color: rgba(103,232,249,0.35); color: #e6f2fb; }
+    .lw-opt.is-wrong { text-decoration: line-through; opacity: 0.55; }
+    .lw-opt.is-answer { border-color: #67e8f9; background: rgba(103,232,249,0.14); }
     .lw-inter { background: rgba(103,232,249,0.06); border: 1.5px solid rgba(103,232,249,0.3); border-radius: 16px; padding: 18px 20px; margin: 0 0 18px; }
     .lw-inter-tag { color: #67e8f9; display: block; }
     .lw-inter-text { font-size: clamp(17px, 4.5vw, 19px); line-height: 1.65; color: #eaf3ff; margin: 0 0 14px; font-weight: 700; }
@@ -98,23 +102,23 @@
     .lw-arrow { background: rgba(255,255,255,0.1); border: none; border-radius: 8px; width: 44px; height: 44px; color: #eaf3ff; font-size: 16px; cursor: pointer; }
     .lw-verify { min-height: 48px; margin-top: 4px; background: linear-gradient(135deg,#0e7490,#67e8f9); border: none; border-radius: 999px; padding: 11px 24px; color: #06263a; font-family: 'Fredoka One', cursive; font-size: 15px; cursor: pointer; }
     .lw-verify:disabled { opacity: 0.45; cursor: default; }
-    .lw-next { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; background: linear-gradient(135deg,#0e7490,#f6b71e); border: none; border-radius: 999px; padding: 14px 32px; color: #fff; font-family: 'Fredoka One', cursive; font-size: 17px; cursor: pointer; }
+    .lw-next { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; min-height: 50px; background: linear-gradient(135deg, #fcd34d, #f59e0b); border: none; border-radius: 999px; padding: 14px 32px; color: #06182e; font-family: 'Fredoka One', cursive; font-size: 17px; cursor: pointer; }
     .lw-complete { text-align: center; padding: 8px 0 4px; animation: lwFade 0.4s ease both; }
     .lw-complete img { width: 96px; height: 96px; object-fit: contain; margin: 0 auto 8px; display: block; animation: lwBob 2.2s ease-in-out infinite; }
     @keyframes lwBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
     .lw-complete h3 { font-family: 'Fredoka One', cursive; font-size: 22px; color: #fcd34d; margin: 0 0 8px; }
-    .lw-complete p { font-size: 17px; color: rgba(243,232,255,0.9); margin: 0 0 20px; }
+    .lw-complete p { font-size: 17px; color: rgba(234,243,255,0.9); margin: 0 0 20px; }
     .lw-deeper { margin: 8px 0 20px; }
-    .lw-deeper summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: rgba(196,181,253,0.75); font-size: 14px; }
+    .lw-deeper summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: rgba(186,214,235,0.75); font-size: 14px; }
     .lw-resources { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 10px; }
     .lw-resource { background: rgba(255,255,255,0.05); border: 1.5px solid rgba(34,211,238,0.3); border-radius: 12px; padding: 12px 16px; }
     .lw-resource a, .lw-resource span { color: #e6f2fb; font-size: 15px; font-weight: 600; text-decoration: none; }
-    @media (hover: hover) { .lw-resource a:hover { color: #f0abfc; text-decoration: underline; } }
+    @media (hover: hover) { .lw-resource a:hover { color: #fcd34d; text-decoration: underline; } }
     .lw-cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
-    .lw-start { flex: 1; min-width: 200px; background: linear-gradient(135deg, #0e7490, #f6b71e); border: none; border-radius: 999px; padding: 15px 30px; color: white; font-family: 'Fredoka One', cursive; font-size: 16px; cursor: pointer; text-decoration: none; text-align: center; }
+    .lw-start { flex: 1; min-width: 200px; min-height: 50px; background: linear-gradient(135deg, #fcd34d, #f59e0b); border: none; border-radius: 999px; padding: 15px 30px; color: #06182e; font-family: 'Fredoka One', cursive; font-size: 16px; cursor: pointer; text-decoration: none; text-align: center; }
     .lw-secondary { background: rgba(255,255,255,0.08); border: 2px solid rgba(34,211,238,0.4); color: #e6f2fb; }
-    .lw-obj { position: relative; display: inline-flex; align-items: center; gap: 6px; margin: -12px 0 20px; font-size: 12px; font-weight: 800; color: #f6b71e; background: rgba(246,183,30,0.12); border: 1px solid rgba(246,183,30,0.5); border-radius: 999px; padding: 5px 12px; cursor: help; }
-    .lw-obj-tip { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; width: max(240px, 60vw); max-width: 340px; background: #0a1f38; border: 1px solid rgba(34,211,238,0.4); border-radius: 12px; padding: 11px 13px; font-size: 12.5px; font-weight: 600; line-height: 1.5; color: #e6f2fb; opacity: 0; visibility: hidden; transition: opacity .15s; }
+    .lw-obj { position: relative; display: inline-flex; align-items: center; gap: 6px; margin: -12px 0 20px; font-size: 13px; font-weight: 800; color: #f6b71e; background: rgba(246,183,30,0.12); border: 1px solid rgba(246,183,30,0.5); border-radius: 999px; padding: 5px 12px; cursor: help; }
+    .lw-obj-tip { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; width: max(240px, 60vw); max-width: 340px; background: #0a1f38; border: 1px solid rgba(34,211,238,0.4); border-radius: 12px; padding: 11px 13px; font-size: 13px; font-weight: 600; line-height: 1.5; color: #e6f2fb; opacity: 0; visibility: hidden; transition: opacity .15s; }
     .lw-obj-tip b { color: #67e8f9; }
     .lw-obj:hover .lw-obj-tip, .lw-obj:focus .lw-obj-tip { opacity: 1; visibility: visible; }
     @media (prefers-reduced-motion: reduce) { .lw-card, .lw-block, .lw-complete, .lw-complete img { animation: none; } }
@@ -151,7 +155,7 @@
     .lw-jug { width: 130px; height: 190px; position: relative; border: 3px solid #d6c9b1; border-top: none; border-radius: 0 0 22px 22px; background: #fffdf8; overflow: hidden; margin: 6px auto; }
     .jug-fill { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #4cc9d8, #22a3b3); transition: height .25s ease; }
     .jug-mark { position: absolute; left: 0; width: 14px; height: 1.5px; background: #7d8a97; }
-    .jug-mlab { position: absolute; left: 18px; font: 600 10px 'IBM Plex Mono', monospace; color: #7d8a97; transform: translateY(-50%); }
+    .jug-mlab { position: absolute; left: 18px; font: 600 13px 'IBM Plex Mono', monospace; color: #7d8a97; transform: translateY(-50%); }
     /* Balance */
     .lw-bal { width: min(100%, 380px); height: 190px; position: relative; margin: 6px auto; }
     .bal-pivot { position: absolute; left: 50%; top: 60px; width: 10px; height: 110px; margin-left: -5px; background: #d6c9b1; border-radius: 4px; }
@@ -165,19 +169,19 @@
     .ang-ray { stroke: #b5793a; stroke-width: 7; stroke-linecap: round; }
     .ang-arc { fill: none; stroke: #f2a900; stroke-width: 3; }
     .ang-lab { fill: #f6b71e; font: 700 15px 'IBM Plex Mono', monospace; }
-    .ang-num { fill: #cbd5e1; font: 600 12px 'IBM Plex Mono', monospace; text-anchor: middle; }
+    .ang-num { fill: #cbd5e1; font: 600 13px 'IBM Plex Mono', monospace; text-anchor: middle; }
     /* Ruler */
     .lw-rul-wrap { overflow-x: auto; width: 100%; padding-bottom: 6px; }
     .lw-rul { position: relative; height: 104px; width: 460px; }
     .rul-tick { position: absolute; top: 56px; width: 1px; background: #7d8a97; }
     .rul-tick.cm { height: 20px; width: 1.5px; background: #16242e; }
     .rul-tick.mm { height: 10px; }
-    .rul-lab { position: absolute; top: 78px; font: 600 11px 'IBM Plex Mono', monospace; color: #495b6a; transform: translateX(-50%); }
+    .rul-lab { position: absolute; top: 78px; font: 600 13px 'IBM Plex Mono', monospace; color: #495b6a; transform: translateX(-50%); }
     .rul-ribbon { position: absolute; top: 20px; left: 0; height: 26px; background: #0d7d8c; border-radius: 5px; opacity: .9; }
     .rul-handle { position: absolute; top: 8px; width: 26px; height: 50px; margin-left: -13px; background: #f2a900; border: 2px solid #fffdf8; border-radius: 8px; cursor: grab; box-shadow: 0 3px 8px rgba(0,0,0,.25); touch-action: none; }
     /* Solids */
     .solid-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-    .solid-card { width: 72px; padding: 9px 6px 7px; border: 1.5px solid #d6c9b1; border-radius: 12px; background: #fffdf8; cursor: pointer; text-align: center; font-size: 11px; font-weight: 800; color: #495b6a; }
+    .solid-card { width: 72px; padding: 9px 6px 7px; border: 1.5px solid #d6c9b1; border-radius: 12px; background: #fffdf8; cursor: pointer; text-align: center; font-size: 13px; font-weight: 800; color: #495b6a; }
     .solid-card.sel { border-color: #0d7d8c; background: #e3f1f2; color: #0a5c68; }
     .solid-card svg { display: block; margin: 0 auto 5px; }
     .solid-ic { stroke: #0a5c68; fill: #e3f1f2; stroke-width: 2; stroke-linejoin: round; }
@@ -191,12 +195,15 @@
 </style>
 
 <div class="lw-wrap">
-    @include('partials.voyage-crumb')
+    @include('partials.voyage-crumb', ['islandSlug' => $islandSlug])
+    {{-- LL-44: the first-time tip sits in the page above the lesson (not floating over it). --}}
+    <livewire:smooth-guide guide="lesson" :fab="false" :inline="true" :quiet="$revealed > 1" wire:key="guide-lesson" />
     {{-- Isolated, empty Alpine scope for scroll-on-handoff — must NOT wrap any wire:click content,
-         or (with this app's multiple-Alpine quirk) it swallows Livewire clicks inside it. --}}
+         or (with this app's multiple-Alpine quirk) it swallows Livewire clicks inside it.
+         LL-42: after Smooth's help it scrolls to the check she must answer again. --}}
     <div x-data
         @reteach-splash.window="setTimeout(() => { const el = document.getElementById('lw-lesson'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80)"
-        @lesson-resumed.window="setTimeout(() => { const el = document.getElementById('lw-lesson'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80)"
+        @lesson-resumed.window="setTimeout(() => { const b = $event.detail?.block; const el = document.getElementById(b !== null && b !== undefined ? 'lw-block-' + b : 'lw-lesson'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80)"
         style="display:none"></div>
     @if ($reteach)
         <div class="lw-hero">
@@ -210,8 +217,9 @@
     @endif
     <p class="lw-subject">{{ $subject }}</p>
     <p class="lw-topic">{{ $topic }}</p>
-    @if (! empty($objectivesDirect))
-        <div class="lw-obj" tabindex="0">🎯 Objectives
+    @if (! empty($objectivesDirect) && $previewMode !== null)
+        {{-- LL-46: curriculum codes mean nothing to a child (and hover doesn't work on a phone) — admin preview only. --}}
+        <div class="lw-obj" tabindex="0">Objectives
             <div class="lw-obj-tip">
                 <b>Taught directly:</b> {{ implode(', ', $objectivesDirect) }}
                 @if (! empty($objectivesIndirect))<br><b>Reinforces:</b> {{ implode(', ', $objectivesIndirect) }}@endif
@@ -225,7 +233,7 @@
                     <img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle" class="lw-handoff-img">
                     <h3 class="lw-handoff-head">Great effort today! 🐢</h3>
                     <p class="lw-handoff-sub">This one's a bit tricky — and that's okay. @if ($inProgressAnswer !== '')The answer was <strong>{{ $inProgressAnswer }}</strong>. @endif We'll keep this lesson open and come back to it together another day. You can carry on with your other lessons now!</p>
-                    <a href="{{ route('student.voyage') }}" class="lw-start">Back to my voyage →</a>
+                    <a href="{{ $islandSlug ? route('student.voyage.island', $islandSlug) : route('student.voyage') }}" class="lw-start">Back to the island →</a>
                 </div>
             @elseif ($handoffSplash)
                 <div class="lw-handoff">
@@ -238,10 +246,17 @@
                 <h2 class="lw-title">{{ $lessonTitle }}</h2>
                 @php $total = count($lessonBlocks); @endphp
                 {{-- Journey audit: a chunkier bar that says where she is, like Morning Tide's stepper. --}}
-                @if ($total > 0)
-                    <p class="lw-step-count" data-testid="lesson-step-count">Step {{ max(1, min($revealed, $total)) }} of {{ $total }}</p>
+                @if ($reteachOpenAll)
+                    {{-- LL-42: the whole lesson is open in a re-teach, so count the checks still to answer. --}}
+                    @php $cp = $this->checksProgress(); @endphp
+                    <p class="lw-step-count" data-testid="lesson-step-count">Checks: {{ $cp['done'] }} of {{ $cp['total'] }}</p>
+                    <div class="lw-progress"><span style="width: {{ $cp['total'] ? round($cp['done'] / $cp['total'] * 100) : 100 }}%"></span></div>
+                @else
+                    @if ($total > 0)
+                        <p class="lw-step-count" data-testid="lesson-step-count">Step {{ max(1, min($revealed, $total)) }} of {{ $total }}</p>
+                    @endif
+                    <div class="lw-progress"><span style="width: {{ $total ? round($revealed / $total * 100) : 100 }}%"></span></div>
                 @endif
-                <div class="lw-progress"><span style="width: {{ $total ? round($revealed / $total * 100) : 100 }}%"></span></div>
 
                 @if ($reteachOpenAll)
                     <div class="lw-resumed" data-testid="reteach-open-all">
@@ -299,7 +314,7 @@
                                         <line x1="45" y1="74" x2="475" y2="74" stroke="currentColor" stroke-width="2" />
                                         @if ($showHalf)
                                             <line x1="{{ $px($mid) }}" y1="44" x2="{{ $px($mid) }}" y2="84" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" />
-                                            <text x="{{ $px($mid) }}" y="36" text-anchor="middle" font-size="11" fill="#94a3b8">halfway ({{ $fmt($mid) }})</text>
+                                            <text x="{{ $px($mid) }}" y="36" text-anchor="middle" font-size="13" fill="#94a3b8">halfway ({{ $fmt($mid) }})</text>
                                         @endif
                                         @foreach ($ticks as $tv)
                                             <line x1="{{ $px($tv) }}" y1="66" x2="{{ $px($tv) }}" y2="84" stroke="currentColor" stroke-width="2" />
@@ -482,19 +497,24 @@
                                 </div>
                                 @break
                             @case('check')
-                                @php $answered = array_key_exists($i, $checkResults); $correct = $checkResults[$i] ?? false; @endphp
+                                @php $answered = array_key_exists($i, $checkResults); $correct = $checkResults[$i] ?? false;
+                                     $shown = $revealedAnswers[$i] ?? false; $wrong = $wrongPicks[$i] ?? []; $rightIdx = (int) ($block['answer'] ?? -1); @endphp
                                 <div class="lw-checkq">
                                     <span class="lw-check-tag">Your turn</span>
                                     <p class="lw-checkq-text">{{ $block['question'] ?? '' }}</p>
                                     <div class="lw-opts">
                                         @foreach ($block['options'] ?? [] as $oi => $opt)
-                                            <button type="button" class="lw-opt {{ $correct && $oi === (int) ($block['answer'] ?? -1) ? 'is-right' : '' }} {{ $answered && ! $correct && ($lastPicks[$i] ?? null) === $oi ? 'is-wrong' : '' }}" wire:click="answerCheck({{ $i }}, {{ $oi }})" @disabled($correct || $paused)>{{ $opt }}</button>
+                                            <button type="button" class="lw-opt {{ $correct && ! $shown && $oi === $rightIdx ? 'is-right' : '' }} {{ $shown && $oi === $rightIdx ? 'is-answer' : '' }} {{ in_array($oi, $wrong, true) ? 'is-wrong' : '' }}" wire:click="answerCheck({{ $i }}, {{ $oi }})" @disabled($correct || $paused || in_array($oi, $wrong, true))>{{ $opt }}</button>
                                         @endforeach
                                     </div>
-                                    @if ($answered && $correct)
+                                    @if ($shown)
+                                        {{-- LL-35: after a second miss she sees the answer and why, then carries on. --}}
+                                        <p class="lw-coach is-reveal" data-testid="check-reveal">The answer is <b>{{ ($block['options'] ?? [])[$rightIdx] ?? '' }}</b>. {{ $coach[$i] ?? '' }}</p>
+                                    @elseif ($answered && $correct)
                                         <p class="lw-feedback ok">Yes! 🎉 {{ $block['explain'] ?? '' }}</p>
                                     @elseif ($answered)
-                                        <p class="lw-feedback no">Not quite — have another look and try again. 🐢</p>
+                                        <p class="lw-feedback no">Not yet — one more go.</p>
+                                        @if (($coach[$i] ?? '') !== '')<p class="lw-coach" data-testid="check-coach">{{ $coach[$i] }}</p>@endif
                                     @endif
                                 </div>
                                 @break
@@ -513,12 +533,17 @@
                                         </div>
                                     @else
                                         <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
-                                            <input type="text" class="lw-input" x-model="val" @disabled($correct || $paused)>
-                                            <button type="button" class="lw-verify" @click="$wire.answerFillBlank({{ $i }}, val)" x-bind:disabled="! val.trim()">Check</button>
+                                            <input type="text" class="lw-input" x-model="val" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" @disabled($correct || $paused)
+                                                @if (\App\Support\AnswerMatcher::isNumeric((string) ($block['answer'] ?? ''))) inputmode="decimal" @endif>
+                                            <button type="button" class="lw-verify" @click="$wire.answerFillBlank({{ $i }}, val)" x-bind:disabled="! val.trim()" @disabled($correct || $paused)>Check</button>
                                         </div>
                                     @endif
-                                    @if ($answered && $correct)<p class="lw-feedback ok">Yes! 🎉 {{ $block['explain'] ?? '' }}</p>
-                                    @elseif ($answered)<p class="lw-feedback no">Not quite — try again. 🐢</p>@endif
+                                    @if ($revealedAnswers[$i] ?? false)
+                                        <p class="lw-coach is-reveal" data-testid="blank-reveal">The answer is <b>{{ $block['answer'] ?? '' }}</b>. {{ $coach[$i] ?? '' }}</p>
+                                    @elseif ($answered && $correct)<p class="lw-feedback ok">Yes! 🎉 {{ $block['explain'] ?? '' }}</p>
+                                    @elseif ($answered)<p class="lw-feedback no">Not yet — one more go.</p>
+                                        @if (($coach[$i] ?? '') !== '')<p class="lw-coach">{{ $coach[$i] }}</p>@endif
+                                    @endif
                                 </div>
                                 @break
 
@@ -534,7 +559,9 @@
                                     </div>
                                     <button type="button" class="lw-verify" @click="$wire.answerMarkWords({{ $i }}, picked)" x-bind:disabled="picked.length === 0">Check</button>
                                     @if ($answered && $correct)<p class="lw-feedback ok">Yes! 🎉 {{ $block['explain'] ?? '' }}</p>
-                                    @elseif ($answered)<p class="lw-feedback no">Not quite — look again and re-tap. 🐢</p>@endif
+                                    @elseif ($answered)<p class="lw-feedback no">Not yet — look again and re-tap.</p>
+                                        @if (($coach[$i] ?? '') !== '')<p class="lw-coach">{{ $coach[$i] }}</p>@endif
+                                    @endif
                                 </div>
                                 @break
 
@@ -563,7 +590,8 @@
                                         </div>
                                     </div>
                                     @if ($answered && $correct)<p class="lw-feedback ok">Yes! 🎉 All matched.</p>
-                                    @elseif ($answered)<p class="lw-feedback no">Not quite — tap “start over” and try again. 🐢</p>
+                                    @elseif ($answered)<p class="lw-feedback no">Not yet — tap “start over” and try again.</p>
+                                        @if (($coach[$i] ?? '') !== '')<p class="lw-coach">{{ $coach[$i] }}</p>@endif
                                         <button type="button" class="lw-verify" @click="matched = {}; selLeft = null">Start over</button>@endif
                                 </div>
                                 @break
@@ -587,7 +615,9 @@
                                     </div>
                                     <button type="button" class="lw-verify" @click="$wire.answerOrderSteps({{ $i }}, order)" @disabled($correct || $paused)>Check</button>
                                     @if ($answered && $correct)<p class="lw-feedback ok">Yes! 🎉 That's the right order.</p>
-                                    @elseif ($answered)<p class="lw-feedback no">Not yet — try a different order. 🐢</p>@endif
+                                    @elseif ($answered)<p class="lw-feedback no">Not yet — try a different order.</p>
+                                        @if (($coach[$i] ?? '') !== '')<p class="lw-coach">{{ $coach[$i] }}</p>@endif
+                                    @endif
                                 </div>
                                 @break
 
@@ -610,9 +640,7 @@
                     <div class="lw-complete">
                         <img src="{{ asset('images/voyage/companion/smooth-cheer.webp') }}" alt="Smooth cheering">
                         <h3>Lesson complete! 🎉</h3>
-                        @if ($reteach && ! $finalDone)
-                            <p>Great work getting through it! 🐢 Finish the 3 examples with Smooth in the chat, then you can prove it.</p>
-                        @elseif ($reteach)
+                        @if ($reteach)
                             <p>Brilliant — you're all warmed up. Let's prove it!</p>
                         @else
                             <p>You worked through the whole thing — now let's practise it.</p>
@@ -622,11 +650,7 @@
                                 <button type="button" class="lw-start lw-secondary" wire:click="$dispatch('ask-smooth', { prompt: 'Can you show me another worked example for this?' })">Ask Smooth for more examples 🐢</button>
                             @endunless
                             @if ($reteach)
-                                @if ($finalDone)
-                                    <a href="{{ route('practice.reteach', $moduleId) }}" class="lw-start">I'm ready to try it →</a>
-                                @else
-                                    <span class="lw-start lw-secondary" style="opacity:.6;cursor:default;">Smooth has 3 examples for you 🐢</span>
-                                @endif
+                                <a href="{{ route('practice.reteach', $moduleId) }}" class="lw-start">I'm ready to try it →</a>
                             @elseif ($gatedSequence)
                                 <a href="{{ route('practice.tutorial', $moduleId) }}" class="lw-start">See worked examples →</a>
                             @else
@@ -667,8 +691,8 @@
             <div class="lw-modal">
                 <img src="{{ asset('images/voyage/companion/smooth-cheer.webp') }}" alt="Smooth cheering" class="lw-modal-img">
                 <h3 class="lw-modal-head">Lesson complete! 🎉</h3>
-                <p class="lw-modal-sub">Awesome work relearning this one. Now let's head back into practice to lock it in!</p>
-                <a href="{{ route('practice.reteach', $moduleId) }}" class="lw-start">Let's practise it →</a>
+                <p class="lw-modal-sub">Awesome work relearning this one. Get {{ \App\Models\ReteachSession::PROOF_TARGET }} quick ones right and you're back in practice.</p>
+                <a href="{{ route('practice.reteach', $moduleId) }}" class="lw-start">Let's prove it →</a>
             </div>
         </div>
     @endif
@@ -678,5 +702,4 @@
 </div>
 @endif
 
-<livewire:smooth-guide guide="lesson" :fab="false" :quiet="$revealed > 1" wire:key="guide-lesson" />
 </div>

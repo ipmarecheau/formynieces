@@ -1,12 +1,14 @@
 <?php
 
 use App\Livewire\ClarifyChat;
+use App\Livewire\ReteachWalk;
 use App\Models\Lesson;
 use App\Models\ReteachSession;
 use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Services\LlmService;
+use App\Services\Practice\Remediation;
 use App\Services\Safety\ChildSafetyModerator;
 use App\Services\Safety\SafetyResult;
 use Livewire\Livewire;
@@ -210,7 +212,8 @@ it('nudges typing back to the lesson when nothing is active (LL-15)', function (
 })->group('scenario:LL-15');
 
 /** LL-15/24 — the end-of-lesson review uses the LESSON'S OWN practice items, guides on a miss, never gives the answer up front. */
-it('reviews the lessons own practice items as guided type-the-answer (LL-15)', function () {
+/** LL-15/33 — the lesson's own practice items are reviewed ONCE, in the typed proof — the chat no longer runs a second review. */
+it('reviews the lessons own practice items once, in the typed proof, not in the chat (LL-15, LL-33)', function () {
     $student = ccStudent();
     $module = ccModule();
     Lesson::where('module_id', $module->id)->update(['blocks' => [
@@ -218,17 +221,17 @@ it('reviews the lessons own practice items as guided type-the-answer (LL-15)', f
             'rule' => 'just add s', 'practiceItems' => [['prompt' => "the plural of 'cat'", 'answer' => 'cats']]],
     ]]);
     ccStartReteach($student, $module);
+    app(Remediation::class)->markLessonDone(
+        ReteachSession::where('student_id', $student->id)->where('module_id', $module->id)->firstOrFail()
+    );
+
+    expect(method_exists(ClarifyChat::class, 'startFinal'))->toBeFalse();   // no second review in the chat
 
     Livewire::actingAs($student)
-        ->test(ClarifyChat::class, ['moduleId' => $module->id])
-        ->call('startFinal')
-        ->assertSet('reteachMode', 'final')
-        ->assertSee('Type the plural of')            // guided: she types, no answer shown
+        ->test(ReteachWalk::class, ['module' => $module])
+        ->assertSee("plural of 'cat'")              // the lesson's own item, typed
         ->assertDontSee('boxes')                     // never off-lesson bank content
-        ->set('draft', 'catz')->call('send')         // wrong -> a RULE hint, not the answer
+        ->set('typed', 'catz')->call('submit')       // wrong -> a RULE hint, not the answer
         ->assertSee('just add s')
-        ->assertSet('reteachMode', 'final')
-        ->set('draft', 'cats')->call('send')         // correct -> done
-        ->assertSet('reteachMode', 'dormant')
-        ->assertDispatched('final-done');
-})->group('scenario:LL-15');
+        ->assertDontSee('cats');
+})->group('scenario:LL-15', 'scenario:LL-33');

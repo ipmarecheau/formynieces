@@ -13,7 +13,7 @@ return [
         'title' => 'How practice works',
         'pose' => 'chart',
         'lines' => [
-            'You climb three levels of difficulty — Easy, then Medium, then Tricky — getting a little trickier each time.',
+            'You climb three rungs — Easy, then Medium, then Tricky — getting a little trickier each time.',
             'Every question gives you two tries, so a slip is never the end — have another go!',
             'To master a stop, get three right on your FIRST try on Tricky. You’ve got this! 🐢',
         ],
@@ -40,12 +40,12 @@ return [
     ],
 
     'lesson' => [
-        'title' => 'Your lesson',
+        'title' => 'How lessons work',
         'pose' => 'wave',
         'lines' => [
-            'Read the lesson to learn the idea before you practise.',
-            'The links are extra help you can explore if you want them.',
-            'When you’re ready, tap “Start practising” to give it a go! 📖',
+            'Read one short step at a time, then tap “Got it — next”.',
+            'On a “Your turn” question you get two tries. Then I show you the answer and why, and you carry on.',
+            'Stuck on anything? Tap Ask Smooth in the corner — I’m always here. 📖',
         ],
     ],
 
@@ -75,8 +75,8 @@ return [
         'title' => 'Your Captain’s Orders',
         'pose' => 'chart',
         'lines' => [
-            'These are your jobs for today, set by the captain.',
-            'Tap a job to start it. Finished jobs get ticked off.',
+            'You are the Captain! Smooth, your first mate, writes up your orders each day.',
+            'Tap an order to start it. Finished orders get a tick.',
             'The Ship’s Log tab is where you can look back at what you’ve done. 📜',
         ],
     ],

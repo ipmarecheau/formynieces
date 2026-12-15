@@ -2,10 +2,13 @@
 
 namespace App\Livewire;
 
+use App\Models\PracticeAttempt;
 use App\Models\PracticeQuestion;
 use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
 use App\Models\WeeklyTarget;
+use App\Services\Pacing\AdventureMapBuilder;
+use App\Services\Pacing\IslandLock;
 use App\Services\Practice\LearningGate;
 use App\Services\Practice\PracticeQuestions;
 use App\Services\Practice\QuestionExposure;
@@ -44,9 +47,34 @@ class PracticeWalk extends Component
     /** After a re-teach trigger: show the warm hand-off splash before routing to the lesson (LL-14). */
     public bool $reteachSplash = false;
 
+    /** LL-31: the splash is for picking up a re-teach she left part-way, not starting one. */
+    public bool $reteachResuming = false;
+
+    /**
+     * The question as shown. LL-39: the right answer and its worked solution stay on the server
+     * (looked up when she answers) — they are never in the page.
+     */
     public ?array $question = null;
 
     public ?array $feedback = null;
+
+    /** LL-36: the option she picked on her first try, struck through and turned off for try 2. */
+    public ?int $firstPick = null;
+
+    /** LL-37: said when an answer just restarted her in-a-row count, so progress never vanishes silently. */
+    public ?string $streakNote = null;
+
+    /** LL-30: shown on arrival after a re-teach — which rung she is back on and what it takes to climb. */
+    public ?string $resumeNotice = null;
+
+    /** The island this level lives on, for the way back (LL-38). */
+    public ?string $islandSlug = null;
+
+    /** LL-38: the next level to sail to after mastering this one (null when none is open). */
+    public ?int $nextLevelId = null;
+
+    /** LL-38: the mastery line names only the rungs she actually climbed here. */
+    public string $climbedText = '';
 
     /** A milestone celebration to play over the flow: ['type'=>'levelup'|'mastery', ...]. */
     public ?array $celebration = null;
@@ -75,6 +103,24 @@ class PracticeWalk extends Component
         $this->rungOrdinal = $this->ordinalFor($this->currentRung);
         $this->currentStreak = $progress->current_streak ?? 0;
         $this->isMastered = ($progress->status ?? null) === 'mastered';
+        $this->islandSlug = app(AdventureMapBuilder::class)->islandSlugForModule(auth()->user(), $module->id);
+
+        if (session('reteachResumed')) {
+            $rung = self::RUNG_NAMES[$this->rungOrdinal];
+            $this->resumeNotice = "You're back on {$rung} — get 3 in a row to climb. You've got this!";
+        }
+
+        // LL-31: an unfinished re-teach comes first — she picks it up where she left it.
+        if (! $this->isMastered && app(Remediation::class)->activeSession(auth()->id(), $module->id) !== null) {
+            $this->reteachSplash = true;
+            $this->reteachResuming = true;
+
+            return;
+        }
+
+        if ($this->isMastered) {
+            $this->prepareMasteryExits();
+        }
 
         $this->loadQuestion();
     }
@@ -121,8 +167,6 @@ class PracticeWalk extends Component
             'options' => $atRung->options,
             // Shown in a shuffled order; the view sends back the ORIGINAL index.
             'order' => OptionShuffler::displayOrder(count($atRung->options ?? []), auth()->id().':practice:'.$atRung->id),
-            'correct_index' => $atRung->correct_index,
-            'explanation' => $atRung->explanation,
         ];
     }
 
@@ -139,9 +183,19 @@ class PracticeWalk extends Component
             app(QuestionExposure::class)->record(auth()->id(), $this->question['content_hash'], 'practice');
         }
 
+        if ($this->awaitingRetry && $chosenIndex === $this->firstPick) {
+            return;   // LL-36: the option she already tried is turned off
+        }
+
+        $stored = PracticeQuestion::find($this->question['id']);
+        if ($stored === null) {
+            return;
+        }
+
         $this->attemptsUsed++;
-        $wasCorrect = $chosenIndex === $this->question['correct_index'];
+        $wasCorrect = $chosenIndex === $stored->correct_index;
         $priorRung = $this->currentRung;
+        $priorStreak = $this->currentStreak;
         $wasMastered = $this->isMastered;
 
         $progress = app(RecordPracticeAttempt::class)
@@ -152,10 +206,16 @@ class PracticeWalk extends Component
         $this->currentStreak = $progress->current_streak;
         $this->isMastered = $progress->status === 'mastered';
 
+        // LL-37: a slip that restarts her in-a-row count is said out loud, kindly.
+        $this->streakNote = ($priorStreak > 0 && $this->currentStreak === 0 && $this->currentRung === $priorRung && ! $this->isMastered)
+            ? 'Your '.self::RUNG_NAMES[$this->rungOrdinal].' streak starts again — you\'re still on '.self::RUNG_NAMES[$this->rungOrdinal].'.'
+            : null;
+
         // A first-try miss earns a second attempt before the explanation is revealed —
         // framed as "not yet," never failure.
         if (! $wasCorrect && $this->attemptsUsed < 2) {
             $this->awaitingRetry = true;
+            $this->firstPick = $chosenIndex;
 
             return;
         }
@@ -195,10 +255,11 @@ class PracticeWalk extends Component
                 return;
             }
 
+            $this->prepareMasteryExits();
             $this->celebration = [
                 'type' => 'mastery',
                 'title' => 'You mastered it! 🎉',
-                'sub' => "You climbed Easy, Medium and Tricky on {$this->topic}. Brilliant work, explorer!",
+                'sub' => "You climbed {$this->climbedText} on {$this->topic}. Brilliant work, explorer!",
             ];
 
             return;
@@ -215,7 +276,10 @@ class PracticeWalk extends Component
 
         $this->feedback = [
             'correct' => $wasCorrect,
-            'explanation' => $this->question['explanation'] ?? '',
+            // LL-40: a first-try right answer is a quick "Nice!" that moves on by itself.
+            'quick' => $wasCorrect && $this->attemptsUsed === 1,
+            'answer' => $stored->options[$stored->correct_index] ?? '',
+            'explanation' => $stored->explanation ?? '',
             'mastered' => $this->isMastered,   // so the feedback screen can announce it
             'misconception' => null,
             'worked_example' => null,
@@ -225,7 +289,7 @@ class PracticeWalk extends Component
         // and show its worked example — framed as not-yet, never failure. Untagged
         // options keep the generic explanation (progressive enhancement).
         if (! $wasCorrect) {
-            $question = PracticeQuestion::find($this->question['id']);
+            $question = $stored;
             $misconception = $question?->misconceptionFor($chosenIndex);
             if ($misconception !== null) {
                 $this->feedback['misconception'] = $misconception->label;
@@ -266,13 +330,57 @@ class PracticeWalk extends Component
         $this->feedback = null;
         $this->awaitingRetry = false;
         $this->attemptsUsed = 0;
+        $this->firstPick = null;
+        $this->streakNote = null;
         $this->loadQuestion();
+    }
+
+    /**
+     * LL-40: the quick "Nice!" card moves on by itself — but only from the question it was shown
+     * for, so a tap on Next and the timer can never skip a question between them.
+     */
+    public function autoNext(int $questionId): void
+    {
+        if ($this->feedback === null || ! ($this->feedback['quick'] ?? false) || ($this->question['id'] ?? null) !== $questionId) {
+            return;
+        }
+
+        $this->next();
+    }
+
+    /** LL-38: the honest climbed-rungs line, the island to go back to, and the next open level. */
+    private function prepareMasteryExits(): void
+    {
+        $tried = PracticeAttempt::query()
+            ->where('student_id', auth()->id())
+            ->where('module_id', $this->moduleId)
+            ->distinct()
+            ->pluck('difficulty')
+            ->map(fn ($d): int => (int) $d)
+            ->all();
+        $names = array_values(array_filter(
+            [1 => 'Easy', 3 => 'Medium', 5 => 'Tricky'],
+            fn (int $rung): bool => in_array($rung, $tried, true),
+            ARRAY_FILTER_USE_KEY,
+        ));
+        $names = $names === [] ? ['Tricky'] : $names;
+        $last = array_pop($names);
+        $this->climbedText = $names === [] ? $last : implode(', ', $names).' and '.$last;
+
+        $student = auth()->user();
+        $next = app(AdventureMapBuilder::class)->currentLevel($student);
+        $this->nextLevelId = ($next !== null && $next['id'] !== $this->moduleId
+            && app(IslandLock::class)->lockedMessageFor($student, $next['id']) === null)
+            ? $next['id']
+            : null;
     }
 
     /** Leave the re-teach hand-off splash and begin re-walking the real interactive lesson (LL-14). */
     public function enterReteach(): void
     {
-        $this->redirectRoute('practice.lesson', ['module' => $this->moduleId]);
+        // LL-31: an open re-teach whose lesson part is done picks up at the typed proof.
+        $session = app(Remediation::class)->activeSession(auth()->id(), $this->moduleId);
+        $this->redirectRoute($session?->lessonDone() ? 'practice.reteach' : 'practice.lesson', ['module' => $this->moduleId]);
     }
 
     /** Map a difficulty rung (1/3/5) to its display ordinal (1/2/3). */

@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\GuardianDashboard;
+use App\Livewire\GuardianProgress;
 use App\Models\StudentJourney;
 use App\Models\SyllabusModule;
 use App\Models\User;
@@ -37,11 +38,19 @@ it('presents Math-first triage as weekly steps when the student is 4+ weeks behi
     SyllabusModule::factory()->count(3)->create(['subject' => 'Math', 'pacing_week' => 1]);
     SyllabusModule::factory()->count(2)->create(['subject' => 'ELA', 'pacing_week' => 1]);
 
+    // PH-01: Home frames the gap as weekly steps, Maths first …
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
+        ->assertSeeText('Aaliyah is behind the plan')
+        ->assertSeeText('topics a week closes the gap')
+        ->assertSeeText('start with Maths');
+
+    // … and Progress holds the full catch-up plan.
+    Livewire::actingAs($guardian)
+        ->test(GuardianProgress::class)
         ->assertSeeText('Catch-up plan')
-        ->assertSeeText('Start with Mathematics')
-        ->assertSeeText('per week');
+        ->assertSeeText('Start with Maths')
+        ->assertSeeText('topics a week');
 })->group('scenario:GD-04');
 
 it('shows no triage block when the student is on pace', function () {
@@ -71,5 +80,9 @@ it('shows no triage block when the student is on pace', function () {
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
+        ->assertDontSeeText('closes the gap');
+
+    Livewire::actingAs($guardian)
+        ->test(GuardianProgress::class)
         ->assertDontSeeText('Catch-up plan');
 })->group('scenario:GD-04');

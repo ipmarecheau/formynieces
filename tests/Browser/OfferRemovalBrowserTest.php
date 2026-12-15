@@ -75,11 +75,11 @@ it('the guardian dashboard has controls but no reward economy or trial/upgrade c
     ]);
     $this->actingAs($guardian);
 
-    // The controls live in the "Consistency & controls" section, shown via ?section=rewards.
-    $page = visit('/guardian/dashboard?section=rewards');
+    // The controls live in Settings (PH-05); the old ?section=rewards redirects there.
+    $page = visit('/account');
 
     $page->assertNoJavascriptErrors()
-        ->assertSee('Pause journey'); // honest-layer controls remain
+        ->assertSee('Learning is on'); // honest-layer controls remain
 
     foreach (offerRemovalForbiddenTerms() as $term) {
         $page->assertDontSee($term);

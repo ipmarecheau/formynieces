@@ -5,12 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\PaperSitting;
 use App\Models\PastPaperQuestion;
 use App\Models\User;
-use App\Services\PastPapers\PastPaperService;
+use App\Services\Guardian\ChildContext;
 use App\Services\PastPapers\PaperDigitiser;
+use App\Services\PastPapers\PastPaperService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class PastPaperController extends Controller
@@ -45,6 +45,7 @@ class PastPaperController extends Controller
         $graded = PaperSitting::where('student_id', $student->id)->where('status', 'graded')->where('id', '<=', $sitting->id)->latest('graded_at')->get();
         $trend = $graded->map(fn ($item) => ['date' => optional($item->graded_at)->format('j M'), 'score' => $item->total_marks ? round($item->score / $item->total_marks * 100) : 0])->values();
         $byTopic = $sitting->answers->load('question.module')->groupBy(fn ($answer) => $answer->question->module?->topic ?? 'General')->map(fn ($answers, $topic) => ['topic' => $topic, 'correct' => $answers->where('is_correct', true)->count(), 'total' => $answers->count()])->values();
+
         return view('guardian.past-paper-show', compact('student', 'sitting', 'questions', 'trend', 'byTopic'));
     }
 
@@ -100,5 +101,6 @@ class PastPaperController extends Controller
     private function guardStudent(Request $request, User $student): void
     {
         abort_unless($student->isStudent() && $student->parent_id === $request->user()->id, 403);
+        app(ChildContext::class)->choose($request->user(), $student->id); // PH-02: the top-bar child follows
     }
 }

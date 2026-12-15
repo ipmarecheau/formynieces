@@ -1,5 +1,5 @@
 {{-- HW-02/03/06/08 — homework in the app (child and guardian). Phone-first. --}}
-<div class="hw">
+<div @class(['hw', 'hw--parent' => $asGuardian])>
     <style>
         .hw { max-width: 640px; margin: 0 auto; padding: 16px 14px 60px; font-family: 'Nunito', system-ui, sans-serif; color: #0b1b24; }
         .hw h1 { font-size: 1.5rem; font-weight: 900; margin: 4px 0 14px; color: #fff; }
@@ -25,6 +25,11 @@
         .hw-err { color: #b42318; font-weight: 700; margin-top: 8px; }
         .hw-ok { background: #e6f6ee; color: #067647; border-radius: 14px; padding: 12px 14px; font-weight: 800; margin-bottom: 12px; }
         .hw-mark { background: #e6f6ee; border-radius: 14px; padding: 12px 14px; margin-top: 10px; }
+        /* PH-01: in the parent app the page sits on paper, not the night sea — dark ink, teal links. */
+        .hw.hw--parent { max-width: 760px; margin: 0; padding: 0 0 20px; }
+        .hw--parent h1 { color: var(--ink, #12222e); font-family: 'Fredoka', 'Nunito', sans-serif; font-weight: 600; font-size: clamp(26px, 6vw, 34px); }
+        .hw--parent .hw-back { color: var(--teal-deep, #0a5c68); }
+        .hw--parent .hw-card { border: 1px solid var(--line, #e7ddcd); box-shadow: 0 1px 2px rgba(18,34,46,.06), 0 4px 12px rgba(18,34,46,.05); }
     </style>
 
     @if ($current)
@@ -110,9 +115,9 @@
         @endif
     @else
         @if ($asGuardian)
-            <a class="hw-back" href="{{ route('guardian.dashboard') }}">← Back</a>
+            <a class="hw-back" href="{{ route('guardian.class') }}">← Class</a>
         @else
-            <a class="hw-back" href="{{ route('student.voyage') }}">← Back to your voyage</a>
+            <a class="hw-back" href="{{ route('student.voyage') }}">← Back to my Voyage</a>
         @endif
         <h1>{{ $asGuardian ? $student->name.'\'s homework' : 'Your homework' }}</h1>
         @forelse ($submissions as $submission)
@@ -130,7 +135,7 @@
             <div class="hw-card" data-testid="homework-empty">
                 <p class="hw-muted">No homework yet — it will appear here when the teacher sets it.</p>
                 @if ($emptyHelp && $emptyHelp['nextClass'])
-                    <p>Your next class is <b>{{ $emptyHelp['nextClass'] }}</b>. ⛵</p>
+                    <p>Next class: <b>{{ $emptyHelp['nextClass'] }}</b> ⛵</p>
                 @endif
                 @if ($emptyHelp && $emptyHelp['level'])
                     <a class="hw-primary" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px;" href="{{ $emptyHelp['level']['url'] }}">While you wait: {{ $emptyHelp['level']['topic'] }} →</a>

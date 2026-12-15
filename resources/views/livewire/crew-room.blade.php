@@ -29,7 +29,7 @@
         .cr-board td:last-child { text-align: right; }
     </style>
 
-    <a class="hw-back" href="{{ route('student.voyage') }}">← Back to the Voyage</a>
+    <a class="hw-back" href="{{ route('student.voyage') }}">← Back to my Voyage</a>
     <h1>{{ $crew ? 'The '.$crew->name : 'My crew' }}</h1>
 
     <div class="hw-card">

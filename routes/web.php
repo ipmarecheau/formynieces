@@ -7,6 +7,7 @@ use App\Http\Controllers\Classes\HomeworkFileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceTokenController;
 use App\Http\Controllers\GuardianChildrenController;
+use App\Http\Controllers\GuardianChildSelectController;
 use App\Http\Controllers\GuardianPauseController;
 use App\Http\Controllers\GuardianReconciliationController;
 use App\Http\Controllers\LessonExportController;
@@ -20,6 +21,7 @@ use App\Livewire\CrewRoom;
 use App\Livewire\DiagnosticWalk;
 use App\Livewire\ExamDrillPanel;
 use App\Livewire\GuardianAccount;
+use App\Livewire\GuardianClass;
 use App\Livewire\GuardianDashboard;
 use App\Livewire\GuardianFamily;
 use App\Livewire\GuardianProgress;
@@ -115,6 +117,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('guardian.dashboard');
         Route::get('/guardian/progress', GuardianProgress::class)
             ->name('guardian.progress');
+        // PH-01: the Class tab — live class, homework, marks and past papers in one place.
+        Route::get('/guardian/class', GuardianClass::class)
+            ->name('guardian.class');
+        // PH-02: a child chip in the top bar — remember the chosen child across every parent page.
+        Route::get('/guardian/child/{child}', GuardianChildSelectController::class)
+            ->name('guardian.child.select');
         Route::get('/account', GuardianAccount::class)
             ->name('guardian.account');
         Route::get('/family', GuardianFamily::class)

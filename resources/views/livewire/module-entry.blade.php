@@ -5,14 +5,14 @@
     .me-card { background: #0c2440; border: 1.5px solid rgba(34,211,238,0.35); border-radius: 24px; padding: clamp(20px, 5.2vw, 36px) clamp(16px, 4.6vw, 30px); width: 100%; max-width: 600px; animation: meFade 0.4s ease both; }
     @keyframes meFade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     .me-head { font-family: 'Fredoka One', cursive; font-size: 20px; color: #67e8f9; margin: 0 0 16px; }
-    .me-lead { font-size: clamp(16px, 4.2vw, 17px); line-height: 1.6; color: rgba(243,232,255,0.92); margin-bottom: 20px; }
+    .me-lead { font-size: clamp(16px, 4.2vw, 17px); line-height: 1.6; color: rgba(234,243,255,0.92); margin-bottom: 20px; }
     .me-steps { list-style: none; padding: 0; margin: 0 0 30px; display: flex; flex-direction: column; gap: 12px; }
-    .me-step { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.5; color: rgba(243,232,255,0.92); }
-    .me-step b { color: #f0abfc; }
+    .me-step { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.5; color: rgba(234,243,255,0.92); }
+    .me-step b { color: #fcd34d; }
     .me-dot { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 999px; background: rgba(34,211,238,0.18); border: 1.5px solid rgba(34,211,238,0.5); color: #67e8f9; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
-    .me-start { display: block; margin: 0 auto; background: linear-gradient(135deg, #0e7490, #f6b71e); border: none; border-radius: 999px; padding: 16px 38px; color: white; font-family: 'Fredoka One', cursive; font-size: 17px; cursor: pointer; text-align: center; max-width: 300px; text-decoration: none; }
-    .me-count { font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; color: rgba(196,181,253,0.7); }
-    .me-prompt { font-size: 18px; line-height: 1.55; color: rgba(243,232,255,0.95); margin-bottom: 20px; }
+    .me-start { display: block; margin: 0 auto; min-height: 50px; background: linear-gradient(135deg, #fcd34d, #f59e0b); border: none; border-radius: 999px; padding: 16px 38px; color: #06182e; font-family: 'Fredoka One', cursive; font-size: 17px; cursor: pointer; text-align: center; max-width: 300px; text-decoration: none; }
+    .me-count { font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700; color: rgba(186,214,235,0.85); }
+    .me-prompt { font-size: 18px; line-height: 1.55; color: rgba(234,243,255,0.95); margin-bottom: 20px; }
     .me-prompt p { margin: 0 0 10px; }
     .me-prompt img { max-width: 100%; height: auto; display: block; margin: 12px auto; border-radius: 12px; background: #fff; padding: 6px; }
     .me-options { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
@@ -27,7 +27,9 @@
     .me-choice-emoji { font-size: 28px; flex: 0 0 auto; }
     .me-choice-text { display: flex; flex-direction: column; }
     .me-choice-text b { font-family: 'Fredoka One', cursive; font-size: 17px; color: #e6f2fb; }
-    .me-choice-text small { font-size: 14px; color: rgba(196,181,253,0.75); margin-top: 2px; }
+    .me-choice-text small { font-size: 14px; color: rgba(186,214,235,0.85); margin-top: 2px; }
+    .me-ghost { display: block; margin: 12px auto 0; min-height: 48px; max-width: 300px; text-align: center; border: 2px solid rgba(103,232,249,0.45); border-radius: 999px; padding: 12px 26px; color: #e6f2fb; font-family: 'Fredoka One', cursive; font-size: 15px; text-decoration: none; }
+    .me-calm { font-size: 15px; font-weight: 700; color: #86efac; text-align: center; margin: 0 0 14px; }
     button.me-choice { width: 100%; text-align: left; font: inherit; cursor: pointer; }
     .me-choice.is-locked { background: rgba(255,255,255,0.03); border-color: rgba(148,163,184,0.25); border-style: dashed; opacity: 0.8; }
     .me-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 6px; }
@@ -38,16 +40,16 @@
     .me-lock-note { background: rgba(251,191,36,0.12); border: 1.5px solid rgba(251,191,36,0.45); color: #fde68a; border-radius: 14px; padding: 12px 16px; margin: 8px 0 4px; font-size: 15px; }
     .me-lock-popup { background: rgba(15,23,42,0.96); border: 1.5px solid rgba(34,211,238,0.5); border-radius: 16px; padding: 18px; margin-top: 6px; text-align: center; }
     .me-lock-popup p { color: #e6f2fb; font-size: 16px; margin: 0 0 12px; }
-    .me-lock-ok { background: linear-gradient(135deg, #22d3ee, #a855f7); color: #fff; border: none; border-radius: 12px; min-height: 44px; padding: 10px 22px; font-family: 'Fredoka One', cursive; font-size: 15px; cursor: pointer; }
+    .me-lock-ok { background: linear-gradient(135deg, #fcd34d, #f59e0b); color: #06182e; border: none; border-radius: 12px; min-height: 44px; padding: 10px 22px; font-family: 'Fredoka One', cursive; font-size: 15px; cursor: pointer; }
     [x-cloak] { display: none !important; }
     .me-stages { list-style: none; padding: 0; margin: 0 0 26px; display: flex; flex-direction: column; gap: 10px; }
-    .me-stage { display: flex; align-items: center; gap: 12px; font-size: 16px; color: rgba(243,232,255,0.7); }
+    .me-stage { display: flex; align-items: center; gap: 12px; font-size: 16px; color: rgba(234,243,255,0.7); }
     .me-stage-mark { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; font-weight: 900; background: rgba(255,255,255,0.08); }
-    .me-stage.is-done { color: rgba(243,232,255,0.92); }
+    .me-stage.is-done { color: rgba(234,243,255,0.92); }
     .me-stage.is-done .me-stage-mark { background: rgba(52,211,153,0.25); color: #6ee7b7; }
     .me-stage.is-next { color: #fff; font-weight: 800; }
     .me-stage.is-next .me-stage-mark { background: #f6b71e; color: #0c2440; }
-    .me-stage-tag { margin-left: 8px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #fde68a; }
+    .me-stage-tag { margin-left: 8px; font-size: 13px; font-weight: 800; color: #fde68a; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     @media (max-width: 640px) {
         /* The button that moves her on is always under her thumb, however long the card. */
@@ -105,11 +107,15 @@
                 $nextRoute = match ($nextStage) {
                     'tutorial' => route('practice.tutorial', $moduleId),
                     'practice' => route('practice.walk', $moduleId),
+                    'reteach' => route($reteachResumeRoute ?? 'practice.lesson', $moduleId),
+                    'check' => null,
                     default => route('practice.lesson', $moduleId),
                 };
                 $nextLabel = match ($nextStage) {
                     'tutorial' => 'Next: worked examples →',
                     'practice' => 'Next: practice →',
+                    'reteach' => 'Finish relearning with Smooth →',
+                    'check' => 'Finish your quick check ('.($checkResumeAt + 1).' of '.$checkResumeTotal.') →',
                     default => $lessonResumeStep && $lessonSteps > 0
                         ? "Carry on with the lesson (step {$lessonResumeStep} of {$lessonSteps}) →"
                         : 'Next: the lesson →',
@@ -123,7 +129,14 @@
             @endphp
             <img class="me-smooth" src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle">
             <p class="me-head">Welcome back to this level!</p>
-            <p class="me-lead">Here's where you are on <b>{{ $topic }}</b>:</p>
+            @if ($nextStage === 'reteach')
+                {{-- LL-31: she left a re-teach part-way — say so, and where it picks up. --}}
+                <p class="me-lead" data-testid="reteach-resume">You were relearning <b>{{ $topic }}</b> with Smooth. {{ $reteachResumeRoute === 'practice.reteach' ? 'You finished the lesson part — just two quick answers to go.' : 'Pick up the lesson where it felt tricky.' }}</p>
+            @elseif ($nextStage === 'check')
+                <p class="me-lead" data-testid="check-resume">You started the quick check on <b>{{ $topic }}</b> — you got to question {{ $checkResumeAt + 1 }} of {{ $checkResumeTotal }}.</p>
+            @else
+                <p class="me-lead">Here's where you are on <b>{{ $topic }}</b>:</p>
+            @endif
             @if ($lockMessage)
                 <div class="me-lock-note">{{ $lockMessage }}</div>
             @endif
@@ -135,24 +148,29 @@
                     </li>
                 @endforeach
             </ul>
-            <a href="{{ $nextRoute }}" class="me-start" data-testid="level-next">{{ $nextLabel }}</a>
+            @if ($nextStage === 'check')
+                <button type="button" class="me-start" wire:click="resumeCheck" data-testid="level-next">{{ $nextLabel }}</button>
+                <a href="{{ route('practice.lesson', $moduleId) }}" class="me-ghost">Skip to the lesson</a>
+            @else
+                <a href="{{ $nextRoute }}" class="me-start" data-testid="level-next">{{ $nextLabel }}</a>
+            @endif
 
         @elseif ($phase === 'explainer')
             @if ($lockMessage)
                 <div class="me-lock-note">{{ $lockMessage }}</div>
             @endif
+            {{-- LL-46: three short lines instead of a wall of text; the calming line sits above the button. --}}
             <p class="me-head">How this level works</p>
-            <p class="me-lead">
-                Every level is the same little adventure. Here's the plan, so you always
-                know what's coming:
-            </p>
             <ul class="me-steps">
-                <li class="me-step"><span class="me-dot">1</span><span>First, a <b>quick check</b> — six questions, two easy, two medium, two tricky. Ace them all and you've <b>already mastered it</b> — no lesson needed!</span></li>
-                <li class="me-step"><span class="me-dot">2</span><span>If not, that's totally fine. We learn it together, step by step: the <b>lesson</b>, then <b>worked examples</b>, then <b>practice</b>.</span></li>
-                <li class="me-step"><span class="me-dot">3</span><span>In practice you climb from easy to tricky. Every question gives you a <b>second try</b>, and nothing is ever "wrong" — just <b>not yet</b>.</span></li>
-                <li class="me-step"><span class="me-dot">4</span><span>Get three tricky ones right <b>first try</b> in a row and the level is <b>yours</b>. 🎉 (Miss a few and Smooth helps you <b>relearn</b> it.)</span></li>
+                <li class="me-step"><span class="me-dot" aria-hidden="true">✓</span><span>A <b>quick check</b> — six questions.</span></li>
+                <li class="me-step"><span class="me-dot" aria-hidden="true">✓</span><span>Then the <b>lesson</b>, <b>examples</b> and <b>practice</b>.</span></li>
+                <li class="me-step"><span class="me-dot" aria-hidden="true">✓</span><span>Three <b>tricky</b> ones right in a row — it's yours!</span></li>
             </ul>
-            <p class="me-lead" style="font-weight:700;">It's not a test or a grade — the quick check just helps Smooth start you in the right place. Takes about 2 minutes.</p>
+            <details class="me-more">
+                <summary style="min-height:44px;cursor:pointer;color:#67e8f9;font-weight:800;">How does this work?</summary>
+                <p class="me-lead" style="margin-top:8px;">Ace the quick check and the level is already yours. If not, we learn it together. In practice you climb Easy, Medium, Tricky with two tries on every question — and if a few feel tricky, Smooth helps you relearn it.</p>
+            </details>
+            <p class="me-calm">Not a test — about 2 minutes.</p>
             <button type="button" class="me-start" wire:click="beginCheck">Start the quick check →</button>
 
         @elseif ($phase === 'check')
@@ -163,12 +181,13 @@
                 <div class="me-options">
                     @foreach ($current['order'] ?? array_keys($current['options']) as $i)
                         <button type="button" class="me-option" wire:click="answerCheck({{ $i }})" wire:key="opt-{{ $checkIndex }}-{{ $i }}"
-                           >{{ $current['options'][$i] }}</button>
+                           >{{ \App\Support\NumberFormat::groups((string) $current['options'][$i]) }}</button>
                     @endforeach
                 </div>
                 <p class="me-checking" wire:loading wire:target="answerCheck">Checking your answer… 🐢</p>
             @else
                 <p class="me-lead">No questions are ready for this level yet — jump into the lesson to get started.</p>
+                <a href="{{ route('practice.lesson', $moduleId) }}" class="me-start">Open the lesson →</a>
             @endif
 
         @else
@@ -199,30 +218,25 @@
 
                 <div class="me-choices" x-data="{ lockNote: null }">
                     <a href="{{ route('practice.lesson', $moduleId) }}" class="me-choice">
-                        <span class="me-choice-emoji">📖</span>
                         <span class="me-choice-text"><b>Lesson</b><small>Learn it step by step</small></span>
                     </a>
 
                     @if ($workedExamplesLocked)
                         <button type="button" class="me-choice is-locked" @click="lockNote = @js($workedExamplesLockMessage)">
-                            <span class="me-choice-emoji">2️⃣</span>
                             <span class="me-choice-text"><b>Worked examples</b><small>Next, after the lesson</small></span>
                         </button>
                     @else
                         <a href="{{ route('practice.tutorial', $moduleId) }}" class="me-choice">
-                            <span class="me-choice-emoji">🧭</span>
                             <span class="me-choice-text"><b>Worked examples</b><small>Watch it done, then try</small></span>
                         </a>
                     @endif
 
                     @if ($practiceLocked)
                         <button type="button" class="me-choice is-locked" @click="lockNote = @js($practiceLockMessage)">
-                            <span class="me-choice-emoji">3️⃣</span>
                             <span class="me-choice-text"><b>Practice</b><small>Then practice — the fun part</small></span>
                         </button>
                     @else
                         <a href="{{ route('practice.walk', $moduleId) }}" class="me-choice">
-                            <span class="me-choice-emoji">⚡</span>
                             <span class="me-choice-text"><b>Practice</b><small>Jump straight in</small></span>
                         </a>
                     @endif

@@ -1,6 +1,6 @@
 <?php
 
-use App\Livewire\GuardianDashboard;
+use App\Livewire\GuardianLearningControls;
 use App\Models\StudentJourney;
 use App\Models\StudentPause;
 use App\Models\StudentStreak;
@@ -129,9 +129,9 @@ it('lets a guardian pause and resume her own student from the Parent Portal', fu
     $student = makePausableStudent();
     $student->forceFill(['parent_id' => $guardian->id])->save();
 
-    // /dashboard routes the guardian to the Guardian Bridge, which offers a Pause control.
+    // /dashboard routes the guardian to the parent app; Settings holds the Pause control (PH-05).
     $this->actingAs($guardian)->get(route('dashboard'))->assertRedirect(route('guardian.dashboard'));
-    Livewire::actingAs($guardian)->test(GuardianDashboard::class)->assertSee('Pause');
+    Livewire::actingAs($guardian)->test(GuardianLearningControls::class)->assertSee('Pause');
 
     $this->actingAs($guardian)->post(route('guardian.pause', $student))->assertRedirect();
     expect($student->refresh()->isPaused())->toBeTrue();
@@ -165,5 +165,5 @@ it('shows a pause history on the parent portal', function () {
 
     StudentPause::create(['student_id' => $student->id, 'paused_at' => now()->subDays(13), 'resumed_at' => now()->subDays(3)]);
 
-    Livewire::actingAs($guardian)->test(GuardianDashboard::class)->assertSee('Pause history');
+    Livewire::actingAs($guardian)->test(GuardianLearningControls::class)->assertSee('Pause history');
 })->group('scenario:WT-04');

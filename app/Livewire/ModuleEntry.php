@@ -12,6 +12,7 @@ use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Pacing\IslandLock;
 use App\Services\Practice\CompetencyCheck;
 use App\Services\Practice\LearningGate;
+use App\Services\Practice\Remediation;
 use App\Support\OptionShuffler;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
@@ -58,7 +59,22 @@ class ModuleEntry extends Component
      */
     public array $stagesDone = ['check' => false, 'lesson' => false, 'tutorial' => false];
 
+    /** lesson | tutorial | practice | check (a half-finished quick check, LL-41) | reteach (an open re-teach, LL-31). */
     public string $nextStage = 'lesson';
+
+    /** LL-41: how far she got in a quick check she left part-way — "3 of 6". */
+    public ?int $checkResumeAt = null;
+
+    public int $checkResumeTotal = 0;
+
+    /** LL-31: where to pick an open re-teach back up — the lesson part, or the typed proof. */
+    public ?string $reteachResumeRoute = null;
+
+    /** A check answered before this date predates the "check done" marker (legacy fallback, LL-41). */
+    private const CHECK_MARKER_SINCE = '2026-12-14 00:00:00';
+
+    /** How long a half-finished quick check is remembered. */
+    private const CHECK_RESUME_DAYS = 30;
 
     /** The lesson step she stopped on, when she left the lesson part-way ("step 4 of 8"). */
     public ?int $lessonResumeStep = null;
@@ -180,6 +196,34 @@ class ModuleEntry extends Component
     {
         $studentId = (int) auth()->id();
 
+        // LL-31: an open re-teach is the next thing, wherever she left it.
+        $reteach = app(Remediation::class)->activeSession($studentId, $moduleId);
+        if ($reteach !== null) {
+            $this->stagesDone = [
+                'check' => $gate->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_CHECK) || $this->tookCheckBefore($studentId, $moduleId),
+                'lesson' => $gate->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_LESSON),
+                'tutorial' => $gate->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_TUTORIAL),
+            ];
+            $this->phase = 'progress';
+            $this->nextStage = 'reteach';
+            $this->reteachResumeRoute = $reteach->lessonDone() ? 'practice.reteach' : 'practice.lesson';
+            $this->lessonSteps = count(Lesson::where('module_id', $moduleId)->where('is_published', true)->value('blocks') ?? []);
+
+            return;
+        }
+
+        // LL-41: a quick check she left part-way is finished, not counted as done.
+        $partial = Cache::get($this->checkKey());
+        if (is_array($partial) && ! $gate->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_CHECK)) {
+            $this->phase = 'progress';
+            $this->nextStage = 'check';
+            $this->checkResumeAt = (int) ($partial['index'] ?? 0);
+            $this->checkResumeTotal = count($partial['questions'] ?? []);
+            $this->lessonSteps = count(Lesson::where('module_id', $moduleId)->where('is_published', true)->value('blocks') ?? []);
+
+            return;
+        }
+
         $this->stagesDone = [
             'check' => $gate->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_CHECK)
                 || $this->tookCheckBefore($studentId, $moduleId),
@@ -207,11 +251,15 @@ class ModuleEntry extends Component
         $this->lessonSteps = count(Lesson::where('module_id', $moduleId)->where('is_published', true)->value('blocks') ?? []);
     }
 
-    /** A check taken before the check marker existed still shows as done: she was served its questions. */
+    /**
+     * A check taken before the check marker existed still shows as done: she was served its questions.
+     * Only exposures from before the marker count — a check served since and left part-way is not done (LL-41).
+     */
     private function tookCheckBefore(int $studentId, int $moduleId): bool
     {
         return StudentQuestionExposure::where('student_id', $studentId)
             ->where('context', 'check')
+            ->where('created_at', '<', self::CHECK_MARKER_SINCE)
             ->whereIn('content_hash', PracticeQuestion::where('module_id', $moduleId)->pluck('content_hash'))
             ->exists();
     }
@@ -235,6 +283,51 @@ class ModuleEntry extends Component
         $this->checkIndex = 0;
         $this->checkAnswers = [];
         $this->phase = 'check';
+        $this->saveCheckProgress();
+    }
+
+    /** LL-41: pick a half-finished quick check back up on the question she reached. */
+    public function resumeCheck(): void
+    {
+        $partial = Cache::get($this->checkKey());
+        if (! is_array($partial) || empty($partial['questions'])) {
+            $this->beginCheck();
+
+            return;
+        }
+
+        $byId = PracticeQuestion::whereIn('id', $partial['questions'])->get()->keyBy('id');
+        $this->checkQuestions = collect($partial['questions'])
+            ->filter(fn ($id): bool => $byId->has($id))
+            ->map(fn ($id): array => [
+                'id' => $byId[$id]->id,
+                'prompt' => $byId[$id]->prompt,
+                'options' => $byId[$id]->options,
+                'order' => OptionShuffler::displayOrder(count($byId[$id]->options ?? []), auth()->id().':check:'.$id),
+            ])->values()->all();
+        $this->checkAnswers = (array) ($partial['answers'] ?? []);
+        $this->checkIndex = min((int) ($partial['index'] ?? 0), max(0, count($this->checkQuestions) - 1));
+        $this->isMaintenance = false;
+        $this->phase = 'check';
+    }
+
+    private function checkKey(): string
+    {
+        return 'check-progress:'.auth()->id().':'.$this->moduleId;
+    }
+
+    /** Remember a test-out in progress so leaving part-way can be finished later (LL-41). */
+    private function saveCheckProgress(): void
+    {
+        if ($this->isMaintenance) {
+            return;
+        }
+
+        Cache::put($this->checkKey(), [
+            'questions' => array_column($this->checkQuestions, 'id'),
+            'answers' => $this->checkAnswers,
+            'index' => $this->checkIndex,
+        ], now()->addDays(self::CHECK_RESUME_DAYS));
     }
 
     /** Record her answer to the current check question and advance, or grade at the end. */
@@ -248,6 +341,7 @@ class ModuleEntry extends Component
 
         if ($this->checkIndex + 1 < count($this->checkQuestions)) {
             $this->checkIndex++;
+            $this->saveCheckProgress();
 
             return;
         }
@@ -273,6 +367,7 @@ class ModuleEntry extends Component
 
         if (! $this->isMaintenance) {
             app(LearningGate::class)->markCompleted((int) auth()->id(), $this->moduleId, ModuleStageCompletion::STAGE_CHECK);
+            Cache::forget($this->checkKey());
         }
 
         $this->mastered = $this->isMaintenance

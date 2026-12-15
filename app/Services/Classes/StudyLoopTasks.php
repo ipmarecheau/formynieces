@@ -2,6 +2,7 @@
 
 namespace App\Services\Classes;
 
+use App\Models\ClassAttendance;
 use App\Models\ClassPlanTopic;
 use App\Models\HomeworkSubmission;
 use App\Models\ModuleStageCompletion;
@@ -43,15 +44,22 @@ class StudyLoopTasks
         $today = $this->timetable->occurrenceOn($group, $local);
         $mastered = StudentProgress::where('student_id', $student->id)->where('status', 'mastered')->pluck('module_id');
 
-        // CP-04: today is a class day and the class has not ended yet.
+        // CP-04: today is a class day and the class has not ended yet. CO-24: the row only gets a
+        // Join button once the join window opens (10 minutes before); until then it shows the time,
+        // so a button never bounces her back home. It ticks once she has joined.
         if ($today !== null && $now->lessThan($today['ends_at'])) {
             $topics = $this->plan->topicsOn($group, $local)->map(fn (ClassPlanTopic $t) => $t->module->topic)->implode(', ');
+            $joinable = $this->timetable->isJoinable($group, $now);
+            $session = $joinable ? $this->timetable->sessionOn($group, $now) : null;
+            $joined = $session !== null && ClassAttendance::where('class_session_id', $session->id)
+                ->where('student_id', $student->id)->exists();
+
             $tasks[] = [
                 'kind' => 'class',
-                'label' => 'Class today at '.$this->timetable->localTime($today['starts_at']).($topics !== '' ? " — {$topics}" : ''),
-                'done' => false,
-                'url' => route('class.join'),
-                'note' => 'join',
+                'label' => 'Class today'.($topics !== '' ? " — {$topics}" : ''),
+                'done' => $joined,
+                'url' => $joinable ? route('class.join') : null,
+                'note' => $joinable ? 'Join class' : $this->timetable->localTime($today['starts_at']),
             ];
         }
 
@@ -62,7 +70,7 @@ class StudyLoopTasks
                 'label' => 'Exam drill — in class now',
                 'done' => $this->drills->hasFinished($drill, $student),
                 'url' => route('student.exam-drill', $drill),
-                'note' => 'start',
+                'note' => 'Start',
             ];
         }
 
@@ -75,7 +83,7 @@ class StudyLoopTasks
                 'label' => "Before class: {$topic->module->topic}",
                 'done' => $lessonsDone->contains($topic->syllabus_module_id) || $mastered->contains($topic->syllabus_module_id),
                 'url' => route('practice.enter', $topic->syllabus_module_id),
-                'note' => 'start',
+                'note' => 'Start',
             ];
         }
 
@@ -86,7 +94,7 @@ class StudyLoopTasks
                 'label' => "Drill: {$topic->module->topic}",
                 'done' => false,
                 'url' => route('practice.enter', $topic->syllabus_module_id),
-                'note' => 'start',
+                'note' => 'Start',
             ];
         }
 
@@ -105,7 +113,7 @@ class StudyLoopTasks
                     'label' => "Homework: {$assignment->title} — due {$assignment->due_on->englishDayOfWeek}",
                     'done' => false,
                     'url' => $assignment->isApp() ? route('practice.enter', $assignment->syllabus_module_id) : route('student.homework'),
-                    'note' => $assignment->isApp() ? 'start' : 'hand in',
+                    'note' => $assignment->isApp() ? 'Start' : 'Hand in',
                 ];
             });
 

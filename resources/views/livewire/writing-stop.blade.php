@@ -46,7 +46,7 @@
         .wl-count { margin: .5rem 0 0; font-size: .92rem; color: #92400e; font-weight: 700; }
     </style>
 
-    <a href="{{ route('student.voyage') }}" class="wl-crumb">⛵ Back to my voyage</a>
+    <a href="{{ route('student.voyage') }}" class="wl-crumb">⛵ Back to my Voyage</a>
 
     @if($prompt === null)
         <div class="wl-hero">
@@ -108,7 +108,7 @@
 
         {{-- The gate that sent her here is open again — offer the way back through it. --}}
         @if($submission && ! $dueToday)
-            <a href="{{ route('student.voyage') }}" class="wl-btn">Sail on — back to my map ⛵</a>
+            @include('partials.next-order', ['justDone' => 'writing', 'class' => 'wl-btn'])
         @endif
 
         {{-- The draft form. Hidden once scored so she reads her feedback — until the next

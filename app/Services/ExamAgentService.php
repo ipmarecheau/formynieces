@@ -6,6 +6,7 @@ use App\Models\StudentJourney;
 use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
 use App\Models\User;
+use App\Services\Pacing\ExamDateResolver;
 use App\Services\Pacing\PacingClock;
 use Carbon\Carbon;
 
@@ -58,10 +59,12 @@ class ExamAgentService
     Never use jargon. Be specific. Be encouraging but honest.
     Write ONE short flowing paragraph — no lists, no numbered actions, no headings, no line breaks.
     Name the child's clear strength, the one thing to work on, and the single most useful next step,
-    woven into the paragraph. Maximum 80 words.
+    woven into the paragraph. Call the child by the first name given; never "your student" or "the student".
+    Talk about topics, never "modules". Maximum 80 words.
     PROMPT;
 
-            $user = "Student is in week {$week} of 30. SEA is in {$weeks} weeks. "
+            $user = 'The child is called '.($analysis['child_name'] ?? 'your child').'. '
+                ."Student is in week {$week} of 30. SEA is in {$weeks} weeks. "
                 ."Overall status: {$status}. {$subjects}. "
                 ."Total weeks behind: {$behind}. "
                 .'Write the weekly guardian briefing.';
@@ -123,9 +126,7 @@ class ExamAgentService
         // as behind by the entire module count.
         $journey = StudentJourney::where('student_id', $student->id)->first();
         $currentWeek = $this->resolveCurrentWeek($student, $journey);
-        $examDate = $journey?->exam_date
-            ? Carbon::parse($journey->exam_date)
-            : Carbon::parse(self::EXAM_DATE);
+        $examDate = $this->examDateFor($student, $journey);
         $weeksToExam = (int) max(0, Carbon::now()->diffInWeeks($examDate, false));
         $inRevision = $currentWeek > self::TOTAL_WEEKS;
 
@@ -203,11 +204,16 @@ class ExamAgentService
             $subjectAnalysis,
             $currentWeek,
             $weeksToExam,
-            $inRevision
+            $inRevision,
+            $examDate
         );
 
         return [
             'current_week' => $currentWeek,
+            // PH-04: whether pace is measured against her own journey. Without one (no placement
+            // check yet) the figures below come from the global calendar and must not be read as
+            // "behind" — the parent app shows a Getting started state instead.
+            'has_journey' => $journey !== null && $journey->journey_start !== null,
             'weeks_to_exam' => $weeksToExam,
             'exam_date' => $examDate->format('M d, Y'),
             'in_revision' => $inRevision,
@@ -217,6 +223,24 @@ class ExamAgentService
             'overall_status' => $totalBehind === 0 ? 'on_track' :
                                  ($totalBehind <= 3 ? 'slight_risk' : 'at_risk'),
         ];
+    }
+
+    /**
+     * PH-04 — the exam date to measure against: her journey's date once the roadmap exists, then
+     * the SEA year her guardian chose, and only then the syllabus-wide constant. Never a past
+     * hard-coded date for a child whose family picked a later year.
+     */
+    private function examDateFor(User $student, ?StudentJourney $journey): Carbon
+    {
+        if ($journey?->exam_date) {
+            return Carbon::parse($journey->exam_date);
+        }
+
+        if ($student->target_sea_year) {
+            return Carbon::parse(app(ExamDateResolver::class)->resolve((int) $student->target_sea_year)->toDateString());
+        }
+
+        return Carbon::parse(self::EXAM_DATE);
     }
 
     /**
@@ -298,10 +322,11 @@ class ExamAgentService
         array $analysis,
         int $currentWeek,
         int $weeksToExam,
-        bool $inRevision
+        bool $inRevision,
+        Carbon $examDate
     ): string {
         if ($inRevision) {
-            return "You're in the revision period — focus on past papers and weak areas before the exam on ".Carbon::parse(self::EXAM_DATE)->format('M d, Y').'.';
+            return "You're in the revision period — focus on past papers and weak areas before the exam on ".$examDate->format('M d, Y').'.';
         }
 
         $atRisk = collect($analysis)->filter(fn ($s) => $s['status'] === 'at_risk');

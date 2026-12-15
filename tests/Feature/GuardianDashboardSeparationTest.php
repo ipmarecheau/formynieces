@@ -33,8 +33,8 @@ it('shows no streak counter or celebration in the guardian pace and readiness se
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertSee('Pace')
-        ->assertSee('Recommendation')
+        ->assertSeeText('This week')
+        ->assertSeeText('Topics mastered')
         ->assertDontSee('streak')
         ->assertDontSee('day streak')
         ->assertDontSee('🔥')

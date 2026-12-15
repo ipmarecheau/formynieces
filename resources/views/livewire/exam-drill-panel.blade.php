@@ -11,7 +11,7 @@
         .ed-done { width: 100%; min-height: 48px; margin-top: 14px; border: 0; border-radius: 14px; background: #eef2f5; font-weight: 800; cursor: pointer; }
     </style>
 
-    <a class="hw-back" href="{{ route('student.voyage') }}">← Back to the Voyage</a>
+    <a class="hw-back" href="{{ route('student.voyage') }}">← Back to my Voyage</a>
     <h1>Exam drill</h1>
 
     @if ($attempt->finished_at)

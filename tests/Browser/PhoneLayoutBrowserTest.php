@@ -152,7 +152,7 @@ it('fits the smallest phones without sideways scrolling', function (string $role
     }
 })->with([
     'child' => ['student', ['/voyage', '/writing', '/syllabus', '/practice/{module}/lesson']],
-    'parent' => ['guardian', ['/guardian/dashboard', '/guardian/dashboard?section=pace', '/guardian/progress', '/family', '/account']],
+    'parent' => ['guardian', ['/guardian/dashboard', '/guardian/progress', '/guardian/class', '/family', '/account', '/guardian/children']],
 ]);
 
 it('puts progress, not set-up cards, first on the parent dashboard', function () {
@@ -166,5 +166,19 @@ it('puts progress, not set-up cards, first on the parent dashboard', function ()
 
     $page = visit('/guardian/dashboard')->resize(390, 844);
 
-    expect($page->script("() => document.querySelector('.kpis').getBoundingClientRect().top < innerHeight"))->toBeTrue();
+    expect($page->script("() => document.querySelector('#week-h').getBoundingClientRect().top < innerHeight"))->toBeTrue();
 });
+
+it('CO-16: the Voyage never scrolls sideways on a phone, so the orders buttons and the rolled-up tab stay on screen', function () {
+    foreach (range(1, 26) as $n) {
+        SyllabusModule::factory()->create(['sequence_order' => $n, 'topic' => "Strand: Topic {$n}"]);
+    }
+    $this->actingAs(phoneStudent());
+
+    $page = visit('/voyage')->resize(390, 844);
+    expect($page->script('() => document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue()
+        ->and($page->script('() => [...document.querySelectorAll(".co-duty-do")].every(b => b.getBoundingClientRect().right <= window.innerWidth)'))->toBeTrue();
+
+    $page->click('.co-edge-toggle')->wait(0.5);
+    expect($page->script('() => document.querySelector(".co-rail").getBoundingClientRect().bottom <= window.innerHeight'))->toBeTrue();
+})->group('scenario:CO-16');

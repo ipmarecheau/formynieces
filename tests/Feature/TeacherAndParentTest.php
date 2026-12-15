@@ -136,7 +136,7 @@ it('sends a child to the topic drill for app homework, then hands it in and mark
     ]);
 
     $task = collect(app(StudyLoopTasks::class)->for($child))->firstWhere('kind', 'homework');
-    expect($task['url'])->toBe(route('practice.enter', $module->id))->and($task['note'])->toBe('start');
+    expect($task['url'])->toBe(route('practice.enter', $module->id))->and($task['note'])->toBe('Start');
 
     $question = PracticeQuestion::factory()->create(['module_id' => $module->id, 'correct_index' => 0]);
     $record = app(RecordPracticeAttempt::class);

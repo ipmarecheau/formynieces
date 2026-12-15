@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\User;
 use App\Models\XpEvent;
 use App\Services\Crews\XpLedger;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,7 +28,22 @@ class TreasureChest extends Component
 
     public function mount(): void
     {
+        // CO-20: one pop-up per visit. On the visit Smooth's briefing sails in, the chest waits
+        // for her next visit rather than stacking under the briefing.
+        if (SmoothBriefing::pendingFor(auth()->user())) {
+            return;
+        }
+
         $this->loadRewards();
+    }
+
+    /** CO-20: whether a chest is waiting to pop for this child (so tips can wait their turn). */
+    public static function hasPendingFor(?User $user): bool
+    {
+        return $user !== null && XpEvent::where('student_id', $user->id)
+            ->whereIn('source', array_keys(XpLedger::CHEST_REASONS))
+            ->whereNull('celebrated_at')
+            ->exists();
     }
 
     public function open(): void

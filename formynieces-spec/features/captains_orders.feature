@@ -61,6 +61,8 @@ Feature: Captain's Orders — the daily brief and the day's minimum
     Then it shows which orders are done and which remain
     And it offers a short review of the day's work
     And the review is optional and the evening carries no duty beyond the day's one minimum
+    # Changed 2026-12-14 (CO-27): the review is the Ship's Log's "Today so far", opened by
+    # "See my Ship's Log" (it was "Look back on today", which only switched tabs).
 
   @scenario:CO-07
   Scenario: Completing the day's minimum closes the day and feeds the Voyage streak
@@ -116,15 +118,18 @@ Feature: Captain's Orders — the daily brief and the day's minimum
   Scenario: The live class lives in Captain's Orders
     Given a child belongs to a live class
     When they open Captain's Orders
-    Then the top of the orders shows their next class, a Join button once class opens, and their homework
+    Then the orders show their class as one line among the orders: today's class, or when the next class is
+    And a Join button once class opens, and one way to their homework
     And the Voyage map no longer carries the class card
     But once class is open, live moments and a Join bar still show on the map so class is never missed
+    # Changed 2026-12-14 (Captain's Orders audit, CO-23): the white class card inside the orders
+    # became a parchment row, and the orders come first.
 
   @scenario:CO-14
   Scenario: Smooth sails in each day with the important tasks
     Given a child opens their Voyage for the first time today
     Then a big animated Smooth sails across the screen
-    And lists today's important jobs still to do and this week's mission
+    And lists today's orders still to do, by the names the orders use, and this week's mission
     And says they can always find Smooth in Captain's Orders
     When the child taps to set off
     Then Smooth sails away, Captain's Orders lights up, and the briefing does not return until tomorrow
@@ -135,3 +140,114 @@ Feature: Captain's Orders — the daily brief and the day's minimum
     Then every 30 minutes Captain's Orders glows and wiggles to draw their eye
     And the 30 minutes count across pages, not from each page load
     And with reduced motion it only glows, without moving
+
+  # ── Captain's Orders audit, 2026-12-14 ──────────────────────────────────────────────────
+
+  @scenario:CO-16
+  Scenario: The Voyage fits a phone, and the orders are always one tap away
+    Given a child opens her Voyage on a 390px-wide phone
+    Then nothing on the Voyage makes the page wider than the screen
+    And every order's button and the "Hide" button are fully on screen
+    And once she rolls the orders up, the Captain's Orders tab sits inside the screen
+    And an "Orders 1/3" chip in the top bar opens the orders from anywhere on the Voyage
+
+  @scenario:CO-17
+  Scenario: Today's orders mean today
+    Given her week holds five lessons
+    When she opens Captain's Orders
+    Then "Sail the map" names one lesson for today: the next unfinished lesson of her week
+    And the week's other lessons sit on the mission card behind "See this week's islands"
+    And the ring counts every row that has a button, and "Orders cleared!" waits until all of them are done
+
+  @scenario:CO-18
+  Scenario: One answer to "what do I do next?"
+    Given she has lessons this week, one of them already started
+    Then the Continue card, "Sail the map", Smooth's briefing and the empty homework page all point at the same lesson
+    And the lesson she has started comes first, then her week's lessons in syllabus order, else the level her boat is on
+    And an island holding one of this week's lessons is shown open, never padlocked
+
+  @scenario:CO-19
+  Scenario: Smooth's briefing names the real orders
+    Given a child opens her Voyage for the first time today
+    Then Smooth's briefing lists the orders the ring counts first, named as the orders name them
+    And then today's class, if there is one
+    And never a list of "Learn:" topics
+
+  @scenario:CO-20
+  Scenario: One pop-up per visit
+    Given Smooth's briefing, a treasure chest and a first-time tip are all due
+    Then the visit shows only the briefing; the chest waits for her next visit, and the tip for the one after
+    And Captain's Orders only glows when no pop-up is covering it
+
+  @scenario:CO-21
+  Scenario: The glow never moves the orders
+    Given Captain's Orders is rolled up into its tab
+    When it glows to draw her eye
+    Then the tab stays exactly where it was, and nothing on the page shifts
+
+  @scenario:CO-22
+  Scenario: Ticks match effort
+    Given she answers a single practice question
+    Then "Sail the map" is not yet ticked
+    When she finishes a stage today: the quick check, a lesson, worked examples, a practice set or a mastered level
+    Then "Sail the map" ticks
+    And a lesson she has started shows "Continue" and a half-filled circle, not "Start"
+
+  @scenario:CO-23
+  Scenario: The orders come first
+    When she opens Captain's Orders
+    Then the first thing in view is her first order, then the class line, then the week's mission
+    And the crew link sits in the Ship's Log, and only once she has a crew
+
+  @scenario:CO-24
+  Scenario: No Join button until class can be joined
+    Given she has a class later today
+    Then her class row shows the class time, with no button
+    And from 10 minutes before the start it shows a "Join class" button
+    And the row ticks once she has joined
+
+  @scenario:CO-25
+  Scenario: One cast of names
+    Then the child is the Captain, and Smooth is the first mate who writes up her orders
+    And every way home reads "Back to my Voyage"
+    And every order's button starts with a capital verb: Start, Continue, Join class, Read, Write, Hand in
+
+  @scenario:CO-26
+  Scenario: Lessons have names a child can read
+    Then each lesson in her orders has a short name ("Factors and primes") and a Maths or English chip
+    And she never sees "ELA" or a two-colon syllabus title in her orders
+    And the week is framed as an invitation ("ready when you are"), never as staying on course
+
+  @scenario:CO-27
+  Scenario: The Ship's Log is kind to today and to a new sailor
+    Then today shows as "In progress", never "not cleared", until the day is over
+    And with no streak yet she sees "Start a streak today!" instead of a big zero
+    And the sub-streaks stay hidden until one of them has begun
+
+  @scenario:CO-28
+  Scenario: The whole order is the button
+    When she taps anywhere on an order
+    Then the order opens, as Smooth's tip promises
+
+  @scenario:CO-29
+  Scenario: Every finished order hands on to the next
+    When she finishes Morning Tide, sends her writing, or masters a level
+    Then the finish screen offers "Next:" and her next unfinished order
+
+  @scenario:CO-30
+  Scenario: The smallest words are readable
+    Then every hint and label in Captain's Orders is at least 14px, in sentence case, and meets WCAG AA contrast
+
+  @scenario:CO-31
+  Scenario: Screen readers understand the orders
+    Then the Orders and Ship's Log tabs are announced as tabs, with the selected one marked
+    And the ring is announced as "N of M orders done", and each order says whether it is to do, started or done
+    And "Captain's Orders" is a heading
+
+  @scenario:CO-32
+  Scenario: The small things
+    Then Captain's Orders draws its icons instead of using emoji
+    And the map has one floating helper, Smooth; the "Tell the team" button sits at the end of the page
+    And Smooth's briefing holds keyboard focus on its button
+    And the sheet's close button reads "Hide", and its tabs show they are loading
+    And class times read the same everywhere ("Today 5:15 pm")

@@ -16,7 +16,7 @@ it('offers the how-to on a first visit, opens it on "Show me", and can be dismis
         ->test(SmoothGuide::class, ['guide' => 'practice'])
         ->assertSet('offered', true)              // first visit → offered, not forced open
         ->assertSet('open', false)
-        ->assertSeeText('Want a tip?')
+        ->assertSeeText('Want a quick tip from Smooth?')
         ->call('showTip')
         ->assertSet('open', true)
         ->assertSee('How practice works')
@@ -43,7 +43,7 @@ it('practice guide explains the three levels, two attempts and first-try mastery
     Livewire::actingAs($student)
         ->test(SmoothGuide::class, ['guide' => 'practice'])
         ->call('showTip')
-        ->assertSeeText('three levels')
+        ->assertSeeText('three rungs')   // LL-49: practice has rungs, a module is a level
         ->assertSeeText('two tries')
         ->assertSeeText('FIRST try');
 })->group('scenario:SG-03');
@@ -102,7 +102,7 @@ it('offers a first-time tip in each place a child reaches, never again once seen
     Livewire::actingAs($student->fresh())
         ->test(SmoothGuide::class, ['guide' => $guide, 'fab' => false, 'chat' => false])
         ->assertSet('offered', false)
-        ->assertDontSeeText('Want a tip?');
+        ->assertDontSeeText('Want a quick tip from Smooth?');
 })->with(['orders', 'island', 'lesson', 'practice', 'crew'])->group('scenario:TP-01');
 
 it('offers at most one tip per session, and never on the Voyage while the briefing is still to come', function () {
@@ -139,7 +139,7 @@ it('places the tips on Captain\'s Orders, lessons and crew chat, and offers the 
         ->assertDontSeeText('Your Captain’s Orders')
         ->call('toggle')
         ->assertSet('collapsed', false)
-        ->assertSeeText('Want a tip?');
+        ->assertSeeText('Want a quick tip from Smooth?');
 
     expect(file_get_contents(resource_path('views/livewire/lesson-walk.blade.php')))->toContain('guide="lesson"')
         ->and(file_get_contents(resource_path('views/livewire/crew-room.blade.php')))->toContain('guide="crew"');

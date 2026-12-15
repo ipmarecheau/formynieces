@@ -181,7 +181,7 @@ it('sends no class reminder when the family has switched class reminders off', f
     expect($pushes->to($child->id))->toBeEmpty()->and($pushes->to($guardian->id))->toBeEmpty();
 
     Livewire::actingAs($guardian)->test(GuardianClassCard::class, ['studentId' => $child->id])
-        ->assertSee('Off — turn on')
+        ->assertSeeHtml('aria-labelledby="sw-remind" aria-checked="false"')   // PH: a real switch, off
         ->call('toggleReminders');
     expect($guardian->fresh()->class_push_opt_out)->toBeFalse();
 })->group('scenario:CL-03');
@@ -503,7 +503,7 @@ it('sends each family an after-class summary, and tells a family whose child mis
         ->and($catchUp[0]->body)->toContain('Homework: Fractions practice, due Wednesday.');
 
     Livewire::actingAs($missedGuardian)->test(GuardianClassCard::class, ['studentId' => $missed->id])
-        ->assertSee('Missed.')
+        ->assertSeeText('join this class.')   // PH-07: "didn't join", not "missed"
         ->assertSee('Covered: equivalent fractions');
 })->group('scenario:CL-11');
 

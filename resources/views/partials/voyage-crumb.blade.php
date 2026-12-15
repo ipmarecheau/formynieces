@@ -1,5 +1,11 @@
-{{-- SH-08 — a consistent way home from any child-layer screen. --}}
-<a href="{{ route('student.voyage') }}" class="voyage-crumb">⛵ Back to my Voyage</a>
+{{-- SH-08 — a consistent way home from any child-layer screen.
+     LL-38: inside a level it goes back to the level's own island, not the whole sea. --}}
+@php $crumbIsland = $islandSlug ?? null; @endphp
+@if ($crumbIsland)
+    <a href="{{ route('student.voyage.island', $crumbIsland) }}" class="voyage-crumb">⛵ Back to the island</a>
+@else
+    <a href="{{ route('student.voyage') }}" class="voyage-crumb">⛵ Back to my Voyage</a>
+@endif
 <style>
     .voyage-crumb {
         align-self: flex-start;

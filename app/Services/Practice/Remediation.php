@@ -16,7 +16,10 @@ use Illuminate\Support\Collection;
  * A "hard miss" is a question she got wrong on BOTH attempts (an attempt-2 row still wrong). Only
  * RESOLVED outcomes count — one per question encounter: a first-try-correct (attempt 1, correct)
  * or a final second attempt (attempt 2, either result). Counters read only outcomes AFTER her last
- * completed re-teach on this module, so entering a re-teach resets them.
+ * completed (or expired) re-teach on this module, so entering a re-teach resets them.
+ *
+ * Learning loop audit: on Easy it takes three hard misses in a row (LL-32); an abandoned re-teach
+ * expires after ReteachSession::EXPIRY_DAYS (LL-31); finishing one keeps the rung she was on (LL-30).
  */
 class Remediation
 {
@@ -26,8 +29,10 @@ class Remediation
 
     private const STREAK_MISSES = 2;
 
-    /** She resumes solo practice here after proving understanding — never the easiest rung (LL-16). */
-    public const RESUME_RUNG = 3;
+    /** On the Easy rung a slip is often rushing, so it takes one more hard miss in a row (LL-32). */
+    private const EASY_STREAK_MISSES = 3;
+
+    private const EASY_DIFFICULTY = 1;
 
     /** The trigger reason for a re-teach, or null if none. */
     public function triggerFor(int $studentId, int $moduleId): ?string
@@ -45,25 +50,50 @@ class Remediation
             return ReteachSession::TRIGGER_WINDOW;
         }
 
-        // LL-14: the last two resolved questions were both misses — at ANY difficulty,
-        // so two hard misses in a row pull her into the re-teach even on the easy rungs.
-        $lastTwo = $outcomes->values()->take(-self::STREAK_MISSES);
-        if ($lastTwo->count() === self::STREAK_MISSES
-            && $lastTwo->every(fn ($o): bool => ! $o->is_correct)) {
+        // LL-14: hard misses in a row pull her into the re-teach — two on Medium and Tricky,
+        // three on Easy, where a slip is more often rushing than a gap (LL-32).
+        $needed = ($outcomes->last()?->difficulty ?? null) === self::EASY_DIFFICULTY
+            ? self::EASY_STREAK_MISSES
+            : self::STREAK_MISSES;
+        $lastRun = $outcomes->values()->take(-$needed);
+        if ($lastRun->count() === $needed
+            && $lastRun->every(fn ($o): bool => ! $o->is_correct)) {
             return ReteachSession::TRIGGER_STREAK;
         }
 
         return null;
     }
 
+    /**
+     * Her open re-teach on this module, if any. One she walked away from more than
+     * ReteachSession::EXPIRY_DAYS ago is closed here, so it never blocks help again (LL-31).
+     */
     public function activeSession(int $studentId, int $moduleId): ?ReteachSession
     {
-        return ReteachSession::query()
+        $session = ReteachSession::query()
             ->where('student_id', $studentId)
             ->where('module_id', $moduleId)
             ->whereNull('completed_at')
+            ->whereNull('expired_at')
             ->latest('id')
             ->first();
+
+        if ($session !== null && $session->started_at !== null
+            && $session->started_at->lt(now()->subDays(ReteachSession::EXPIRY_DAYS))) {
+            $session->update(['expired_at' => now()]);
+
+            return null;
+        }
+
+        return $session;
+    }
+
+    /** She has worked back through the lesson part of her re-teach — the typed proof opens (LL-31). */
+    public function markLessonDone(ReteachSession $session): void
+    {
+        if ($session->lesson_completed_at === null) {
+            $session->update(['lesson_completed_at' => now()]);
+        }
     }
 
     /** Begin (or return the open) re-teach session. */
@@ -92,8 +122,8 @@ class Remediation
     }
 
     /**
-     * Record a correct D1 proof answer. On reaching the target (3 — LL-16) the session completes and
-     * she resumes solo practice at D3.
+     * Record a correct proof answer. On reaching the target (LL-16/33) the session completes and
+     * she goes back to practice on the rung she was on (LL-30).
      */
     public function recordCorrectProof(ReteachSession $session): ReteachSession
     {
@@ -110,18 +140,27 @@ class Remediation
         return $session->refresh();
     }
 
+    /** End a re-teach that has no typed proof to give (no authored practice words) — never a dead end. */
+    public function finishWithoutProof(ReteachSession $session): void
+    {
+        if (! $session->isComplete()) {
+            $this->complete($session);
+        }
+    }
+
     private function complete(ReteachSession $session): void
     {
         $session->completed_at = now();
         $session->save();
 
-        // Resume solo practice at D3 — never the easiest rung (LL-16).
+        // LL-30: she goes back to the rung she left — never moved up just for finishing a re-teach
+        // (she has just shown that rung was hard) — with a fresh streak to climb from.
         $progress = StudentProgress::firstOrNew([
             'student_id' => $session->student_id,
             'module_id' => $session->module_id,
         ]);
         $progress->status ??= 'needs_work';
-        $progress->current_rung = self::RESUME_RUNG;
+        $progress->current_rung ??= 1;
         $progress->current_streak = 0;
         $progress->streak_question_ids = [];
         $progress->save();
@@ -148,13 +187,22 @@ class Remediation
             ->get(['id', 'difficulty', 'is_correct']);
     }
 
+    /** When her last re-teach on this module ended — completed, or expired after she left it (LL-31). */
     private function resetBoundary(int $studentId, int $moduleId): ?Carbon
     {
-        return ReteachSession::query()
+        $completed = ReteachSession::query()
             ->where('student_id', $studentId)
             ->where('module_id', $moduleId)
             ->whereNotNull('completed_at')
-            ->latest('completed_at')
-            ->value('completed_at');
+            ->max('completed_at');
+        $expired = ReteachSession::query()
+            ->where('student_id', $studentId)
+            ->where('module_id', $moduleId)
+            ->whereNotNull('expired_at')
+            ->max('expired_at');
+
+        $latest = max((string) $completed, (string) $expired);
+
+        return $latest === '' ? null : Carbon::parse($latest);
     }
 }

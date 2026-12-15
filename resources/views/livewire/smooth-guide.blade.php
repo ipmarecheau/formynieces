@@ -5,15 +5,15 @@
     .sg-fab { position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 60px; height: 60px; border-radius: 50%; border: 3px solid #67e8f9; background: #0c2440; padding: 4px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.35); transition: transform 0.15s; }
     @media (hover: hover) { .sg-fab:hover { transform: scale(1.06); } }
     .sg-fab img { width: 100%; height: 100%; object-fit: contain; }
-    .sg-fab-badge { position: absolute; top: -4px; right: -4px; background: #f0abfc; color: #2a0a3a; font-family: 'Fredoka One', cursive; font-size: 12px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .sg-fab-badge { position: absolute; top: -4px; right: -4px; background: #fcd34d; color: #06182e; font-family: 'Fredoka One', cursive; font-size: 13px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
     .sg-overlay { position: fixed; inset: 0; z-index: 70; background: rgba(4,14,30,0.62); display: flex; align-items: center; justify-content: center; padding: 20px; animation: sgFade 0.25s ease both; }
     .sg-card { background: #0c2440; border: 2px solid rgba(103,232,249,0.5); border-radius: 24px; padding: clamp(18px, 5vw, 26px) clamp(16px, 5vw, 24px) 22px; width: 100%; max-width: 420px; max-height: calc(100vh - 90px); overflow-y: auto; text-align: center; animation: sgPop 0.3s ease both; }
     .sg-avatar { width: 104px; height: 104px; object-fit: contain; margin: 0 auto 6px; display: block; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4)); }
     .sg-title { font-family: 'Fredoka One', cursive; font-size: 21px; color: #67e8f9; margin: 0 0 14px; }
     .sg-lines { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
     .sg-line { display: flex; gap: 10px; align-items: flex-start; font-size: 15.5px; line-height: 1.5; color: #e6f2fb; text-align: left; }
-    .sg-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg,#0e7490,#f6b71e); color: #fff; font-family: 'Fredoka One', cursive; font-size: 13px; display: flex; align-items: center; justify-content: center; }
-    .sg-dismiss { display: block; min-height: 50px; margin: 0 auto; background: linear-gradient(135deg,#0e7490,#f6b71e); border: none; border-radius: 999px; padding: 13px 34px; color: #fff; font-family: 'Fredoka One', cursive; font-size: 16px; cursor: pointer; }
+    .sg-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #0e7490; color: #fff; font-family: 'Fredoka One', cursive; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+    .sg-dismiss { display: block; min-height: 50px; margin: 0 auto; background: linear-gradient(135deg, #fcd34d, #f59e0b); border: none; border-radius: 999px; padding: 13px 34px; color: #06182e; font-family: 'Fredoka One', cursive; font-size: 16px; cursor: pointer; }
     @keyframes sgFade { from { opacity: 0; } to { opacity: 1; } }
     @keyframes sgPop { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
@@ -25,14 +25,14 @@
     .sg-chat-head .sg-x { margin-left: auto; background: none; border: none; color: #93b2cc; font-size: 26px; width: 44px; height: 44px; cursor: pointer; line-height: 1; }
     .sg-chat-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; flex: 1; }
     .sg-msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 14.5px; line-height: 1.5; }
-    .sg-msg-user { align-self: flex-end; background: linear-gradient(135deg,#0e7490,#f6b71e); color: #fff; border-bottom-right-radius: 4px; }
+    .sg-msg-user { align-self: flex-end; background: #0e7490; color: #fff; border-bottom-right-radius: 4px; }
     .sg-msg-smooth { align-self: flex-start; background: #12335a; color: #e6f2fb; border-bottom-left-radius: 4px; }
     .sg-chips { display: flex; flex-wrap: wrap; gap: 7px; }
     .sg-chip { background: rgba(103,232,249,0.12); border: 1px solid rgba(103,232,249,0.4); color: #a5e9f5; border-radius: 999px; min-height: 44px; padding: 7px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .sg-chat-foot { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid rgba(103,232,249,0.2); }
     .sg-chat-foot input { flex: 1; background: #06182e; border: 1.5px solid rgba(103,232,249,0.3); border-radius: 12px; padding: 11px 12px; color: #e6f2fb; font-family: 'Nunito', sans-serif; font-size: 15px; }
     .sg-chat-foot input:focus { outline: none; border-color: #67e8f9; }
-    .sg-chat-foot button { background: linear-gradient(135deg,#0e7490,#f6b71e); border: none; border-radius: 12px; color: #fff; font-size: 18px; padding: 0 16px; cursor: pointer; }
+    .sg-chat-foot button { background: linear-gradient(135deg, #fcd34d, #f59e0b); border: none; border-radius: 12px; color: #06182e; font-size: 18px; padding: 0 16px; cursor: pointer; }
     .sg-locked-note { padding: 16px 14px; text-align: center; color: #93b2cc; font-size: 14px; line-height: 1.5; }
     .sg-howlink { display: block; margin: 0 14px; min-height: 44px; background: none; border: none; color: #67e8f9; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left; }
     @media (max-width: 640px) {
@@ -46,17 +46,18 @@
     .sg-offer img { width: 48px; height: 48px; object-fit: contain; flex: none; }
     .sg-offer-text { flex: 1; min-width: 0; color: #e6f2fb; font-size: 14px; line-height: 1.35; }
     .sg-offer-text b { display: block; color: #67e8f9; font-family: 'Fredoka One', cursive; font-weight: 400; font-size: 15px; }
+    .sg-offer.is-inline { position: relative; left: auto; right: auto; top: auto; z-index: 1; max-width: 600px; margin: 0 0 16px; box-shadow: none; }
     .sg-offer-btns { display: flex; flex-direction: column; gap: 6px; flex: none; }
     .sg-offer-yes, .sg-offer-no { min-height: 40px; border-radius: 999px; padding: 0 14px; font-weight: 800; font-size: 14px; cursor: pointer; }
-    .sg-offer-yes { background: linear-gradient(135deg,#0e7490,#f6b71e); border: none; color: #fff; }
+    .sg-offer-yes { background: linear-gradient(135deg, #fcd34d, #f59e0b); border: none; color: #06182e; }
     .sg-offer-no { background: none; border: 1.5px solid rgba(147,178,204,0.5); color: #93b2cc; }
     @media (prefers-reduced-motion: reduce) { .sg-overlay, .sg-card, .sg-chat, .sg-offer { animation: none; } }
 </style>
 
 @if($offered)
-    <div class="sg-offer" role="dialog" aria-label="Smooth has a tip">
+    <div class="sg-offer {{ $inline ? 'is-inline' : '' }}" role="{{ $inline ? 'region' : 'dialog' }}" aria-label="Smooth has a tip">
         <img src="{{ $this->avatarUrl('wave') }}" alt="Smooth the turtle">
-        <div class="sg-offer-text"><b>Want a tip?</b>{{ $c['title'] }}</div>
+        <div class="sg-offer-text"><b>{{ $c['title'] }}</b>Want a quick tip from Smooth?</div>
         <div class="sg-offer-btns">
             <button type="button" class="sg-offer-yes" wire:click="showTip">Show me</button>
             <button type="button" class="sg-offer-no" wire:click="declineTips">No thanks</button>

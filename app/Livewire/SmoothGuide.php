@@ -65,9 +65,13 @@ class SmoothGuide extends Component
     /** Level climb audit: true when she is already mid-way (a resumed lesson) — no tip pops up. */
     public bool $quiet = false;
 
-    public function mount(string $guide, bool $alert = false, bool $chat = true, bool $locked = false, bool $fab = true, bool $quiet = false): void
+    /** LL-44: the tip offer sits in the page flow (above the lesson) instead of floating over it. */
+    public bool $inline = false;
+
+    public function mount(string $guide, bool $alert = false, bool $chat = true, bool $locked = false, bool $fab = true, bool $quiet = false, bool $inline = false): void
     {
         $this->guide = $guide;
+        $this->inline = $inline;
         $this->quiet = $quiet;
         $this->alert = $alert;
         $this->chat = $chat;
@@ -98,7 +102,9 @@ class SmoothGuide extends Component
             return false;
         }
 
-        if (in_array($this->guide, ['voyage', 'orders'], true) && SmoothBriefing::pendingFor(auth()->user())) {
+        // CO-20: one pop-up per visit — the Voyage's tips also wait while a treasure chest is due.
+        if (in_array($this->guide, ['voyage', 'orders'], true)
+            && (SmoothBriefing::pendingFor(auth()->user()) || TreasureChest::hasPendingFor(auth()->user()))) {
             return false;
         }
 

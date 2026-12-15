@@ -52,9 +52,12 @@ final class PerformanceEstimator
      * @return array{
      *   has_data: bool,
      *   subjects: array<int, array{subject: string, label: string, accuracy: ?int, attempts: int, mastery_pct: int, confident: bool}>,
+     *   ready: bool,
      *   composite: ?int,
+     *   range: ?array{0: int, 1: int},
      *   confidence: string,
      *   placement: array{tier: string, note: string},
+     *   missing: array<int, string>,
      *   covered_note: string
      * }
      */
@@ -97,19 +100,62 @@ final class PerformanceEstimator
             ];
         }
 
-        $composite = $this->projectComposite($accuracy, $writing, $subjectAnalysis);
         $hasData = $totalAttempts > 0 || $writing !== null;
-        $confidence = $this->confidenceLabel($totalAttempts, $writing !== null);
-        $placement = $this->placementFor($hasData ? $composite : null);
+        $confidence = $this->confidenceLabel($accuracy);
+        $missing = $this->missingEvidence($accuracy, $writing);
+
+        // PH-06: no projection until both question papers have enough evidence of their own. Accuracy
+        // is never blended with coverage, and a thin base never produces a single confident figure.
+        $ready = $this->hasEnoughEvidence($accuracy);
+        $composite = $ready ? $this->projectComposite($accuracy, $writing) : null;
+        $spread = $confidence === 'high' ? 5 : 8;
 
         return [
             'has_data' => $hasData,
+            'ready' => $ready,
             'subjects' => $subjects,
-            'composite' => $hasData ? $composite : null,
+            'composite' => $composite,
+            'range' => $composite !== null ? [max(0, $composite - $spread), min(100, $composite + $spread)] : null,
             'confidence' => $confidence,
-            'placement' => $placement,
-            'covered_note' => 'Based only on material covered so far — it sharpens as more is practised.',
+            'placement' => $this->placementFor($composite),
+            'missing' => $missing,
+            'covered_note' => 'Based only on what has been practised so far — it sharpens as more is practised.',
         ];
+    }
+
+    /** Both question papers have at least the minimum number of answers. */
+    private function hasEnoughEvidence(array $accuracy): bool
+    {
+        foreach (['Math', 'ELA'] as $subject) {
+            if (($accuracy[$subject]['attempts'] ?? 0) < self::CONFIDENCE_MIN_ATTEMPTS) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * What is still needed before the projection is complete, in plain words.
+     *
+     * @return array<int, string>
+     */
+    private function missingEvidence(array $accuracy, ?array $writing): array
+    {
+        $missing = [];
+
+        foreach (['Math' => 'Maths', 'ELA' => 'English'] as $subject => $label) {
+            $short = self::CONFIDENCE_MIN_ATTEMPTS - ($accuracy[$subject]['attempts'] ?? 0);
+            if ($short > 0) {
+                $missing[] = "About {$short} more {$label} questions";
+            }
+        }
+
+        if ($writing === null) {
+            $missing[] = 'A first marked essay (writing is not counted yet)';
+        }
+
+        return $missing;
     }
 
     /**
@@ -160,21 +206,16 @@ final class PerformanceEstimator
     }
 
     /**
-     * Project the weighted SEA composite. Each subject uses its accuracy where
-     * there is attempt history, otherwise its mastery-of-covered ratio, so a
-     * newly-started subject still contributes an honest (if provisional) figure.
+     * Project the weighted SEA composite from accuracy alone (Maths and English answers, plus writing
+     * marks when there are any). Coverage is never mixed in.
      */
-    private function projectComposite(array $accuracy, ?array $writing, array $subjectAnalysis): int
+    private function projectComposite(array $accuracy, ?array $writing): int
     {
         $weightedSum = 0.0;
         $weightUsed = 0;
 
         foreach (['Math', 'ELA'] as $subject) {
-            $pct = $accuracy[$subject]['pct'] ?? $this->masteryPct($subjectAnalysis[$subject] ?? []);
-            if ($pct === null) {
-                continue;
-            }
-            $weightedSum += $pct * self::WEIGHTS[$subject];
+            $weightedSum += ($accuracy[$subject]['pct'] ?? 0) * self::WEIGHTS[$subject];
             $weightUsed += self::WEIGHTS[$subject];
         }
 
@@ -183,32 +224,21 @@ final class PerformanceEstimator
             $weightUsed += self::WEIGHTS['Writing'];
         }
 
-        return $weightUsed > 0 ? (int) round($weightedSum / $weightUsed) : 0;
+        return (int) round($weightedSum / $weightUsed);
     }
 
-    private function masteryPct(array $analysis): ?int
+    /** Confidence follows the thinner of the two question papers. */
+    private function confidenceLabel(array $accuracy): string
     {
-        $expected = (int) ($analysis['expected'] ?? 0);
-        if ($expected === 0) {
-            return null;
-        }
+        $thinnest = min($accuracy['Math']['attempts'] ?? 0, $accuracy['ELA']['attempts'] ?? 0);
+        $any = ($accuracy['Math']['attempts'] ?? 0) + ($accuracy['ELA']['attempts'] ?? 0);
 
-        return (int) round(((int) ($analysis['completed'] ?? 0) / $expected) * 100);
-    }
-
-    private function confidenceLabel(int $attempts, bool $hasWriting): string
-    {
-        if ($attempts >= self::CONFIDENCE_MIN_ATTEMPTS * 2) {
-            return 'high';
-        }
-        if ($attempts >= self::CONFIDENCE_MIN_ATTEMPTS || $hasWriting) {
-            return 'moderate';
-        }
-        if ($attempts > 0) {
-            return 'low';
-        }
-
-        return 'insufficient';
+        return match (true) {
+            $thinnest >= self::CONFIDENCE_MIN_ATTEMPTS * 2 => 'high',
+            $thinnest >= self::CONFIDENCE_MIN_ATTEMPTS => 'moderate',
+            $any > 0 => 'low',
+            default => 'insufficient',
+        };
     }
 
     /**

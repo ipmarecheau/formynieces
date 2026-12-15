@@ -152,8 +152,8 @@ class RecordPracticeAttempt
                 $topic = $progress->module?->topic;
                 app(MilestoneNotifier::class)->reached(
                     $student,
-                    'Island mastered! 🏆',
-                    $topic ? "just mastered {$topic}." : 'just mastered a new island.',
+                    'Level mastered! 🏆',
+                    $topic ? "just mastered {$topic}." : 'just mastered a new level.',
                 );
             }
         }

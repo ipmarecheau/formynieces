@@ -1,6 +1,8 @@
 <?php
 
 use App\Livewire\GuardianDashboard;
+use App\Livewire\GuardianProgress;
+use App\Models\PracticeAttempt;
 use App\Models\StudentJourney;
 use App\Models\StudentStreak;
 use App\Models\SyllabusModule;
@@ -35,9 +37,9 @@ it('heads the dashboard with the exam date and a days-to-exam countdown', functi
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertViewHas('daysToExam', fn ($d) => is_int($d) && $d > 0)
-        ->assertViewHas('examDate', fn ($d) => is_string($d) && $d !== '')
-        ->assertSee('SEA exam in');
+        ->assertViewHas('report', fn ($r) => is_int($r['exam']['days']) && $r['exam']['days'] > 0 && $r['exam']['label'] !== '')
+        ->assertSeeText('SEA exam')
+        ->assertSeeText('in 120 days');
 })->group('scenario:GD-01');
 
 it('builds a trajectory of mastery against the required-pace plan', function () {
@@ -45,11 +47,11 @@ it('builds a trajectory of mastery against the required-pace plan', function () 
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertViewHas('trajectory', fn ($t) => isset($t['required_pct'], $t['actual_pct'], $t['total'])
-            && $t['required_pct'] >= 0 && $t['required_pct'] <= 100
-            && $t['actual_pct'] >= 0 && $t['actual_pct'] <= 100)
-        ->assertSee('Trajectory')
-        ->assertSee('Required pace to exam');
+        // PH redesign: one report — mastery against the whole syllabus, plus topics behind the child's own pace.
+        ->assertViewHas('report', fn ($r) => $r['mastery']['total'] === 2
+            && $r['mastery']['mastered'] >= 0 && $r['mastery']['mastered'] <= $r['mastery']['total']
+            && is_int($r['pace']['topics_behind']))
+        ->assertSeeText('Topics mastered');
 })->group('scenario:GD-01');
 
 it('leads with a plain-language readiness verdict before any raw count', function () {
@@ -57,12 +59,14 @@ it('leads with a plain-language readiness verdict before any raw count', functio
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertViewHas('readiness', fn ($r) => isset($r['tone'], $r['headline'], $r['detail']) && $r['headline'] !== '')
-        ->assertSee('Where');
+        ->assertViewHas('report', fn ($r) => $r['headline'] !== '' && $r['detail'] !== '')
+        ->assertSeeInOrder(['id="hero-h"', 'Topics mastered'], false);
 })->group('scenario:GD-11');
 
 it('lazily loads the exam agent guardian briefing without a stored streak in the readiness area', function () {
-    ['guardian' => $guardian] = gdOverviewGuardian();
+    ['guardian' => $guardian, 'student' => $student] = gdOverviewGuardian();
+    // PH-04: the weekly note waits for evidence — give the child enough answers to earn one.
+    PracticeAttempt::factory()->count(12)->create(['student_id' => $student->id]);
 
     // The LlmService falls back to a graceful string in tests (no network), so this
     // is deterministic and never hits the model.
@@ -74,19 +78,15 @@ it('lazily loads the exam agent guardian briefing without a stored streak in the
         ->assertSet('aiSummary', fn ($s) => is_string($s) && $s !== '');
 })->group('scenario:GD-01');
 
-it('reports streak day-counts as plain data for the parent', function () {
+it('reports this week\'s activity as plain data for the parent', function () {
     ['guardian' => $guardian, 'student' => $student] = gdOverviewGuardian();
 
-    StudentStreak::create([
-        'student_id' => $student->id,
-        'type' => StreakEconomyService::MASTER_STREAK,
-        'count' => 12,
-        'last_activity_date' => Carbon::today()->toDateString(),
-    ]);
+    // PH-01: parents see days active and questions answered, not the child's game streak.
+    PracticeAttempt::factory()->count(3)->create(['student_id' => $student->id, 'is_correct' => true]);
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertViewHas('streaks', fn ($s) => collect($s)->firstWhere('count', 12) !== null);
+        ->assertViewHas('report', fn ($r) => $r['week']['days_active'] === 1 && $r['week']['questions'] === 3 && $r['week']['correct_pct'] === 100);
 })->group('scenario:GD-01');
 
 it('keeps the readiness and pace sections free of celebration styling', function () {
@@ -103,22 +103,24 @@ it('keeps the readiness and pace sections free of celebration styling', function
     // consistency panel reports counts.
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertSee('Pace')
+        ->assertSeeText('This week')
         ->assertDontSee('🔥')
         ->assertDontSee('🎉');
 })->group('scenario:GD-05');
 
-it('is a sidebar app: sections switch and default to overview', function () {
+it('is a tabbed app: old sections redirect to the tab that now holds them', function () {
     ['guardian' => $guardian] = gdOverviewGuardian();
 
+    // PH-07: the pace calendar and the estimator now live on Progress.
     Livewire::actingAs($guardian)
+        ->withQueryParams(['section' => 'pace'])
         ->test(GuardianDashboard::class)
-        ->assertSet('section', 'overview')
-        ->set('section', 'pace')
-        ->assertSet('section', 'pace')
-        ->assertSee('Pace calendar')
-        ->set('section', 'estimator')
-        ->assertSee('Projected SEA placement');
+        ->assertRedirect(route('guardian.progress'));
+
+    Livewire::actingAs($guardian)
+        ->test(GuardianProgress::class)
+        ->assertSeeText('The whole year, month by month')
+        ->assertSeeText('Exam projection');
 })->group('scenario:GD-13');
 
 it('shows when progress was last recalculated', function () {
@@ -129,8 +131,8 @@ it('shows when progress was last recalculated', function () {
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertViewHas('paceUpdatedAt', fn ($d) => $d !== null)
-        ->assertSee('Progress updated');
+        ->assertViewHas('report', fn ($r) => $r['updated_at'] !== null)
+        ->assertSeeText('Plan checked');
 })->group('scenario:GD-14');
 
 it('renders the writing feedback when did_well is a list of strengths', function () {

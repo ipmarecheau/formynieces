@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Notifications\CoParentInvitation;
+use App\Services\Pacing\ExamDateResolver;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Attributes\Layout;
@@ -65,6 +66,12 @@ class GuardianFamily extends Component
             'current_school' => $data['current_school'] !== '' ? $data['current_school'] : null,
             'target_sea_year' => $data['target_sea_year'] !== '' ? $data['target_sea_year'] : null,
         ]);
+
+        // PH-04: a new SEA year moves the plan's deadline with it, so a passed exam date never lingers.
+        $journey = $child->studentJourney;
+        if ($journey !== null && $child->target_sea_year !== null) {
+            $journey->update(['exam_date' => app(ExamDateResolver::class)->resolve((int) $child->target_sea_year)->toDateString()]);
+        }
 
         $this->flash = "{$child->name}'s details saved.";
     }

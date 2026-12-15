@@ -14,21 +14,21 @@ uses(RefreshDatabase::class);
 function gpSeedGuardianWithProgress(): array
 {
     $guardian = User::factory()->create(['role' => 'guardian']);
-    $student  = User::factory()->create([
-        'role'      => 'student',
+    $student = User::factory()->create([
+        'role' => 'student',
         'parent_id' => $guardian->id,
     ]);
 
     StudentJourney::create([
-        'student_id'    => $student->id,
+        'student_id' => $student->id,
         'journey_start' => Carbon::today()->subWeeks(4)->toDateString(),
-        'exam_date'     => Carbon::parse('2026-05-21')->toDateString(),
+        'exam_date' => Carbon::parse('2026-05-21')->toDateString(),
     ]);
 
     // One Math module per status; one ELA inferred. Factory-create is safe in :memory:.
     $mMastered = SyllabusModule::factory()->create(['subject' => 'Math', 'pacing_week' => 1, 'topic' => 'Number: Place Value to Millions']);
     $mInferred = SyllabusModule::factory()->create(['subject' => 'Math', 'pacing_week' => 2, 'topic' => 'Number: Rounding Whole Numbers']);
-    $mNeeds    = SyllabusModule::factory()->create(['subject' => 'Math', 'pacing_week' => 3, 'topic' => 'Number: Factors and Multiples']);
+    $mNeeds = SyllabusModule::factory()->create(['subject' => 'Math', 'pacing_week' => 3, 'topic' => 'Number: Factors and Multiples']);
     $mUpcoming = SyllabusModule::factory()->create(['subject' => 'Math', 'pacing_week' => 4, 'topic' => 'Number: Prime Numbers']);
     $eInferred = SyllabusModule::factory()->create(['subject' => 'ELA',  'pacing_week' => 1, 'topic' => 'Grammar: Subject Verb Agreement']);
 
@@ -48,12 +48,14 @@ it('groups a subject\'s modules into the four honest buckets', function () {
         ->test(GuardianProgress::class)
         ->assertViewHas('buckets', function ($buckets) use ($c) {
             $math = $buckets['Math'] ?? null;
-            if (! $math) return false;
+            if (! $math) {
+                return false;
+            }
 
             return in_array($c['mMastered']->id, collect($math['mastered'])->pluck('id')->all(), true)
-                && in_array($c['mInferred']->id, collect($math['in_review'])->pluck('id')->all(), true)
-                && in_array($c['mNeeds']->id,    collect($math['working_on'])->pluck('id')->all(), true)
-                && in_array($c['mUpcoming']->id, collect($math['upcoming'])->pluck('id')->all(), true);
+                && in_array($c['mInferred']->id, collect($math['checking'])->pluck('id')->all(), true)
+                && in_array($c['mNeeds']->id, collect($math['working'])->pluck('id')->all(), true)
+                && in_array($c['mUpcoming']->id, collect($math['not_started'])->pluck('id')->all(), true);
         });
 })->group('scenario:GD-02');
 
@@ -64,7 +66,7 @@ it('places inferred mastery in review and never in mastered', function () {
         ->test(GuardianProgress::class)
         ->assertViewHas('buckets', function ($buckets) use ($c) {
             $masteredIds = collect($buckets['Math']['mastered'])->pluck('id')->all();
-            $inReviewIds = collect($buckets['Math']['in_review'])->pluck('id')->all();
+            $inReviewIds = collect($buckets['Math']['checking'])->pluck('id')->all();
 
             // inferred module is in review, and NOT among mastered
             return in_array($c['mInferred']->id, $inReviewIds, true)
@@ -72,17 +74,17 @@ it('places inferred mastery in review and never in mastered', function () {
         });
 })->group('scenario:GD-02');
 
-it('shows the four bucket labels and the writing awaiting-assessment line', function () {
+it('shows the four bucket labels and an honest writing line', function () {
     $c = gpSeedGuardianWithProgress();
 
     Livewire::actingAs($c['guardian'])
         ->test(GuardianProgress::class)
         ->assertSeeText('Mastered')
-        ->assertSeeText('In review')
+        ->assertSeeText('Probably known — being checked')   // PH-03: parent words for "in review"
         ->assertSeeText('Working on')
-        ->assertSeeText('Upcoming')
+        ->assertSeeText('Not started yet')
         ->assertSeeText('Writing')
-        ->assertSeeText('awaiting its own assessment track');
+        ->assertSeeText('No marked essays yet');
 })->group('scenario:GD-02');
 
 it('is reachable at the guardian progress route', function () {
@@ -99,7 +101,7 @@ it('leads with actionable buckets, summarises mastery, and collapses upcoming', 
 
     Livewire::actingAs($c['guardian'])
         ->test(GuardianProgress::class)
-        ->assertSeeTextInOrder(['Working on', 'Upcoming'])   // actionable buckets lead, upcoming last
-        ->assertSee('1 of 4 mastered')                        // per-subject mastered/total summary (Math)
-        ->assertSee('Show all');                              // the upcoming list is collapsed behind a control
+        ->assertSeeTextInOrder(['Working on', 'Not started yet'])   // actionable buckets lead, not-started last
+        ->assertSee('1 of 4 mastered')                               // per-subject mastered/total summary (Math)
+        ->assertSee('<details class="p-more p-bucket">', false);    // the long lists fold behind a control
 })->group('scenario:GD-08');

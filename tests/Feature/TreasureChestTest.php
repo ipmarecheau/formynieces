@@ -5,11 +5,17 @@ use App\Livewire\WorldReveal;
 use App\Models\User;
 use App\Models\XpEvent;
 use App\Services\Crews\XpLedger;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
 
 function chestStudent(): User
 {
-    return User::factory()->create(['role' => 'student', 'onboarding_completed_at' => now(), 'email_verified_at' => now()]);
+    $student = User::factory()->create(['role' => 'student', 'onboarding_completed_at' => now(), 'email_verified_at' => now()]);
+
+    // CO-20: the chest waits while Smooth's daily briefing is still to come — these children were briefed.
+    Cache::put('smooth-briefed:'.$student->id, now()->toDateString(), now()->endOfDay());
+
+    return $student;
 }
 
 it('pops a chest for each reward moment, shows what earned it, and celebrates it once', function () {

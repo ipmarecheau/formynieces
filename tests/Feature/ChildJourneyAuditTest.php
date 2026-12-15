@@ -219,7 +219,7 @@ it('gives Orders a finish line: a done ring, a hint and a button on every order'
     Livewire::actingAs($child)->test(CaptainsOrders::class)
         ->assertSeeHtml('data-testid="orders-ring"')
         ->assertSeeText('0/2')
-        ->assertSeeText('about 10 min')
+        ->assertSeeText('About 10 min')
         ->assertSeeText('+20 XP a lesson')
         ->assertSeeHtml('href="'.route('practice.enter', $modules[0]->id).'"')
         ->assertDontSeeText('AT SEA');
@@ -231,8 +231,8 @@ it('celebrates cleared orders once a day', function () {
     $child = cjaChild(['world_revealed_at' => now()->subWeek()]);
     DailyPlan::create(['student_id' => $child->id, 'date' => '2026-12-14', 'duties' => ['morning_tide' => true, 'map' => true]]);
 
-    Livewire::actingAs($child)->test(CaptainsOrders::class)->assertSeeText('Orders cleared! ⚓');
-    Livewire::actingAs($child)->test(CaptainsOrders::class)->assertDontSeeText('Orders cleared! ⚓');
+    Livewire::actingAs($child)->test(CaptainsOrders::class)->assertSeeText('Orders cleared!');
+    Livewire::actingAs($child)->test(CaptainsOrders::class)->assertDontSeeText('Orders cleared!');
     Carbon::setTestNow();
 })->group('journey-audit');
 
@@ -259,7 +259,7 @@ it('frames a locked island by what opens it, not "known"', function () {
 
     $this->actingAs($child)->get(route('student.voyage'))
         ->assertSeeText('1 done already')
-        ->assertSeeText('Opens after Feather Isle');
+        ->assertSeeText('After Feather Isle');
 })->group('journey-audit');
 
 it('chains a finished Morning Tide on to the next order', function () {

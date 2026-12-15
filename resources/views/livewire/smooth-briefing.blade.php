@@ -3,7 +3,7 @@
     @php($today = $this->todayTasks())
     @php($week = $this->week())
     {{-- Week topics already listed as today's jobs aren't repeated. --}}
-    @php($week['topics'] = array_values(array_filter($week['topics'], fn ($topic) => ! in_array('Learn: '.$topic, $today, true))))
+    @php($week['topics'] = array_values(array_filter($week['topics'], fn ($topic) => ! in_array('Sail the map: '.$topic, $today, true))))
     <style>
         .sb-overlay { position: fixed; inset: 0; z-index: 2147483600; /* above the Help button */ background: rgba(4,14,30,0.72); display: flex; align-items: center; justify-content: center; padding: 16px; overflow: hidden; animation: sbFade 0.3s ease both; }
         .sb-stage { position: relative; width: 100%; max-width: 440px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; align-items: center; }
@@ -11,7 +11,7 @@
         .sb-card { width: 100%; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #fff; color: #0b1b24; border-radius: 22px; padding: 20px 16px 14px; box-shadow: 0 24px 50px -16px rgba(0,0,0,0.7); animation: sbCard 0.5s ease 1s both; font-family: 'Nunito', system-ui, sans-serif; }
         .sb-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
         .sb-hi { font-family: 'Fredoka One', cursive; font-weight: 400; font-size: 1.45rem; color: #0e7490; margin: 0 0 10px; text-align: center; }
-        .sb-h { font-weight: 900; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: #8a6a24; margin: 12px 0 6px; }
+        .sb-h { font-weight: 900; font-size: 1rem; color: #6b4e12; margin: 12px 0 6px; }
         .sb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
         .sb-list li { display: flex; gap: 8px; align-items: flex-start; background: #f2f8fb; border-radius: 12px; padding: 9px 11px; font-weight: 800; font-size: 0.98rem; line-height: 1.3; }
         .sb-list li span { flex: none; }
@@ -32,26 +32,28 @@
     </style>
     {{-- The sail-off runs in an isolated Alpine island with no wire:click inside it, then hands
          over to Livewire (see the Alpine-wrapper note in the project memory). --}}
-    <div class="sb-overlay" role="dialog" aria-modal="true" aria-label="Smooth's orders for today" x-data="{ leaving: false }" :class="leaving && 'sb-leaving'">
+    {{-- CO-32: focus stays inside the briefing (x-trap) and starts on its one button. --}}
+    <div class="sb-overlay" role="dialog" aria-modal="true" aria-label="Smooth's orders for today" x-data="{ leaving: false }" :class="leaving && 'sb-leaving'"
+         x-trap.noscroll="! leaving" x-init="$nextTick(() => $refs.go && $refs.go.focus())">
         <div class="sb-stage">
             <img class="sb-smooth" src="{{ asset('images/voyage/companion/smooth-cheer.webp') }}" alt="Smooth the turtle, cheering">
             <div class="sb-card">
                 <div class="sb-scroll">
                 <h2 class="sb-hi">Ahoy, {{ auth()->user()->displayName() }}!</h2>
 
-                <div class="sb-h">⭐ Today's important jobs</div>
+                <h3 class="sb-h">Today's orders</h3>
                 @if ($today === [])
                     <p class="sb-week">Nothing left for today. You're a star! 🎉</p>
                 @else
                     <ul class="sb-list">
                         @foreach ($today as $task)
-                            <li><span>⚓</span>{{ $task }}</li>
+                            <li><x-orders-icon name="anchor" />{{ $task }}</li>
                         @endforeach
                     </ul>
                 @endif
 
                 @if ($week['goal'] > 0)
-                    <div class="sb-h">🗺️ This week</div>
+                    <h3 class="sb-h">This week</h3>
                     <div class="sb-week">
                         {{ $week['done'] }} of {{ $week['goal'] }} {{ $week['goal'] === 1 ? 'level' : 'levels' }} done
                         @if ($week['topics'] !== [])
@@ -61,8 +63,8 @@
                 @endif
 
                 </div>
-                <div class="sb-find"><span>📜</span>You can always find me in Captain's Orders. I'll wave from there to remind you!</div>
-                <button type="button" class="sb-go" @click="leaving = true; setTimeout(() => $wire.dismiss(), 650)">Aye aye, Smooth! ⛵</button>
+                <div class="sb-find"><x-orders-icon name="scroll" :size="26" />You can always find me in Captain's Orders. I'll wave from there to remind you!</div>
+                <button type="button" class="sb-go" x-ref="go" @click="leaving = true; setTimeout(() => $wire.dismiss(), 650)">Aye aye, Smooth! ⛵</button>
             </div>
         </div>
     </div>

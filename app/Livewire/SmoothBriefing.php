@@ -4,8 +4,7 @@ namespace App\Livewire;
 
 use App\Models\User;
 use App\Models\WeeklyTarget;
-use App\Services\Classes\StudyLoopTasks;
-use App\Services\Motivation\DailyPlanComposer;
+use App\Services\Motivation\TodaysOrders;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
@@ -68,29 +67,29 @@ class SmoothBriefing extends Component
         $this->dispatch('orders-attention');
     }
 
-    /** @return array<int, string> Today's important tasks still to do, most urgent first. */
+    /**
+     * CO-19 — today's jobs still to do, named exactly as the Orders sheet names them: the counted
+     * orders first ("Morning Tide", "Sail the map: Factors and primes", "Writer's Log"), then
+     * today's class, then anything else from class. No list of the week's topics.
+     *
+     * @return array<int, string>
+     */
     public function todayTasks(): array
     {
-        $student = auth()->user();
-        $composer = app(DailyPlanComposer::class);
-        $plan = $composer->forDay($student->id, $this->today());
+        $rows = collect(app(TodaysOrders::class)->for(auth()->user(), $this->today())['rows'])
+            ->reject(fn (array $row): bool => $row['state'] === 'done');
 
-        $tasks = collect(app(StudyLoopTasks::class)->for($student))
-            ->reject(fn (array $task): bool => $task['done'])
-            ->pluck('label');
+        $label = fn (array $row): string => match (true) {
+            $row['detail'] !== null => "{$row['label']}: {$row['detail']}",
+            $row['kind'] === 'class' && $row['state'] === 'info' => "{$row['label']} at {$row['verb']}",
+            default => $row['label'],
+        };
 
-        $tasks = $tasks->merge(
-            collect($composer->todaysLessonTasks($student->id, $this->today()))
-                ->reject(fn (array $task): bool => $task['done'])
-                ->map(fn (array $task): string => 'Learn: '.$task['topic'])
-        );
+        $duties = $rows->where('kind', 'duty')->map($label);
+        $class = $rows->where('kind', 'class')->map($label);
+        $rest = $rows->whereNotIn('kind', ['duty', 'class'])->where('counted', true)->map($label);
 
-        $tasks = $tasks->merge(
-            collect($plan->duties)->reject(fn ($done): bool => (bool) $done)
-                ->keys()->map(fn (string $key): string => CaptainsOrders::DUTY_LABELS[$key] ?? ucfirst($key))
-        );
-
-        return $tasks->unique()->take(self::MAX_TODAY)->values()->all();
+        return $duties->merge($class)->merge($rest)->unique()->take(self::MAX_TODAY)->values()->all();
     }
 
     /** @return array{goal: int, done: int, topics: array<int, string>} This week's mission. */
@@ -105,7 +104,7 @@ class SmoothBriefing extends Component
         return [
             'goal' => $targets->count(),
             'done' => $targets->count() - $open->count(),
-            'topics' => $open->take(2)->map(fn (WeeklyTarget $t): string => (string) $t->module?->topic)->filter()->values()->all(),
+            'topics' => $open->take(2)->map(fn (WeeklyTarget $t): string => (string) $t->module?->childTitle())->filter()->values()->all(),
         ];
     }
 

@@ -7,6 +7,7 @@ namespace App\Services\Pacing;
 use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
 use App\Models\User;
+use App\Models\WeeklyTarget;
 use App\Support\VoyageIslands;
 
 /**
@@ -32,13 +33,20 @@ final class AdventureMapBuilder
      * @return array<int, array{
      *     slug:string, name:string, icon:string, x:float, y:float,
      *     conquered:int, total:int, state:string, current:bool,
-     *     levels: array<int, array{id:int, topic:string, subject:string, mastered:bool, review:bool}>
+     *     levels: array<int, array{id:int, topic:string, title:string, subject:string, mastered:bool, review:bool}>
      * }>
      */
     public function buildVoyage(User $student): array
     {
-        $modules = SyllabusModule::orderBy('sequence_order')->get(['id', 'subject', 'topic']);
+        $modules = SyllabusModule::orderBy('sequence_order')->get(['id', 'code', 'subject', 'topic']);
         $progressByModule = StudentProgress::where('student_id', $student->id)->get()->keyBy('module_id');
+
+        // CO-18: an island holding one of this week's lessons is open, never padlocked — Captain's
+        // Orders sends her there, so the map must not say she can't go.
+        $thisWeekModuleIds = WeeklyTarget::where('student_id', $student->id)
+            ->where('week_start_date', now()->startOfWeek()->toDateString())
+            ->pluck('module_id')
+            ->all();
 
         $chunks = $this->balanceChunk($modules->all(), VoyageIslands::COUNT);
         $definitions = VoyageIslands::all();
@@ -62,6 +70,7 @@ final class AdventureMapBuilder
                 $levels[] = [
                     'id' => $module->id,
                     'topic' => $module->topic,
+                    'title' => $module->childTitle(),
                     'subject' => $module->subject,
                     'mastered' => $mastered,
                     'review' => $lapsed || ($progress?->isDueForReview() ?? false),
@@ -71,7 +80,9 @@ final class AdventureMapBuilder
             $total = count($levels);
             $fullyConquered = $total > 0 && $conquered === $total;
 
-            if (! $previousFullyConquered) {
+            $holdsThisWeek = collect($levels)->pluck('id')->intersect($thisWeekModuleIds)->isNotEmpty();
+
+            if (! $previousFullyConquered && ! $holdsThisWeek) {
                 $state = 'locked';
             } elseif ($fullyConquered) {
                 $state = 'mastered';

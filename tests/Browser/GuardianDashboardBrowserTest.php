@@ -50,15 +50,16 @@ it('GD-07: the dashboard is headed by the child it is about', function () {
         ->assertSee('This week');    // and the week it covers
 });
 
-it('GD-09: the guardian has journey controls on the dashboard, and no reward grants', function () {
+it('GD-09: the guardian has journey controls in Settings, and no reward grants', function () {
     ['guardian' => $guardian] = gdBrowserGuardianWithStudent();
     $this->actingAs($guardian);
 
-    // Controls live in the "Consistency & controls" section (?section=rewards).
-    $page = visit('/guardian/dashboard?section=rewards');
+    // PH-05: the learning controls live in Settings (the old ?section=rewards redirects there).
+    $page = visit('/account');
 
     $page->assertNoJavascriptErrors()
-        ->assertSee('Pause journey')      // an honest-layer control lives here
+        ->assertSee('Learning is on')     // an honest-layer control lives here, with its state
+        ->assertSee('Placement check')
         ->assertDontSee('Grant a reward') // the streak-reward economy is gone
         ->assertDontSee('Perks in the Locker');
 });
@@ -67,12 +68,12 @@ it('GD-11: every pace figure is labelled so it cannot be misread', function () {
     ['guardian' => $guardian] = gdBrowserGuardianWithStudent();
     $this->actingAs($guardian);
 
-    // Numbers state what they count and carry exam-weight labels, never bare.
+    // Numbers state what they count, never bare (PH redesign wording).
     visit('/guardian/dashboard')->assertNoJavascriptErrors()
-        ->assertSee("This week's target");
+        ->assertSee('Topics mastered')
+        ->assertSee('days active');
 
-    // The exam-weighted pace bars live on the Pace tab.
-    visit('/guardian/dashboard?section=pace')->assertNoJavascriptErrors()
-        ->assertSee('% of the exam')
-        ->assertSee('Modules mastered against plan');
+    // The per-subject counts live on the Progress tab.
+    visit('/guardian/progress')->assertNoJavascriptErrors()
+        ->assertSee('of 1 mastered');
 });

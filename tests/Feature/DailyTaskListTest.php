@@ -64,6 +64,7 @@ it('CO-02: the paced task list renders in the Captain\'s Orders', function () {
 
     Livewire::actingAs($student)
         ->test(CaptainsOrders::class)
-        ->assertSee('finish these to stay on course')
-        ->assertSee('Fractions: Adding');
+        ->assertSee('ready when you are')
+        ->call('toggleWeek')
+        ->assertSee('Adding'); // CO-17: the week folds behind a toggle; CO-26: child short title
 })->group('scenario:CO-02');

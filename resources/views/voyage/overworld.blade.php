@@ -38,6 +38,9 @@
         body {
             font-family: 'Nunito', sans-serif;
             min-height: 100vh;
+            /* CO-16: nothing may widen the page past the phone — a wider layout viewport pushed the
+               orders sheet's buttons and its tab off-screen. */
+            overflow-x: clip;
             color: #e6f2fb;
             background: linear-gradient(180deg, #1b2a6b 0%, #223a8c 30%, #1f5fa8 70%, #1a7fb0 100%);
         }
@@ -59,6 +62,11 @@
         }
         @media (hover: hover) { .vy-switch:hover, .vy-logout:hover { background: rgba(255,255,255,0.18); } }
         .vy-logout { border: none; }
+        .vy-orders-chip {
+            font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+            padding: 8px 14px; border-radius: 999px; color: #2d1f0c; border: 1.5px solid #5a3d21;
+            background: linear-gradient(160deg, #f4e8c8, #e3cf9c);
+        }
         .vy-streak {
             font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem;
             padding: 8px 16px; border-radius: 999px; color: #fff7ed;
@@ -224,7 +232,7 @@
         .vy-legend-head { font-family: 'Fredoka One', cursive; font-size: 0.9rem; color: #cfe6fb; margin-bottom: 10px; }
         .vy-legend-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
         .vy-legend-row {
-            display: grid; grid-template-columns: 26px 1fr auto auto; align-items: center; gap: 9px;
+            display: grid; grid-template-columns: 26px minmax(0,1fr) auto auto; align-items: center; gap: 9px;
             padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,0.04);
         }
         .vy-legend-num {
@@ -233,9 +241,10 @@
         }
         .vy-legend-name { font-size: 0.82rem; font-weight: 700; color: #e6f2fb; line-height: 1.2; }
         .vy-legend-count { font-size: 0.75rem; font-weight: 800; color: #bfe6ff; white-space: nowrap; }
+        /* CO-16: the status pill wraps (and its copy is short), so a long one can't widen the page. */
         .vy-legend-status {
-            font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
-            padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+            font-size: 0.75rem; font-weight: 800;
+            padding: 2px 8px; border-radius: 999px; white-space: normal; max-width: 8.5em; text-align: center; line-height: 1.2;
             background: rgba(148,163,184,0.25); color: #cbd5e1;
         }
         .vy-legend-row.is-mastered .vy-legend-status { background: rgba(52,211,153,0.22); color: #6ee7b7; }
@@ -266,7 +275,8 @@
             .vy-legend-name { font-size: 0.95rem; line-height: 1.3; }
             .vy-legend-num { font-size: 0.9rem; }
             .vy-legend-count { font-size: 0.82rem; }
-            .vy-legend-status { font-size: 0.75rem; letter-spacing: 0.02em; }
+            .vy-legend-status { font-size: 0.8rem; }
+            .vy-orders-chip { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 4px; font-size: 0.88rem; white-space: nowrap; }
         }
         /* A phone on its side: keep the map within one screen so the page can still be scrolled. */
         @media (max-height: 480px) and (max-width: 899px) {
@@ -281,6 +291,13 @@
         <span class="vy-brand">⛵ <span class="vy-your">Your</span> Voyage</span>
         <div class="vy-nav-right">
             {{-- SH-04 / child-day audit: ONE headline streak — the Voyage streak. The rest live in Ship's Log. --}}
+            {{-- CO-16: the orders are always one tap away, even with the sheet rolled up. --}}
+            @if (($ordersTotal ?? 0) > 0)
+                <button type="button" class="vy-orders-chip" data-testid="orders-chip" onclick="window.Livewire && Livewire.dispatch('open-orders')"
+                        aria-label="Open Captain's Orders, {{ $ordersDone }} of {{ $ordersTotal }} done">
+                    <span aria-hidden="true">Orders {{ $ordersDone }}/{{ $ordersTotal }}</span>
+                </button>
+            @endif
             @if(($streaks['voyage'] ?? 0) > 0)
                 <span class="vy-streak" title="Voyage streak">🔥 {{ $streaks['voyage'] }}<span class="vy-wide"> day streak</span></span>
             @endif
@@ -309,7 +326,10 @@
         <script>
             (() => {
                 const EVERY = {{ \App\Livewire\SmoothBriefing::ATTENTION_MINUTES }} * 60 * 1000, KEY = 'ss-orders-attn-at';
-                const glow = () => {
+                // CO-20: never glow under a pop-up she is reading — wait until it has gone.
+                const OVERLAYS = '.sb-overlay, .tc-overlay, .ce-overlay, .sg-overlay, .sg-offer';
+                const glow = (tries = 0) => {
+                    if (document.querySelector(OVERLAYS) && tries < 120) { setTimeout(() => glow(tries + 1), 1000); return; }
                     document.querySelectorAll('[data-orders-attention]').forEach((el) => {
                         el.classList.remove('co-attn'); void el.offsetWidth; el.classList.add('co-attn');
                         setTimeout(() => el.classList.remove('co-attn'), 5200);
@@ -317,19 +337,20 @@
                     try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
                 };
                 window.ssOrdersGlow = glow;
-                window.addEventListener('orders-attention', () => setTimeout(glow, 300));
+                window.addEventListener('orders-attention', () => setTimeout(() => glow(), 900));
                 let last = 0; try { last = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}
                 if (! last) { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} last = Date.now(); }
                 const wait = Math.max(1000, EVERY - (Date.now() - last));
-                setTimeout(() => { glow(); setInterval(glow, EVERY); }, wait);
+                setTimeout(() => { glow(); setInterval(() => glow(), EVERY); }, wait);
             })();
         </script>
 
         {{-- Journey audit: one tap back into the level she is on, instead of four. --}}
         @if ($continueLevel)
             <a class="vy-continue" data-testid="continue-level" href="{{ route('practice.enter', $continueLevel['id']) }}">
-                <span class="vy-continue-kicker">{{ ($continueStarted ?? true) ? 'Continue' : 'Start' }} · {{ $continueLevel['island'] }}</span>
-                <span class="vy-continue-topic">{{ \Illuminate\Support\Str::after($continueLevel['topic'], ': ') }}</span>
+                {{-- CO-18: the same "next" as Captain's Orders and Smooth's briefing. --}}
+                <span class="vy-continue-kicker">{{ ($continueStarted ?? true) ? 'Continue' : 'Start' }}@if ($continueLevel['island']) · {{ $continueLevel['island'] }}@endif</span>
+                <span class="vy-continue-topic">{{ $continueLevel['title'] ?? \Illuminate\Support\Str::after($continueLevel['topic'], ': ') }}</span>
                 <span class="vy-continue-go" aria-hidden="true">→</span>
             </a>
         @endif
@@ -404,7 +425,7 @@
                                     @if($island['this_week'] ?? false) This week
                                     @elseif($island['current']) Sailing here
                                     @elseif($island['state'] === 'mastered') Mastered
-                                    @elseif($island['state'] === 'locked') {{ $loop->first ? 'Locked' : 'Opens after '.$islands[$loop->index - 1]['name'] }}
+                                    @elseif($island['state'] === 'locked') {{ $loop->first ? 'Locked' : 'After '.$islands[$loop->index - 1]['name'] }}
                                     @else Ready @endif
                                 </span>
                             </li>
@@ -421,6 +442,7 @@
             title="{{ $streakMilestone }}-day voyage streak! 🎉"
             sub="You've sailed {{ $streakMilestone }} days in a row, Captain. What a run!" />
     @endif
-    @include('partials.help-button', ['placement' => 'under'])
+    {{-- CO-32: one floating helper on the map (Smooth); the support "?" sits at the end of the page. --}}
+    @include('partials.help-button', ['placement' => 'docked'])
 </body>
 </html>

@@ -71,9 +71,9 @@ it('shows the reconciliation prompt on the parent portal for a pending child', f
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
         ->assertSee('Fractions')
-        ->assertSee('Use the diagnostic result')
-        ->assertSee('Keep my')
-        ->assertSee('This decision cannot be undone');
+        ->assertSee('Follow the placement check')
+        ->assertSee('Keep the areas')
+        ->assertSee('change this later');
 })->group('scenario:RR-04');
 
 it('proceeds with the diagnostic from the parent portal', function () {
@@ -115,8 +115,8 @@ it('shows the guardian where the diagnostic differs from her stated weak areas',
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
         ->assertSee('Fractions')
-        ->assertSee('Use the diagnostic')
-        ->assertSee('Keep my');
+        ->assertSee('Follow the placement check')
+        ->assertSee('Keep the areas');
 })->group('scenario:RR-04');
 
 it('proceeds with the diagnostic, completing onboarding and generating the roadmap', function () {
@@ -160,7 +160,7 @@ it('shows no reconciliation prompt when the diagnostic did not clear a flagged s
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertDontSee('Use the diagnostic');
+        ->assertDontSee('Follow the placement check');
 })->group('scenario:RR-04');
 
 it('surfaces the pending reconciliation for decision and lifts the hold when resolved', function () {
@@ -168,9 +168,9 @@ it('surfaces the pending reconciliation for decision and lifts the hold when res
 
     $page = Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertSee('A quick check before we finish')   // prominent banner
-        ->assertSee('Use the diagnostic result')
-        ->assertSee('Keep my weak areas');
+        ->assertSee('A quick decision for')   // prominent banner (PH redesign wording)
+        ->assertSee('Follow the placement check')
+        ->assertSee('Keep the areas I named');
 
     $page->call('proceedWithDiagnostic');
     expect(app(DiagnosticReconciliation::class)->isPending($student->refresh()))->toBeFalse();

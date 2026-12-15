@@ -46,16 +46,18 @@ it('triggers a re-teach on two hard misses in a row at D3 or D5', function () {
     expect($gate->triggerFor($student->id, $module->id))->toBe(ReteachSession::TRIGGER_STREAK);
 })->group('scenario:LL-14');
 
-it('triggers the streak rule at any difficulty, including D1', function () {
+/** LL-32 — on Easy a slip is often rushing: it takes THREE hard misses in a row there. */
+it('triggers the streak rule on Easy only after three hard misses in a row', function () {
     $student = remStudent('14b');
     $module = SyllabusModule::factory()->create();
 
     remOutcome($student->id, $module->id, 1, hardMiss: true);
+    remOutcome($student->id, $module->id, 1, hardMiss: true);   // two at D1 — not yet
     expect(app(Remediation::class)->triggerFor($student->id, $module->id))->toBeNull();
 
-    remOutcome($student->id, $module->id, 1, hardMiss: true);   // two misses in a row — even at D1
+    remOutcome($student->id, $module->id, 1, hardMiss: true);   // three in a row at D1
     expect(app(Remediation::class)->triggerFor($student->id, $module->id))->toBe(ReteachSession::TRIGGER_STREAK);
-})->group('scenario:LL-14');
+})->group('scenario:LL-14', 'scenario:LL-32');
 
 /** LL-22 — five hard misses in the last seven trigger a re-teach (any difficulty). */
 it('triggers a re-teach on five hard misses in the last seven', function () {
@@ -70,8 +72,8 @@ it('triggers a re-teach on five hard misses in the last seven', function () {
     expect(app(Remediation::class)->triggerFor($student->id, $module->id))->toBe(ReteachSession::TRIGGER_WINDOW);
 })->group('scenario:LL-22');
 
-/** LL-16 — proving understanding (3 correct at D1) completes the re-teach and resumes at D3. */
-it('completes the re-teach after three correct proofs and resumes solo practice at D3', function () {
+/** LL-16/30/33 — two correct proofs complete the re-teach; she goes back to the rung she left. */
+it('completes the re-teach after two correct proofs and keeps the rung she was on', function () {
     $student = remStudent('16');
     $module = SyllabusModule::factory()->create();
     // She was struggling up at D5 before the re-teach.
@@ -81,16 +83,15 @@ it('completes the re-teach after three correct proofs and resumes solo practice 
     $session = $gate->start($student->id, $module->id, ReteachSession::TRIGGER_STREAK);
 
     $gate->recordCorrectProof($session);
-    $gate->recordCorrectProof($session);
-    expect($session->fresh()->isComplete())->toBeFalse();       // 2 of 3
+    expect($session->fresh()->isComplete())->toBeFalse();       // 1 of 2
 
     $session = $gate->recordCorrectProof($session);
-    expect($session->isComplete())->toBeTrue();                 // 3rd completes it
+    expect($session->isComplete())->toBeTrue();                 // the 2nd completes it
 
     $progress = StudentProgress::where('student_id', $student->id)->where('module_id', $module->id)->first();
-    expect($progress->current_rung)->toBe(3);                   // resumes at D3, not the bottom
-    expect($progress->current_streak)->toBe(0);
-})->group('scenario:LL-16');
+    expect($progress->current_rung)->toBe(5);                   // LL-30: back on the rung she left
+    expect($progress->current_streak)->toBe(0);                 // with a fresh streak
+})->group('scenario:LL-16', 'scenario:LL-30', 'scenario:LL-33');
 
 /** The miss-counters reset on entry: outcomes before a completed re-teach never re-trigger. */
 it('resets the miss counters when a re-teach has been completed', function () {

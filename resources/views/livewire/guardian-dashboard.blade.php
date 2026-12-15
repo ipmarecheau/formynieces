@@ -1,643 +1,202 @@
-<div wire:init="loadAiSummary">
+<div @if ($report && $report['has_evidence']) wire:init="loadAiSummary" @endif>
     <style>
-        /* ── Guardian Bridge — light editorial dashboard ── */
-        .g-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
-        .g-h1 { font-size:clamp(24px,7vw,30px); overflow-wrap:anywhere; color:var(--ink); margin:0 0 3px; }
-        .g-sub { font-size:14px; color:var(--ink-faint); font-weight:700; margin:0; }
-        .g-updated { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--teal-deep); background:var(--teal-tint); border-radius:999px; padding:4px 11px; margin:8px 0 0; }
-        .g-dot-live { width:7px; height:7px; border-radius:50%; background:var(--teal); flex-shrink:0; }
-        .g-switch { display:flex; align-items:center; gap:8px; }
-        .g-switch label { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); }
-        .g-switch select { font-family:'Nunito',sans-serif; font-size:14px; font-weight:800; color:var(--ink); border:1px solid var(--line); border-radius:11px; padding:8px 12px; background:var(--paper-2); box-shadow:var(--shadow-sm); }
+        /* PH-01 Home — one hero, then single lines. */
+        .h-hero { position:relative; overflow:hidden; border-radius:22px; padding:24px 22px 22px; margin-bottom:14px; background:var(--teal-deep); color:#fff; }
+        .h-hero.tone-good { background:#145f43; }
+        .h-hero.tone-warn { background:#7a3d0a; }
+        .h-hero.tone-calm { background:var(--teal-deep); }
+        .h-hero.tone-rest { background:#33475a; }
+        .h-hero::after { content:''; position:absolute; right:-60px; bottom:-90px; width:260px; height:260px; border-radius:50%; background:rgba(255,255,255,.07); pointer-events:none; }
+        .h-kicker { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:800; color:rgba(255,255,255,.86); margin:0 0 10px; }
+        .h-dot { width:10px; height:10px; border-radius:50%; background:#fff; flex:none; }
+        .h-title { font-size:clamp(28px,7vw,40px); line-height:1.08; color:#fff; margin:0 0 10px; max-width:20ch; }
+        .h-detail { font-size:17px; line-height:1.5; color:rgba(255,255,255,.94); margin:0 0 18px; max-width:60ch; position:relative; z-index:1; }
+        .h-hero .g-btn { position:relative; z-index:1; }
+        .h-meta { font-size:14px; color:rgba(255,255,255,.8); margin:14px 0 0; position:relative; z-index:1; }
 
-        .card { background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; box-shadow:var(--shadow-sm); }
-        .eyebrow { font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--teal); margin:0 0 12px; }
-        .h-sec { font-size:17px; color:var(--ink); margin:0 0 4px; }
-        .p { font-size:14.5px; color:var(--ink-soft); margin:0; line-height:1.6; }
-        .p.soft { color:var(--ink-faint); }
-        .p.ink { color:var(--ink); }
+        .h-grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:14px; align-items:start; }
+        @media (max-width:900px) { .h-grid { grid-template-columns:minmax(0,1fr); } }
 
-        /* KPI band */
-        .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:14px; }
-        @media (max-width:820px){ .kpis{ grid-template-columns:repeat(2,1fr); } }
-        .kpi { background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:15px 16px; box-shadow:var(--shadow-sm); }
-        .kpi-l { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin:0; }
-        .kpi-v { font-family:'Fredoka',sans-serif; font-weight:700; font-size:26px; color:var(--ink); margin:8px 0 0; line-height:1; }
-        .kpi-u { font-size:14px; font-weight:800; color:var(--ink-faint); }
-        .kpi-n { font-size:12px; font-weight:700; color:var(--ink-faint); margin:6px 0 0; }
-        .kpi.accent { background:linear-gradient(135deg,var(--teal),var(--teal-deep)); border-color:transparent; }
-        .kpi.accent .kpi-l,.kpi.accent .kpi-n { color:rgba(255,255,255,.75); }
-        .kpi.accent .kpi-v,.kpi.accent .kpi-u { color:#fff; }
-
-        .badge { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; font-size:12.5px; font-weight:800; }
-        .badge-good { background:var(--good-tint); color:var(--good); }
-        .badge-warn { background:var(--warn-tint); color:var(--warn); }
-
-        /* Lead verdict */
-        .lead { border-radius:var(--radius); padding:16px 20px; margin-bottom:14px; border:1px solid; }
-        .lead-good { background:var(--good-tint); border-color:#bfe6d1; }
-        .lead-watch { background:var(--amber-tint); border-color:#f2d69a; }
-        .lead-warn { background:var(--warn-tint); border-color:#efc59b; }
-        .lead-neutral { background:var(--paper-2); border-color:var(--line); box-shadow:var(--shadow-sm); }
-        .lead-h { font-size:19px; color:var(--ink); margin:2px 0 3px; }
-        .lead-p { font-size:14.5px; color:var(--ink-soft); margin:0; line-height:1.55; }
-
-        /* Grids */
-        .col2 { display:grid; grid-template-columns:1.1fr 1fr; gap:14px; margin-bottom:14px; }
-        .col3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:14px; }
-        @media (max-width:820px){ .col2,.col3{ grid-template-columns:1fr; } }
-
-        /* Pace bars (from the landing bar system) */
-        .bar-row { display:grid; grid-template-columns:118px 1fr 128px; gap:12px; align-items:center; margin-bottom:14px; }
-        .bar-row:last-child { margin-bottom:0; }
-        .bar-name { font-size:13.5px; font-weight:800; color:var(--ink); }
-        .bar-name small { display:block; font-size:12px; font-weight:700; color:var(--ink-faint); }
-        .bar { position:relative; height:11px; border-radius:999px; background:var(--paper); overflow:hidden; border:1px solid var(--line); }
-        .bar i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--teal),var(--amber)); }
-        .bar-val { font-size:12px; font-weight:700; color:var(--ink-soft); text-align:right; }
-        .bar-na { font-size:12px; font-style:italic; color:var(--ink-faint); }
-
-        /* Trajectory gauge */
-        .traj { position:relative; height:16px; border-radius:999px; background:var(--paper); border:1px solid var(--line); overflow:visible; margin:6px 0 10px; }
-        .traj-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--teal),var(--teal-deep)); }
-        .traj-mark { position:absolute; top:-5px; width:3px; height:26px; background:var(--amber); border-radius:2px; }
-        .traj-mark::after { content:'▼'; position:absolute; top:-11px; left:-4px; font-size:12px; color:var(--amber); }
-        .traj-legend { display:flex; gap:16px; flex-wrap:wrap; }
-        .traj-legend span { font-size:12px; font-weight:700; color:var(--ink-faint); display:inline-flex; align-items:center; gap:6px; }
-        .sw { width:14px; height:4px; border-radius:2px; display:inline-block; }
-
-        .warn-line { font-size:13.5px; font-weight:800; color:var(--warn); margin:0 0 10px; }
-        .step { font-size:14px; color:var(--ink); margin:0 0 6px; line-height:1.5; } .step:last-child{ margin:0; }
-
-        .excel { display:flex; gap:9px; margin-bottom:9px; } .excel:last-child{ margin:0; }
-        .excel .star { color:var(--amber); font-size:14px; line-height:1.4; }
-        .excel .t { font-size:13.5px; color:var(--ink-soft); margin:0; line-height:1.45; }
-        .excel .t b { color:var(--ink); }
-
-        .chips { display:flex; flex-wrap:wrap; gap:8px; }
-        .chip { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:8px 12px; min-width:74px; }
-        .chip-l { font-size:12px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); margin:0; }
-        .chip-v { font-family:'Fredoka',sans-serif; font-weight:700; font-size:18px; color:var(--ink); margin:3px 0 0; }
-        .chip-u { font-size:12px; font-weight:700; color:var(--ink-faint); }
-
-        .btns { display:flex; flex-wrap:wrap; gap:8px; }
-        .btn-gold { font-family:'Nunito',sans-serif; font-size:13.5px; font-weight:800; cursor:pointer; color:#5a3d00; background:var(--amber); border:none; border-radius:11px; padding:8px 15px; }
-        @media (hover: hover) { .btn-gold:hover { filter:brightness(1.05); } }
-        .btn-out { font-family:'Nunito',sans-serif; font-size:13.5px; font-weight:800; cursor:pointer; color:var(--teal-deep); background:var(--paper-2); border:1px solid var(--line); border-radius:11px; padding:8px 15px; }
-        @media (hover: hover) { .btn-out:hover { border-color:var(--teal); color:var(--teal); } }
-        .ai { white-space:pre-line; min-height:1.2rem; }
-        summary { cursor:pointer; }
-
-        /* Weekly plan */
-        .plan-grid { display:grid; grid-template-columns:1.3fr 1fr; gap:18px; }
-        @media (max-width:640px){ .plan-grid{ grid-template-columns:1fr; } }
-        .plan-item { display:flex; align-items:center; gap:9px; padding:7px 0; border-bottom:1px solid var(--line); }
-        .plan-item:last-child { border-bottom:0; }
-        .plan-check { width:17px; height:17px; border-radius:6px; flex-shrink:0; display:grid; place-items:center; font-size:12px; font-weight:800; }
-        .plan-check.done { background:var(--good-tint); color:var(--good); }
-        .plan-check.todo { background:var(--paper); border:1px solid var(--line); color:transparent; }
-        .plan-topic { font-size:13.5px; font-weight:700; color:var(--ink); }
-        .plan-topic.done { color:var(--ink-faint); text-decoration:line-through; }
-        .plan-tag { margin-left:auto; font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); }
-        .assign { border:1px solid var(--line); border-radius:12px; padding:11px 13px; margin-bottom:9px; background:var(--paper); }
-        .assign-k { font-size:12px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--teal); margin:0 0 3px; }
-        .assign-t { font-size:13.5px; font-weight:700; color:var(--ink); margin:0; }
-
-        /* Pace calendar */
-        .cal-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
-        .cal-now { font-family:'Nunito',sans-serif; font-size:13px; font-weight:800; cursor:pointer; color:#fff; background:var(--teal); border:none; border-radius:999px; padding:7px 16px; }
-        @media (hover: hover) { .cal-now:hover { background:var(--teal-deep); } }
-        .cal-legend { display:flex; gap:12px; flex-wrap:wrap; }
-        .cal-legend span { font-size:12px; font-weight:700; color:var(--ink-faint); display:inline-flex; align-items:center; gap:5px; }
-        .dot { width:10px; height:10px; border-radius:3px; display:inline-block; }
-        .dot.mastered { background:var(--teal); } .dot.working { background:var(--amber); } .dot.review { background:#7cc3cc; } .dot.upcoming { background:var(--line); }
-        .cal-month { border:1px solid var(--line); border-radius:13px; margin-bottom:9px; overflow:hidden; }
-        .cal-month.current { border-color:var(--teal); }
-        .cal-mhead { width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--paper-2); border:0; cursor:pointer; padding:13px 15px; font-family:'Nunito',sans-serif; text-align:left; }
-        .cal-mname { font-family:'Fredoka',sans-serif; font-weight:600; font-size:15.5px; color:var(--ink); display:flex; align-items:center; gap:9px; }
-        .cal-now-chip { font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--teal); border-radius:999px; padding:2px 8px; }
-        .cal-mtally { font-size:12.5px; font-weight:800; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
-        .cal-mbar { height:5px; background:var(--paper); border-radius:999px; overflow:hidden; margin:0 15px 12px; }
-        .cal-mbar i { display:block; height:100%; background:var(--teal); border-radius:999px; }
-        .cal-weeks { padding:0 15px 13px; display:flex; flex-direction:column; gap:9px; }
-        .cal-week { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--paper-2); }
-        .cal-week.current { border-color:var(--teal); box-shadow:0 0 0 3px var(--teal-tint); }
-        .cal-whead { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:7px; }
-        .cal-wname { font-size:12.5px; font-weight:800; color:var(--ink); }
-        .cal-wtally { font-size:12px; font-weight:800; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
-        .cal-topics { display:flex; flex-wrap:wrap; gap:6px; }
-        .cal-topic { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--ink-soft); background:var(--paper); border:1px solid var(--line); border-radius:7px; padding:4px 8px; }
-        .cal-toggle { font-size:12px; }
-
-        /* Overview peek nav into sections */
-        .peeks { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:14px; }
-        @media (max-width:820px){ .peeks{ grid-template-columns:repeat(2,1fr); } }
-        .peek { text-align:left; cursor:pointer; background:var(--paper-2); border:1px solid var(--line); border-radius:14px; padding:14px 15px; box-shadow:var(--shadow-sm); transition:border-color .15s, transform .1s; font-family:'Nunito',sans-serif; }
-        @media (hover: hover) { .peek:hover { border-color:var(--teal); transform:translateY(-1px); } }
-        .peek-k { display:block; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--teal); margin:0 0 6px; }
-        .peek-v { display:block; font-family:'Fredoka',sans-serif; font-weight:600; font-size:17px; color:var(--ink); }
-        .peek-s { display:block; font-size:12.5px; font-weight:700; color:var(--ink-faint); margin-top:2px; }
-
-        @media (max-width:640px) {
-            .g-head { gap:10px; margin-bottom:14px; }
-            .g-switch, .g-switch select { width:100%; min-height:48px; }
-            .g-sectionnav a { min-height:44px; display:inline-flex; align-items:center; font-size:14px; }
-            .card { padding:16px; }
-            .kpis, .peeks { gap:10px; }
-            .kpi, .peek { padding:13px 14px; }
-            .kpi-l, .peek-k, .chip-l { letter-spacing:.03em; }
-            .kpi-v { font-size:clamp(20px,6vw,26px); }
-            .chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
-            .btns > * { min-height:46px; flex:1 1 auto; font-size:14.5px; }
-            .card > details > summary { padding:13px 0; }
-            .cal-now { min-height:44px; display:inline-flex; align-items:center; }
-            .cal-now { font-size:14px; }
-            /* Name and figure share a line; the bar gets the full width beneath them. */
-            .bar-row { grid-template-columns:1fr auto; gap:6px 12px; }
-            .bar-row .bar { grid-column:1 / -1; grid-row:2; }
-            .cal-topic { font-size:13px; }
-        }
+        .h-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:4px 0 16px; }
+        .h-stat { background:var(--paper); border-radius:14px; padding:12px; }
+        .h-stat b { display:block; font-family:'Fredoka',sans-serif; font-weight:600; font-size:26px; line-height:1.1; color:var(--ink); }
+        .h-stat span { font-size:14px; font-weight:700; color:var(--ink-faint); }
+        .h-topic { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); font-size:16px; color:var(--ink); }
+        .h-tick { width:24px; height:24px; border-radius:50%; flex:none; border:2px solid #b9ad9a; display:flex; align-items:center; justify-content:center; color:#fff; }
+        .h-tick.done { background:var(--good); border-color:var(--good); }
+        .h-topic .s { margin-left:auto; font-size:14px; font-weight:700; color:var(--ink-faint); flex:none; }
+        .h-topic.done .t { color:var(--ink-faint); }
+        .h-bar { height:10px; border-radius:999px; background:var(--paper); overflow:hidden; margin:10px 0 6px; }
+        .h-bar i { display:block; height:100%; background:var(--teal); border-radius:999px; }
+        .h-big { font-family:'Fredoka',sans-serif; font-weight:600; font-size:30px; color:var(--ink); line-height:1.1; }
+        .h-quote { border-left:3px solid var(--line); padding-left:12px; margin-top:8px; font-size:15px; color:var(--ink-soft); line-height:1.5; }
+        .h-ai { font-size:16px; line-height:1.6; color:var(--ink); }
+        .h-recon { border:2px solid var(--amber); background:var(--amber-tint); border-radius:18px; padding:18px 20px; margin-bottom:14px; }
+        .h-recon h2 { font-size:20px; margin:0 0 6px; }
+        .h-recon p { font-size:16px; color:var(--ink-soft); margin:0 0 14px; line-height:1.5; }
+        .h-empty { text-align:center; padding:40px 22px; }
     </style>
 
-    @php
-        $sectionTitles = [
-            'overview' => 'Overview', 'this-week' => "This week's plan", 'pace' => 'Pace',
-            'estimator' => 'Estimator', 'rewards' => 'Consistency & controls',
-        ];
-        $topicsDone = collect($weeklyPlan['topics'] ?? [])->where('done', true)->count();
-        $topicsTotal = count($weeklyPlan['topics'] ?? []);
-    @endphp
-
     @if ($students->isEmpty())
-        {{-- GO-18: a verified guardian with no child lands here (not forced into
-             child setup) and adds her first child from the dashboard. No email
-             re-verification — her email is already confirmed. --}}
-        <div class="g-head">
-            <div>
-                <h1 class="g-h1">Guardian Bridge</h1>
-                <p class="g-sub">Welcome aboard — let's add your child to begin.</p>
-            </div>
-        </div>
-        <div class="card" style="text-align:center; padding:40px 24px;">
-            <p style="font-size:44px; margin-bottom:8px;">👧</p>
-            <h2 class="lead-h" style="margin-bottom:8px;">Add your first child</h2>
-            <p class="p soft" style="max-width:440px; margin:0 auto 20px;">
-                Set up your child's profile to unlock their personalised SEA preparation
-                journey. It only takes a minute.
-            </p>
-            <a href="{{ route('child.setup') }}" class="btn-gold"
-               style="display:inline-block; text-decoration:none; padding:12px 24px; font-size:15px;">
-                ➕ Add child
-            </a>
+        {{-- GO-18: a verified guardian with no child adds the first one from Home. --}}
+        <h1 class="g-page-h">Welcome aboard</h1>
+        <p class="g-page-sub">Add your child to start their SEA preparation.</p>
+        <div class="g-card h-empty">
+            <h2>Add your first child</h2>
+            <p class="g-p" style="max-width:440px; margin:6px auto 18px;">It takes a minute. You'll get their login straight away.</p>
+            <a href="{{ route('child.setup') }}" class="g-btn"><x-guardian.icon name="plus" /> Add child</a>
         </div>
     @else
+        @php
+            $name = $report['first_name'];
+            $tone = match ($report['stage']) {
+                'on_track' => 'good',
+                'slightly_behind', 'behind' => 'warn',
+                'paused', 'exam_passed' => 'rest',
+                default => 'calm',
+            };
+            $action = $report['action'];
+            $week = $report['week'];
+            $mastery = $report['mastery'];
+        @endphp
 
-    {{-- Redesign: the single next step, at the top of Home. --}}
-    @php
-        $obNext = \App\Services\Onboarding\OnboardingWizard::for(auth()->user())->nextStep();
-        $loginFirst = $student && $obNext && $obNext['key'] === 'credentials';
-    @endphp
-    @if ($loginFirst)
-        <div style="background:linear-gradient(155deg,var(--teal),var(--teal-deep));color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:16px;">
-            <p style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.82;margin:0;">Next step</p>
-            <h2 style="font-size:18px;margin:5px 0 4px;color:#fff;">{{ $student->name }} is set up — help them sign in to begin</h2>
-            <p style="font-size:13px;margin:0;opacity:.92;">Give {{ $student->name }} the login below on their own device so they can sign in and start their placement check.</p>
-        </div>
-    @endif
-
-    {{-- The login card leads only while signing the child in IS the next step. After that a parent
-         opens the app to see progress, so the card and the optional extras follow it on Overview. --}}
-    @if ($loginFirst)
-        <div style="margin-bottom:18px;">
-            <livewire:child-login-card :child-id="$student->id" :key="'clc-'.$student->id" />
-        </div>
-    @endif
-
-    {{-- Header (always) --}}
-    <div class="g-head">
-        <div>
-            <h1 class="g-h1">{{ $studentName ?? 'Guardian Bridge' }}</h1>
-            <p class="g-sub">{{ $sectionTitles[$section] ?? 'Overview' }} · {{ $weekLabel }} · the four questions, answered honestly.</p>
-            @if ($student)
-                <p class="g-updated">
-                    <span class="g-dot-live"></span>
-                    @if ($paceUpdatedAt)
-                        Progress updated {{ $paceUpdatedAt->format('j M Y') }} · recalculated weekly
-                    @else
-                        Progress recalculates weekly · first update pending
-                    @endif
-                </p>
-            @endif
-        </div>
-        @if ($students->count() > 1)
-            <div class="g-switch">
-                <label for="g-child">Child</label>
-                <select id="g-child" wire:model.live="studentId">
-                    @foreach ($students as $child)
-                        <option value="{{ $child->id }}">{{ $child->name }}</option>
-                    @endforeach
-                </select>
-            </div>
+        @if ($flash)
+            <div class="g-flash" role="status">{{ $flash }}</div>
         @endif
-    </div>
 
-    {{-- Dashboard sub-sections, moved out of the global nav into in-page pills (wrap, no scroll). --}}
-    @if ($student)
-        <style>
-            .g-sectionnav { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 18px; }
-            .g-sectionnav a { font-size:13px; font-weight:800; text-decoration:none; color:var(--ink-soft); padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:var(--paper-2); }
-            .g-sectionnav a.is-on { color:#fff; background:var(--teal); border-color:var(--teal); }
-        </style>
-        <nav class="g-sectionnav" aria-label="Dashboard sections">
-            @foreach (['overview' => 'Overview', 'this-week' => 'This week', 'pace' => 'Pace', 'estimator' => 'Estimator', 'rewards' => 'Controls'] as $key => $label)
-                <a href="{{ route('guardian.dashboard') }}?section={{ $key }}" wire:navigate class="{{ $section === $key ? 'is-on' : '' }}">{{ $label }}</a>
-            @endforeach
-        </nav>
-    @endif
-
-    {{-- GD-10: pending reconciliation (always surfaced — it blocks her map) --}}
-    @if ($reconciliationPending)
-        <div class="lead lead-warn">
-            <p class="eyebrow" style="color:var(--warn);">A quick check before we finish</p>
-            <h3 class="lead-h">{{ $studentName }}'s diagnostic sees things differently</h3>
-            <p class="lead-p" style="margin-bottom:12px;">
-                You told us {{ $studentName }} struggles with <strong>{{ implode(', ', $clearedStrands) }}</strong>,
-                but the diagnostic found they've already got a good handle on {{ count($clearedStrands) === 1 ? 'it' : 'them' }}.
-                Their map won't start until you choose. This decision cannot be undone.
-            </p>
-            <div class="btns">
-                <button type="button" wire:click="proceedWithDiagnostic" class="btn-gold">Use the diagnostic result</button>
-                <button type="button" wire:click="keepWeakAreas" class="btn-out">Keep my weak areas</button>
-            </div>
-        </div>
-    @endif
-
-    {{-- CL-01/11 + HW-03: the live class and homework [overview] --}}
-    @if ($student)
-        <div @style(['display:none' => $section !== 'overview'])>
-            <livewire:guardian-class-card :student-id="$student->id" :key="'gcc-'.$student->id" />
-        </div>
-    @endif
-
-    {{-- KPI band [overview] — the free plan sees only the bare mastery count (FP-15). --}}
-    <div class="kpis" @style(['display:none' => $section !== 'overview'])>
-            <div class="kpi">
-                <p class="kpi-l">Readiness</p>
-                <p class="kpi-v" style="font-size:16px; line-height:1.25; margin-top:8px;">{{ $readiness['headline'] }}</p>
-            </div>
-            <div class="kpi">
-                <p class="kpi-l">SEA exam in</p>
-                @if ($daysToExam !== null)
-                    <p class="kpi-v">{{ $daysToExam }}<span class="kpi-u"> days</span></p>
-                    <p class="kpi-n">{{ $examDate }}</p>
-                @else
-                    <p class="kpi-v" style="font-size:18px;">—</p>
-                @endif
-            </div>
-            <div class="kpi">
-                <p class="kpi-l">This week's target</p>
-                <p class="kpi-v" style="font-size:16px; margin-top:10px;">
-                    @if ($targetCompleted)<span class="badge badge-good">Completed</span>@else<span class="badge badge-warn">In progress</span>@endif
+        {{-- GD-10: a pending reconciliation is surfaced for decision — for the child on screen. --}}
+        @if ($reconciliationPending)
+            <section class="h-recon" aria-labelledby="recon-h">
+                <h2 id="recon-h">A quick decision for {{ $child->name }}'s plan</h2>
+                <p>
+                    You told us {{ $name }} finds <strong>{{ implode(', ', $clearedStrands) }}</strong> hard, but the placement check
+                    found {{ $name }} already handles {{ count($clearedStrands) === 1 ? 'it' : 'them' }} well.
+                    {{ $name }}'s map waits until you choose. You can't change this later.
                 </p>
-            </div>
-        <div class="kpi accent">
-            <p class="kpi-l">Overall mastery</p>
-            <p class="kpi-v">{{ $trajectory['actual_pct'] }}<span class="kpi-u">%</span></p>
-            <p class="kpi-n">{{ $trajectory['completed'] }} of {{ $trajectory['total'] }} modules</p>
-        </div>
-    </div>
-
-    {{-- GD-11: plain-language readiness verdict [overview] — paid only (FP-15). --}}
-        <div class="lead lead-{{ $readiness['tone'] }}" @style(['display:none' => $section !== 'overview'])>
-            <p class="eyebrow">Where {{ $studentName ?? 'your child' }} stands</p>
-            <h3 class="lead-h">{{ $readiness['headline'] }}</h3>
-            <p class="lead-p">{{ $readiness['detail'] }}</p>
-        </div>
-
-    {{-- This week's plan — topics, writing and reading [this-week] --}}
-    @if ($student)
-        <div class="card" @style(['margin-bottom:14px;', 'display:none' => $section !== 'this-week'])>
-            <p class="eyebrow">This week's plan</p>
-            <h3 class="h-sec">What {{ $studentName }} is working on this week</h3>
-            <div class="plan-grid" style="margin-top:14px;">
-                <div>
-                    <p class="chip-l" style="margin-bottom:6px;">Topics to cover</p>
-                    @forelse ($weeklyPlan['topics'] as $t)
-                        <div class="plan-item">
-                            <span class="plan-check {{ $t['done'] ? 'done' : 'todo' }}">{{ $t['done'] ? '✓' : '' }}</span>
-                            <span class="plan-topic {{ $t['done'] ? 'done' : '' }}">{{ $t['topic'] ?? 'Topic' }}</span>
-                            <span class="plan-tag">{{ $t['subject'] === 'Math' ? 'Maths' : $t['subject'] }}</span>
-                        </div>
-                    @empty
-                        <p class="p soft">No topics set for this week yet — they appear each Sunday.</p>
-                    @endforelse
+                <div class="g-btns">
+                    <button type="button" class="g-btn" wire:click="proceedWithDiagnostic"
+                            wire:confirm="Follow the placement check for {{ $child->name }}? Those areas will be treated as already known. This can't be undone.">Follow the placement check</button>
+                    <button type="button" class="g-btn g-btn-out" wire:click="keepWeakAreas"
+                            wire:confirm="Keep the areas you named for {{ $child->name }}? They stay in the plan. This can't be undone.">Keep the areas I named</button>
                 </div>
-                <div>
-                    <div class="assign">
-                        <p class="assign-k">✍️ Writing assignment</p>
-                        @if ($weeklyPlan['writing'])
-                            <p class="assign-t">{{ $weeklyPlan['writing']->title }}</p>
-                            <p class="p soft" style="margin-top:4px; font-size:12.5px;">{{ ucfirst($weeklyPlan['writing']->type ?? 'composition') }}</p>
-                        @else
-                            <p class="p soft" style="font-size:12.5px;">No shared writing prompt set for this week.</p>
-                        @endif
-                    </div>
-                    <div class="assign" style="margin-bottom:0;">
-                        <p class="assign-k">📖 Reading this week</p>
-                        @forelse ($weeklyPlan['reading'] as $r)
-                            <p class="assign-t" style="display:flex; align-items:center; gap:7px;">
-                                <span class="plan-check {{ $r['done'] ? 'done' : 'todo' }}" style="width:15px; height:15px;">{{ $r['done'] ? '✓' : '' }}</span>
-                                {{ $r['title'] }}
-                            </p>
-                        @empty
-                            <p class="p soft" style="font-size:12.5px;">Reading passages are assigned each day — none logged yet this week.</p>
-                        @endforelse
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
+            </section>
+        @endif
 
-    {{-- Overview → jump into detail [overview] — paid only; free peeks lead nowhere (FP-15). --}}
-    @if ($student)
-        <div class="peeks" @style(['display:none' => $section !== 'overview'])>
-            <button class="peek" wire:click="$set('section', 'this-week')">
-                <span class="peek-k">🗓️ This week</span>
-                <span class="peek-v">{{ $topicsDone }}/{{ $topicsTotal }} topics</span>
-                <span class="peek-s">Plan, reading &amp; writing</span>
-            </button>
-            <button class="peek" wire:click="$set('section', 'pace')">
-                <span class="peek-k">🧭 Pace</span>
-                <span class="peek-v">{{ $trajectory['actual_pct'] }}% mastered</span>
-                <span class="peek-s">Year · month · week</span>
-            </button>
-            <button class="peek" wire:click="$set('section', 'estimator')">
-                <span class="peek-k">🎯 Estimator</span>
-                <span class="peek-v">{{ $estimate && $estimate['composite'] !== null ? $estimate['composite'].'%' : '—' }}</span>
-                <span class="peek-s">Projected placement</span>
-            </button>
-            <button class="peek" wire:click="$set('section', 'rewards')">
-                <span class="peek-k">⚙️ Controls</span>
-                <span class="peek-v">{{ collect($streaks)->firstWhere('label', 'Overall')['count'] ?? 0 }}<span class="chip-u"> d</span></span>
-                <span class="peek-s">Streak &amp; controls</span>
-            </button>
-        </div>
-    @endif
-
-    {{-- GD-04: catch-up triage [overview] — paid only (FP-15). --}}
-    @if ($triage)
-        <div class="lead lead-warn" @style(['display:none' => $section !== 'overview'])>
-            <p class="eyebrow" style="color:var(--warn);">Catch-up plan</p>
-            <p class="warn-line">{{ $triage['priority'] }}</p>
-            @foreach ($triage['subjects'] as $subject)
-                <p class="step"><strong>{{ $subject['name'] }}:</strong> {{ $subject['weekly_step'] }}</p>
-            @endforeach
-        </div>
-    @endif
-
-    {{-- GD-03: on-track affirmation [overview] --}}
-    @if ($onTrack)
-        <div class="lead lead-good" @style(['display:none' => $section !== 'overview'])>
-            <p class="eyebrow" style="color:var(--good);">This week</p>
-            <h3 class="lead-h" style="color:var(--good);">Target met and on pace</h3>
-            <p class="lead-p">Nothing to carry into next week</p>
-        </div>
-    @endif
-
-    {{-- Pace card [pace] --}}
-    <div @style(['margin-bottom:14px;', 'display:none' => $section !== 'pace'])>
-        <div class="card">
-            <p class="eyebrow">Pace</p>
-            <h3 class="h-sec">Modules mastered against plan</h3>
-            <p class="p soft" style="margin:2px 0 16px;">Each bar counts mastered modules against this point in the year — not a score.</p>
-            @if ($paceStatus === 'warning')
-                <p class="warn-line">{{ $weeksBehind }} {{ $weeksBehind === 1 ? 'week' : 'weeks' }} behind — see the catch-up plan.</p>
+        {{-- The five-second answer: one sentence, one supporting line, one action. --}}
+        <section class="h-hero tone-{{ $tone }}" aria-labelledby="hero-h">
+            <p class="h-kicker"><span class="h-dot" aria-hidden="true"></span>{{ $child->name }} · week of {{ now()->startOfWeek()->format('j M') }}</p>
+            <h1 class="h-title" id="hero-h">{{ $report['headline'] }}</h1>
+            <p class="h-detail">{{ $report['detail'] }}</p>
+            @if ($action)
+                @switch($action['kind'])
+                    @case('resume')
+                        <button type="button" class="g-btn" wire:click="resumeJourney">{{ $action['label'] }}</button>
+                        @break
+                    @case('login')
+                        <a href="#login" class="g-btn">{{ $action['label'] }}</a>
+                        @break
+                    @case('family')
+                        <a href="{{ route('guardian.family') }}" class="g-btn">{{ $action['label'] }}</a>
+                        @break
+                    @default
+                        <a href="{{ route('guardian.progress') }}" class="g-btn">{{ $action['label'] }} <x-guardian.icon name="arrow" :size="18" /></a>
+                @endswitch
             @endif
-            @foreach ($pace as $paper => $row)
-                <div class="bar-row">
-                    <span class="bar-name">{{ $paper }}<small>{{ $row['weight'] }}% of the exam</small></span>
-                    @if ($row['assessed'] && $row['expected'] > 0)
-                        <span class="bar"><i style="width:{{ (int) round(($row['completed'] / max($row['expected'],1)) * 100) }}%;"></i></span>
-                        <span class="bar-val">
-                            {{ $row['completed'] }} of {{ $row['expected'] }} modules mastered
-                            @if ($row['behind_count'] > 0)
-                                <br>{{ $row['behind_count'] }} to catch up
-                            @endif
-                        </span>
+            @if ($report['updated_at'])
+                <p class="h-meta">Plan checked {{ $report['updated_at']->format('j M') }} · rechecked every week</p>
+            @endif
+        </section>
+
+        <div class="h-grid">
+            <div>
+                {{-- This week: proof of effort, then the week's topics with an honest state. --}}
+                <section class="g-card" aria-labelledby="week-h">
+                    <h2 id="week-h">This week</h2>
+                    <div class="h-stats">
+                        <div class="h-stat"><b>{{ $week['days_active'] }}<span style="font-size:16px;">/7</span></b><span>days active</span></div>
+                        <div class="h-stat"><b>{{ $week['questions'] }}</b><span>questions</span></div>
+                        <div class="h-stat"><b>{{ $week['correct_pct'] !== null ? $week['correct_pct'].'%' : '—' }}</b><span>right</span></div>
+                    </div>
+                    @if ($week['topics_total'] === 0)
+                        <p class="g-muted">No topics set for this week yet. New topics arrive each Sunday once the plan is running.</p>
                     @else
-                        <span class="bar"></span>
-                        <span class="bar-na">Not yet assessed</span>
-                    @endif
-                </div>
-            @endforeach
-
-            {{-- Trajectory gauge — where she is vs where the plan expects her --}}
-            <p class="eyebrow" style="margin:18px 0 8px;">Trajectory</p>
-            <div class="traj">
-                <div class="traj-fill" style="width:{{ min($trajectory['actual_pct'],100) }}%;"></div>
-                <div class="traj-mark" style="left:calc({{ min($trajectory['required_pct'],100) }}% - 1.5px);"></div>
-            </div>
-            <div class="traj-legend">
-                <span><span class="sw" style="background:var(--teal);"></span>Mastered now — {{ $trajectory['actual_pct'] }}%</span>
-                <span><span class="sw" style="background:var(--amber);"></span>Required pace to exam — {{ $trajectory['required_pct'] }}%</span>
-            </div>
-            <p class="p soft" style="margin-top:10px;">
-                @if ($trajectory['on_or_ahead'])
-                    The teal fill has reached the on-pace mark — they're where the plan expects them, or ahead.
-                @else
-                    The teal fill sits left of the amber mark — a little behind the plan; the catch-up steps close the gap.
-                @endif
-            </p>
-        </div>
-    </div>
-
-    {{-- Exam-agent read [overview] — the AI briefing is paid only (FP-12/FP-15). --}}
-    <div class="card" @style(['margin-bottom:14px;', 'display:none' => $section !== 'overview'])>
-            <p class="eyebrow">Exam agent</p>
-            <h3 class="h-sec">Strengths &amp; what to work on</h3>
-            <div class="ai p ink" style="margin-top:10px;" wire:loading.remove wire:target="loadAiSummary">
-                @if ($aiSummaryLoaded){{ $aiSummary ?: 'A briefing appears once there is enough activity to summarise.' }}@endif
-            </div>
-            <p class="p soft" wire:loading wire:target="loadAiSummary" style="margin-top:10px;">Reading {{ $studentName ?? 'the' }}'s week…</p>
-
-            <p class="eyebrow" style="margin:18px 0 8px;">Recommendation</p>
-            <p class="p ink">{{ $recommendation }}</p>
-    </div>
-
-    {{-- Pace calendar — collapsible year → month → week drill-down [pace] --}}
-    @if (! empty($paceCalendar))
-        @php $currentMonthKey = collect($paceCalendar)->firstWhere('is_current', true)['key'] ?? ($paceCalendar[0]['key'] ?? ''); @endphp
-        <div class="card" x-data="{ open: @js($currentMonthKey) }" @style(['margin-bottom:14px;', 'display:none' => $section !== 'pace'])>
-            <div class="cal-toolbar">
-                <div>
-                    <p class="eyebrow" style="margin-bottom:2px;">Pace calendar</p>
-                    <h3 class="h-sec">The whole year, month by month</h3>
-                </div>
-                <button type="button" class="cal-now"
-                        @click="open = @js($currentMonthKey); $nextTick(() => $refs.currentWeek && $refs.currentWeek.scrollIntoView({ behavior: 'smooth', block: 'center' }))">
-                    Jump to this week
-                </button>
-            </div>
-            <div class="cal-legend" style="margin-bottom:14px;">
-                <span><span class="dot mastered"></span>Mastered</span>
-                <span><span class="dot working"></span>Working on</span>
-                <span><span class="dot review"></span>In review</span>
-                <span><span class="dot upcoming"></span>Upcoming</span>
-            </div>
-
-            @foreach ($paceCalendar as $month)
-                <div class="cal-month {{ $month['is_current'] ? 'current' : '' }}">
-                    <button type="button" class="cal-mhead" @click="open = (open === @js($month['key'])) ? '' : @js($month['key'])">
-                        <span class="cal-mname">
-                            <span class="cal-toggle" x-text="open === @js($month['key']) ? '▾' : '▸'">▸</span>
-                            {{ $month['label'] }}
-                            @if ($month['is_current'])<span class="cal-now-chip">This month</span>@endif
-                        </span>
-                        <span class="cal-mtally">{{ $month['mastered'] }}/{{ $month['total'] }} mastered</span>
-                    </button>
-                    <div class="cal-mbar"><i style="width:{{ $month['total'] > 0 ? (int) round(($month['mastered'] / $month['total']) * 100) : 0 }}%;"></i></div>
-                    <div class="cal-weeks" x-show="open === @js($month['key'])" x-collapse.duration.250ms>
-                        @foreach ($month['weeks'] as $week)
-                            <div class="cal-week {{ $week['is_current'] ? 'current' : '' }}" @if ($week['is_current']) x-ref="currentWeek" @endif>
-                                <div class="cal-whead">
-                                    <span class="cal-wname">Week {{ $week['week_no'] }} · {{ $week['date'] }} @if ($week['is_current'])<span class="cal-now-chip">This week</span>@endif</span>
-                                    <span class="cal-wtally">{{ $week['mastered'] }}/{{ $week['total'] }}</span>
-                                </div>
-                                <div class="cal-topics">
-                                    @foreach ($week['topics'] as $topic)
-                                        <span class="cal-topic"><span class="dot {{ $topic['status'] }}"></span>{{ $topic['topic'] }}</span>
-                                    @endforeach
-                                </div>
+                        <p class="g-label">
+                            Topics · {{ $week['topics_done'] === $week['topics_total'] ? 'all done' : $week['topics_done'].' of '.$week['topics_total'].' done' }}
+                        </p>
+                        @foreach ($week['topics'] as $topic)
+                            <div class="h-topic {{ $topic['done'] ? 'done' : '' }}">
+                                <span class="h-tick {{ $topic['done'] ? 'done' : '' }}">@if ($topic['done'])<x-guardian.icon name="check" :size="14" />@endif</span>
+                                <span class="t">{{ $topic['topic'] }}</span>
+                                <span class="s">{{ $topic['done'] ? 'Done' : $topic['subject'] }}</span>
                             </div>
                         @endforeach
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    @endif
-
-    {{-- Estimator — projected SEA placement from her own history [estimator] --}}
-    @if ($estimate)
-        <div class="card" @style(['margin-bottom:14px;', 'display:none' => $section !== 'estimator'])>
-            <p class="eyebrow">Estimator</p>
-            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap;">
-                <div style="flex:1 1 260px;">
-                    <h3 class="h-sec">Projected SEA placement</h3>
-                    <p class="p soft" style="margin:2px 0 12px;">{{ $estimate['covered_note'] }}</p>
-                    @if ($estimate['has_data'])
-                        <p class="p ink" style="font-size:15.5px;"><strong>{{ $estimate['placement']['tier'] }}</strong></p>
-                        <p class="p soft" style="margin-top:3px;">{{ $estimate['placement']['note'] }}</p>
-                        <p class="p soft" style="margin-top:8px; font-size:12.5px;">Projection confidence: <strong style="text-transform:capitalize;">{{ $estimate['confidence'] }}</strong> — indicative tiers from public SEA cut-off ranges, not a guarantee.</p>
-                    @else
-                        <p class="p soft">Not enough assessment activity yet to project placement. It appears once they have practised a few topics.</p>
                     @endif
-                </div>
-                @if ($estimate['composite'] !== null)
-                    <div class="kpi accent" style="min-width:140px; text-align:center;">
-                        <p class="kpi-l">Projected composite</p>
-                        <p class="kpi-v" style="font-size:32px;">{{ $estimate['composite'] }}<span class="kpi-u">%</span></p>
-                        <p class="kpi-n">weighted 50/30/20</p>
-                    </div>
+                </section>
+
+                @if ($report['has_evidence'])
+                    <section class="g-card" aria-labelledby="brief-h">
+                        <h2 id="brief-h">This week in brief</h2>
+                        <p class="g-muted" style="margin-bottom:8px;">A short note written from {{ $name }}'s activity.</p>
+                        <div class="h-ai" wire:loading.remove wire:target="loadAiSummary">
+                            @if ($aiSummaryLoaded){{ $aiSummary ?: 'No note this week.' }}@endif
+                        </div>
+                        <p class="g-muted" wire:loading wire:target="loadAiSummary">Reading {{ $name }}'s week…</p>
+                    </section>
                 @endif
             </div>
 
-            @if ($estimate['has_data'])
-                <div style="margin-top:16px;">
-                    <p class="chip-l" style="margin-bottom:8px;">Average score per subject — covered material</p>
-                    @foreach ($estimate['subjects'] as $es)
-                        <div class="bar-row">
-                            <span class="bar-name">{{ $es['label'] }}</span>
-                            @if ($es['accuracy'] !== null)
-                                <span class="bar"><i style="width:{{ $es['accuracy'] }}%;"></i></span>
-                                <span class="bar-val">
-                                    {{ $es['accuracy'] }}% average
-                                    @if (! $es['confident'] && $es['subject'] !== 'Writing')<br><em>few attempts yet</em>@endif
-                                </span>
-                            @else
-                                <span class="bar"></span>
-                                <span class="bar-na">No attempts yet</span>
-                            @endif
+            <div>
+                <section class="g-card" aria-label="At a glance">
+                    <a href="{{ route('guardian.progress') }}" class="g-row" style="display:block;">
+                        <span class="g-label" style="display:block;">Topics mastered</span>
+                        <span class="h-big">{{ $mastery['mastered'] }} <span style="font-size:18px; color:var(--ink-faint);">of {{ $mastery['total'] }}</span></span>
+                        <span class="h-bar" style="display:block;"><i style="width:{{ $mastery['total'] > 0 ? round($mastery['mastered'] / $mastery['total'] * 100) : 0 }}%"></i></span>
+                        <span class="g-row-s">{{ $mastery['working'] }} working on · {{ $mastery['checking'] }} being checked · see all</span>
+                    </a>
+                    @if ($report['next_topic'] && ! in_array($report['stage'], ['not_signed_in', 'getting_started'], true))
+                        <div class="g-row">
+                            <x-guardian.icon name="target" />
+                            <span class="g-row-t">Next topic<span class="g-row-s">{{ $report['next_topic'] }}</span></span>
                         </div>
-                    @endforeach
-                </div>
-            @endif
-        </div>
-    @endif
+                    @endif
+                    @if ($classLine)
+                        <a href="{{ route('guardian.class') }}" class="g-row">
+                            <x-guardian.icon name="class" />
+                            <span class="g-row-t">Live class<span class="g-row-s">{{ $classLine }}</span></span>
+                            <x-guardian.icon name="arrow" :size="18" />
+                        </a>
+                    @endif
+                    @if ($report['exam']['label'] && ! $report['exam']['passed'])
+                        <div class="g-row">
+                            <x-guardian.icon name="paper" />
+                            <span class="g-row-t">SEA exam<span class="g-row-s">{{ $report['exam']['label'] }} · in {{ $report['exam']['days'] }} days</span></span>
+                        </div>
+                    @endif
+                </section>
 
-    {{-- Excelling + writing feedback [overview] --}}
-    <div class="col2" @style(['display:none' => $section !== 'overview'])>
-        <div class="card {{ empty($excelling) ? '' : '' }}">
-            <p class="eyebrow">Where {{ $studentName ?? 'your child' }} is excelling</p>
-            @forelse ($excelling as $item)
-                <div class="excel"><span class="star">★</span><p class="t"><b>{{ $item['facet'] }}</b> — {{ $item['detail'] }}</p></div>
-            @empty
-                <p class="p soft">Strengths surface here as they master modules ahead of pace and scores well on writing.</p>
-            @endforelse
-        </div>
-
-        <div class="card">
-            <p class="eyebrow">Writing feedback</p>
-            @if ($writingFeedback)
-                <p class="p ink">Latest essay {{ $writingFeedback['scored_at'] }} — averaging {{ $writingFeedback['average'] }}/10.</p>
-                @if (! empty($writingFeedback['did_well']))<p class="p" style="margin-top:6px;"><strong>Did well:</strong> {{ implode(' ', (array) $writingFeedback['did_well']) }}</p>@endif
-                @if ($writingFeedback['try_next'])<p class="p soft" style="margin-top:3px;"><strong>Try next:</strong> {{ $writingFeedback['try_next'] }}</p>@endif
-            @else
-                <p class="p soft">No writing feedback yet.</p>
-            @endif
-        </div>
-
-    </div>
-
-    {{-- ===== Rewards & controls [rewards] ===== --}}
-    <div @style(['display:none' => $section !== 'rewards'])>
-        @if ($student)
-            <div class="card" style="margin-bottom:14px;">
-                <p class="eyebrow">Consistency</p>
-                @if (! empty($streaks))
-                    <p class="chip-l" style="margin-bottom:7px;">Day counts</p>
-                    <div class="chips">
-                        @foreach ($streaks as $s)
-                            <div class="chip"><p class="chip-l">{{ $s['label'] }}</p><p class="chip-v">{{ $s['count'] }}<span class="chip-u"> d</span></p></div>
-                        @endforeach
-                    </div>
+                @if ($report['writing'])
+                    @php $writing = $report['writing']; @endphp
+                    <section class="g-card" aria-labelledby="writing-h">
+                        <h2 id="writing-h">Writing</h2>
+                        <p class="g-p">Latest essay {{ $writing['latest_at']->format('j M') }} · averaging {{ $writing['average'] }} out of 10</p>
+                        @if ($writing['did_well'] || $writing['try_next'])
+                            <p class="g-label" style="margin:12px 0 0;">What the marker told {{ $name }}</p>
+                            @if ($writing['did_well'])<p class="h-quote">“{{ implode(' ', $writing['did_well']) }}”</p>@endif
+                            @if ($writing['try_next'])<p class="h-quote"><strong>Next time:</strong> “{{ $writing['try_next'] }}”</p>@endif
+                        @endif
+                    </section>
                 @endif
+            </div>
+        </div>
+
+        {{-- The login card leads while signing in is the next step; otherwise it lives in Settings → logins. --}}
+        @if (in_array($report['stage'], ['not_signed_in', 'getting_started'], true))
+            <div id="login" style="scroll-margin-top:80px;">
+                <livewire:child-login-card :child-id="$child->id" :key="'clc-'.$child->id" />
             </div>
         @endif
 
-        {{-- Controls --}}
-        @if ($student)
-        <div class="card" style="margin-bottom:14px;">
-            <p class="eyebrow">Controls</p>
-            <p class="p soft" style="margin-bottom:12px;">Journey controls — never shown to {{ $studentName }}.</p>
-            <div class="btns">
-                <button type="button" class="btn-out" wire:click="pauseJourney">Pause journey</button>
-                <button type="button" class="btn-out" wire:click="resumeJourney">Resume journey</button>
-                <button type="button" class="btn-out" wire:click="requestRetake">Request diagnostic retake</button>
-            </div>
-
-            @if ($pauseHistory->isNotEmpty())
-                <details style="margin-top:14px;">
-                    <summary class="chip-l">Pause history ({{ $pauseHistory->count() }})</summary>
-                    <ul style="margin:8px 0 0; padding-left:18px;">
-                        @foreach ($pauseHistory as $span)
-                            <li class="p soft">{{ $span->paused_at?->format('j M Y') }} — {{ $span->resumed_at ? $span->resumed_at->format('j M Y') : 'still paused' }}</li>
-                        @endforeach
-                    </ul>
-                </details>
-            @endif
-        </div>
+        {{-- Phase 2: the skippable "finish your profile" prompt — shown once, dismissible. --}}
+        <livewire:family-profile-wizard :key="'fpw-'.$child->id" />
     @endif
-
-    </div>{{-- /rewards section --}}
-
-    @if ($student)
-        <div @style(['margin-top:14px', 'display:none' => $section !== 'overview'])>
-            {{-- Phase 2: the skippable, just-in-time "finish your profile" wizard. --}}
-            <livewire:family-profile-wizard :key="'fpw-'.$student->id" />
-            @unless ($loginFirst)
-                <livewire:child-login-card :child-id="$student->id" :key="'clc-'.$student->id" />
-            @endunless
-        </div>
-    @endif
-    @endif{{-- /students empty-state --}}
 </div>

@@ -4,18 +4,20 @@ namespace App\Livewire;
 
 use App\Models\DailyPlan;
 use App\Models\DailyReadingAssignment;
+use App\Models\HomeworkSubmission;
 use App\Models\StudentStreak;
+use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Models\WeeklyTarget;
 use App\Models\WritingSubmission;
 use App\Models\XpEvent;
 use App\Services\Classes\ClassTimetable;
 use App\Services\Classes\ExamDrills;
-use App\Services\Classes\StudyLoopTasks;
-use App\Services\Motivation\DailyPlanComposer;
-use App\Services\Pacing\AdventureMapBuilder;
+use App\Services\Crews\CrewBuilder;
+use App\Services\Motivation\TodaysOrders;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Session;
 use Livewire\Component;
 
@@ -42,23 +44,11 @@ class CaptainsOrders extends Component
     /** Orders + the Ship's Log (SL-01). The log folds streaks, milestones, grades and recent days into one tab. */
     private const TABS = ['orders', 'journal'];
 
-    public const DUTY_LABELS = [
-        'morning_tide' => 'Morning Tide',
-        'map' => 'Sail the map',
-        'writing' => "Writer's Log",
-    ];
+    /** Child-facing names of the daily duties (kept here for older callers). */
+    public const DUTY_LABELS = TodaysOrders::DUTY_LABELS;
 
-    /**
-     * Journey audit: what each order asks of her — about how long, and the XP it can earn where
-     * the ledger really awards some (a finished lesson is +20 XP). Never an invented reward.
-     *
-     * @var array<string, string>
-     */
-    public const DUTY_HINTS = [
-        'morning_tide' => 'about 10 min',
-        'map' => 'about 20 min · +20 XP a lesson',
-        'writing' => 'about 15 min',
-    ];
+    /** CO-17: the week's lessons sit on the mission card, folded away until she asks for them. */
+    public bool $showWeek = false;
 
     /** The day the sheet last opened itself, so it opens on the first visit of each day. */
     #[Session(key: 'captains-orders.opened-on')]
@@ -121,25 +111,20 @@ class CaptainsOrders extends Component
      */
     public static function nextOrderFor(User $student, string $justDone): ?array
     {
-        $plan = app(DailyPlanComposer::class)->forDay($student->id, Carbon::today());
+        return app(TodaysOrders::class)->nextAfter($student, $justDone);
+    }
 
-        foreach ($plan->duties ?? [] as $key => $done) {
-            if ($done || $key === $justDone || ! isset(self::DUTY_LABELS[$key])) {
-                continue;
-            }
+    /** CO-16: the "Orders" chip in the Voyage nav opens the sheet on the orders tab. */
+    #[On('open-orders')]
+    public function openOrders(): void
+    {
+        $this->collapsed = false;
+        $this->tab = 'orders';
+    }
 
-            $url = match ($key) {
-                'morning_tide' => route('student.morning-tide'),
-                'writing' => route('student.writing'),
-                default => ($level = app(AdventureMapBuilder::class)->currentLevel($student)) !== null
-                    ? route('practice.enter', $level['id'])
-                    : route('student.voyage'),
-            };
-
-            return ['label' => self::DUTY_LABELS[$key], 'url' => $url];
-        }
-
-        return null;
+    public function toggleWeek(): void
+    {
+        $this->showWeek = ! $this->showWeek;
     }
 
     private function today(): Carbon
@@ -188,46 +173,42 @@ class CaptainsOrders extends Component
 
     public function render(): View
     {
-        $studentId = (int) auth()->id();
+        $student = auth()->user();
+        $studentId = (int) $student->id;
         $today = $this->today();
+        $now = $this->asOf ? Carbon::parse($this->asOf)->setTimeFrom(now()) : null;
 
-        $composer = app(DailyPlanComposer::class);
-        $plan = $composer->forDay($studentId, $today);
-
-        // CO-02 — today's paced lessons, as a check-off task list toward the exam.
-        $lessonTasks = $composer->todaysLessonTasks($studentId, $today);
-
-        // Journey audit: "Sail the map" leads straight to the level she is on.
-        $currentLevel = array_key_exists('map', $plan->duties ?? [])
-            ? app(AdventureMapBuilder::class)->currentLevel(auth()->user())
-            : null;
-
-        $duties = collect($plan->duties)->map(fn ($done, $key) => [
-            'key' => $key,
-            'label' => self::DUTY_LABELS[$key] ?? ucfirst($key),
-            'hint' => self::DUTY_HINTS[$key] ?? null,
-            'done' => (bool) $done,
-            'url' => match ($key) {
-                'morning_tide' => route('student.morning-tide'),
-                'writing' => route('student.writing'),
-                'map' => $currentLevel !== null ? route('practice.enter', $currentLevel['id']) : route('student.voyage'),
-                default => null,
-            },
-        ])->values();
-        $ordersDone = $duties->where('done', true)->count();
+        // CO-17/18: one list for today — the three orders (the map order names today's one lesson)
+        // and the class rows. The ring counts every row with a button.
+        $orders = app(TodaysOrders::class)->for($student, $today, $now);
+        $plan = $orders['plan'];
+        $rows = collect($orders['rows']);
+        $duties = $rows->where('kind', 'duty')->values();
+        $classRows = $rows->where('kind', '!=', 'duty')->values();
+        $ordersDone = $orders['done'];
+        $ordersTotal = $orders['total'];
+        $allDone = $ordersTotal > 0 && $ordersDone === $ordersTotal;
 
         // Journey audit: a short "Orders cleared!" moment, once a day, the first time all are done.
-        $celebrate = $duties->isNotEmpty() && $ordersDone === $duties->count() && $this->celebratedOn !== $today->toDateString();
+        $celebrate = $allDone && $this->celebratedOn !== $today->toDateString();
         if ($celebrate) {
             $this->celebratedOn = $today->toDateString();
         }
 
-        // This week's goal + progress — a kind count, never a pace number (CO-11).
+        // This week's mission — a kind count, never a pace number (CO-11); the week's lessons fold
+        // away behind "See this week's islands" (CO-17).
         $weekStart = $today->copy()->startOfWeek()->toDateString();
-        $targets = WeeklyTarget::where('student_id', $studentId)
-            ->where('week_start_date', $weekStart)->get();
-        $weeklyGoal = $targets->count();
-        $weeklyDone = $targets->filter(fn ($t) => $t->state() === 'completed')->count();
+        $targets = WeeklyTarget::with('module')->where('student_id', $studentId)
+            ->where('week_start_date', $weekStart)->get()
+            ->filter(fn (WeeklyTarget $t): bool => $t->module !== null);
+        $weekLessons = $targets->map(fn (WeeklyTarget $t): array => [
+            'title' => $t->module->childTitle(),
+            'subject' => SyllabusModule::childSubject((string) $t->module->subject),
+            'state' => $t->state(),
+            'url' => route('practice.enter', $t->module_id),
+        ])->sortBy(fn (array $l): int => $l['state'] === 'completed' ? 1 : 0)->values();
+        $weeklyGoal = $weekLessons->count();
+        $weeklyDone = $weekLessons->where('state', 'completed')->count();
 
         $streaks = StudentStreak::where('student_id', $studentId)->pluck('count', 'type');
         $voyageStreak = (int) ($streaks['voyage'] ?? 0);
@@ -243,7 +224,7 @@ class CaptainsOrders extends Component
         ]);
 
         // Journey audit: a day she did anything (any XP — reading, writing, a level) is never a
-        // "rest day", weekend or not.
+        // "rest day", weekend or not. CO-27: today is still "in progress", never "not cleared".
         $plans = DailyPlan::where('student_id', $studentId)->orderByDesc('date')->take(7)->get();
         $activeDays = XpEvent::where('student_id', $studentId)
             ->whereIn('awarded_on', $plans->map(fn ($p) => Carbon::parse($p->date)->toDateString()))
@@ -253,6 +234,7 @@ class CaptainsOrders extends Component
             ->unique();
         $logs = $plans->map(fn ($p) => [
             'date' => Carbon::parse($p->date)->format('D j M'),
+            'today' => Carbon::parse($p->date)->isSameDay($today),
             'rest' => $p->duties === [] && ! $activeDays->contains(Carbon::parse($p->date)->toDateString()),
             'done' => $p->isMinimumMet(),
             // Level climb audit: a day she did some work but didn't clear the orders is "a bit done",
@@ -261,9 +243,14 @@ class CaptainsOrders extends Component
                 || collect($p->duties ?? [])->contains(true),
         ]);
 
-        // CP-03..06: the class side of the one to-do list (class, introduce, drill, homework).
-        $student = auth()->user();
-        $classTasks = app(StudyLoopTasks::class)->for($student, $this->asOf ? Carbon::parse($this->asOf)->setTimeFrom(now()) : null);
+        // CO-23: class as one parchment line when there is no class today; one way to homework.
+        $timetable = app(ClassTimetable::class);
+        $group = $timetable->groupFor($student);
+        $classLine = $group !== null && $classRows->where('kind', 'class')->isEmpty()
+            ? 'Next class: '.$timetable->localDayAndTime($timetable->nextOccurrence($group, $now)['starts_at'], $now)
+            : null;
+        $homeworkToDo = HomeworkSubmission::where('student_id', $studentId)->whereNull('submitted_at')->count();
+        $homeworkExtra = max(0, $homeworkToDo - $classRows->where('kind', 'homework')->count());
 
         // ED-04: the child's own grades, framed kindly — never anyone else's, never a ranking.
         $grades = app(ExamDrills::class)->gradesFor($student)->take(5)
@@ -271,23 +258,24 @@ class CaptainsOrders extends Component
 
         return view('livewire.captains-orders', [
             'todayLog' => $this->todayLog($student, $today),
-            'classTasks' => $classTasks,
+            'classRows' => $classRows,
+            'classLine' => $classLine,
+            'homeworkExtra' => $homeworkExtra,
+            'hasCrew' => app(CrewBuilder::class)->crewOf($student) !== null,
             'grades' => $grades,
             'duties' => $duties,
-            'lessonTasks' => $lessonTasks,
-            'writingDay' => $plan->is_writing_day,
-            'writingDone' => (bool) ($plan->duties['writing'] ?? true),
+            'weekLessons' => $weekLessons,
             'isRestDay' => $plan->duties === [],
             'isEvening' => ($this->asOf ? Carbon::parse($this->asOf)->hour : Carbon::now()->hour) >= 17,
-            'allDone' => $plan->isMinimumMet(),
+            'allDone' => $allDone,
             'ordersDone' => $ordersDone,
-            'ordersTotal' => $duties->count(),
+            'ordersTotal' => $ordersTotal,
             'celebrate' => $celebrate,
             'weeklyGoal' => $weeklyGoal,
             'weeklyDone' => $weeklyDone,
-            'weeklyPct' => $weeklyGoal > 0 ? (int) round($weeklyDone / $weeklyGoal * 100) : 0,
             'voyageStreak' => $voyageStreak,
             'subStreaks' => $subStreaks,
+            'anySubStreak' => $subStreaks->contains(fn (array $s): bool => $s['count'] > 0),
             'milestones' => $milestones,
             'logs' => $logs,
         ]);

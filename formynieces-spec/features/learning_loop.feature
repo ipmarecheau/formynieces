@@ -218,12 +218,14 @@ Feature: Module learning loop
     # Phase 2 (roadmap): her parent is notified with action items and given a worksheet printout.
 
   @scenario:LL-16
-  Scenario: Proving understanding returns her to practice at difficulty 3
+  Scenario: Proving understanding returns her to practice on the rung she left
     Given she is in an AI-assisted re-teach after struggling in practice
-    When she proves she understands by answering three questions correctly
+    When she proves she understands by typing two of the lesson's own answers correctly
     Then the AI assistance steps back
-    And she resumes solo practice at difficulty 3
+    And she resumes solo practice on the rung she was on, with a fresh in-a-row count
     And she is never sent back to the easiest rung as a punishment
+    # Amended 2026-12-14 (learning loop audit): two proofs, not three, and her rung is kept
+    # (it used to jump to difficulty 3 — a demotion from Tricky, a promotion from Easy). See LL-30, LL-33.
 
   # ------------------------------------------------------------------ maintenance
 
@@ -307,3 +309,139 @@ Feature: Module learning loop
     And the check stage is marked complete on the stepper
     # The test-out shape is defined in LL-20; this scenario is the same check seen
     # as the loop's final stage. Maintenance re-checks draw three D5 (LL-24).
+
+  # ------------------------------------------------------------------ learning loop audit (2026-12-14)
+  # Fixes from the learning-loop audit, informed by Duolingo, Khan Academy Kids, IXL, Zearn,
+  # Prodigy and Beast Academy: every miss teaches, progress never silently goes backwards,
+  # the re-teach is short and resumable, and the screens read clearly on a phone.
+
+  @scenario:LL-30
+  Scenario: After a re-teach she is told which rung she is back on
+    Given she has just finished an AI-assisted re-teach
+    When she arrives back in practice
+    Then she is on the same rung she left, with a fresh in-a-row count
+    And a banner tells her which rung she is on and that three in a row climbs it
+
+  @scenario:LL-31
+  Scenario: An unfinished re-teach is picked up where she left it
+    Given she left an AI-assisted re-teach part-way through
+    When she opens the level page or practice for that level
+    Then she is offered "Finish relearning with Smooth" before anything else
+    And it opens the lesson part if she had not finished it, or the typed proof if she had
+    And the typed proof cannot be opened before the lesson part is done
+    And a re-teach left untouched for three days lapses so she is never trapped in it
+
+  @scenario:LL-32
+  Scenario: On Easy it takes three hard misses in a row to start a re-teach
+    Given she is practising on the Easy rung
+    When she misses two questions in a row on both tries
+    Then she keeps practising
+    But a third such miss in a row starts the re-teach
+    # Medium and Tricky still re-teach on two in a row (LL-14).
+
+  @scenario:LL-33
+  Scenario: The re-teach ends with two typed proofs, a clue first and then the answer
+    Given she has finished the lesson part of a re-teach
+    Then she goes straight to the typed proof, with no second review in the chat
+    And two correct answers finish the re-teach
+    And a first miss shows the rule as a clue and lets her try the same one again
+    And a second miss shows the answer kindly and moves her on
+
+  @scenario:LL-34
+  Scenario: A right answer is accepted however a child types it
+    Given she types an answer in the re-teach or a lesson fill-in
+    When it differs from the stored answer only in case, punctuation, an article, units, digit grouping or by writing the whole equation
+    Then it is marked right
+    And number answers open the number keyboard on a phone
+    And a bare practice item is shown as a question she can answer
+
+  @scenario:LL-35
+  Scenario: Every lesson miss teaches
+    Given she answers a lesson check or fill-in wrong
+    Then the option she picked is struck through and cannot be picked again
+    And a coach line names the idea she missed
+    And after two misses the answer and why are shown, so she is never stuck
+
+  @scenario:LL-36
+  Scenario: Practice try 2 is honest about what happens next
+    Given she misses a practice question on her first try
+    Then the option she picked is struck through for try 2
+    And she is told "Try 2 of 2 — then I'll show you how it works"
+
+  @scenario:LL-37
+  Scenario: Losing an in-a-row count is said out loud
+    Given she has a run of right answers on a rung
+    When a miss restarts her in-a-row count
+    Then she is told her streak on that rung starts again and that she is still on it
+    And the dots are labelled "N of 3 in a row"
+
+  @scenario:LL-38
+  Scenario: Mastery names what she actually did and shows the way on
+    Given she masters a level
+    Then the celebration names only the rungs she actually climbed
+    And she is offered "Next level" when one is open, and "Back to the island"
+
+  @scenario:LL-39
+  Scenario: The answer is never sent to her browser before she answers
+    Given she is answering a practice question
+    Then the page holds the question and options only
+    And the right answer and its working are looked up when she answers
+
+  @scenario:LL-40
+  Scenario: A first-try right answer moves her along quickly
+    Given she answers a practice question right on the first try
+    Then she sees a quick "Nice!" with the working behind "How?"
+    And the next question comes by itself unless she opens "How?"
+
+  @scenario:LL-41
+  Scenario: A half-finished quick check is finished, not counted
+    Given she left the quick check part-way through
+    When she comes back to the level
+    Then she is offered "Finish your quick check (N of 6)" on the question she reached
+    And the check is not ticked as done until she finishes it
+
+  @scenario:LL-42
+  Scenario: The re-teach lesson counts checks and returns her to the missed one
+    Given she is re-walking a lesson in a re-teach
+    Then progress counts the checks she has answered
+    And after Smooth's help she is scrolled back to the check she missed, with every option open again
+
+  @scenario:LL-43
+  Scenario: Smooth's re-teach chat is calm and honest
+    Given Smooth's chat is helping her in a re-teach
+    Then it never shakes or flashes red
+    And she can peek at the lesson and come back
+    And a close-but-not-quite say-back gets the rule's opening to finish, not a pass
+    And the rule is judged against the level's real subject
+
+  @scenario:LL-44
+  Scenario: The lesson tip sits in the page with a title
+    Given she opens a lesson for the first time
+    Then Smooth's tip offer sits in the page under the way back, titled with what it explains
+    And it never floats over the lesson she is reading
+
+  @scenario:LL-45
+  Scenario: Worked examples never give the answer away before she predicts
+    Given a worked example asks "which one" and names every option
+    Then the step that concludes the answer is held back until she predicts
+    And the options are shuffled, Smooth's reaction scrolls into view, and steps carry no canned praise
+
+  @scenario:LL-46
+  Scenario: The loop screens are easy to read
+    Then buttons are gold with dark text, labels are at least 13px and not shouted in capitals
+    And there is no off-brand purple, numbers are written one way, and the level explainer is three short lines
+
+  @scenario:LL-47
+  Scenario: An empty loop screen always has a way forward
+    Given a loop screen has nothing to show her
+    Then it offers a button back to the island or into the lesson
+
+  @scenario:LL-48
+  Scenario: The island page fits a phone
+    Given she opens an island on a 390px-wide phone
+    Then nothing on the page is wider than the screen
+
+  @scenario:LL-49
+  Scenario: One name for each thing
+    Then practice difficulties are called rungs (Easy, Medium, Tricky), never steps or levels
+    And a parent is told their child mastered a level, not an island

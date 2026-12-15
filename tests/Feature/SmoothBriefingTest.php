@@ -21,24 +21,19 @@ it('puts the live class card in Captain\'s Orders and keeps only live moments on
 
     $orders = file_get_contents(resource_path('views/livewire/captains-orders.blade.php'));
     $map = file_get_contents(resource_path('views/voyage/overworld.blade.php'));
-    expect($orders)->toContain('<livewire:class-bar placement="orders"')
+    // CO-23: inside the orders the class is one parchment line (no white card of its own).
+    expect($orders)->not->toContain('<livewire:class-bar placement="orders"')
         ->and($map)->toContain('<livewire:class-bar placement="live"')
         ->and($map)->not->toContain('placement="home"');
-
-    // Inside the orders: next class and homework, and no polling of its own.
-    Livewire::actingAs($student)->test(ClassBar::class, ['placement' => 'orders'])
-        ->assertSeeText('Next class')
-        ->assertSeeText('Homework')
-        ->assertDontSeeHtml('wire:poll');
 
     // On the map, with no class open, the class bar shows nothing.
     Livewire::actingAs($student)->test(ClassBar::class, ['placement' => 'live'])
         ->assertDontSeeText('Next class')
         ->assertDontSeeText('Homework');
 
-    Livewire::actingAs($student)->test(CaptainsOrders::class)
-        ->assertSet('collapsed', false)
-        ->assertSeeText('Next class');
+    // The orders name the class: today's class row, or a quiet "Next class" line on other days.
+    $orders = Livewire::actingAs($student)->test(CaptainsOrders::class)->assertSet('collapsed', false);
+    expect($orders->viewData('classLine') !== null || $orders->viewData('classRows')->contains('kind', 'class'))->toBeTrue();
 })->group('scenario:CO-13');
 
 it('briefs the child once a day with today\'s jobs and this week\'s mission, then points to the orders', function () {
@@ -48,9 +43,9 @@ it('briefs the child once a day with today\'s jobs and this week\'s mission, the
 
     $this->actingAs($student)->get(route('student.voyage'))->assertOk()
         ->assertSeeText('Ahoy, Mara!')
-        ->assertSeeText("Today's important jobs", false)
+        ->assertSeeText("Today's orders", false)
         ->assertSeeText('0 of 1 level done')
-        ->assertSeeText('Number: Place value')
+        ->assertSeeText('Sail the map: Place value')
         ->assertSeeText("You can always find me in Captain's Orders", false);
 
     Livewire::actingAs($student)->test(SmoothBriefing::class)

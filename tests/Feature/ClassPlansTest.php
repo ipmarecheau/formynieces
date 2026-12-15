@@ -121,9 +121,11 @@ it('introduces the next class\'s topic before class, shows the class today, and 
     $child = cpChild(2028);
     cpPin('foundation', $fractions, '2026-12-14');
 
+    // CO-24: hours before class the row shows the time, not a Join button that would bounce her.
     Livewire::actingAs($child)->test(CaptainsOrders::class)
-        ->assertSee('Class today at 5:15 pm — Fractions: Equivalent Fractions')
-        ->assertSeeHtml('href="'.route('class.join').'"')
+        ->assertSee('Class today — Fractions: Equivalent Fractions')
+        ->assertSee('5:15 pm')
+        ->assertDontSeeHtml('href="'.route('class.join').'"')
         ->assertSee('Before class: Fractions: Equivalent Fractions')
         ->assertSeeHtml('href="'.route('practice.enter', $fractions->id).'"');
 

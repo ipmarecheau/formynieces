@@ -3,7 +3,9 @@
 namespace App\Services\Motivation;
 
 use App\Models\DailyPlan;
+use App\Models\ModuleStageCompletion;
 use App\Models\PracticeAttempt;
+use App\Models\StudentProgress;
 use App\Models\WeeklyTarget;
 use App\Models\WritingPrompt;
 use Illuminate\Support\Carbon;
@@ -16,7 +18,7 @@ use Illuminate\Support\Carbon;
  * Weekends: shore leave (nothing required) when she is on pace, or a bounded,
  * kind catch-up (no writing) when she has fallen behind this week's target.
  *
- * The map thread is satisfied live by any practice activity today; the reading,
+ * The map thread is satisfied live by a stage finished today (CO-22); the reading,
  * vocabulary, and writing threads carry a flag their engines flip as they land
  * (and can be flipped directly via markDuty in the meantime).
  */
@@ -50,7 +52,7 @@ class DailyPlanComposer
             $duties[$key] = $existing[$key] ?? false;
         }
 
-        // The map thread checks off live as soon as she does any practice today.
+        // CO-22: the map thread checks off live once she finishes a stage today.
         if (array_key_exists('map', $duties) && $this->hasMapActivity($studentId, $on)) {
             $duties['map'] = true;
         }
@@ -162,11 +164,29 @@ class DailyPlanComposer
         return true;
     }
 
-    private function hasMapActivity(int $studentId, Carbon $on): bool
+    /** CO-22: how many answers in one day count as a finished practice set. */
+    public const PRACTICE_SET = 5;
+
+    /**
+     * CO-22 — the map order ticks when she has finished a stage today (the quick check, a
+     * lesson, the worked examples, a practice set of answers, or mastering a level), never
+     * after a single answer.
+     */
+    public function hasMapActivity(int $studentId, Carbon $on): bool
     {
+        $day = $on->toDateString();
+
+        if (ModuleStageCompletion::where('student_id', $studentId)->whereDate('created_at', $day)->exists()) {
+            return true;
+        }
+
+        if (StudentProgress::where('student_id', $studentId)->where('status', 'mastered')->whereDate('updated_at', $day)->exists()) {
+            return true;
+        }
+
         return PracticeAttempt::query()
             ->where('student_id', $studentId)
-            ->whereDate('created_at', $on->toDateString())
-            ->exists();
+            ->whereDate('created_at', $day)
+            ->count() >= self::PRACTICE_SET;
     }
 }

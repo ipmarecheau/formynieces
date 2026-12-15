@@ -172,7 +172,7 @@
 
 ### `reteach_sessions`
 
-`id`, `student_id`, `module_id`, `trigger`, `correct_count`, `started_at`, `completed_at`, `created_at`, `updated_at`, `remediation_cycles`, `left_in_progress_at`
+`id`, `student_id`, `module_id`, `trigger`, `correct_count`, `started_at`, `completed_at`, `created_at`, `updated_at`, `remediation_cycles`, `left_in_progress_at`, `lesson_completed_at`, `expired_at`
 
 ### `safety_flags`
 

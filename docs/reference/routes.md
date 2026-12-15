@@ -108,9 +108,11 @@
 | POST | `/go/pair` | student.pair.store |
 | GET | `/go/waiting` | student.pending |
 | POST | `/go/waiting` | student.pending.resend |
+| GET | `/guardian/child/{child}` | guardian.child.select |
 | GET | `/guardian/children` | guardian.children |
 | POST | `/guardian/children/{child}/reset` | guardian.children.reset |
 | POST | `/guardian/children/{child}/reveal` | guardian.children.reveal |
+| GET | `/guardian/class` | guardian.class |
 | GET | `/guardian/dashboard` | guardian.dashboard |
 | GET | `/guardian/progress` | guardian.progress |
 | POST | `/guardian/reconciliation/{student}/keep` | guardian.reconciliation.keep |

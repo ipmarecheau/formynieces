@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\GuardianDashboard;
+use App\Livewire\GuardianLearningControls;
 use App\Models\DiagnosticSession;
 use App\Models\StudentJourney;
 use App\Models\SyllabusModule;
@@ -23,7 +24,7 @@ function gdSeedGuardianWithStudent(): array
     StudentJourney::create([
         'student_id' => $student->id,
         'journey_start' => Carbon::today()->subWeeks(4)->toDateString(),
-        'exam_date' => Carbon::parse('2026-05-21')->toDateString(),
+        'exam_date' => Carbon::today()->addWeeks(26)->toDateString(),
     ]);
 
     $math = SyllabusModule::factory()->create(['subject' => 'Math', 'pacing_week' => 1]);
@@ -44,13 +45,12 @@ it('renders the four Sunday answers for a guardian whose student has an active r
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertSet('targetCompleted', false)
-        ->assertViewHas('pace', fn ($pace) => isset($pace['Math'], $pace['ELA'], $pace['Writing'])
-            && $pace['Math']['weight'] === 50
-            && $pace['ELA']['weight'] === 30
-            && $pace['Writing']['weight'] === 20)
-        ->assertViewHas('recommendation', fn ($r) => is_string($r) && $r !== '')
-        ->assertViewHas('writingFeedback');
+        // PH redesign: one report answers all four — this week's target, pace, the verdict, writing.
+        ->assertViewHas('report', fn ($r) => $r['week']['topics_total'] === 1
+            && $r['week']['topics_done'] === 0
+            && is_int($r['pace']['topics_behind'])
+            && $r['headline'] !== '' && $r['action'] !== null
+            && array_key_exists('writing', $r));
 })->group('scenario:GD-01');
 
 it('reports the target as completed when every current-week module row is done', function () {
@@ -67,7 +67,8 @@ it('reports the target as completed when every current-week module row is done',
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertSet('targetCompleted', true);
+        ->assertViewHas('report', fn ($r) => $r['week']['topics_done'] === 2 && $r['week']['topics_total'] === 2)
+        ->assertSeeText('Topics · all done');
 })->group('scenario:GD-01');
 
 it('surfaces the pace-warning flag from the student journey', function () {
@@ -80,8 +81,7 @@ it('surfaces the pace-warning flag from the student journey', function () {
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertSet('paceStatus', 'warning')
-        ->assertSet('weeksBehind', 5);
+        ->assertViewHas('report', fn ($r) => $r['pace']['weeks_behind'] === 5);
 })->group('scenario:GD-01');
 
 it('renders the four honest answers on the guardian dashboard screen', function () {
@@ -96,10 +96,10 @@ it('renders the four honest answers on the guardian dashboard screen', function 
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertSee('four questions')
-        ->assertSee('Pace')
-        ->assertSee('Recommendation')
-        ->assertSee('Writing feedback');
+        ->assertSeeText('This week')        // the target
+        ->assertSeeText('Topics · 0 of 1 done')
+        ->assertSeeText('Topics mastered')  // position
+        ->assertSeeText('See ');            // the one next action
 })->group('scenario:GD-01');
 
 // GD-07 — the dashboard is headed by the child it is about.
@@ -109,16 +109,19 @@ it('heads the dashboard with the child name and the week it covers', function ()
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
         ->assertSeeText($student->name)   // names the child
-        ->assertSee('Week of');           // and the week it covers
+        ->assertSeeText('week of '.now()->startOfWeek()->format('j M')); // and the week it covers
 })->group('scenario:GD-07');
 
 it('lets a guardian with more than one student switch between them', function () {
     ['guardian' => $guardian] = gdSeedGuardianWithStudent();
     User::factory()->create(['role' => 'student', 'parent_id' => $guardian->id, 'name' => 'Second Niece']);
 
-    Livewire::actingAs($guardian)
-        ->test(GuardianDashboard::class)
-        ->assertSee('Second Niece');       // the switcher lists the other child
+    $second = User::where('name', 'Second Niece')->first();
+
+    // PH-02: the switcher is the child chips in the top bar, on every page.
+    $this->actingAs($guardian)->get(route('guardian.dashboard'))
+        ->assertSeeText('Second')
+        ->assertSee(route('guardian.child.select', ['child' => $second->id, 'to' => 'guardian.dashboard']), false);
 })->group('scenario:GD-07');
 
 // GD-11 — every pace figure is labelled so it cannot be misread.
@@ -127,8 +130,9 @@ it('labels the pace figures so they cannot be misread', function () {
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertSee('of the exam')          // the weight is labelled
-        ->assertSee('modules mastered');    // the raw count is labelled as modules
+        ->assertSeeText('Topics mastered')  // the count is labelled, in parent words
+        ->assertSeeText('days active')
+        ->assertDontSeeText('modules');
 })->group('scenario:GD-11');
 
 /**
@@ -140,14 +144,14 @@ it('lets the guardian pause and resume the journey from the dashboard', function
     ['guardian' => $guardian, 'student' => $student] = gdSeedGuardianWithStudent();
 
     Livewire::actingAs($guardian)
-        ->test(GuardianDashboard::class)
+        ->test(GuardianLearningControls::class)   // PH-05: the controls live in Settings
         ->call('pauseJourney')
         ->assertDispatched('journey-paused');
 
     expect($student->fresh()->isPaused())->toBeTrue();
 
     Livewire::actingAs($guardian)
-        ->test(GuardianDashboard::class)
+        ->test(GuardianLearningControls::class)
         ->call('resumeJourney')
         ->assertDispatched('journey-resumed');
 
@@ -158,7 +162,7 @@ it('lets the guardian request a diagnostic retake from the dashboard', function 
     ['guardian' => $guardian, 'student' => $student] = gdSeedGuardianWithStudent();
 
     Livewire::actingAs($guardian)
-        ->test(GuardianDashboard::class)
+        ->test(GuardianLearningControls::class)
         ->call('requestRetake')
         ->assertDispatched('retake-requested');
 

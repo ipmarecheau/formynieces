@@ -25,6 +25,12 @@
         .ssh-fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     }
     .ssh-fab.is-docked { position: relative; left: auto; bottom: auto; margin: 28px 0 calc(28px + env(safe-area-inset-bottom)) 18px; z-index: 1; }
+    /* LL-46: docked at the end of a learning page it has room for its words, so it never reads as a
+       second "?" Smooth helper next to the Ask Smooth bubble. */
+    @media (max-width: 760px) {
+        .ssh-fab.is-docked { width: auto; padding: 0 16px; }
+        .ssh-fab.is-docked .ssh-fab-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+    }
     .ssh-fab.is-under { z-index: 30; }
     .ssh-spacer { display: block; height: calc(132px + env(safe-area-inset-bottom)); pointer-events: none; }
     .ssh-fab svg { width: 18px; height: 18px; }

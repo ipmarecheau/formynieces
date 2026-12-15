@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Models\ModuleStageCompletion;
-use App\Models\StudentProgress;
 use App\Models\StudentStreak;
 use App\Models\WeeklyTarget;
 use App\Services\Motivation\StreakEconomyService;
+use App\Services\Motivation\TodaysOrders;
 use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Pacing\IslandLock;
 use App\Support\VoyageCompanion;
@@ -67,15 +66,20 @@ final class VoyageController extends Controller
         // Voyage — named warmly, never as a metric.
         $streakMilestone = app(StreakEconomyService::class)->claimStreakMilestone($user->id);
 
-        $continueLevel = $this->map->currentLevel($user, $islands);
+        // CO-18: the Continue card points at the same "next" lesson as Captain's Orders and Smooth's
+        // briefing — the first unfinished weekly target, else the level her boat is on.
+        $orders = app(TodaysOrders::class);
+        $continueLevel = $orders->nextLesson($user, null, $islands);
 
         // Level climb audit: "Continue" only once she has started that level; before, "Start".
-        $continueStarted = $continueLevel !== null && (
-            ModuleStageCompletion::where('student_id', $user->id)->where('module_id', $continueLevel['id'])->exists()
-            || StudentProgress::where('student_id', $user->id)->where('module_id', $continueLevel['id'])->where('status', 'needs_work')->exists()
-        );
+        $continueStarted = (bool) ($continueLevel['started'] ?? false);
+
+        // CO-16: the nav's "Orders 1/3" chip — the same count as the sheet's ring.
+        $today = $orders->for($user);
 
         return view('voyage.overworld', [
+            'ordersDone' => $today['done'],
+            'ordersTotal' => $today['total'],
             'user' => $user,
             'islands' => $islands,
             'streaks' => $streaks,

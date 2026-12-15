@@ -43,8 +43,9 @@ it('names the misconception behind the chosen option and shows its worked exampl
     ]);
 
     $component = Livewire::actingAs($student)->test(PracticeWalk::class, ['module' => $module])
-        ->call('choose', 0)   // first-try miss -> a gentle retry
+        ->call('choose', 2)   // first-try miss -> a gentle retry
         ->assertSet('awaitingRetry', true)
+        ->assertSet('firstPick', 2)   // LL-36: her first pick is struck through for try 2
         ->call('choose', 0);  // second miss -> the targeted correction
 
     $feedback = $component->get('feedback');
@@ -70,7 +71,7 @@ it('falls back to the generic explanation when the chosen option is untagged', f
 
     $component = Livewire::actingAs($student)->test(PracticeWalk::class, ['module' => $module])
         ->call('choose', 2)
-        ->call('choose', 2);
+        ->call('choose', 3);
 
     $feedback = $component->get('feedback');
 

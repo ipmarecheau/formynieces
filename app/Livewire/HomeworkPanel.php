@@ -6,13 +6,11 @@ use App\Models\HomeworkPage;
 use App\Models\HomeworkSubmission;
 use App\Models\User;
 use App\Services\Classes\ClassTimetable;
+use App\Services\Guardian\ChildContext;
 use App\Services\Homework\HomeworkService;
-use App\Services\Motivation\DailyPlanComposer;
-use App\Services\Pacing\AdventureMapBuilder;
+use App\Services\Motivation\TodaysOrders;
 use DomainException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
-use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
@@ -23,8 +21,8 @@ use Livewire\WithFileUploads;
  * dropped connection only loses the page in flight and coming back picks up where it left
  * off. Pages can be reordered, removed and previewed, then handed in. The child's screen never
  * shows "missing" or anything like a penalty; the guardian sees the honest status.
+ * The layout is chosen in render(): the parent app for guardians (PH-07), the diagnostic shell for children.
  */
-#[Layout('components.layouts.diagnostic')]
 class HomeworkPanel extends Component
 {
     use WithFileUploads;
@@ -48,6 +46,7 @@ class HomeworkPanel extends Component
             abort_unless($user->isGuardian() && $student->parent_id === $user->id, 403);
             $this->studentId = $student->id;
             $this->asGuardian = true;
+            app(ChildContext::class)->choose($user, $student->id); // PH-02: the top-bar child follows
         } else {
             abort_unless($user->role === 'student', 403);
             $this->studentId = $user->id;
@@ -136,7 +135,7 @@ class HomeworkPanel extends Component
             'submissions' => $submissions,
             'current' => $this->openSubmission(),
             'emptyHelp' => $submissions->isEmpty() && ! $this->asGuardian ? $this->emptyHelp($student) : null,
-        ]);
+        ])->layout($this->asGuardian ? 'layouts.guardian' : 'components.layouts.diagnostic'); // PH-01: parents stay in the parent app
     }
 
     /**
@@ -149,23 +148,17 @@ class HomeworkPanel extends Component
     {
         $timetable = app(ClassTimetable::class);
         $group = $timetable->groupFor($student);
+        // CO-32: the same "Today 6:30 pm" / "Thursday 6:30 pm" wording as Captain's Orders.
         $nextClass = $group !== null
-            ? $timetable->nextOccurrence($group)['starts_at']->setTimezone($timetable->timezone())->format('l \a\t g:i a')
+            ? $timetable->localDayAndTime($timetable->nextOccurrence($group)['starts_at'])
             : null;
 
-        $task = collect(app(DailyPlanComposer::class)->todaysLessonTasks($student->id, Carbon::today()))
-            ->first(fn (array $t): bool => ! $t['done']);
-
-        // Journey audit: with no paced task today, suggest the level she is on.
-        $current = $task === null ? app(AdventureMapBuilder::class)->currentLevel($student) : null;
+        // CO-18: the same "next" lesson as Captain's Orders and the Continue card.
+        $next = app(TodaysOrders::class)->nextLesson($student, Carbon::today());
 
         return [
             'nextClass' => $nextClass,
-            'level' => match (true) {
-                $task !== null => ['topic' => (string) $task['topic'], 'url' => (string) $task['url']],
-                $current !== null => ['topic' => Str::after($current['topic'], ': '), 'url' => route('practice.enter', $current['id'])],
-                default => null,
-            },
+            'level' => $next !== null ? ['topic' => $next['title'], 'url' => route('practice.enter', $next['id'])] : null,
         ];
     }
 

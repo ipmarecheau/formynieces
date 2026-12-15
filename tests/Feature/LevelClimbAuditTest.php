@@ -284,7 +284,7 @@ it('logs a day with some work as "a bit done", never "at sea"', function () {
     Livewire::actingAs($child)->test(CaptainsOrders::class)
         ->set('collapsed', false)
         ->call('showTab', 'journal')
-        ->assertSeeText('a bit done')
+        ->assertSeeText('A bit done')
         ->assertDontSeeText('at sea');
     Carbon::setTestNow();
 })->group('level-climb-audit');
@@ -387,7 +387,9 @@ it('ticks a quick check she took before the check marker existed', function () {
     $module = lcaModules(1)[0];
     lcaGatedLevel($module);
     $child = lcaChild();
+    $this->travelTo('2026-12-01 10:00:00');   // LL-41: only checks served before the marker existed count
     app(QuestionExposure::class)->record($child->id, PracticeQuestion::where('module_id', $module->id)->first()->content_hash, 'check');
+    $this->travelBack();
 
     Livewire::actingAs($child)->test(ModuleEntry::class, ['module' => $module])
         ->assertSet('phase', 'progress')

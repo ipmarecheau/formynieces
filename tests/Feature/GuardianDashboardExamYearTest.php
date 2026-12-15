@@ -20,7 +20,7 @@ it('shows an exam date in the child\'s chosen target year even before a journey 
     SyllabusModule::factory()->create(['subject' => 'Math', 'pacing_week' => 1]);
 
     Livewire::actingAs($guardian)->test(GuardianDashboard::class)
-        ->assertViewHas('examDate', fn ($d) => str_contains((string) $d, '2029'));
+        ->assertViewHas('report', fn ($r) => str_contains((string) $r['exam']['label'], '2029'));
 })->group('scenario:GO-10');
 
 it('prefers the journey exam date once the roadmap has generated one', function () {
@@ -34,5 +34,5 @@ it('prefers the journey exam date once the roadmap has generated one', function 
     SyllabusModule::factory()->create(['subject' => 'Math', 'pacing_week' => 1]);
 
     Livewire::actingAs($guardian)->test(GuardianDashboard::class)
-        ->assertViewHas('examDate', fn ($d) => str_contains((string) $d, '2028'));
+        ->assertViewHas('report', fn ($r) => str_contains((string) $r['exam']['label'], '2028'));
 })->group('scenario:GO-10');

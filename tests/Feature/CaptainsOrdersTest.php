@@ -36,7 +36,7 @@ it('shows an evening review in the evening brief', function () {
 
     Livewire::test(CaptainsOrders::class)
         ->assertSee('This evening')
-        ->assertSee('Look back on today');
+        ->assertSeeText("See my Ship's Log", false);
 
     Carbon::setTestNow();
 })->group('scenario:CO-06');
@@ -104,7 +104,7 @@ it('shows the master Voyage streak and sub-streaks in the Ship\'s Log', function
 
     Livewire::test(CaptainsOrders::class)
         ->call('showTab', 'journal')
-        ->assertSee('day Voyage streak')
+        ->assertSee('days in a row on your Voyage')
         ->assertSee('Reading')
         ->assertSee('Vocabulary')
         ->assertSee('3');
@@ -123,10 +123,10 @@ it('shows the day-by-day record and milestones together in the Ship\'s Log', fun
 
     Livewire::test(CaptainsOrders::class)
         ->call('showTab', 'journal')
-        ->assertSee('day Voyage streak')
+        ->assertSee('Start a streak today')
         ->assertSee('Recent days')
         ->assertSee('18 Aug')
-        ->assertSee('cleared');
+        ->assertSee('Cleared');
 
     Carbon::setTestNow();
 })->group('scenario:SL-03');
