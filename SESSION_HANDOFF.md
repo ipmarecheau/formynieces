@@ -1,8 +1,150 @@
-# Session Handoff — 2026-12-14 · Three UX audits → fixes built + combined (UNCOMMITTED in a worktree); re-audits done; one critical regression to fix first
+# Session Handoff — 2026-12-16 · Round-1 committed (9cb8b8e); round-2 fixes built in 5 worktrees (loop still finishing); NEXT = merge + one G4
 
 Latest session on top. This section supersedes older ones where they conflict.
 
-## 2026-12-14 — READ THIS FIRST
+
+## 2026-12-16 — READ THIS FIRST (round-2 fix threads)
+
+**Prod = main = origin/main @ 84bb2a3 (unchanged).** Round-1 audit fixes are now COMMITTED as **9cb8b8e** on
+`worktree-agent-a0d90a93b5c39d773` (integration worktree `.claude/worktrees/agent-a0d90a93b5c39d773`, local only, unpushed).
+
+**Round-2 fixes: 5 parallel threads, one per audit report, each in its own worktree off 9cb8b8e — all UNCOMMITTED:**
+
+| Thread | Worktree / branch | State | Suite at last full run |
+|---|---|---|---|
+| orders | `.claude/worktrees/r2-orders` · fix/r2-orders | DONE (17 files) | 1125 ✓ / 1 ✗ (VC-02, then fixed; not re-run) |
+| funnel | `.claude/worktrees/r2-funnel` · fix/r2-funnel | DONE (35 files + 11 new) | 1139 ✓ / 1 ✗ (SocialLogin Apple button, then fixed) |
+| week | `.claude/worktrees/r2-week` · fix/r2-week | DONE (32 files + 4 new) | 1134 ✓ / 2 ✗ (both tests updated, then fixed) |
+| parent | `.claude/worktrees/r2-parent` · fix/r2-parent | DONE (37 files + 1 new) incl. screensdesign research + redesign | 1159 ✓ / 0 ✗ |
+| loop | `.claude/worktrees/r2-loop` · fix/r2-loop | STILL RUNNING at save time (20 files; was on its full suite) — check `git -C … status` and its report | — |
+
+Each worktree has its own vendor copy, `.env` (⚠ MAIL_MAILER=resend → real email; don't trigger mail from dev servers) and
+private SQLite DB copy. Ports used: 8041–8045 (all stopped).
+
+Post-change docs: `/root/dev/audits-2026-12-14/parent-screensdesign-research.md`, `parent-redesign-proposal.md` (with
+before/after table); screenshots `/tmp/claude-0/s/807500740718/scratchpad/shots/` (scratchpad — may be cleared). Round-2 fix
+report artifacts (private): **https://claude.ai/artifact/NQfRKQAnwj8Zf99RYPvMCP** (all threads, before/after
+screenshots) and **https://claude.ai/artifact/CHDZqV4HznxPu6FiuNBVQj** (parent proposal + research). Screenshots archived
+durably in `/root/dev/audits-2026-12-14/r2-shots/`. When loop reports, add its results to the first artifact.
+
+### NEXT TASK — merge + one G4
+1. Wait for / collect the loop report (re-teach chat P0 #1, Next-level module 91, re-teach resume, long names #14 incl.
+   VoyageCompanion "This week we're charting Factors, Multiples…", ModuleEntry.php:133 heading → childTitle()).
+2. Merge all five into the integration worktree. Known overlaps:
+   - **Duplicate `children:remind-unconfirmed` command** — funnel (16:00, PIN removed) AND week (17:00). Keep funnel's; drop week's
+     command + schedule line + its tests' duplicate coverage.
+   - `FamilyProfileWizard.php` (funnel hasPlaceholderName vs parent child-binding/phone), `child-login-card.blade.php` (funnel
+     AppLinks + pair-QR vs parent restyle), `module-entry.blade.php` / `practice-walk.blade.php` (orders includes vs loop),
+     `DailyPlanComposer.php` (week), `VoyageController.php` / `overworld.blade.php` (orders vs week), `welcome.blade.php`
+     (funnel hero vs week signed-in bar include), `routes/console.php`, `routes/web.php`, `User.php`.
+   - Parent locked `moduleId` on PracticeWalk/ModuleEntry/ReteachWalk/ClarifyChat/TutorialWalk/LessonWalk — loop edits those too.
+   - Orders reads ModuleEntry's cache key `check-progress:{student}:{module}`.
+3. Full suite on the merged tree → ONE combined G4 commit review (Executed-By: Claude) → G6 push only on Isaac's yes.
+4. Re-audit on :8014 (restart it from the merged tree) at 320/390, then Isaac browser checks.
+
+### Isaac's decisions pending
+- Approve rewritten test assertions (orders: CO-17, CO-24, CP-03/04/05, VC-02; funnel: ChildSignup PIN, LP-13, LP-15, OC-02,
+  SocialLogin; week: DR-04, ChildJourneyAudit dataset, StudentMap, LevelClimbAudit; parent: GD-07, PH-07).
+- Approve the parent "Harbour" palette (sea #0b5d7a / sun #f4b740, parent screens only).
+- Class never counts toward the day's ring (orders choice) — OK? Join only shows when a meeting link is set → **set
+  `class_meeting_url_{group}` / `config/classes.php` meeting_url before the next class or children see no Join.**
+- Streak = finish the day's jobs that are actually available (week choice; rejected "any work").
+- PIN no longer emailed at all (funnel choice). Keep LinkedIn sign-in? Build upgrade path for free parents (pricing)? Weekly parent email digest?
+- Prod config (not code): Google/Facebook client IDs, `APP_*_TESTFLIGHT_URL` / App Store URLs, host v1.0.3 APKs on smoothseas.org
+  (`public/apps/` may shadow the new `/apps` redirect), `APP_NAME=SmoothSeas`, prod scheduler running (reminder email).
+- Parent thread's dev server briefly ran from the main checkout: maybe a couple of `sessions` rows in the real dev DB; nothing else.
+
+---
+
+## 2026-12-15 — READ THIS FIRST
+
+**State unchanged from 12-14:** prod = main = origin/main = landing/simple-devices @ 84bb2a3. All fix work is still
+UNCOMMITTED in the integration worktree `/root/dev/formynieces/.claude/worktrees/agent-a0d90a93b5c39d773`
+(branch `worktree-agent-a0d90a93b5c39d773`; suite 1117 passed / 14 skipped). No code changed this session —
+only audits. Preview :8014 still running from that worktree (private SQLite copy). :8015/:8016 sim servers were stopped.
+
+**Five audits re-run on separate threads (2026-12-14/15), all private artifacts, local HTML in `/root/dev/audits-2026-12-14/`:**
+
+| Audit | Result | Artifact | Local file |
+|---|---|---|---|
+| Learning loop re-audit 2 | 21 fixed / 6 partly / 1 regressed of 28; prior 14 still open; 5 new | https://claude.ai/artifact/KvFsrjtmNVrEYv51xChbph | loop-rerun2-audit.html |
+| Captain's Orders re-audit 2 | 18 fixed / 8 partly of 26; prior 11 new still open; 6 new | https://claude.ai/artifact/U8eJJ26qx7FeZA32biKhSs | orders-rerun2-audit.html |
+| Parent app re-audit 2 | 15 fixed / 6 partly of 21; 2 new (1 critical) | https://claude.ai/artifact/DNypzW79Hdy1TfbAQeJJmo | parent-rerun2-audit.html |
+| New-visitor funnel sim (landing → sign-up → apps) | 5 top + 13 more findings | https://claude.ai/artifact/8Crcwjv43vwDMeLeN6UEnk | funnel-sim-audit.html |
+| New-student week sim (onboard + 8 days, clock-shifted) | home→/voyage, pop-ups, week diary | https://claude.ai/artifact/VRJnYwvUSEKyqe9bkv5gRC | week-sim-audit.html |
+
+Each report has full evidence, every finding with file:line, and a fix order — read the relevant one before fixing.
+
+**Preview DB (:8014 copy) test state left by auditors:** free-parent now has child "Amy Sibling" (id 160); Free Child has 1
+pause/resume history row; amara25 has an open re-teach on level 1; amara26 mastered level 72, opened one chest, answered 2/6 of a quick check.
+
+### Findings, consolidated by fix priority
+
+**P0 — must fix**
+1. **Re-teach chat never opens** (loop, week sim): "Let's do it with Smooth" dims the screen, no panel, child trapped; reload wipes the re-teach. Maths, ELA, desktop. `resources/views/livewire/clarify-chat.blade.php:87`. New student was stuck on level 1 days 1–4.
+2. **Cross-family data leak — homework** (parent, NEW): `$wire.set('studentId', 82)` loads another family's child; ownership only checked in mount; hand-in/uploads follow it. `app/Livewire/HomeworkPanel.php:30-32, 122-126` → `#[Locked]` + authorize on every action. Grep other Livewire components for the same unlocked studentId pattern.
+
+**P1 — high**
+3. **Parent actions hit the wrong child** (confirmed live): Pause on "Amy" paused Free Child; Resume did nothing and switched child. `GuardianDashboard.php:110-143`, `GuardianLearningControls.php:21-57`. Profile wizard saved "Decimals" to the first child: `FamilyProfileWizard.php:54-58, 78-80`. Bind every action to the on-screen child (ChildContext), never the session child.
+4. **Delete account has no confirmation**: `wire:confirm` sits on the submit button, not the form → goes straight to server. `resources/views/livewire/guardian-account.blade.php:138, 153-154`.
+5. **"Next level →" wrong target**: opens empty module 91 "Number" (1 of 0) and ignores the current island (ELA mastery jumped to a maths island). `PracticeWalk.php:371`, `AdventureMapBuilder.php:128-143`. Check if module 91 exists on prod.
+6. **Re-teach progress not saved**: reload restarts at "Checks: 0 of 3" (`LessonWalk.php:206-209`); resumed proof repeats the already-right question while saying "two to go" (`ReteachWalk.php:157`, `module-entry.blade.php:134`).
+7. **Orders ring/Join at class time**: ring 1/3→1/4 at 18:21 and back at 20:01; Join only checks the clock, bounces when no meeting link. `StudyLoopTasks.php:50-63`, `TodaysOrders.php:140-151`, `ClassJoinController.php:42-44` → keep class out of the ring; show Join only when a session with a link is open.
+8. **Morning Tide vanishes**: reading level drops to 1 but passages only exist at levels 3–7 → "no new reading" from day 7 while Orders still lists it. `app/Services/Reading/DailyReadingService.php:25, 65-72, 144-158` → clamp to nearest available level (and don't list the job if nothing to read).
+9. **No Voyage streak possible**: streak needs ALL the day's jobs (`StreakEconomyService.php:40-63`), so #1 and #8 block it for days. Make the streak achievable (e.g. any meaningful work, or only jobs that are actually available).
+10. **Home page `/` → /voyage on the web** (Isaac's report): `NativeAppScreens.php:28, 55-57` redirects signed-in children; child logins are always remembered (`LoginRequest.php:59-62`, FR-09) → for up to 400 days any browser that had a child sign in loses the landing page. Fix: redirect only inside the Kids app; on the web show the landing page with a "signed in as X — go to my Voyage" bar.
+11. **Pop-ups not mobile-friendly** (Isaac's report; tested 320/360/390): Ahoy briefing list 178px box for 227px content, no scroll cue (`smooth-briefing.blade.php:8-12`); tip offer fixed over START with 40px buttons (`smooth-guide.blade.php:45, 51`); Orders sheet auto-opens right after the briefing (stack, one pop-up per visit); primary buttons below the fold on welcome-back splash, boarding pass, PIN keypad; tap targets: Back 56×31, "Not now" 24px tall, help ✕ 23×25. Treasure chest offered twice (welcome-back + Voyage pop-up) and the pop-up has no close/focus (`student-splash.blade.php:72`, `treasure-chest.blade.php:19-33`). Standard: bottom-sheet pattern, max-height 85dvh with internal scroll, sticky CTA, ≥44px targets, one modal at a time.
+
+**P2 — medium**
+12. Half-done quick check still says START (`TodaysOrders.php:198-203`); level-page bar ticks "Check" while saying "Finish your quick check (3 of 6)" (`module-entry.blade.php:69-74`).
+13. Done "Sail the map" row names a lesson never opened (`TodaysOrders.php:130`) — record the lesson actually done.
+14. Long syllabus names still shown to children: `ModuleEntry.php:133`, `StudyLoopTasks.php:51,83,94`, `VoyageCompanion.php:82-93` → use `config/module_titles.php`.
+15. Progress contradictions: rail vs level list (`module-entry.blade.php:69-76`); locked levels badged "THIS WEEK" (`island.blade.php:346`); answer revealed after 2 misses returns as "Yes! 🎉" (`LessonWalk.php:504`); Voyage Continue card points at a locked level (`VoyageController.php:72`).
+16. "Not yet" card shows "30 000" vs options "30,000" (`practice-walk.blade.php:171`); fill-in "Also,," double comma; Smooth's bubble covers end of main practice button.
+17. Login streak ignores remembered sessions (`AuthenticatedSessionController.php:38`) — count daily activity, not form logins.
+18. First-day contradictions: parent dashboard "behind / hasn't practised / didn't join Monday's class" for a class before signup (`GuardianDashboard.php:157-160`; also block of zeros before login card `guardian-dashboard.blade.php:110-196`); placement says "strong in Number Concepts… begin with Number Concepts" (`DiagnosticWalk.php:207-215`).
+19. After email verify, parent lands on empty "Add your first child" again (`VerifyAccount.php:159`).
+20. SEA year picker offers 2026 (past) (`child-setup.blade.php:361`, `family-confirm.blade.php:57`).
+21. Child PIN emailed in plain text to whatever address the child types (sign-up email) — reconsider. Grown-up confirm: only one email ever, no reminder before the day-4 hold.
+22. Book-a-call says "booked" before it's confirmed.
+
+**Funnel / prod config (Isaac's to-dos, not code):**
+- Landing promises "Google, Facebook or email" but PROD has no social buttons; `/auth/google/redirect` 404 → set Google/Facebook client IDs on prod (or change copy `welcome.blade.php:348, 445`; `SocialProviders.php:17-21`).
+- iOS: `APP_PARENT_APP_STORE_URL`/`APP_KIDS_APP_STORE_URL` unset, no TestFlight link; Kids-app links Android-only (`config/apps.php:18,25`, `child-setup.blade.php:285-291`, `child-login-card.blade.php:88-93`). No web manifest / apple-touch-icon (404) for Add-to-Home-Screen.
+- Android APKs work but served from dev.smoothseas.org, dated 30 Nov (stale?); smoothseas.org/apps 404; not on Play.
+- Prod `APP_NAME` still "ForMyNieces".
+- Code: desktop hero broken on prod (one word per line) — `.loop{grid-column:1/-1}` (`welcome.blade.php:309, 362`). 892 KB poster image dominates landing weight.
+
+### NEXT TASK — one fix round in the integration worktree (awaiting Isaac's go)
+Order: P0 #1–2 → P1 #3–11 (parent items done as part of the redesign below) → P2 as time allows → funnel code items
+(hero CSS, iOS link fallbacks, manifest) → full suite → ONE combined G4 commit review (`Executed-By: Claude`).
+Don't run the worktree migration on the real dev DB without a G7 yes.
+
+### Parent dashboard redesign — Isaac's brief (2026-12-15)
+Isaac wants the parent dashboard fix to go further: **research https://screensdesign.com** (a library of real mobile-app
+screens/flows) for proper low-friction UI themes and approaches, and make **daily checking-in and navigation simple and
+effective**. **Free to change the colour scheme**, layout, components.
+- Step 1 (research, before code): browse screensdesign.com for parent/family, habit-tracker, kids-learning,
+  fitness/health-summary and banking-overview apps — look at: daily summary "today" cards, one-glance status, bottom tab
+  bars, child/account switchers, streak/progress visuals, empty/new-user states, settings with confirmations, notification
+  digests. Save notes + screenshots/links to `/root/dev/audits-2026-12-14/parent-screensdesign-research.md` (site may be
+  partly paywalled — record what's visible; fall back to public app-store screenshots of the apps it lists).
+- Step 2: short design proposal (artifact) — the parent's 10-second daily check-in, navigation model (keep or refine the
+  4 tabs Home/Progress/Class/Settings + child chips), new palette, components — show Isaac before building (design
+  discussion first, per CLAUDE.md).
+- Step 3: build it in the integration worktree together with fixes #2, #3, #4, #18, #19, keeping `ChildContext` +
+  `ChildProgressReport` as the single sources; Filament not involved (Livewire/Blade). Existing design notes:
+  `/root/dev/audits-2026-12-14/parent-design.md`, `parent-research.md`.
+- Re-audit the parent app on :8014 at 390px after.
+
+### Isaac's still-open decisions (carried from 12-14)
+Approve changed tests (ClarifyChatTest LL-15 rewritten; GuardianDashboardOverviewTest; GD-09/PauseResume retargeted; 3 Orders
+copy assertions); which proposals to build (misconception coaching, read-aloud, mastery "3 of last 4", parent digest, stuck
+alerts…); reset CS-08 grace on the real dev DB?; keep `tests/Browser/Screenshots/` out of commits.
+
+---
+
+## 2026-12-14 — (superseded by 2026-12-15 above where they conflict)
 
 **Live on prod:** smoothseas.org @ 84bb2a3 (= main = origin/main = landing/simple-devices). Main tree clean (only untracked *.mjs probes).
 
