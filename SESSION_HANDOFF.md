@@ -1,6 +1,24 @@
-# Session Handoff — 2026-12-18 · PROD @ 3348c5d: sign-up chooser set + LP-17 map hero + full-screen portrait tour + compact diagnostic
+# Session Handoff — 2026-12-18 · PROD @ 46d6179: one "Sign up now" → wizard, on top of sign-up chooser + LP-17 map hero + full-screen portrait tour + compact diagnostic
 
 Latest session on top. This section supersedes older ones where they conflict.
+
+
+## 2026-12-18 (late night) — SHIPPED: main + prod @ 46d6179 (LP-09 one button)
+
+Isaac: "replace the two buttons with one sign up now and let it go to the wizard." Commit 46d6179 (welcome.blade.php,
+LandingPageTest.php, landing_page.feature): hero + closing section now have ONE gold "Sign up now →" button →
+route('signup.start') (/start, which asks student or parent first). Phone hero CTA is single-column; door-short/long CSS
+removed. LP-09 scenario rewritten ("One sign-up button opens the student-or-parent wizard") → needs a fresh specs:verify.
+Full suite (blank social keys) 1265 passed / 14 skipped. CI & Deploy green; prod /version = 46d6179. Checked on dev at
+320×453 and 1280: button lands on /start; phone screen 1 = map + headline + button + tour link.
+**Open question for Isaac:** step 1 "Create your account", the price-section plan button and the sticky phone bar's
+"Create account" still go straight to parent register (route('register')), skipping the wizard. Offered to repoint them.
+**NEXT (offer):** Isaac's prod browser checks → specs:verify LP-09 (rewritten), LP-17, and the sign-up chooser set
+(CS-01/05/08/11/14–23, GO-19, GO-04); decide on the remaining register links; optional reel re-record (end-card ghost);
+iPad-landscape cutoff 960 vs 1200; landing content leftovers (duplicate price section, "3 steps", sticky "Get the app",
+teacher photo/bio, real parent quotes).
+
+---
 
 
 ## 2026-12-18 (night) — SHIPPED: main + prod @ 3348c5d
