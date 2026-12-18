@@ -8,6 +8,7 @@
         .wz-stop.is-done { background: #fde68a; border-color: #fde68a; }
         .wz-boat { position: absolute; top: 0; font-size: 24px; transform: translateX(-50%); transition: left 0.6s cubic-bezier(.3,1.4,.5,1); animation: wz-bob 2.4s ease-in-out infinite; }
         .wz-top { display: flex; justify-content: space-between; align-items: center; max-width: 360px; margin: 0 auto 4px; min-height: 28px; }
+        .wz-later { min-height: 44px; background: none; border: none; color: #bfe6ff; font-weight: 800; font-size: 1rem; text-decoration: underline; cursor: pointer; padding: 6px 12px; }
         a.wz-back { display: inline-flex; align-items: center; text-decoration: none; }
         .wz-back { min-height: 44px; min-width: 64px; margin-left: -10px; background: none; border: none; color: #93b2cc; font-weight: 800; cursor: pointer; padding: 0 10px; font-size: 1rem; text-align: left; }
         .wz-signin { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: #fde68a; font-weight: 800; }
@@ -193,6 +194,8 @@
                     <p class="ov-note" style="text-align:left">Not sure? Ask them to type it for you.</p>
                     <button type="submit" class="ov-btn" wire:loading.attr="disabled">All aboard! →</button>
                 </form>
+                {{-- CS-19: no grown-up nearby? Start now; Smooth asks again later. --}}
+                <button type="button" class="wz-later" wire:click="skipEmail" wire:loading.attr="disabled">I'll add it later</button>
             </div>
 
         @elseif ($stage === 'pass')
@@ -213,7 +216,11 @@
                 <ul class="wz-keep">
                     <li><span>✏️</span>Write your login and secret code on paper.</li>
                     <li><span>📸</span>Ask your grown-up to take a photo of this page.</li>
-                    <li><span>📧</span>Your login went to your grown-up's email. Only you know the code.</li>
+                    @if ($guardianEmail !== '')
+                        <li><span>📧</span>Your login went to your grown-up's email. Only you know the code.</li>
+                    @else
+                        <li><span>📧</span>Add your grown-up's email soon, so they can say yes. I'll remind you.</li>
+                    @endif
                     <li><span>🤫</span>When you close this page, your code becomes a secret. Even I won't show it again!</li>
                 </ul>
                 <button type="button" class="ov-btn" wire:click="next">I've written it down →</button>

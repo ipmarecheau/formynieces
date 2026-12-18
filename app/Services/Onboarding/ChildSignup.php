@@ -30,25 +30,33 @@ class ChildSignup
      *
      * @throws ValidationException
      */
-    public function guardLimits(string $guardianEmail, ?string $ip, string $errorField): void
+    public function guardLimits(?string $guardianEmail, ?string $ip, string $errorField): void
     {
-        $emailKey = 'cs-email:'.sha1(mb_strtolower(trim($guardianEmail)));
+        $emailKey = $guardianEmail !== null ? self::emailLimitKey($guardianEmail) : null;
         $networkKey = 'cs-network:'.$ip;
 
-        if (RateLimiter::tooManyAttempts($emailKey, self::EMAILS_PER_ADDRESS) || RateLimiter::tooManyAttempts($networkKey, self::ACCOUNTS_PER_NETWORK)) {
+        if (($emailKey !== null && RateLimiter::tooManyAttempts($emailKey, self::EMAILS_PER_ADDRESS)) || RateLimiter::tooManyAttempts($networkKey, self::ACCOUNTS_PER_NETWORK)) {
             throw ValidationException::withMessages([
                 $errorField => 'Too many new sailors today. Ask your grown-up to help you, or try again tomorrow.',
             ]);
         }
 
-        RateLimiter::hit($emailKey, 86400);
+        if ($emailKey !== null) {
+            RateLimiter::hit($emailKey, 86400);
+        }
         RateLimiter::hit($networkKey, 86400);
     }
 
+    /** CS-12: the per-address key for today's sign-up email limit. */
+    public static function emailLimitKey(string $guardianEmail): string
+    {
+        return 'cs-email:'.sha1(mb_strtolower(trim($guardianEmail)));
+    }
+
     /**
-     * Create the pending child and email their grown-up.
+     * Create the pending child and email their grown-up (CS-19: unless the email is added later).
      *
-     * @param  array{name: string, standard: int, pin: string, guardian_email: string}  $data
+     * @param  array{name: string, standard: int, pin: string, guardian_email: ?string}  $data
      */
     public function create(array $data): User
     {
@@ -60,13 +68,15 @@ class ChildSignup
             'password' => $data['pin'],
             'role' => 'student',
             'target_sea_year' => self::seaYearFor((int) $data['standard']),
-            'guardian_email' => Str::lower(trim($data['guardian_email'])),
+            'guardian_email' => filled($data['guardian_email']) ? Str::lower(trim($data['guardian_email'])) : null,
             'pending_since' => now(),
         ]);
         $child->child_password_enc = $data['pin']; // the grown-up can reveal or reset it later
         $child->save();
 
-        $this->sendConfirmation($child);
+        if ($child->guardian_email !== null) {
+            $this->sendConfirmation($child);
+        }
 
         return $child;
     }

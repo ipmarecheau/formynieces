@@ -219,19 +219,37 @@ class VoyageOnboarding extends Component
             'guardianEmail.email' => "That doesn't look like an email address. Ask your grown-up to check it.",
         ], ['guardianEmail' => 'email']);
 
+        $this->createAccount($signup, $this->guardianEmail, 'All aboard! I have sent your grown-up a message.');
+    }
+
+    /** CS-19: "I'll add it later" — the account is created without the grown-up's email. */
+    public function skipEmail(ChildSignup $signup): void
+    {
+        if (! $this->at('email')) {
+            return;
+        }
+
+        $this->guardianEmail = '';
+        $this->resetValidation();
+        $this->createAccount($signup, null, "All aboard! Remember to add your grown-up's email soon.");
+    }
+
+    private function createAccount(ChildSignup $signup, ?string $guardianEmail, string $reaction): void
+    {
         if ($this->standard === null || strlen($this->pin) !== 4 || auth()->check()) {
             $this->stage = 'name';
+            $this->furthest = 'name';
 
             return;
         }
 
-        $signup->guardLimits($this->guardianEmail, request()->ip(), 'guardianEmail');
+        $signup->guardLimits($guardianEmail, request()->ip(), 'guardianEmail');
 
         $child = $signup->create([
             'name' => $this->preferredName,
             'standard' => $this->standard,
             'pin' => $this->pin,
-            'guardian_email' => $this->guardianEmail,
+            'guardian_email' => $guardianEmail,
         ]);
         $child->forceFill([
             'preferred_name' => $this->preferredName,
@@ -251,7 +269,7 @@ class VoyageOnboarding extends Component
 
         // The PIN stays on the boarding pass until the child closes it, then it's a secret.
         $this->username = ChildSignup::usernameOf($child);
-        $this->advance('All aboard! I have sent your grown-up a message.');
+        $this->advance($reaction);
     }
 
     /** Leave the boarding pass: from here on the PIN is a secret, never shown again. */
