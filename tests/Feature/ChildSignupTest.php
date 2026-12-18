@@ -323,3 +323,12 @@ it('puts the child\'s login, but never the PIN, in the grown-up\'s email', funct
 
     expect($html)->toContain(ChildSignup::usernameOf($child))->not->toContain('4821')->toContain('we never email the secret code');
 })->group('scenario:CS-01');
+
+it('pre-selects the SEA year from the class the child chose, and lets the grown-up change it', function () {
+    $this->travelTo(now()->setDate(2026, 12, 18));
+    $child = app(ChildSignup::class)->create(['name' => 'Zara', 'standard' => 4, 'pin' => '2468', 'guardian_email' => 'mum@example.com']);
+
+    $this->get(csConfirmUrl($child))->assertOk()
+        ->assertSee('<option value="2028" selected', false)
+        ->assertSee('<option value="2027"', false);
+})->group('scenario:CS-18');
