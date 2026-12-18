@@ -102,6 +102,8 @@
 | GET | `/forgot-password` | password.request |
 | POST | `/forgot-password` | password.email |
 | GET | `/go` | student.login |
+| GET | `/go/forgot` | student.forgot |
+| POST | `/go/forgot` | student.forgot.store |
 | GET | `/go/handoff/{child}` | student.handoff |
 | GET | `/go/handoff/{child}/commit` | student.handoff.commit |
 | GET, POST, PUT, PATCH, DELETE, OPTIONS | `/go/new` | student.signup |
@@ -164,6 +166,7 @@
 | GET | `/reset-password/{token}` | password.reset |
 | GET | `/sanctum/csrf-cookie` | sanctum.csrf-cookie |
 | GET | `/sitemap.xml` | sitemap |
+| GET | `/start` | signup.start |
 | GET | `/storage/{path}` | storage.local |
 | PUT | `/storage/{path}` | storage.local.upload |
 | GET | `/syllabus` | syllabus |
