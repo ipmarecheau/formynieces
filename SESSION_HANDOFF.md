@@ -1,7 +1,25 @@
-# Session Handoff — 2026-12-18 · small-screen pass (diagnostic + LP-17 map hero) uncommitted in dev worktree; sign-up chooser unpushed; prod da5f4c4
+# Session Handoff — 2026-12-18 · PROD @ 3348c5d: sign-up chooser set + LP-17 map hero + full-screen portrait tour + compact diagnostic
 
 Latest session on top. This section supersedes older ones where they conflict.
 
+
+## 2026-12-18 (night) — SHIPPED: main + prod @ 3348c5d
+
+Isaac said "commit and push to main". Commits 886431c (diagnostic compact) + 3348c5d (LP-17 + mobile reel) on top of
+feat/signup-chooser d0a8e96 → fast-forwarded origin/main da5f4c4..3348c5d (21 commits, no migrations). Full suite with
+blank social keys: 1265 passed / 14 skipped / 0 failed. CI & Deploy green; prod /version = 3348c5d. Verified on prod at
+320×453: map hero + both doors + tour link on screen 1; tour link plays child-reel-mobile full screen.
+**The sign-up chooser set (CS-01/05/08/11/14–23, LP-09, GO-19, GO-04) shipped BEFORE Isaac's browser checks** — he
+approved knowingly. Still owed: his browser checks on prod, then specs:verify for those + LP-17.
+Security note: the agent's reel script had a dev child's login hardcoded (removed before commit; now REEL_EMAIL/
+REEL_PASSWORD env). If amara25 is a real child, change that password.
+Branches now stale vs main: feat/signup-chooser (d0a8e96, 2 behind) — can be deleted/ff'd; landing/simple-devices holds
+handoff commits only.
+**NEXT (offer):** Isaac's prod browser checks + specs:verify; optional reel re-record to remove the end-card ghost;
+iPad-landscape cutoff 960 vs 1200; landing content leftovers (duplicate price section, "3 steps", sticky "Get the app",
+teacher photo/bio, real parent quotes).
+
+---
 
 ## 2026-12-18 (evening) — small-screen pass: diagnostic compact layout + LP-17 map hero + full-screen tour (UNCOMMITTED)
 
