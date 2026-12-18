@@ -344,7 +344,7 @@
                 </div>
             </div>
             <style>
-                .ga-backdrop { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(4, 18, 34, .72); }
+                .ga-backdrop { position: fixed; inset: 0; z-index: 2147483640; /* above Smooth's briefing: answer or "Later" first */ display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(4, 18, 34, .72); }
                 .ga-card { width: 100%; max-width: 360px; max-height: calc(100dvh - 32px); overflow-y: auto; background: #fff; color: #0f3d5e; border-radius: 22px; padding: 18px 16px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
                 .ga-smooth { display: block; margin: 0 auto 4px; }
                 .ga-title { margin: 0; font-family: 'Fredoka One', cursive; font-size: 1.35rem; }
@@ -353,6 +353,7 @@
                 .ga-form label { font-weight: 800; font-size: .9rem; }
                 .ga-form input { min-height: 50px; border: 2px solid #9cc9e3; border-radius: 14px; padding: 10px 12px; font-size: 16px; font-weight: 700; color: #0f3d5e; }
                 .ga-send { min-height: 50px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #f97316, #f6b71e); color: #241a0a; font-weight: 900; font-size: 1rem; cursor: pointer; }
+                .ga-form input, .ga-send, .ga-later { font-family: inherit; }
                 .ga-later { margin-top: 6px; min-height: 44px; padding: 0 16px; background: none; border: 0; color: #0f3d5e; font-weight: 800; text-decoration: underline; cursor: pointer; }
             </style>
         @endif

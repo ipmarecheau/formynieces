@@ -2,14 +2,14 @@
 
 # Feature Status
 
-Generated from `formynieces-spec/features/*.feature`. **686 scenarios** across 68 features (393 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
+Generated from `formynieces-spec/features/*.feature`. **691 scenarios** across 68 features (398 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
 
 | Feature | Tier | Scenarios |
 |---|---|---:|
 | Module learning loop | MVP | 54 |
 | Captain's Orders — the daily brief and the day's minimum | MVP | 32 |
+| Child sign-up with grown-up confirmation | MVP | 23 |
 | Guardian account and child setup | MVP | 19 |
-| Child sign-up with grown-up confirmation | MVP | 18 |
 | Adaptive diagnostic | MVP | 18 |
 | Landing page — a parent's one-screen decision | MVP | 17 |
 | Streaks — pace and celebration | MVP | 16 |

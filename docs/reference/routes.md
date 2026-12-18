@@ -104,6 +104,8 @@
 | GET | `/go` | student.login |
 | GET | `/go/forgot` | student.forgot |
 | POST | `/go/forgot` | student.forgot.store |
+| GET | `/go/grown-up` | student.grownup |
+| POST | `/go/grown-up` | student.grownup.store |
 | GET | `/go/handoff/{child}` | student.handoff |
 | GET | `/go/handoff/{child}/commit` | student.handoff.commit |
 | GET, POST, PUT, PATCH, DELETE, OPTIONS | `/go/new` | student.signup |
