@@ -49,8 +49,6 @@ function csWizard(array $overrides = []): Testable
         ->set('preferredName', $o['name'])->call('saveName')
         ->call('chooseClass', $o['standard'])
         ->set('boatName', 'Sea Star')->call('chooseColour', 'lagoon')->call('saveBoat')
-        ->call('answerLikes', 'reading')
-        ->call('answerMathsFeel', 'okay')
         ->call('savePin', $o['pin'])
         ->set('guardianEmail', $o['email'])->call('saveEmail');
 }
@@ -68,9 +66,8 @@ it('signs a new child up inside Smooth\'s wizard, creating the account only at t
         ->assertSet('stage', 'class')->assertSeeText('Which class are you in, Maya?')
         ->call('chooseClass', 5)->assertSeeText('SEA year!')
         ->set('boatName', 'Sea Star')->call('chooseColour', 'lagoon')->call('saveBoat')
-        ->call('answerLikes', 'reading')
-        ->call('answerMathsFeel', 'okay')
-        ->assertSet('stage', 'pin')
+        ->assertSet('stage', 'pin') // what they like and how maths feels wait for day 2 (CS-15)
+        ->assertSeeText('Step 4 of 7')
         ->call('savePin', '48a1')->assertHasErrors('pin')->assertSet('stage', 'pin')
         ->call('savePin', '4821')->assertSet('stage', 'email');
 
@@ -91,14 +88,15 @@ it('signs a new child up inside Smooth\'s wizard, creating the account only at t
         ->and($child->target_sea_year)->toBe(2027)
         ->and($child->boat_name)->toBe('Sea Star')
         ->and($child->boat_colour)->toBe('lagoon')
-        ->and($child->learning_profile)->toBe(['likes Reading most', 'maths feels okay']);
+        ->and($child->learning_profile ?? [])->toBe([]);
     $this->assertAuthenticatedAs($child);
 
     // The pass shows the PIN with Smooth's keep-it-safe advice; once closed, the PIN is a secret.
     $wizard->assertSeeText('4821')
         ->assertSeeText('Write your login and secret code on paper.')
         ->assertSeeText('take a photo of this page')
-        ->assertSeeText("A copy went to your grown-up's email", false)
+        ->assertSeeText("Your login went to your grown-up's email", false)
+        ->assertDontSeeText('A copy went', false)
         ->assertSeeText('your code becomes a secret')
         ->assertSeeText("I've written it down", false);
 

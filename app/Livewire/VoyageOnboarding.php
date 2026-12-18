@@ -12,7 +12,7 @@ use Livewire\Component;
 /**
  * OV-01..03 + CS-01 — Smooth's onboarding wizard, one fun screen at a time.
  *
- * A brand-new child ("I'm new" on /go) gives their name, class, boat, two answers, a PIN and
+ * A brand-new child ("I'm a student" on /start, or "I'm new" on /go) gives their name, class, boat, a PIN and
  * their grown-up's email; nothing is saved until the last of those, when the pending account is
  * created and their login shown on a boarding pass. A child whose parent made their login gets
  * the same wizard without the sign-up steps, and each answer is saved as they go.
@@ -20,8 +20,11 @@ use Livewire\Component;
 #[Layout('components.layouts.diagnostic')]
 class VoyageOnboarding extends Component
 {
-    /** The wizard's screens for a brand-new child. */
-    public const NEW_CHILD_STAGES = ['name', 'class', 'boat', 'likes', 'feel', 'pin', 'email', 'pass', 'chart'];
+    /**
+     * The wizard's screens for a brand-new child: only what changes day one. What they like and how
+     * maths feels are asked by Smooth from day 2 (CS-15).
+     */
+    public const NEW_CHILD_STAGES = ['name', 'class', 'boat', 'pin', 'email', 'pass', 'chart'];
 
     /** The wizard's screens for a child whose parent made their login. */
     public const EXISTING_CHILD_STAGES = ['name', 'boat', 'likes', 'feel', 'chart'];

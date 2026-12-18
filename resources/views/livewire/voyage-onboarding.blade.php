@@ -205,7 +205,7 @@
                 <ul class="wz-keep">
                     <li><span>✏️</span>Write your login and secret code on paper.</li>
                     <li><span>📸</span>Ask your grown-up to take a photo of this page.</li>
-                    <li><span>📧</span>A copy went to your grown-up's email, in case you forget.</li>
+                    <li><span>📧</span>Your login went to your grown-up's email. Only you know the code.</li>
                     <li><span>🤫</span>When you close this page, your code becomes a secret. Even I won't show it again!</li>
                 </ul>
                 <button type="button" class="ov-btn" wire:click="next">I've written it down →</button>
