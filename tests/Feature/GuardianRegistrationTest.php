@@ -65,6 +65,9 @@ it('the registration screen is reachable', function () {
 
 // GO-09 — sign-up asks only for what she needs to sign in, never a name.
 it('keeps sign-up minimal: email + password, no name field (name is gathered later by the wizard)', function () {
+    // The social-first framing only shows when a provider is configured (funnel #1), so don't rely on the .env.
+    config(['services.google.client_id' => 'test-id', 'services.google.client_secret' => 'test-secret']);
+
     get(route('register'))
         ->assertOk()
         ->assertSee('account you already have')              // social-first framing
