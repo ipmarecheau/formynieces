@@ -151,6 +151,7 @@
             border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(13,148,136,0.28);
         }
         .year-chip input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 2px; }
+        .year-chip .year-std { display: block; font-family: inherit; font-size: 12px; font-weight: 700; opacity: .75; letter-spacing: 0; }
 
         .strands { margin-bottom: 18px; }
         .strand-group { margin-bottom: 14px; }
@@ -268,13 +269,13 @@
         </div>
         <div class="creds">
             <h2>{{ $c['name'] }}'s login</h2>
-            <p class="warn">✅ Save this now. We've also emailed the <strong>login ID</strong> to your inbox for your records — for safety, the password is only ever shown here and on your dashboard.</p>
-            <div class="cred-hero"><span class="k">Login ID (email)</span><span class="v">{{ $c['login_id'] }}</span></div>
-            <div class="cred-row"><span class="k">Username</span><span class="v">{{ $c['username'] }}</span></div>
+            <p class="warn">✅ Save this now. We've also emailed the <strong>login</strong> to your inbox for your records — for safety, the password is only ever shown here and on your dashboard.</p>
+            {{-- One name for one thing: the child types this login (the full login ID ending in smoothseas.org works too). --}}
+            <div class="cred-hero"><span class="k">Login</span><span class="v">{{ $c['username'] }}</span></div>
             <div class="cred-row"><span class="k">Password</span><span class="v">{{ $c['password'] }}</span></div>
+            <p style="font-size:13px;color:var(--muted);margin-top:6px;">{{ $c['name'] }} signs in at <strong>{{ parse_url(url('/'), PHP_URL_HOST) }}/go</strong> or in the Kids app with this login and password.</p>
             @if (! empty($c['pair_code']))
                 @php
-                    $kidsApp = config('apps.kids');
                     $inParentApp = \App\Support\NativeApp::for(request())->isApp();
                 @endphp
                 {{-- FR-05/06: the easy way into the Kids app — a code, plus where to get the app. --}}
@@ -285,13 +286,12 @@
                     @if ($inParentApp)
                         <a href="smoothseaskids://pair?code={{ $c['pair_code'] }}" class="btn-submit" style="display:block;margin-top:12px;">Open the Kids app on this phone</a>
                     @endif
-                    @if ($kidsApp['app_store'] || $kidsApp['play_store'] || $kidsApp['apk'])
-                        <span style="display:block;font-size:13px;margin-top:10px;">Get the app:
-                            @if ($kidsApp['app_store'])<a href="{{ $kidsApp['app_store'] }}" rel="noopener">iPhone / iPad</a>@endif
-                            @if ($kidsApp['app_store'] && ($kidsApp['play_store'] || $kidsApp['apk'])) · @endif
-                            @if ($kidsApp['play_store'])<a href="{{ $kidsApp['play_store'] }}" rel="noopener">Google Play</a>@elseif ($kidsApp['apk'])<a href="{{ $kidsApp['apk'] }}" rel="noopener">Android</a>@endif
-                        </span>
-                    @endif
+                    @include('partials.pair-qr', ['code' => $c['pair_code'], 'name' => $c['name']])
+                    <span style="display:block;font-size:13px;margin-top:10px;">Get the Kids app:
+                        @foreach (\App\Support\AppLinks::forRequest()->for('kids') as $link)
+                            @unless ($loop->first) · @endunless<a href="{{ $link['url'] }}" rel="noopener">{{ $link['label'] }}</a>
+                        @endforeach
+                    </span>
                 </div>
             @endif
             <p class="warn" style="color:var(--muted);margin-top:14px;">🔑 You can reveal or reset the password anytime from your dashboard — no need to write it down.</p>
@@ -357,15 +357,14 @@
             <div class="rw-step" data-step="2">
                 <div class="field">
                     <label class="lbl">Target SEA Year</label>
-                    @php
-                        $years = range(now()->year, now()->year + 4);
-                    @endphp
+                    {{-- Starts at the next SEA that can still be sat; each chip names the Standard it means. --}}
                     <div class="year-chips">
-                        @foreach ($years as $y)
+                        @foreach (\App\Services\Onboarding\SeaYears::options() as $y => $yearLabel)
+                            @php($standardNow = \App\Services\Onboarding\SeaYears::standardNowFor($y))
                             <label class="year-chip">
                                 <input type="radio" name="target_sea_year" value="{{ $y }}"
                                        {{ (int) old('target_sea_year') === $y ? 'checked' : '' }} required>
-                                <span>{{ $y }}</span>
+                                <span>{{ $y }}@if ($standardNow)<small class="year-std">Std {{ $standardNow }} now</small>@endif</span>
                             </label>
                         @endforeach
                     </div>

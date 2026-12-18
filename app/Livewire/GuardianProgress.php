@@ -62,7 +62,7 @@ class GuardianProgress extends Component
 
             $months[$key] ??= ['key' => $key, 'label' => $date->format('F Y'), 'is_current' => false, 'mastered' => 0, 'total' => 0, 'weeks' => []];
             $months[$key]['weeks'][$weekNo] ??= ['week_no' => $weekNo, 'date' => $date->format('j M'), 'is_current' => $weekNo === $currentWeek, 'topics' => []];
-            $months[$key]['weeks'][$weekNo]['topics'][] = ['topic' => (string) $module->topic, 'bucket' => $bucket];
+            $months[$key]['weeks'][$weekNo]['topics'][] = ['topic' => ChildProgressReport::topicName((string) $module->topic), 'bucket' => $bucket];
             $months[$key]['total']++;
             $months[$key]['mastered'] += $bucket === 'mastered' ? 1 : 0;
             $months[$key]['is_current'] = $months[$key]['is_current'] || $weekNo === $currentWeek;

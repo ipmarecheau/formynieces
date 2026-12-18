@@ -70,12 +70,16 @@ final class AnswerMatcher
 
         $lower = mb_strtolower($text);
 
-        if (str_contains($text, '___') || str_contains($text, '?')) {
-            return self::ucfirst($text);
+        // N13: "−" (the maths minus) is an operator too, a bare sum always reads "… = ?", and the
+        // question starts with a capital.
+        if (! str_contains($text, '___') && ! str_contains($text, '=')
+            && (preg_match('/^[\d\s.,+\-−–x×÷*\/()%$?]+$/u', $lower)
+                || (! str_contains($text, '?') && preg_match('/\s[+\-−–×÷x]\s/u', $lower)))) {
+            return self::ucfirst(rtrim($text, ' ?')).' = ?';
         }
 
-        if (preg_match('/^[\d\s.,+\-x×÷*\/()%$]+$/u', $lower) || preg_match('/\s[+\-×÷x]\s/u', $lower)) {
-            return $text.' = ?';
+        if (str_contains($text, '___') || str_contains($text, '?')) {
+            return self::ucfirst($text);
         }
 
         if (preg_match('/^(add|write|use|put|make|fix|change|join|correct|spell|round|order|name|find|give|choose|pick|complete|rewrite|turn)\b/u', $lower)) {
@@ -138,7 +142,7 @@ final class AnswerMatcher
             $given = trim((string) substr($given, strrpos($given, '=') + 1));
         }
 
-        $givenValue = self::numberValue($given, allowUnit: true);
+        $givenValue = self::numberValue($given, allowUnit: true) ?? self::wordsValue($given);
         if ($givenValue === null || abs($givenValue - $wantValue) > 1e-9) {
             return false;
         }
@@ -168,6 +172,41 @@ final class AnswerMatcher
         }
 
         return $number;
+    }
+
+    /**
+     * N13: a whole number she spelled out — "six", "twenty-one", "three hundred and five",
+     * "four thousand" — or null if it isn't one.
+     */
+    private static function wordsValue(string $value): ?float
+    {
+        $units = ['zero' => 0, 'one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7,
+            'eight' => 8, 'nine' => 9, 'ten' => 10, 'eleven' => 11, 'twelve' => 12, 'thirteen' => 13, 'fourteen' => 14,
+            'fifteen' => 15, 'sixteen' => 16, 'seventeen' => 17, 'eighteen' => 18, 'nineteen' => 19, 'twenty' => 20,
+            'thirty' => 30, 'forty' => 40, 'fifty' => 50, 'sixty' => 60, 'seventy' => 70, 'eighty' => 80, 'ninety' => 90];
+
+        $words = preg_split('/[\s\-]+/u', trim((string) preg_replace('/\band\b/u', ' ', $value))) ?: [];
+        $words = array_values(array_filter($words, fn (string $w): bool => $w !== ''));
+        if ($words === []) {
+            return null;
+        }
+
+        $total = 0;
+        $current = 0;
+        foreach ($words as $word) {
+            if (isset($units[$word])) {
+                $current += $units[$word];
+            } elseif ($word === 'hundred') {
+                $current = max(1, $current) * 100;
+            } elseif ($word === 'thousand' || $word === 'million') {
+                $total += max(1, $current) * ($word === 'thousand' ? 1000 : 1000000);
+                $current = 0;
+            } else {
+                return null;
+            }
+        }
+
+        return (float) ($total + $current);
     }
 
     /** She typed the whole line with the blank filled in: "2 x 6" for "a factor pair of 12: 2 x ___". */

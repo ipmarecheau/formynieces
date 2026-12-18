@@ -15,13 +15,16 @@ use App\Services\Practice\QuestionExposure;
 use App\Services\Practice\RecordPracticeAttempt;
 use App\Services\Practice\Remediation;
 use App\Support\OptionShuffler;
+use App\Support\QuestionStem;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 #[Layout('components.layouts.diagnostic')]
 class PracticeWalk extends Component
 {
+    #[Locked]
     public int $moduleId;
 
     public string $topic;
@@ -82,7 +85,7 @@ class PracticeWalk extends Component
     public function mount(SyllabusModule $module): void
     {
         $this->moduleId = $module->id;
-        $this->topic = $module->topic;
+        $this->topic = $module->childTitle();   // #14: the child-facing short name (config/module_titles.php)
 
         // Sequence gate (LE-03): practice stays locked until she has finished the worked examples.
         // Send her back to the module entry with a kind message (LE-06) rather than in.
@@ -163,7 +166,7 @@ class PracticeWalk extends Component
         $this->question = $atRung === null ? null : [
             'id' => $atRung->id,
             'content_hash' => $atRung->content_hash,
-            'prompt' => $atRung->prompt,
+            'prompt' => QuestionStem::readable((string) $atRung->prompt),
             'options' => $atRung->options,
             // Shown in a shuffled order; the view sends back the ORIGINAL index.
             'order' => OptionShuffler::displayOrder(count($atRung->options ?? []), auth()->id().':practice:'.$atRung->id),
@@ -279,6 +282,7 @@ class PracticeWalk extends Component
             // LL-40: a first-try right answer is a quick "Nice!" that moves on by itself.
             'quick' => $wasCorrect && $this->attemptsUsed === 1,
             'answer' => $stored->options[$stored->correct_index] ?? '',
+            'picked' => $wasCorrect ? '' : (string) ($stored->options[$chosenIndex] ?? ''),   // N6: her pick, shown beside the answer
             'explanation' => $stored->explanation ?? '',
             'mastered' => $this->isMastered,   // so the feedback screen can announce it
             'misconception' => null,
@@ -367,8 +371,15 @@ class PracticeWalk extends Component
         $last = array_pop($names);
         $this->climbedText = $names === [] ? $last : implode(', ', $names).' and '.$last;
 
+        // Loop re-audit 2 (N2/N15): the next level on the island she is on — one with something to
+        // play — not the global first-unmastered level (which jumped subject and island).
         $student = auth()->user();
-        $next = app(AdventureMapBuilder::class)->currentLevel($student);
+        $thisWeek = WeeklyTarget::where('student_id', $student->id)
+            ->where('week_start_date', now()->startOfWeek()->toDateString())
+            ->pluck('module_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+        $next = app(AdventureMapBuilder::class)->nextLevelAfter($student, $this->moduleId, $thisWeek);
         $this->nextLevelId = ($next !== null && $next['id'] !== $this->moduleId
             && app(IslandLock::class)->lockedMessageFor($student, $next['id']) === null)
             ? $next['id']

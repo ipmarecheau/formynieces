@@ -57,6 +57,10 @@ Route::get('/terms', [PublicPageController::class, 'terms'])->name('terms');
 Route::get('/onboard', VoyageOnboarding::class)->name('student.onboard');
 Route::get('/privacy', [PublicPageController::class, 'privacy'])->name('privacy');
 Route::get('/sitemap.xml', [PublicPageController::class, 'sitemap'])->name('sitemap');
+// Add-to-Home-Screen: the web app manifest (served with its own content type).
+Route::get('/manifest.webmanifest', [PublicPageController::class, 'manifest'])->name('manifest');
+// smoothseas.org/apps — the short address for "get the apps".
+Route::redirect('/apps', '/#get-the-app')->name('apps');
 
 // Build-info — the commit SHA baked into the image (version.txt), so prod and staging
 // can be asserted to run identical code. Public + tiny; used by the deploy parity check.

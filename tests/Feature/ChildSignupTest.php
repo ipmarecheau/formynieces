@@ -301,11 +301,12 @@ it('keeps the parent-first sign-up', function () {
     $this->get(route('register'))->assertOk();
 })->group('scenario:CS-13');
 
-it('puts a copy of the child\'s login and PIN in the grown-up\'s email', function () {
+it('puts the child\'s login, but never the PIN, in the grown-up\'s email', function () {
+    // audit-r2 #21: the address is whatever the child typed, so the PIN stays out of it.
     csWizard();
     $child = User::where('role', 'student')->firstOrFail();
 
     $html = (new ChildSignupConfirmation($child, 'https://example.test/confirm', 'https://example.test/not-mine'))->render();
 
-    expect($html)->toContain(ChildSignup::usernameOf($child))->toContain('4821')->toContain('in case they forget');
+    expect($html)->toContain(ChildSignup::usernameOf($child))->not->toContain('4821')->toContain('we never email the secret code');
 })->group('scenario:CS-01');

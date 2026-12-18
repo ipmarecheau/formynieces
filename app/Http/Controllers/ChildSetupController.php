@@ -6,11 +6,13 @@ use App\Mail\ChildAccountCreated;
 use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Services\Auth\AppPairing;
+use App\Services\Onboarding\SeaYears;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ChildSetupController extends Controller
@@ -72,7 +74,7 @@ class ChildSetupController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'target_sea_year' => ['required', 'integer', 'min:2025', 'max:2035'],
+            'target_sea_year' => ['required', 'integer', Rule::in(array_keys(SeaYears::options()))],
             'known_weak_areas' => ['nullable', 'array'],
             'known_weak_areas.*' => ['string', 'max:100'],
         ]);

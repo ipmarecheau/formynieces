@@ -25,6 +25,11 @@ class GuardianChildSelectController extends Controller
 
         $to = (string) $request->query('to', '');
 
+        // Audit r2 N16: a paper's detail or review page belongs to one child — land on the new child's papers.
+        if (str_starts_with($to, 'guardian.past-papers.')) {
+            $to = 'guardian.past-papers';
+        }
+
         if (in_array($to, self::CHILD_ROUTES, true)) {
             return redirect()->route($to, $child);
         }

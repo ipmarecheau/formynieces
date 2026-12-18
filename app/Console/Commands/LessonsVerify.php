@@ -50,6 +50,7 @@ class LessonsVerify extends Command
 
             foreach ($lessons as $lesson) {
                 $blocks = array_values((array) ($lesson['blocks'] ?? []));
+                $this->warnUnmatchedMisconceptions($blocks, basename($file));
                 $collisions = $uniqueness->collisions($blocks);
                 if ($collisions === []) {
                     continue;
@@ -74,5 +75,27 @@ class LessonsVerify extends Command
         $this->info(count($files).' bundle(s) verified — no example/question overlap.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Loop re-audit 2 (N7) — a warning, not a failure: a check whose misconceptions can't each be
+     * paired with one wrong option (one per wrong option, or an explicit `option`/`index`) may show
+     * the wrong coaching line.
+     *
+     * @param  array<int, array<string, mixed>>  $blocks
+     */
+    private function warnUnmatchedMisconceptions(array $blocks, string $file): void
+    {
+        foreach ($blocks as $n => $block) {
+            if (($block['type'] ?? '') !== 'check' || empty($block['misconceptions'])) {
+                continue;
+            }
+            $wrongOptions = max(0, count((array) ($block['options'] ?? [])) - 1);
+            $explicit = collect((array) $block['misconceptions'])
+                ->every(fn ($m): bool => is_array($m) && (isset($m['option']) || isset($m['index'])));
+            if (! $explicit && count((array) $block['misconceptions']) !== $wrongOptions) {
+                $this->warn("{$file} block {$n}: ".count((array) $block['misconceptions'])." misconception(s) for {$wrongOptions} wrong option(s) — add an `option` to each so the right coaching shows.");
+            }
+        }
     }
 }

@@ -9,7 +9,6 @@ use App\Support\VoyageCompanion;
 use Database\Seeders\ModulePrerequisiteSeeder;
 use Database\Seeders\SyllabusModuleSeeder;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 
 function vcStudent(): User
 {
@@ -58,8 +57,8 @@ it('names this week\'s plan by topic on the Voyage, never by count or pace', fun
         'is_completed' => false,
     ]);
 
-    // "Number Concepts: Place Value up to One Million" -> child-kind short form.
-    $shortTopic = trim(Str::after($module->topic, ': '));
+    // #14: named by the child-facing short title (config/module_titles.php), never the syllabus label.
+    $shortTopic = $module->childTitle();
 
     $this->actingAs($student)->get(route('student.voyage'))
         ->assertOk()

@@ -204,6 +204,34 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->preferred_name ?: Str::before(trim($this->name).' ', ' ');
     }
 
+    /**
+     * #19: where a guardian goes once verified — the dashboard when a child is already added
+     * (FR-08 lets the first child come before verification), else on to adding one.
+     */
+    public function homeAfterVerification(): string
+    {
+        return $this->students()->exists() ? route('guardian.dashboard') : route('child.setup');
+    }
+
+    /**
+     * #13: a readable stand-in name from an email, used until the parent gives their own:
+     * "funnel.parent+1797@x.com" → "Funnel Parent".
+     */
+    public static function nameFromEmail(string $email): string
+    {
+        $local = Str::before(Str::before($email, '@'), '+');
+        $name = Str::title(trim(preg_replace('/[._\-\d]+/', ' ', $local) ?? ''));
+
+        return $name !== '' ? $name : $local;
+    }
+
+    /** True while the guardian's name is still the stand-in made from their email at sign-up. */
+    public function hasPlaceholderName(): bool
+    {
+        return $this->name === self::nameFromEmail($this->email)
+            || $this->name === Str::before($this->email, '@');
+    }
+
     /** CS-05: a self-signed-up child has full use of the app for this many days before confirmation. */
     public const PENDING_GRACE_DAYS = 3;
 

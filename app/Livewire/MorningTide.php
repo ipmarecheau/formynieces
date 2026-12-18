@@ -12,6 +12,7 @@ use App\Support\OptionShuffler;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -26,6 +27,7 @@ class MorningTide extends Component
     /** read | check | pick | vocab | done */
     public string $phase = 'read';
 
+    #[Locked]
     public ?int $assignmentId = null;
 
     public bool $noPassage = false;
@@ -46,9 +48,11 @@ class MorningTide extends Component
 
     // Vocabulary (choose two, master-and-rotate)
     /** @var list<int> */
+    #[Locked]
     public array $candidateIds = [];
 
     /** @var list<int> */
+    #[Locked]
     public array $chosenIds = [];
 
     public int $vocabIndex = 0;
@@ -103,10 +107,23 @@ class MorningTide extends Component
 
     public function nextQuestion(): void
     {
+        $questions = $this->assignment()->passage->questions ?? [];
+
+        // Week-sim audit W12: every question needs an answer — a written one needs some words —
+        // before she moves on, so an empty answer is never saved and ticked as done.
+        $isWritten = ($questions[$this->qIndex]['type'] ?? 'mc') !== 'mc';
+        $hasAnswer = $isWritten
+            ? trim((string) $this->currentAnswer) !== ''
+            : $this->currentAnswer !== null && $this->currentAnswer !== '';
+        if (! $hasAnswer) {
+            $this->addError('currentAnswer', $isWritten ? 'Write a few words first — any answer in your own words is fine.' : 'Pick an answer first.');
+
+            return;
+        }
+
         $this->answers[$this->qIndex] = $this->currentAnswer;
         $this->currentAnswer = null;
 
-        $questions = $this->assignment()->passage->questions ?? [];
         if ($this->qIndex < count($questions) - 1) {
             $this->qIndex++;
 
@@ -134,7 +151,7 @@ class MorningTide extends Component
     {
         if (in_array($wordId, $this->chosenIds, true)) {
             $this->chosenIds = array_values(array_diff($this->chosenIds, [$wordId]));
-        } elseif (count($this->chosenIds) < self::WORDS_TO_CHOOSE) {
+        } elseif (count($this->chosenIds) < self::WORDS_TO_CHOOSE && in_array($wordId, array_map(intval(...), $this->candidateIds), true)) {
             $this->chosenIds[] = $wordId;
         }
     }
@@ -267,7 +284,9 @@ class MorningTide extends Component
 
     private function assignment(): DailyReadingAssignment
     {
-        return DailyReadingAssignment::with('passage')->findOrFail($this->assignmentId);
+        return DailyReadingAssignment::with('passage')
+            ->where('student_id', auth()->id())
+            ->findOrFail($this->assignmentId);
     }
 
     /** @return Collection<int,VocabularyWord> */

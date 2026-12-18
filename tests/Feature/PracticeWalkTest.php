@@ -30,7 +30,7 @@ it('shows the first rung-1 question when a student opens a module to practise', 
 
     Livewire::actingAs($student)
         ->test(PracticeWalk::class, ['module' => $module])
-        ->assertSee('Fractions: Adding Like Denominators')
+        ->assertSee('Adding Like Denominators')   // #14: the child-facing short name
         ->assertSeeInOrder(['Easy', 'Medium', 'Tricky'])   // LL-49: rungs, never "steps"
         ->assertDontSee('step 1 of 3')
         ->assertSee('0 of 3 in a row')                     // LL-37: the dots say what they count

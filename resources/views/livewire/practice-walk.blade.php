@@ -1,5 +1,6 @@
 <div>
-<livewire:smooth-guide guide="practice" wire:key="guide-practice" />
+{{-- Loop re-audit 2: the tip offer sits in the page flow, never floating over the question. --}}
+<livewire:smooth-guide guide="practice" :inline="true" wire:key="guide-practice" />
 <x-loop-rail :stage="$isMastered ? 'mastered' : 'practice'" />
 <style>
     .pw-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: clamp(8px, 3vw, 32px) clamp(14px, 4vw, 20px) 104px; }
@@ -37,6 +38,10 @@
     .pw-feedback-head.good { color: #67e8f9; }
     .pw-feedback-head.notyet { color: #fcd34d; }
     .pw-answer { text-align: center; font-size: 17px; color: #e6f2fb; margin: -6px 0 14px; }
+    .pw-recap { font-size: 16px; opacity: 0.85; margin-bottom: 10px; }
+    /* N19: on a phone Smooth's bubble sat on the end of "Let's try the next one →" — while she reads
+       the answer card the bubble steps aside. */
+    @media (max-width: 560px) { body:has(.pw-has-feedback) .sg-fab { display: none; } }
     .pw-explanation { font-size: 16px; line-height: 1.65; color: rgba(234,243,255,0.92); text-align: center; margin-bottom: 26px; }
     .pw-misconception { margin-bottom: 26px; }
     .pw-misconception-label { font-size: 16px; color: #fcd34d; text-align: center; margin: 0 0 10px; }
@@ -101,6 +106,9 @@
     @if ($streakNote)
         <p class="pw-note" data-testid="streak-note">{{ $streakNote }}</p>
     @endif
+    @if (! $reteachSplash && ! $celebration)
+        @include('partials.map-order-ticked'){{-- Orders re-audit 2: the map order just ticked --}}
+    @endif
 
     @if ($reteachSplash)
         <div class="pw-card pw-splash">
@@ -123,6 +131,7 @@
                     <a href="{{ route('practice.enter', $nextLevelId) }}">Next level →</a>
                 @endif
                 <a href="{{ $islandHref }}">Back to the island</a>
+                @include('partials.next-order', ['justDone' => 'map', 'fallback' => false]){{-- Orders re-audit 2 --}}
             @else
                 <button type="button" wire:click="continueAfterCelebration">Keep climbing! →</button>
             @endif
@@ -150,7 +159,7 @@
         </div>
 
     @elseif ($feedback !== null)
-        <div class="pw-card">
+        <div class="pw-card pw-has-feedback">
             @if ($feedback['quick'] ?? false)
                 {{-- LL-40: a first-try right answer: a quick "Nice!", the working tucked behind "How?",
                      and on to the next one by itself unless she opens it. --}}
@@ -168,7 +177,12 @@
                     <p class="pw-feedback-head good">Got it! ⭐</p>
                 @else
                     <p class="pw-feedback-head notyet">Not yet — here's how it works 🌱</p>
-                    <p class="pw-answer">The answer is <b>{{ $feedback['answer'] }}</b>.</p>
+                    {{-- N6: keep the question and her pick on the card, so the answer has something to anchor to.
+                         #16: numbers grouped the same way as the options ("30,000", never "30 000"). --}}
+                    @if ($question !== null)
+                        <div class="pw-prompt pw-recap" data-testid="practice-recap">{!! $question['prompt'] !!}</div>
+                    @endif
+                    <p class="pw-answer" data-testid="practice-answer">@if (($feedback['picked'] ?? '') !== '')You picked <b>{{ \App\Support\NumberFormat::groups((string) $feedback['picked']) }}</b> · the answer is @else The answer is @endif<b>{{ \App\Support\NumberFormat::groups((string) $feedback['answer']) }}</b>.</p>
                 @endif
                 @if (!empty($feedback['misconception']))
                     {{-- LL-09: a correction targeted to the mistake she actually made, framed as not-yet. --}}

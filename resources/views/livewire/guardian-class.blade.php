@@ -12,17 +12,5 @@
 
         <livewire:guardian-class-card :student-id="$child->id" :key="'gcc-'.$child->id" />
 
-        <section class="g-card" aria-label="Practice at home">
-            <a href="{{ route('guardian.homework', $child) }}" class="g-row">
-                <x-guardian.icon name="pen" />
-                <span class="g-row-t">Homework<span class="g-row-s">Hand in pages for {{ $child->name }}, see marks</span></span>
-                <x-guardian.icon name="arrow" :size="18" />
-            </a>
-            <a href="{{ route('guardian.past-papers', $child) }}" class="g-row">
-                <x-guardian.icon name="paper" />
-                <span class="g-row-t">Practice papers<span class="g-row-s">Print a paper for the table, then review it together</span></span>
-                <x-guardian.icon name="arrow" :size="18" />
-            </a>
-        </section>
     @endif
 </div>

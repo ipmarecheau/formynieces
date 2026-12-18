@@ -93,6 +93,7 @@ it('nudges the reading level up after three strong sessions', function () {
     foreach (['2026-08-17', '2026-08-18', '2026-08-19'] as $date) {
         DailyReadingAssignment::create(['student_id' => $student->id, 'passage_id' => drPassage(5)->id, 'date' => $date, 'comprehension_score' => 96]);
     }
+    drPassage(6); // the pool has a harder level to move up to (week-sim audit W2: levels stay inside the pool)
 
     drSvc()->adaptLevel($student);
 

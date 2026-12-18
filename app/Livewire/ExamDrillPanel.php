@@ -8,6 +8,7 @@ use App\Models\PracticeQuestion;
 use App\Services\Classes\ExamDrills;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -18,6 +19,7 @@ use Livewire\Component;
 #[Layout('components.layouts.diagnostic')]
 class ExamDrillPanel extends Component
 {
+    #[Locked]
     public int $drillId;
 
     public int $index = 0;

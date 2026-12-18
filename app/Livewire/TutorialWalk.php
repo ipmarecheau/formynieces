@@ -14,6 +14,7 @@ use App\Services\Practice\QuestionExposure;
 use App\Services\Practice\WorkedExampleGenerator;
 use App\Support\OptionShuffler;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -31,6 +32,7 @@ class TutorialWalk extends Component
     /** How many worked examples make up the tutorial. */
     private const EXAMPLE_COUNT = 3;
 
+    #[Locked]
     public int $moduleId;
 
     public string $topic;
@@ -64,7 +66,7 @@ class TutorialWalk extends Component
     {
 
         $this->moduleId = $module->id;
-        $this->topic = $module->topic;
+        $this->topic = $module->childTitle();   // #14: the child-facing short name (config/module_titles.php)
         $this->islandSlug = app(AdventureMapBuilder::class)->islandSlugForModule(auth()->user(), $module->id);
 
         // Sequence gate (LE-03): worked examples stay locked until she has finished the lesson.
@@ -194,7 +196,8 @@ class TutorialWalk extends Component
                 break;
             }
             $plain = self::normaliseForMatch($step);
-            $concludes = (bool) preg_match('/\b(so|therefore|that means|which means|the answer|is correct|must be)\b|!/u', $plain);
+            // N8: an "= answer" sum is a conclusion too ("45,300 + 0 = 45,300" gave it away before "Your turn").
+            $concludes = (bool) preg_match('/\b(so|therefore|that means|which means|the answer|is correct|must be)\b|!|=/u', $plain);
             if ($concludes && self::states($step, $needle)) {
                 $before = array_slice($steps, 0, $i);
                 $reveal = implode(' ', array_slice($steps, $i));
@@ -218,9 +221,11 @@ class TutorialWalk extends Component
     public static function withoutPraise(array $steps): array
     {
         $praise = '/\s*(great job|well done|nice work|good job|awesome|you did it|you got it|great work|fantastic)[!.]*\s*(🎉|⭐|🐢)?\s*$/iu';
+        // N8: …and at the start of a step ("Great job! The 3 is in…").
+        $leadingPraise = '/^\s*(great job|well done|nice work|good job|awesome|you did it|you got it|great work|fantastic)[!.,]*\s*(🎉|⭐|🐢)?\s*/iu';
 
         return array_values(array_filter(
-            array_map(fn (string $step): string => trim((string) preg_replace($praise, '', $step)), $steps),
+            array_map(fn (string $step): string => trim((string) preg_replace([$praise, $leadingPraise], '', $step)), $steps),
             fn (string $step): bool => $step !== '',
         ));
     }
@@ -306,14 +311,19 @@ class TutorialWalk extends Component
         $guess = $this->currentExample()['options'][$picked] ?? '';
 
         try {
+            // N8: a wrong guess is never "close" or "try again" (there is no retry here) — Smooth names
+            // what she picked and why it doesn't fit.
             $line = trim(app(LlmService::class)->complete(
-                'You are Smooth, a friendly turtle tutor for a 10-year-old. Reply with ONE short, warm sentence (max 14 words) reacting to her guess. Never scold. No preamble.',
+                'You are Smooth, a friendly turtle tutor for a 10-year-old. Reply with ONE short, warm sentence (max 16 words) reacting to her guess. Never scold. No preamble. '
+                .'If her guess is wrong, NEVER say "close", "almost", "nearly", "try again", "great job" or "well done", and never praise the guess: '
+                .'kindly name what she picked and why it does not fit.',
                 "Problem: {$example['problem']}\nCorrect answer: {$example['answer']}\nHer guess: {$guess} (".($correct ? 'correct' : 'not correct').')',
                 maxTokens: 40,
                 studentId: auth()->id(),
             ));
 
-            if ($line !== '' && ! str_contains(strtolower($line), 'unable to generate')) {
+            $praisesWrong = ! $correct && preg_match('/\b(close|almost|nearly|try again|great job|well done|good job|nice work|spot on|exactly)\b/iu', $line) === 1;
+            if ($line !== '' && ! $praisesWrong && ! str_contains(strtolower($line), 'unable to generate')) {
                 return rtrim($line, '.').' 🐢';
             }
         } catch (\Throwable) {
@@ -322,7 +332,7 @@ class TutorialWalk extends Component
 
         return $correct
             ? "Yes — that's exactly it! 🎉"
-            : "Good thinking! Let's see how it works out together 🐢";
+            : ($guess !== '' ? "You picked {$guess}. Let's see why the answer is {$example['answer']} 🐢" : "Let's see how it works out together 🐢");
     }
 
     public function render()

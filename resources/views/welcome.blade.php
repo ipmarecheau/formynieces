@@ -64,7 +64,10 @@
     @php
         $signUpUrl = route('register');
         $parentAndroid = config('apps.parent.play_store') ?: config('apps.parent.apk');
-        $parentIos = config('apps.parent.app_store');
+        $parentIos = config('apps.parent.app_store') ?: config('apps.parent.testflight');
+        // iPhone visitors see the iPhone route first (store, TestFlight beta, or the web app).
+        $storeOrder = \App\Support\AppLinks::forRequest()->isIos() ? ['ios', 'android'] : ['android', 'ios'];
+        $signUpChoices = \App\Services\Auth\SocialProviders::signUpChoices();
         $downloadQr = (new \chillerlan\QRCode\QRCode(new \chillerlan\QRCode\QROptions([
             'eccLevel' => \chillerlan\QRCode\Common\EccLevel::L,
             'scale' => 5,
@@ -111,12 +114,11 @@
         a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
         /* Store-style download badges */
-        .badges { display: grid; grid-template-columns: 1fr; gap: 10px; }
-        @media (min-width: 380px) { .badges { grid-template-columns: 1fr 1fr; } }
+        .badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
         .badge-store { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 14px; border-radius: 14px;
             background: #000; color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.18); line-height: 1.15; }
         .badge-store svg { flex: none; width: 24px; height: 24px; }
-        .badge-store small { display: block; font-size: .68rem; font-weight: 600; opacity: .78; }
+        .badge-store small { display: block; font-size: .68rem; font-weight: 600; opacity: .78; white-space: nowrap; }
         .badge-store strong { font-size: .95rem; font-weight: 800; white-space: nowrap; }
         .badge-store > span { min-width: 0; }
         .badge-store.soon { background: transparent; border-style: dashed; }
@@ -307,7 +309,11 @@
         @media (min-width: 960px) {
             .hero { padding: 64px 0 84px; }
             .hero-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; }
-            .showcase { margin-top: 0; }
+            /* Text left, showcase right, the study-loop strip full width underneath. Without
+               explicit placement the strip took column 2 and squeezed the H1 to one word a line. */
+            .hero-grid > :first-child { grid-column: 1; grid-row: 1; }
+            .showcase { margin-top: 0; grid-column: 2; grid-row: 1; min-width: 0; }
+            .loop { grid-column: 1 / -1; grid-row: 2; margin-top: 0; width: 100%; max-width: none; grid-template-columns: repeat(4, 1fr); }
             .bento { grid-template-columns: repeat(3, 1fr); }
             .tile.price { grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; }
             .tile.price .btn { margin-top: auto; }
@@ -329,6 +335,7 @@
 </head>
 <body>
 
+@include('partials.signed-in-bar')
 @include('partials.site-nav')
 
 <main>
@@ -345,11 +352,14 @@
                     <a class="btn btn-primary" href="{{ $homeUrl }}">Go to your dashboard →</a>
                 @else
                     <a class="btn btn-primary" href="{{ $signUpUrl }}">Create your account →</a>
-                    <div class="micro"><span>About 2 minutes</span><span>Google, Facebook or email</span><span>From ${{ config('classes.groups.foundation.price') }} TTD a month, all 3 subjects</span></div>
+                    <div class="micro"><span>About 2 minutes</span><span>{{ $signUpChoices === 'email' ? 'Just an email and password' : ucfirst(\App\Services\Auth\SocialProviders::signUpChoices(2)) }}</span><span>From ${{ config('classes.groups.foundation.price') }} TTD a month, all 3 subjects</span></div>
                     <p class="hero-or">or get the app</p>
                     <div class="badges">
-                        @include('partials.landing-store-badges', ['url' => $parentAndroid, 'store' => 'android'])
-                        @include('partials.landing-store-badges', ['url' => $parentIos, 'store' => 'ios'])
+                        @foreach ($storeOrder as $store)
+                            @include('partials.landing-store-badges', $store === 'android'
+                                ? ['url' => $parentAndroid, 'store' => 'android']
+                                : ['url' => $parentIos, 'store' => 'ios', 'beta' => ! config('apps.parent.app_store') && config('apps.parent.testflight')])
+                        @endforeach
                     </div>
                 @endauth
             </div>
@@ -442,7 +452,7 @@
         <ol class="steps">
             <li class="step">
                 <h3>Create your account <span class="time">2 min</span></h3>
-                <p>Sign up with Google, Facebook, Microsoft or your email.</p>
+                <p>{{ $signUpChoices === 'email' ? 'Sign up with your email address and a password.' : 'Sign up with '.str_replace(' or email', ' or your email', $signUpChoices).'.' }}</p>
                 @guest<a class="btn btn-primary" href="{{ $signUpUrl }}">Create your account</a>@endguest
             </li>
             <li class="step">
@@ -487,8 +497,11 @@
                             <div><h3>{{ config("apps.$app.name") }}</h3><p>{{ $blurb }}</p></div>
                         </div>
                         <div class="badges">
-                            @include('partials.landing-store-badges', ['url' => config("apps.$app.play_store") ?: config("apps.$app.apk"), 'store' => 'android'])
-                            @include('partials.landing-store-badges', ['url' => config("apps.$app.app_store"), 'store' => 'ios'])
+                            @foreach ($storeOrder as $store)
+                                @include('partials.landing-store-badges', $store === 'android'
+                                    ? ['url' => config("apps.$app.play_store") ?: config("apps.$app.apk"), 'store' => 'android']
+                                    : ['url' => config("apps.$app.app_store") ?: config("apps.$app.testflight"), 'store' => 'ios', 'beta' => ! config("apps.$app.app_store") && config("apps.$app.testflight")])
+                            @endforeach
                         </div>
                     </div>
                 @endforeach
@@ -512,12 +525,19 @@
             @endunless
             @unless (config('apps.parent.app_store'))
                 <details data-platform="ios" id="ios">
-                    <summary>iPhone &amp; iPad — App Store coming soon</summary>
+                    <summary>iPhone &amp; iPad — use the web app (App Store coming soon)</summary>
                     <ol>
-                        <li>Open <strong>{{ parse_url(url('/'), PHP_URL_HOST) }}</strong> in Safari.</li>
-                        <li>Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</li>
+                        <li>Open <strong>{{ parse_url(url('/'), PHP_URL_HOST) }}</strong> in Safari (children: <strong>{{ parse_url(url('/'), PHP_URL_HOST) }}/go</strong>).</li>
+                        <li>Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong> — SmoothSeas gets its own icon.</li>
                         <li>Open SmoothSeas from your home screen and sign in.</li>
                     </ol>
+                    @if (config('apps.parent.testflight') || config('apps.kids.testflight'))
+                        <p style="margin-top:8px">Want to try the iPhone apps early? Join the beta on TestFlight:
+                            @if (config('apps.parent.testflight'))<a href="{{ config('apps.parent.testflight') }}" rel="noopener">Parent app</a>@endif
+                            @if (config('apps.parent.testflight') && config('apps.kids.testflight')) · @endif
+                            @if (config('apps.kids.testflight'))<a href="{{ config('apps.kids.testflight') }}" rel="noopener">Kids app</a>@endif
+                        </p>
+                    @endif
                 </details>
             @endunless
         </div>
@@ -567,16 +587,18 @@
             <h2>A 40-second tour</h2>
         </div>
         <div class="reel">
-            <video controls playsinline preload="none" poster="{{ asset('reels/child-reel-poster.png') }}" data-reel>
+            {{-- The poster is a ~50 KB WebP (the 900 KB PNG stays for og:image only), and it is only
+                 fetched when the tour scrolls near the screen. --}}
+            <video controls playsinline preload="none" data-lazy-poster="{{ asset('reels/child-reel-poster.webp') }}" width="960" height="600" data-reel>
                 <source src="{{ asset('reels/child-reel.webm') }}" type="video/webm">
                 <source src="{{ asset('reels/child-reel.mp4') }}" type="video/mp4">
             </video>
         </div>
         <div class="reel-picks" role="group" aria-label="Choose a tour">
             <button class="reel-pick" type="button" aria-pressed="true"
-                data-poster="{{ asset('reels/child-reel-poster.png') }}" data-webm="{{ asset('reels/child-reel.webm') }}" data-mp4="{{ asset('reels/child-reel.mp4') }}" data-reel-pick>▶ Your child's day</button>
+                data-poster="{{ asset('reels/child-reel-poster.webp') }}" data-webm="{{ asset('reels/child-reel.webm') }}" data-mp4="{{ asset('reels/child-reel.mp4') }}" data-reel-pick>▶ Your child's day</button>
             <button class="reel-pick" type="button" aria-pressed="false"
-                data-poster="{{ asset('reels/parent-reel-poster.png') }}" data-webm="{{ asset('reels/parent-reel.webm') }}" data-mp4="{{ asset('reels/parent-reel.mp4') }}" data-reel-pick>▶ Your parent view</button>
+                data-poster="{{ asset('reels/parent-reel-poster.webp') }}" data-webm="{{ asset('reels/parent-reel.webm') }}" data-mp4="{{ asset('reels/parent-reel.mp4') }}" data-reel-pick>▶ Your parent view</button>
         </div>
     </div>
 </section>
@@ -650,6 +672,18 @@
 
         // LP-13 tour: swap reels; nothing starts until the visitor presses play.
         var video = document.querySelector('[data-reel]');
+        // The poster loads only when the tour comes near the screen (it is below the fold).
+        function showPoster() {
+            if (video.dataset.lazyPoster && !video.getAttribute('poster')) { video.setAttribute('poster', video.dataset.lazyPoster); }
+        }
+        if ('IntersectionObserver' in window) {
+            var seen = new IntersectionObserver(function (entries) {
+                if (entries.some(function (e) { return e.isIntersecting; })) { showPoster(); seen.disconnect(); }
+            }, { rootMargin: '400px 0px' });
+            seen.observe(video);
+        } else {
+            showPoster();
+        }
         document.querySelectorAll('[data-reel-pick]').forEach(function (b, _, all) {
             b.addEventListener('click', function () {
                 all.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });

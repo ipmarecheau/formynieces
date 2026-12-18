@@ -77,12 +77,13 @@ class ChildSignup
         return Str::before($child->email, '@');
     }
 
-    public function sendConfirmation(User $child): void
+    public function sendConfirmation(User $child, bool $isReminder = false): void
     {
         Mail::to($child->guardian_email)->send(new ChildSignupConfirmation(
             $child,
             URL::temporarySignedRoute('family.confirm', now()->addDays(User::PENDING_DELETE_DAYS), ['child' => $child->id]),
             URL::temporarySignedRoute('family.not-mine', now()->addDays(User::PENDING_DELETE_DAYS), ['child' => $child->id]),
+            $isReminder,
         ));
     }
 

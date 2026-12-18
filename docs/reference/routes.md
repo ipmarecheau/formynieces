@@ -67,6 +67,7 @@
 | GET | `/admin/weekly-targets/create` | filament.admin.resources.weekly-targets.create |
 | GET | `/admin/weekly-targets/{record}/edit` | filament.admin.resources.weekly-targets.edit |
 | GET | `/app/ping` | app.ping |
+| GET, POST, PUT, PATCH, DELETE, OPTIONS | `/apps` | apps |
 | GET | `/auth/{provider}/callback` | social.callback |
 | GET | `/auth/{provider}/redirect` | social.redirect |
 | GET | `/awaiting-guardian` | student.awaiting-guardian |
@@ -141,6 +142,7 @@
 | GET | `/login` | login |
 | POST | `/login` |  |
 | POST | `/logout` | logout |
+| GET | `/manifest.webmanifest` | manifest |
 | GET | `/morning-tide` | student.morning-tide |
 | GET | `/my-map` | student.map |
 | GET | `/onboard` | student.onboard |

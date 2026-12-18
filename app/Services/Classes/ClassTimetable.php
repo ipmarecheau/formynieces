@@ -166,13 +166,19 @@ class ClassTimetable
         return $session;
     }
 
+    /** CL-02: how many minutes before the start the Join button turns live. */
+    public function joinOpensMinutesBefore(): int
+    {
+        return (int) config('classes.join_opens_minutes_before', 15);
+    }
+
     /** CL-02: the Join button is open from a few minutes before the start until the end. */
     public function isJoinable(string $group, ?CarbonInterface $now = null): bool
     {
         $now = CarbonImmutable::instance($now ?? now());
         $next = $this->nextOccurrence($group, $now);
 
-        return $now->greaterThanOrEqualTo($next['starts_at']->subMinutes((int) config('classes.join_opens_minutes_before', 10)));
+        return $now->greaterThanOrEqualTo($next['starts_at']->subMinutes($this->joinOpensMinutesBefore()));
     }
 
     /** The session row for this group's class on the local day of $now (created on demand), or null on a non-class day. */
@@ -195,6 +201,16 @@ class ClassTimetable
     public function joinableSession(string $group, ?CarbonInterface $now = null): ?ClassSession
     {
         return $this->isJoinable($group, $now) ? $this->sessionOn($group, $now) : null;
+    }
+
+    /**
+     * Orders re-audit 2: a Join button is only offered when tapping it really opens the class —
+     * the join window is open AND a meeting link is set. A late teacher (no link yet) never
+     * leaves a button that bounces her home.
+     */
+    public function canJoinNow(string $group, ?CarbonInterface $now = null): bool
+    {
+        return $this->joinableSession($group, $now) !== null && $this->meetingUrl($group) !== null;
     }
 
     /** CL-02: the meeting link the teacher set in the portal, falling back to config. */

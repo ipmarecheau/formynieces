@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Lesson;
 use App\Models\ModuleStageCompletion;
+use App\Models\ReteachSession;
 use App\Models\SyllabusModule;
 use App\Services\GuidedTime;
 use App\Services\Pacing\AdventureMapBuilder;
@@ -14,6 +15,7 @@ use App\Support\AnswerMatcher;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -31,6 +33,7 @@ class LessonWalk extends Component
     /** Block types she must answer correctly before "next" reveals the following block (gating). */
     public const INTERACTIVE_TYPES = ['check', 'fillblank', 'markwords', 'matchpairs', 'ordersteps'];
 
+    #[Locked]
     public int $moduleId;
 
     public string $topic;
@@ -147,7 +150,7 @@ class LessonWalk extends Component
         }
 
         $this->moduleId = $module->id;
-        $this->topic = $module->topic;
+        $this->topic = $module->childTitle();   // #14: the child-facing short name (config/module_titles.php)
         $this->subject = $module->subject;
         $this->description = $module->description;
         $this->resources = $module->resources ?? [];
@@ -158,9 +161,13 @@ class LessonWalk extends Component
         // flow is driven by the chosen mode rather than a real student's active session.
         $this->guidedLocked = $this->previewMode === null && app(GuidedTime::class)->isExhausted(auth()->id());
         $this->gatedSequence = app(LearningGate::class)->gated($module->id);
+        $reteachSession = $this->previewMode === null
+            ? app(Remediation::class)->activeSession(auth()->id(), $module->id)
+            : null;
+        $this->reteachSessionId = $reteachSession?->id;
         $this->reteach = $this->previewMode !== null
             ? $this->previewMode === 'reteach'
-            : app(Remediation::class)->activeSession(auth()->id(), $module->id) !== null;
+            : $reteachSession !== null;
 
         $lesson = Lesson::where('module_id', $module->id)->where('is_published', true)->first();
         $this->lessonTitle = $lesson?->title;
@@ -197,15 +204,23 @@ class LessonWalk extends Component
     /** How long an unfinished lesson remembers where the child stopped. */
     private const RESUME_DAYS = 30;
 
+    /** The open re-teach this lesson is the relearn stage of, so its progress is kept apart (N3). */
+    public ?int $reteachSessionId = null;
+
     private function progressKey(): string
     {
-        return 'lesson-progress:'.auth()->id().':'.$this->moduleId;
+        // Loop re-audit 2 (N3): a re-teach keeps its own place, keyed to that re-teach, so a reload
+        // never wipes it and an old re-teach's answers never leak into the ordinary lesson.
+        return $this->reteach
+            ? 'lesson-reteach-progress:'.auth()->id().':'.$this->moduleId.':'.$this->reteachSessionId
+            : 'lesson-progress:'.auth()->id().':'.$this->moduleId;
     }
 
-    /** Whether this sitting is a real child's ordinary lesson (not a preview or a re-teach). */
+    /** Whether this sitting is a real child's lesson (ordinary or re-teach), not an admin preview. */
     private function tracksProgress(): bool
     {
-        return $this->previewMode === null && ! $this->reteach && auth()->check() && $this->lessonBlocks !== [];
+        return $this->previewMode === null && auth()->check() && $this->lessonBlocks !== []
+            && (! $this->reteach || $this->reteachSessionId !== null);
     }
 
     /**
@@ -220,8 +235,10 @@ class LessonWalk extends Component
 
         $saved = Cache::get($this->progressKey());
         if (! is_array($saved)) {
-            $this->finishedBefore = app(LearningGate::class)
-                ->stageCompleted((int) auth()->id(), $this->moduleId, ModuleStageCompletion::STAGE_LESSON);
+            if (! $this->reteach) {
+                $this->finishedBefore = app(LearningGate::class)
+                    ->stageCompleted((int) auth()->id(), $this->moduleId, ModuleStageCompletion::STAGE_LESSON);
+            }
 
             return;
         }
@@ -231,6 +248,17 @@ class LessonWalk extends Component
         foreach ($saved['passed'] ?? [] as $index) {
             if (is_int($index) && $index < $this->revealed) {
                 $this->checkResults[$index] = true;
+            }
+        }
+        // Loop re-audit 2 (N16): an answer shown after two misses comes back as shown ("The answer
+        // is …"), never as a "Yes! 🎉" she didn't earn.
+        foreach ($saved['shown'] ?? [] as $index) {
+            if (is_int($index) && $index < $this->revealed && isset($this->lessonBlocks[$index])) {
+                $block = $this->lessonBlocks[$index];
+                $this->checkResults[$index] = true;
+                $this->revealedAnswers[$index] = true;
+                $explain = trim((string) ($block['explain'] ?? ''));
+                $this->coach[$index] = $explain !== '' ? $explain : (string) ($block['rule'] ?? '');
             }
         }
     }
@@ -247,10 +275,20 @@ class LessonWalk extends Component
             return;
         }
 
+        $shown = array_keys(array_filter($this->revealedAnswers));
         Cache::put($this->progressKey(), [
             'revealed' => $this->revealed,
-            'passed' => array_keys(array_filter($this->checkResults, fn ($result): bool => $result === true)),
+            'passed' => array_values(array_diff(
+                array_keys(array_filter($this->checkResults, fn ($result): bool => $result === true)),
+                $shown,
+            )),
+            'shown' => $shown,
         ], now()->addDays(self::RESUME_DAYS));
+
+        // N12: working on a re-teach keeps it fresh — it expires days after her last visit, not its start.
+        if ($this->reteach && $this->reteachSessionId !== null) {
+            ReteachSession::whereKey($this->reteachSessionId)->update(['updated_at' => now()]);
+        }
     }
 
     /**
@@ -278,6 +316,7 @@ class LessonWalk extends Component
                 $correct = (int) ($block['answer'] ?? 0);
                 $blocks[$i]['options'] = array_map(fn ($k) => $options[$k], $order);
                 $blocks[$i]['answer'] = array_search($correct, $order, true);
+                $blocks[$i]['optionOrder'] = $order;   // shown position => authored position (N7)
             } elseif ($type === 'fillblank') {
                 // fillblank matches on the typed/tapped string, so order-only shuffle is safe.
                 shuffle($options);
@@ -516,9 +555,17 @@ class LessonWalk extends Component
     /** The authored coaching line that best fits the option she picked, else the block's rule. */
     private function coachLine(array $block, int $index): string
     {
-        $picked = ($block['type'] ?? '') === 'check'
-            ? (string) (($block['options'] ?? [])[(int) ($this->lastPicks[$index] ?? -1)] ?? '')
-            : (string) ($this->lastPicks[$index] ?? '');
+        if (($block['type'] ?? '') === 'check') {
+            $coach = self::checkMisconceptionCoach($block, (int) ($this->lastPicks[$index] ?? -1));
+            if ($coach !== '') {
+                return $coach;
+            }
+            $rule = trim((string) ($block['rule'] ?? ''));
+
+            return $rule !== '' ? 'Remember: '.$rule : '';
+        }
+
+        $picked = (string) ($this->lastPicks[$index] ?? '');
 
         $best = '';
         $bestScore = 0;
@@ -537,6 +584,83 @@ class LessonWalk extends Component
         $rule = trim((string) ($block['rule'] ?? ''));
 
         return $rule !== '' ? 'Remember: '.$rule : '';
+    }
+
+    /**
+     * Loop re-audit 2 (N7): the coaching line for the option she picked on a check. Each authored
+     * misconception belongs to one wrong option: an explicit `option` (its text) or `index` (its
+     * authored position) wins; then a clear word match; the rest pair up with the remaining wrong
+     * options in authored order (lessons author one misconception per wrong option, in order).
+     * The old word-overlap-only match left over half of the authored lines unreachable.
+     *
+     * @param  array<string, mixed>  $block  a shuffled check block (with `optionOrder`)
+     */
+    public static function checkMisconceptionCoach(array $block, int $shownPick): string
+    {
+        $shown = array_values((array) ($block['options'] ?? []));
+        $order = array_values((array) ($block['optionOrder'] ?? array_keys($shown)));
+        if (! isset($shown[$shownPick], $order[$shownPick])) {
+            return '';
+        }
+
+        // Authored options and answer, back in authored order.
+        $authored = [];
+        foreach ($order as $position => $authoredIndex) {
+            $authored[(int) $authoredIndex] = (string) ($shown[$position] ?? '');
+        }
+        ksort($authored);
+        $answer = (int) ($order[(int) ($block['answer'] ?? -1)] ?? -1);
+        $wrong = array_values(array_filter(array_keys($authored), fn (int $i): bool => $i !== $answer));
+
+        $misconceptions = array_values(array_filter(
+            (array) ($block['misconceptions'] ?? []),
+            fn ($m): bool => is_array($m) && trim((string) ($m['coach'] ?? '')) !== '',
+        ));
+
+        $assigned = [];   // authored option index => coach
+        $unplaced = [];
+        foreach ($misconceptions as $k => $m) {
+            $target = null;
+            if (isset($m['index']) && in_array((int) $m['index'], $wrong, true)) {
+                $target = (int) $m['index'];
+            } elseif (isset($m['option'])) {
+                $found = array_search(mb_strtolower(trim((string) $m['option'])), array_map(fn (string $o): string => mb_strtolower(trim($o)), $authored), true);
+                $target = $found !== false && in_array($found, $wrong, true) ? (int) $found : null;
+            }
+            if ($target !== null && ! isset($assigned[$target])) {
+                $assigned[$target] = (string) $m['coach'];
+            } else {
+                $unplaced[$k] = $m;
+            }
+        }
+
+        // A clear (single best, non-zero) word match.
+        foreach ($unplaced as $k => $m) {
+            $scores = [];
+            foreach ($wrong as $i) {
+                if (! isset($assigned[$i])) {
+                    $scores[$i] = self::wordOverlap((string) ($m['if'] ?? ''), $authored[$i]);
+                }
+            }
+            if ($scores === []) {
+                break;
+            }
+            $top = max($scores);
+            if ($top > 0 && count(array_keys($scores, $top, true)) === 1) {
+                $assigned[(int) array_search($top, $scores, true)] = (string) $m['coach'];
+                unset($unplaced[$k]);
+            }
+        }
+
+        // The rest, in authored order.
+        $free = array_values(array_filter($wrong, fn (int $i): bool => ! isset($assigned[$i])));
+        foreach (array_values($unplaced) as $n => $m) {
+            if (isset($free[$n])) {
+                $assigned[$free[$n]] = (string) $m['coach'];
+            }
+        }
+
+        return $assigned[(int) $order[$shownPick]] ?? '';
     }
 
     /** How many meaningful words two short texts share. */
@@ -566,9 +690,15 @@ class LessonWalk extends Component
     private function dispatchRemediation(array $block): void
     {
         $this->paused = true;
+        $item = $this->practiceItemFor($block, $this->remediationCycle - 1);
+        // N4: the typed proof later starts on a word Smooth hasn't just asked in the chat.
+        if ($this->reteachSessionId !== null && $item['prompt'] !== '') {
+            $key = ReteachWalk::chatUsedKey($this->reteachSessionId);
+            Cache::put($key, array_values(array_unique([...(array) Cache::get($key, []), $item['prompt']])), now()->addDays(30));
+        }
         $this->dispatch('reteach-miss',
             rule: (string) ($block['rule'] ?? ''),
-            item: $this->practiceItemFor($block, $this->remediationCycle - 1),
+            item: $item,
             reveal: $this->remediationCycle > 1 ? $this->correctAnswerText($block) : '',
         );
         $this->dispatch('reteach-splash');   // bring the chat into view

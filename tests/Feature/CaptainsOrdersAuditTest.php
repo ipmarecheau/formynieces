@@ -83,7 +83,7 @@ it('keeps the Voyage within the phone width and the orders one tap away from the
 
     $this->actingAs($child)->get(route('student.voyage'))->assertOk()
         ->assertSeeHtml('data-testid="orders-chip"')
-        ->assertSeeText('Orders 0/2')
+        ->assertSeeText('Orders 0/3')   // Monday is a class day: the class counts (2026-12-17)
         ->assertSeeText('After Feather Isle')
         ->assertDontSeeText('Opens after');
 
@@ -118,16 +118,19 @@ it('names one lesson for today inside "Sail the map", folds the week away, and c
     expect($orders->viewData('ordersTotal'))->toBe(2);
 })->group('scenario:CO-17');
 
-it('only celebrates when every counted row is done, class rows included', function () {
+it('only celebrates when every counted row is done — and the class is one of them', function () {
     Carbon::setTestNow(Carbon::parse('2026-12-14 17:10', 'America/Port_of_Spain')); // class opens for joining
     coaModules(2);
     $child = coaChild();
-    DailyPlan::create(['student_id' => $child->id, 'date' => '2026-12-14', 'duties' => ['morning_tide' => true, 'map' => true]]);
+    app(ClassTimetable::class)->setMeetingUrl('foundation', 'https://meet.example.test/class');
+    DailyPlan::create(['student_id' => $child->id, 'date' => '2026-12-14', 'duties' => ['morning_tide' => true, 'map' => false]]);
 
+    // Isaac 2026-12-17: joining class is one of the day's jobs, so it counts in the ring.
     Livewire::actingAs($child)->test(CaptainsOrders::class)
-        ->assertSeeText('2/3')
+        ->assertSeeText('1/3')
+        ->assertSeeText('Join class')
         ->assertDontSeeText('Orders cleared!');
-})->group('scenario:CO-17');
+})->group('scenario:CO-17', 'audit-r2-orders');
 
 /* ───────────── CO-18: one "next" everywhere ───────────── */
 
@@ -270,15 +273,17 @@ it('opens on the orders, with class as one parchment line and the crew link only
 
 /* ───────────── CO-24: no Join button that bounces ───────────── */
 
-it('shows the class time until 10 minutes before, then a Join button, then a tick once she joined', function () {
+it('greys out Join with the class time until 15 minutes before, then a live Join button, then a tick once she joined', function () {
     $child = coaChild();
     $class = fn () => collect(app(StudyLoopTasks::class)->for($child))->firstWhere('kind', 'class');
 
     Carbon::setTestNow(Carbon::parse('2026-12-14 11:08', 'America/Port_of_Spain'));
-    expect($class()['url'])->toBeNull()->and($class()['note'])->toBe('5:15 pm');
+    expect($class()['url'])->toBeNull()->and($class()['locked'])->toBeTrue()
+        ->and($class()['note'])->toBe('Join class')->and($class()['hint'])->toBe('Starts 5:15 pm · Join opens at 5:00 pm');
 
     Carbon::setTestNow(Carbon::parse('2026-12-14 17:06', 'America/Port_of_Spain'));
-    expect($class()['url'])->toBe(route('class.join'))->and($class()['note'])->toBe('Join class')->and($class()['done'])->toBeFalse();
+    app(ClassTimetable::class)->setMeetingUrl('foundation', 'https://meet.example.test/class');
+    expect($class()['url'])->toBe(route('class.join'))->and($class()['locked'])->toBeFalse()->and($class()['note'])->toBe('Join class')->and($class()['done'])->toBeFalse();
 
     $session = app(ClassTimetable::class)->sessionOn('foundation');
     ClassAttendance::create(['class_session_id' => $session->id, 'student_id' => $child->id, 'joined_at' => now()]);

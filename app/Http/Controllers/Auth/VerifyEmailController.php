@@ -21,11 +21,11 @@ class VerifyEmailController extends Controller
         }
 
         // Phone still outstanding → back to the verification screen to finish it.
-        // Both done (or no phone on file) → straight into onboarding.
+        // Both done (or no phone on file) → the dashboard, or onboarding when no child is added yet.
         if ($user->needsPhoneVerification()) {
             return redirect()->route('verification.notice');
         }
 
-        return redirect()->intended(route('child.setup', absolute: false));
+        return redirect()->intended($user->homeAfterVerification());
     }
 }

@@ -3,7 +3,7 @@
     <style>
         /* OV-06 — the world reveal: clouds part, the sun rises, islands pop up, then the title.
            Plays once. Every element's base style is its finished frame (OV-07). */
-        .wr-stage { position: relative; width: 100%; max-width: 380px; height: 420px; margin: 0 auto; border-radius: 24px; overflow: hidden;
+        .wr-stage { position: relative; width: 100%; max-width: 380px; height: 420px; height: min(420px, 58vh); height: min(420px, 58dvh); min-height: 260px; margin: 0 auto; border-radius: 24px; overflow: hidden;
                     background: linear-gradient(180deg, #ffb46b 0%, #ffd9a0 38%, #7dd3e8 56%, #1b7fa6 100%); }
         .wr-sun { position: absolute; left: 50%; top: 150px; width: 110px; height: 110px; margin-left: -55px; border-radius: 999px;
                   background: radial-gradient(circle, #fff7d1 0%, #ffe08a 60%, rgba(255,224,138,0) 72%); animation: wr-sun 1.6s ease-out 0.4s both; }
@@ -35,7 +35,7 @@
         .wr-notif b { display: block; font-size: 0.85rem; }
         .wr-notif span { font-size: 0.92rem; font-weight: 600; }
         .wr-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 340px; }
-        .wr-skip { background: none; border: none; color: #93b2cc; font-weight: 700; text-decoration: underline; cursor: pointer; }
+        .wr-skip { min-height: 44px; min-width: 44px; padding: 0 16px; background: none; border: none; color: #93b2cc; font-weight: 700; text-decoration: underline; cursor: pointer; }
         .wr-chest { font-size: 88px; line-height: 1; background: none; border: none; cursor: pointer; }
         .wr-xp { font-family: 'Fredoka One', cursive; font-size: 2.4rem; color: #fde68a; animation: wr-rise 0.5s ease-out both; }
         @media (prefers-reduced-motion: reduce) { .wr-xp { animation: none !important; } }

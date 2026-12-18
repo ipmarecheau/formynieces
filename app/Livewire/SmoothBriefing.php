@@ -81,7 +81,7 @@ class SmoothBriefing extends Component
 
         $label = fn (array $row): string => match (true) {
             $row['detail'] !== null => "{$row['label']}: {$row['detail']}",
-            $row['kind'] === 'class' && $row['state'] === 'info' => "{$row['label']} at {$row['verb']}",
+            $row['kind'] === 'class' && $row['state'] !== 'done' && ($row['starts'] ?? null) !== null => "{$row['label']} at {$row['starts']}",
             default => $row['label'],
         };
 

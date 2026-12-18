@@ -122,6 +122,10 @@
                 </button>
             </div>
 
+            @error('currentAnswer')
+                <p class="mt-need" role="alert" data-testid="tide-need-answer" style="color:#fde68a;font-weight:700;margin:10px 0 0;">{{ $message }}</p>
+            @enderror
+
             <button class="mt-btn" wire:click="nextQuestion">
                 {{ $qIndex < count($questions) - 1 ? 'Next →' : 'Save my answers →' }}
             </button>

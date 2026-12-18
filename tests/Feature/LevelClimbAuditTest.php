@@ -251,7 +251,7 @@ it('welcomes a brand-new child aboard, not back, and names her first stop', func
 })->group('level-climb-audit');
 
 it('still welcomes a returning child back', function () {
-    $child = lcaChild();
+    $child = lcaChild(['created_at' => now()->subDays(3)]); // sign-up day says "Welcome aboard" (week-sim audit W10)
     XpEvent::create(['student_id' => $child->id, 'points' => 20, 'source' => 'lesson', 'reference' => 'lca-1', 'awarded_on' => now()->toDateString()]);
 
     $this->actingAs($child)->get(route('student.splash'))->assertSeeText('Welcome back aboard');

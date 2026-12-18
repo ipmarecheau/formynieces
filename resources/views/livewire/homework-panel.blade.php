@@ -27,7 +27,9 @@
         .hw-mark { background: #e6f6ee; border-radius: 14px; padding: 12px 14px; margin-top: 10px; }
         /* PH-01: in the parent app the page sits on paper, not the night sea — dark ink, teal links. */
         .hw.hw--parent { max-width: 760px; margin: 0; padding: 0 0 20px; }
-        .hw--parent h1 { color: var(--ink, #12222e); font-family: 'Fredoka', 'Nunito', sans-serif; font-weight: 600; font-size: clamp(26px, 6vw, 34px); }
+        .hw--parent h1 { color: var(--ink, #0f1e2c); font-family: 'Nunito', sans-serif; font-weight: 800; font-size: clamp(26px, 6vw, 34px); }
+        .hw--parent .hw-primary { background: var(--sea, #0b5d7a); color: #fff; }
+        .hw--parent .hw-add { border-color: var(--sea, #0b5d7a); color: var(--sea-deep, #084a62); }
         .hw--parent .hw-back { color: var(--teal-deep, #0a5c68); }
         .hw--parent .hw-card { border: 1px solid var(--line, #e7ddcd); box-shadow: 0 1px 2px rgba(18,34,46,.06), 0 4px 12px rgba(18,34,46,.05); }
     </style>

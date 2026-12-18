@@ -114,6 +114,17 @@ class CaptainsOrders extends Component
         return app(TodaysOrders::class)->nextAfter($student, $justDone);
     }
 
+    /**
+     * Week-sim audit W9: one pop-up per visit. Smooth's briefing has just listed today's orders,
+     * so when she says "Aye aye" the sheet rolls up and glows, instead of being the next thing
+     * covering the map.
+     */
+    #[On('orders-attention')]
+    public function rollUpAfterBriefing(): void
+    {
+        $this->collapsed = true;
+    }
+
     /** CO-16: the "Orders" chip in the Voyage nav opens the sheet on the orders tab. */
     #[On('open-orders')]
     public function openOrders(): void
@@ -133,10 +144,11 @@ class CaptainsOrders extends Component
     }
 
     /**
-     * Child-day audit: the evening wrap-up — what the child actually did today, the XP it earned,
-     * and when the next class is. Null when nothing has been done yet today.
+     * Child-day audit: the evening wrap-up — what the child actually did today (reading, writing and,
+     * Orders re-audit 2, her map work), the XP it earned, and when the next class is — worded exactly
+     * as the sheet's class line ("Next class: Wednesday 6:30 pm"). Null when nothing is done yet today.
      *
-     * @return array{read: ?string, wrote: ?string, xp: int, nextClass: ?string}|null
+     * @return array{read: ?string, wrote: ?string, sailed: list<string>, xp: int, nextClass: ?string}|null
      */
     private function todayLog(User $student, Carbon $today): ?array
     {
@@ -152,11 +164,13 @@ class CaptainsOrders extends Component
             ->latest('id')
             ->first()?->prompt?->title;
 
+        $sailed = app(TodaysOrders::class)->mapWorkOn($student->id, $today);
+
         $xp = (int) XpEvent::where('student_id', $student->id)
             ->where('awarded_on', $today->toDateString())
             ->sum('points');
 
-        if ($read === null && $wrote === null && $xp === 0) {
+        if ($read === null && $wrote === null && $sailed === [] && $xp === 0) {
             return null;
         }
 
@@ -164,11 +178,11 @@ class CaptainsOrders extends Component
         $timetable = app(ClassTimetable::class);
         $group = $timetable->groupFor($student);
         if ($group !== null) {
-            $next = $timetable->nextOccurrence($group, $this->asOf ? Carbon::parse($this->asOf) : now());
-            $nextClass = $next['starts_at']->setTimezone($timetable->timezone())->format('l \a\t g:i a');
+            $now = $this->asOf ? Carbon::parse($this->asOf)->setTimeFrom(now()) : now();
+            $nextClass = $timetable->localDayAndTime($timetable->nextOccurrence($group, $now)['starts_at'], $now);
         }
 
-        return ['read' => $read, 'wrote' => $wrote, 'xp' => $xp, 'nextClass' => $nextClass];
+        return ['read' => $read, 'wrote' => $wrote, 'sailed' => $sailed, 'xp' => $xp, 'nextClass' => $nextClass];
     }
 
     public function render(): View
@@ -202,6 +216,7 @@ class CaptainsOrders extends Component
             ->where('week_start_date', $weekStart)->get()
             ->filter(fn (WeeklyTarget $t): bool => $t->module !== null);
         $weekLessons = $targets->map(fn (WeeklyTarget $t): array => [
+            'id' => $t->module_id,
             'title' => $t->module->childTitle(),
             'subject' => SyllabusModule::childSubject((string) $t->module->subject),
             'state' => $t->state(),
@@ -265,6 +280,7 @@ class CaptainsOrders extends Component
             'grades' => $grades,
             'duties' => $duties,
             'weekLessons' => $weekLessons,
+            'todayLessonId' => $orders['nextLesson']['id'] ?? null,
             'isRestDay' => $plan->duties === [],
             'isEvening' => ($this->asOf ? Carbon::parse($this->asOf)->hour : Carbon::now()->hour) >= 17,
             'allDone' => $allDone,

@@ -1,16 +1,20 @@
 <x-mail::message>
+@if ($isReminder)
+# {{ $child->name }}'s voyage pauses tomorrow ⏳
+
+{{ $child->name }} signed up for SmoothSeas {{ \App\Models\User::PENDING_GRACE_DAYS - 1 }} days ago and gave this email as their grown-up's. Their free days end **tomorrow**: after that their account waits, with nothing lost, until a grown-up confirms.
+@else
 # {{ $child->name }} has started SmoothSeas 🐢
 
 {{ $child->name }} just signed up for SmoothSeas, our SEA preparation app, and gave this email as their grown-up's.
 
-They can explore everything for **{{ \App\Models\User::PENDING_GRACE_DAYS }} days**. To keep their voyage going, please confirm you're their grown-up and set up your free parent account. It takes about a minute, and nothing is charged until you confirm.
+They can explore everything for **{{ \App\Models\User::PENDING_GRACE_DAYS }} days**.
+@endif
+To keep their voyage going, please confirm you're their grown-up and set up your parent account. It takes about a minute. The plan (live classes plus the app) is from ${{ config('classes.groups.foundation.price') }} {{ config('classes.currency') }} a month, billed monthly by our team, and billing only starts once you confirm.
 
 <x-mail::panel>
-**{{ $child->name }}'s login** (a copy, in case they forget it)<br>
-Login: **{{ \App\Services\Onboarding\ChildSignup::usernameOf($child) }}**<br>
-@if ($child->child_password_enc)
-Secret code (PIN): **{{ $child->child_password_enc }}**
-@endif
+**{{ $child->name }}'s login:** {{ \App\Services\Onboarding\ChildSignup::usernameOf($child) }}<br>
+For safety we never email the secret code (PIN). Once you confirm, you can see or reset it from your dashboard.
 </x-mail::panel>
 
 <x-mail::button :url="$confirmUrl">

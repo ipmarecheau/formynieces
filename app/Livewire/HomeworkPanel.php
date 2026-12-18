@@ -11,6 +11,7 @@ use App\Services\Homework\HomeworkService;
 use App\Services\Motivation\TodaysOrders;
 use DomainException;
 use Illuminate\Support\Carbon;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
@@ -27,8 +28,11 @@ class HomeworkPanel extends Component
 {
     use WithFileUploads;
 
+    /** Audit r2 N1: set on the server only — a client can never point the panel at another child. */
+    #[Locked]
     public int $studentId;
 
+    #[Locked]
     public bool $asGuardian = false;
 
     public ?int $openId = null;
@@ -53,6 +57,24 @@ class HomeworkPanel extends Component
         }
 
         $this->openId = request()->integer('open') ?: null;
+    }
+
+    /**
+     * Audit r2 N1: re-checked on every request, not just mount — the signed-in guardian must own the
+     * child, or the signed-in child must be the child.
+     */
+    private function student(): User
+    {
+        $user = auth()->user();
+        $student = User::findOrFail($this->studentId);
+
+        $allowed = $this->asGuardian
+            ? $user->isGuardian() && $student->parent_id === $user->id
+            : $user->role === 'student' && $student->id === $user->id;
+
+        abort_unless($allowed, 403);
+
+        return $student;
     }
 
     public function open(int $submissionId): void
@@ -121,7 +143,7 @@ class HomeworkPanel extends Component
 
     public function render()
     {
-        $student = User::findOrFail($this->studentId);
+        $student = $this->student();
         app(HomeworkService::class)->settleAppHomework($student); // HW-11: app homework marks itself
         $submissions = HomeworkSubmission::query()
             ->where('student_id', $this->studentId)
@@ -185,11 +207,14 @@ class HomeworkPanel extends Component
 
     private function submission(int $id): ?HomeworkSubmission
     {
+        $this->student();
+
         return HomeworkSubmission::where('id', $id)->where('student_id', $this->studentId)->with(['assignment', 'pages'])->first();
     }
 
     private function draftPage(int $pageId): ?HomeworkPage
     {
+        $this->student();
         $page = HomeworkPage::with('submission')->find($pageId);
 
         return $page && $page->submission->student_id === $this->studentId && $page->submission->submitted_at === null ? $page : null;

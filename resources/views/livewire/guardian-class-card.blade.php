@@ -15,7 +15,8 @@
     <section class="g-card" aria-labelledby="gcc-h">
         @if (! $group)
             <h2 id="gcc-h">Not in a live class yet</h2>
-            <p class="g-muted">Set {{ $student->name }}'s SEA year in Settings → Children and we'll place them in the right class.</p>
+            <p class="g-muted">Set {{ $first }}'s SEA year in Settings → Children's details and we'll place them in the right class.</p>
+            <a href="{{ route('guardian.family') }}#child-{{ $student->id }}-target_sea_year" class="g-btn g-btn-out" style="margin-top:12px;">Set the SEA year</a>
         @else
             <p class="g-label">Live class</p>
             <h2 id="gcc-h">{{ $name }}</h2>
@@ -33,7 +34,7 @@
             @if ($tonight !== false)
                 <div class="gcc-sec">
                     <p class="g-label">Tonight</p>
-                    <p class="g-p">{{ $tonight ? $student->name.' joined at '.$tonight->joined_at->setTimezone($tz)->format('g:i a').'.' : $student->name.' hasn\'t joined tonight\'s class yet.' }}</p>
+                    <p class="g-p">{{ $tonight ? $first.' joined at '.$tonight->joined_at->setTimezone($tz)->format('g:i a').'.' : $first.' hasn\'t joined tonight\'s class yet.' }}</p>
                 </div>
             @endif
 
@@ -42,7 +43,7 @@
                     <p class="g-label">Last class · {{ $last->starts_at->setTimezone($tz)->format('l j M') }}</p>
                     <p class="g-p">{{ $lastAttended ? 'Joined.' : 'Didn\'t join this class.' }} @if ($last->covered) Covered: {{ $last->covered }}. @endif</p>
                     @if (! $lastAttended && $lastTopics)
-                        <p class="g-muted">To catch up: {{ implode(', ', $lastTopics) }} — it's waiting in {{ explode(' ', trim($student->name))[0] }}'s app.</p>
+                        <p class="g-muted">To catch up: {{ implode(', ', $lastTopics) }} — it's waiting in {{ $first }}'s app.</p>
                     @endif
                 </div>
             @endif
@@ -96,12 +97,26 @@
         @endif
     </section>
 
+    {{-- Audit r2 N12: one Homework block, then papers — everyday things above the set-once switches. --}}
+    <section class="g-card" aria-label="Practice at home" style="padding-top:6px; padding-bottom:6px;">
+        <a href="{{ route('guardian.homework', $student) }}" class="g-row">
+            <x-guardian.icon name="pen" />
+            <span class="g-row-t">Homework<span class="g-row-s">Hand in pages for {{ $first }}, see marks</span></span>
+            <x-guardian.icon name="chevron" :size="18" />
+        </a>
+        <a href="{{ route('guardian.past-papers', $student) }}" class="g-row">
+            <x-guardian.icon name="paper" />
+            <span class="g-row-t">Practice papers<span class="g-row-s">Print a paper for the table, then review it together</span></span>
+            <x-guardian.icon name="chevron" :size="18" />
+        </a>
+    </section>
+
     @if ($group)
         {{-- XP-13 / CW-04 / CL-11: the family's class switches, each a real switch with its state. --}}
         <section class="g-card" aria-labelledby="gcc-sw">
             <h2 id="gcc-sw">Class settings</h2>
             <div class="g-switch">
-                <span class="g-switch-t" id="sw-boards">Weekly XP boards<small>{{ $student->name }} appears by nickname only</small></span>
+                <span class="g-switch-t" id="sw-boards">Weekly XP boards<small>{{ $first }} appears by nickname only</small></span>
                 <button type="button" class="g-toggle" role="switch" aria-labelledby="sw-boards" aria-checked="{{ $student->leaderboard_opt_out ? 'false' : 'true' }}" wire:click="toggleLeaderboard"></button>
             </div>
             <div class="g-switch">
@@ -109,7 +124,7 @@
                 <button type="button" class="g-toggle" role="switch" aria-labelledby="sw-chat" aria-checked="{{ $student->crew_chat_opt_out ? 'false' : 'true' }}" wire:click="toggleCrewChat"></button>
             </div>
             <div class="g-switch">
-                <span class="g-switch-t" id="sw-remind">Class reminders<small>On this phone and {{ $student->name }}'s device</small></span>
+                <span class="g-switch-t" id="sw-remind">Class reminders<small>On this phone and {{ $first }}'s device</small></span>
                 <button type="button" class="g-toggle" role="switch" aria-labelledby="sw-remind" aria-checked="{{ $remindersOn ? 'true' : 'false' }}" wire:click="toggleReminders"></button>
             </div>
         </section>

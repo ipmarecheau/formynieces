@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Guardian;
 
+use App\Models\DiagnosticSession;
 use App\Models\PracticeAttempt;
 use App\Models\StudentGuidedTime;
 use App\Models\StudentProgress;
@@ -58,7 +59,7 @@ class ChildProgressReport
      *   child: User, first_name: string, stage: string, headline: string, detail: string,
      *   action: ?array{label: string, kind: string},
      *   mastery: array{mastered: int, total: int, checking: int, working: int, subjects: array<string, array<string, mixed>>},
-     *   week: array{days_active: int, minutes: int, questions: int, correct_pct: ?int, topics: array<int, array{topic: string, subject: string, done: bool}>, topics_done: int, topics_total: int},
+     *   week: array{days_active: int, strip: array<int, array{letter: string, label: string, active: bool, today: bool, future: bool}>, minutes: int, questions: int, correct_pct: ?int, topics: array<int, array{topic: string, subject: string, done: bool}>, topics_done: int, topics_total: int},
      *   next_topic: ?string, exam: array{date: ?Carbon, label: ?string, days: ?int, passed: bool},
      *   pace: array{topics_behind: int, weeks_behind: int, plan: array<int, array{subject: string, per_week: int}>},
      *   writing: ?array{count: int, average: float, latest_at: Carbon, did_well: array<int, string>, try_next: ?string},
@@ -80,7 +81,7 @@ class ChildProgressReport
             'first_name' => $this->firstName($child),
             'mastery' => $mastery,
             'week' => $week,
-            'next_topic' => $this->nextTopic($child, $analysis, $week),
+            'next_topic' => $this->nextTopic($child, $analysis, $week, $mastery),
             'exam' => $exam,
             'pace' => $pace,
             'writing' => $this->writing($child),
@@ -119,7 +120,7 @@ class ChildProgressReport
             $buckets = array_fill_keys(array_keys(self::BUCKET_LABELS), []);
             foreach ($modules->where('subject', $subject) as $module) {
                 $bucket = self::BUCKETS[$statuses->get($module->id) ?? 'not_started'] ?? 'not_started';
-                $buckets[$bucket][] = ['id' => (int) $module->id, 'topic' => (string) $module->topic];
+                $buckets[$bucket][] = ['id' => (int) $module->id, 'topic' => self::topicName((string) $module->topic)];
             }
             $total = array_sum(array_map('count', $buckets));
             $subjects[$subject] = [
@@ -144,7 +145,7 @@ class ChildProgressReport
      * Proof of effort this week (Monday onward): days active, minutes, questions, share right, and
      * the week's topics with an honest done state.
      *
-     * @return array{days_active: int, minutes: int, questions: int, correct_pct: ?int, topics: array<int, array{topic: string, subject: string, done: bool}>, topics_done: int, topics_total: int}
+     * @return array{days_active: int, strip: array<int, array{letter: string, label: string, active: bool, today: bool, future: bool}>, minutes: int, questions: int, correct_pct: ?int, topics: array<int, array{topic: string, subject: string, done: bool}>, topics_done: int, topics_total: int}
      */
     public function week(User $child): array
     {
@@ -164,7 +165,7 @@ class ChildProgressReport
             ->where('week_start_date', $start->toDateString())
             ->get()
             ->map(fn (WeeklyTarget $t): array => [
-                'topic' => (string) ($t->module?->topic ?? 'Topic'),
+                'topic' => self::topicName((string) ($t->module?->topic ?? 'Topic')),
                 'subject' => self::SUBJECTS[$t->module?->subject] ?? (string) $t->module?->subject,
                 'done' => (bool) $t->is_completed || in_array($t->module_id, $mastered, true),
             ])
@@ -173,8 +174,22 @@ class ChildProgressReport
 
         $questions = $attempts->count();
 
+        // Audit r2 redesign: Monday–Sunday, one entry per day, for the Home week strip.
+        $strip = [];
+        for ($i = 0; $i < 7; $i++) {
+            $day = $start->copy()->addDays($i);
+            $strip[] = [
+                'letter' => $day->format('D')[0],
+                'label' => $day->format('l'),
+                'active' => $days->contains($day->toDateString()),
+                'today' => $day->isToday(),
+                'future' => $day->isFuture() && ! $day->isToday(),
+            ];
+        }
+
         return [
             'days_active' => $days->count(),
+            'strip' => $strip,
             'minutes' => (int) round($time->sum('active_seconds') / 60),
             'questions' => $questions,
             'correct_pct' => $questions > 0 ? (int) round($attempts->where('is_correct', true)->count() / $questions * 100) : null,
@@ -184,8 +199,20 @@ class ChildProgressReport
         ];
     }
 
-    /** The next topic to work on: this week's first unfinished topic, else the plan's next. */
-    private function nextTopic(User $child, array $analysis, array $week): ?string
+    /** A topic in parent words: the syllabus name without its internal subject prefix ("ELA Writing: …" → "Writing: …"). */
+    public static function topicName(string $topic): string
+    {
+        return (string) preg_replace('/^(ELA|Math)\s+/', '', $topic);
+    }
+
+    /**
+     * The next topic to work on: this week's first unfinished topic, else the first topic being
+     * worked on (so it is always one Progress lists first — audit r2 N8), else the plan's next.
+     *
+     * @param  array<string, mixed>  $week
+     * @param  array<string, mixed>  $mastery
+     */
+    private function nextTopic(User $child, array $analysis, array $week, array $mastery): ?string
     {
         foreach ($week['topics'] as $topic) {
             if (! $topic['done']) {
@@ -193,17 +220,24 @@ class ChildProgressReport
             }
         }
 
+        foreach ($mastery['subjects'] as $subject) {
+            if (($first = $subject['buckets']['working'][0] ?? null) !== null) {
+                return $first['topic'];
+            }
+        }
+
         foreach ($analysis['subject_analysis'] ?? [] as $subject) {
             $first = collect($subject['behind_modules'] ?? [])->first();
             if ($first !== null) {
-                return (string) $first->topic;
+                return self::topicName((string) $first->topic);
             }
         }
 
         $done = StudentProgress::where('student_id', $child->id)->whereIn('status', array_keys(array_filter(self::BUCKETS, fn ($b) => $b === 'mastered')))->pluck('module_id');
-
-        return SyllabusModule::whereIn('subject', array_keys(self::SUBJECTS))->whereNotIn('id', $done)
+        $topic = SyllabusModule::whereIn('subject', array_keys(self::SUBJECTS))->whereNotIn('id', $done)
             ->orderBy('pacing_week')->orderBy('sequence_order')->value('topic');
+
+        return $topic !== null ? self::topicName((string) $topic) : null;
     }
 
     /**
@@ -285,9 +319,7 @@ class ChildProgressReport
         }
 
         if (! ($report['analysis']['has_journey'] ?? false)) {
-            $signedIn = StudentStreak::where('student_id', $child->id)->where('type', 'login')->where('count', '>', 0)->exists();
-
-            return $signedIn || $child->onboarding_completed_at !== null ? 'getting_started' : 'not_signed_in';
+            return $this->hasSignedIn($child) ? 'getting_started' : 'not_signed_in';
         }
 
         if ($report['exam']['passed']) {
@@ -301,6 +333,20 @@ class ChildProgressReport
             $behind <= 3 => 'slightly_behind',
             default => 'behind',
         };
+    }
+
+    /**
+     * Funnel audit: any trace of the child in the app counts as signed in — a login streak only
+     * starts on a form login, so a Kids-app code or a remembered session left "Help Kemar sign in".
+     */
+    private function hasSignedIn(User $child): bool
+    {
+        return $child->onboarding_completed_at !== null
+            || $child->welcomed_at !== null
+            || $child->world_revealed_at !== null
+            || StudentStreak::where('student_id', $child->id)->where('type', 'login')->where('count', '>', 0)->exists()
+            || DiagnosticSession::where('student_id', $child->id)->exists()
+            || PracticeAttempt::where('student_id', $child->id)->exists();
     }
 
     /**

@@ -18,6 +18,10 @@ if (app()->environment('staging')) {
 // auto-proceed them so a student's progress is never halted by an absent guardian.
 Schedule::command('reconciliation:auto-proceed')->daily();
 
+// #21: one reminder to the grown-up the day before a self-signed-up child's grace period ends.
+// Daily at a fixed time so each pending child lands in the 24-hour window exactly once.
+Schedule::command('children:remind-unconfirmed')->dailyAt('16:00');
+
 // CS-09: delete child accounts a grown-up never confirmed, a year on.
 Schedule::command('children:prune-unconfirmed')->dailyAt('03:30');
 
@@ -48,3 +52,6 @@ Schedule::command('homework:remind')->dailyAt('18:00');
 // PN-01/02, FR-10: tell each guardian how today went — once the plan is done, or once the child
 // has gone quiet with work left. At most once a day per child; email plus a Parent app push.
 Schedule::command('students:daily-summary')->everyTenMinutes()->between('15:00', '21:00')->environments(['production']);
+
+// The weekly parent digest: Sunday evening, one email per guardian, a section per child.
+Schedule::command('guardians:weekly-digest')->weeklyOn(0, '18:00')->environments(['production']);

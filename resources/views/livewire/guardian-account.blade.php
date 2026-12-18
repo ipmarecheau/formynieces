@@ -26,7 +26,7 @@
     <div class="ac-cols">
         <div>
             {{-- PH-05: the chosen child's learning controls, with state and confirmations. --}}
-            <livewire:guardian-learning-controls />
+            <livewire:guardian-learning-controls :child-id="$childId" :key="'glc-'.($childId ?? 0)" />
 
             <section class="g-card" aria-labelledby="fam-h">
                 <h2 id="fam-h">Children</h2>
@@ -57,7 +57,7 @@
                     @endif
                     <div class="ac-row"><span class="k">Payment</span><span class="v" style="font-weight:600;">{{ $billing['method'] }}</span></div>
                 </div>
-                <p class="g-muted" style="margin-top:10px;">Questions about a bill? <a href="{{ route('contact') }}" style="color:var(--teal-deep); font-weight:800;">Contact us</a>.</p>
+                <p class="g-muted" style="margin-top:10px;">Questions about a bill? <a href="{{ route('contact') }}" style="display:inline-flex; align-items:center; min-height:44px; color:var(--teal-deep); font-weight:800;">Contact us</a>.</p>
 
                 <h3 style="font-size:17px; margin:18px 0 6px;">Billing history</h3>
                 @if ($invoices->isEmpty())
@@ -100,7 +100,7 @@
                     </div>
                     <div class="g-field">
                         <label for="ac-phone">Mobile number (WhatsApp) <span class="opt">— optional</span></label>
-                        <input id="ac-phone" type="tel" wire:model="phone" placeholder="+1 868 555 1234" autocomplete="tel">
+                        <input id="ac-phone" type="tel" wire:model="phone" placeholder="+1 868 555 1234" autocomplete="tel" inputmode="tel">
                         @error('phone') <p class="g-err">{{ $message }}</p> @enderror
                     </div>
                     <button type="submit" class="g-btn">Save profile</button>
@@ -133,10 +133,19 @@
                 @endif
             </section>
 
+            <section class="g-card" aria-labelledby="out-h">
+                <h2 id="out-h">Signed in</h2>
+                <p class="g-muted" style="overflow-wrap:anywhere;">Signed in as {{ $user->email }}</p>
+                {{-- Audit r2 N14: Log out lives here, not in the phone's top bar. --}}
+                <form method="POST" action="{{ route('logout') }}" style="margin-top:10px;">@csrf<button type="submit" class="g-btn g-btn-out"><x-guardian.icon name="logout" :size="18" /> Log out</button></form>
+            </section>
+
             <section class="g-card ac-danger" aria-labelledby="del-h">
                 <h2 id="del-h">Delete account</h2>
-                <p class="g-muted" style="margin-bottom:14px;">This permanently deletes your account and every linked child. It can't be undone.</p>
-                <form wire:submit="deleteAccount">
+                <p class="g-muted" style="margin-bottom:14px;">This permanently deletes your account and every linked child{{ $childNames ? ' ('.implode(', ', $childNames).')' : '' }}, with all their progress. It can't be undone. To take a break instead, pause learning above.</p>
+                {{-- Audit r2 N4: the confirmation sits on the form, where Livewire honours it for wire:submit. --}}
+                <form wire:submit="deleteAccount"
+                      wire:confirm="Permanently delete your account and every linked child{{ $childNames ? ' ('.implode(', ', $childNames).')' : '' }}, with all their progress? This can't be undone.">
                     @if ($isSocial)
                         <div class="g-field">
                             <label for="ac-delconfirm">Type DELETE to confirm</label>
@@ -150,8 +159,7 @@
                             @error('delete_password') <p class="g-err">{{ $message }}</p> @enderror
                         </div>
                     @endif
-                    <button type="submit" class="g-btn g-btn-danger"
-                            wire:confirm="Permanently delete your account and all linked children? This can't be undone.">Delete my account</button>
+                    <button type="submit" class="g-btn g-btn-danger"><x-guardian.icon name="trash" :size="18" /> Delete my account</button>
                 </form>
             </section>
         </div>

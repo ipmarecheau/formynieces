@@ -47,7 +47,7 @@
              top so it is on screen without scrolling on a phone. --}}
         <a href="{{ route('student.onboard') }}" class="btn btn-ghost" style="display:block; text-align:center; text-decoration:none; margin:8px 0 6px;">I'm new: start my voyage</a>
         <p class="or-code">or sign in</p>
-        <p class="sub">Enter your login and PIN.</p>
+        <p class="sub">Enter your login, then your password or PIN.</p>
 
         @auth
             @if (auth()->user()->isGuardian())

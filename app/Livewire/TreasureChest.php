@@ -37,13 +37,28 @@ class TreasureChest extends Component
         $this->loadRewards();
     }
 
+    /**
+     * Week-sim audit W10: the welcome-back splash already offered every reward up to this XP event
+     * id today, so the Voyage chest only pops for rewards earned after it — one chest per reward
+     * per visit. Rewards she left unopened wait for her next welcome-back chest.
+     */
+    public const SPLASH_SEEN_KEY = 'welcome-chest.seen-upto';
+
     /** CO-20: whether a chest is waiting to pop for this child (so tips can wait their turn). */
     public static function hasPendingFor(?User $user): bool
     {
-        return $user !== null && XpEvent::where('student_id', $user->id)
+        return $user !== null && self::pendingQuery($user->id)->exists();
+    }
+
+    /** @return Builder<XpEvent> */
+    private static function pendingQuery(int $studentId): Builder
+    {
+        $seen = session(self::SPLASH_SEEN_KEY);
+
+        return XpEvent::where('student_id', $studentId)
             ->whereIn('source', array_keys(XpLedger::CHEST_REASONS))
             ->whereNull('celebrated_at')
-            ->exists();
+            ->when(is_array($seen) && ($seen['on'] ?? null) === now()->toDateString(), fn (Builder $query) => $query->where('id', '>', (int) $seen['id']));
     }
 
     public function open(): void
@@ -73,11 +88,9 @@ class TreasureChest extends Component
     }
 
     /** @return Builder<XpEvent> */
-    private function pending()
+    private function pending(): Builder
     {
-        return XpEvent::where('student_id', auth()->id())
-            ->whereIn('source', array_keys(XpLedger::CHEST_REASONS))
-            ->whereNull('celebrated_at');
+        return self::pendingQuery((int) auth()->id());
     }
 
     /** The rewards grouped for display, e.g. "You finished a lesson ×2". */

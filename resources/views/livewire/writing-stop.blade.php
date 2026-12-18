@@ -1,6 +1,4 @@
 <div class="wl-wrap">
-    {{-- Writing is a focus moment (a language assessment): Smooth waits quietly, no free chat. --}}
-    <livewire:smooth-guide guide="writing" :locked="true" wire:key="guide-writing" />
     <style>
         .wl-wrap { max-width: 760px; margin: 0 auto; padding: .5rem clamp(.8rem, 3.5vw, 1rem) 6.5rem; font-family: 'Nunito', sans-serif; }
         .wl-crumb { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: #fcd34d; text-decoration: none; font-weight: 700; font-size: .95rem; }
@@ -63,6 +61,10 @@
             <p class="wl-prompt">{{ $prompt->prompt }}</p>
             <span class="wl-type">{{ $prompt->type }}</span>
         </div>
+
+        {{-- Writing is a focus moment (a language assessment): Smooth waits quietly, no free chat.
+             Orders re-audit 2: the tip offer sits below the prompt, never on top of it. --}}
+        <div style="margin-top: 1rem;"><livewire:smooth-guide guide="writing" :locked="true" :inline="true" wire:key="guide-writing" /></div>
 
         {{-- The rubric feedback, once scored. Never a grade or a pass/fail. --}}
         @if($submission && $submission->isScored())

@@ -25,9 +25,14 @@
     // in the legend now, not as floating labels that overlap on a busy path.
     $stopRows = [];
     foreach ($levels as $index => $level) {
+        $isThisWeek = in_array($level['id'], $thisWeekModuleIds ?? [], true);
+        $playable = $level['playable'] ?? true;
+        // Loop re-audit 2 (N9/N17): one of this week's levels is open on the island too — Captain's
+        // Orders and "Continue" send her there — so the island never shows it padlocked. A level
+        // with nothing to play in yet says "Coming soon" and never opens.
         $state = ($level['review'] ?? false)
             ? 'review'
-            : ($level['mastered'] ? 'mastered' : ($index === $currentStop ? 'current' : 'locked'));
+            : ($level['mastered'] ? 'mastered' : (! $playable ? 'locked' : ($index === $currentStop || $isThisWeek ? 'current' : 'locked')));
         $stopCoord = $stops[$index] ?? ['x' => 50, 'y' => 50];
         // Journey audit: a conquered stop ahead of where the boat sits was already known — say so.
         $alreadyKnew = $state === 'mastered' && $index > $currentStop;
@@ -36,8 +41,9 @@
             'topic' => $level['topic'],
             'state' => $state,
             'badge' => match ($state) { 'mastered' => '⭐', 'review' => '⭐', 'current' => '▶', default => '🔒' },
-            'status' => match ($state) { 'mastered' => $alreadyKnew ? 'You already knew this ⭐' : 'Conquered', 'review' => 'Needs review', 'current' => 'Current', default => 'Locked' },
-            'thisWeek' => in_array($level['id'], $thisWeekModuleIds ?? [], true),
+            'status' => match ($state) { 'mastered' => $alreadyKnew ? 'You already knew this ⭐' : 'Conquered', 'review' => 'Needs review', 'current' => $isThisWeek ? 'This week' : 'Current', default => $playable ? 'Locked' : 'Coming soon' },
+            // "This week" only ever labels a level she can open — a conquered or locked status wins.
+            'thisWeek' => $isThisWeek && $state === 'current',
             'href' => $state === 'locked' ? null : route('practice.enter', $level['id']),
             'x' => $stopCoord['x'],
             'y' => $stopCoord['y'],
@@ -343,7 +349,7 @@
                     <li class="vy-legend-row is-{{ $row['state'] }} {{ $row['thisWeek'] ? 'is-thisweek' : '' }}">
                         <span class="vy-legend-num">{{ $row['number'] }}</span>
                         <span class="vy-legend-name">@if ($row['href'])<a class="vy-legend-go" href="{{ $row['href'] }}">{{ $row['topic'] }}</a>@else🔒 {{ $row['topic'] }}@endif</span>
-                        <span class="vy-legend-status">{{ $row['thisWeek'] ? 'This week' : $row['status'] }}</span>
+                        <span class="vy-legend-status">{{ $row['status'] }}</span>
                     </li>
                 @endforeach
             </ol>

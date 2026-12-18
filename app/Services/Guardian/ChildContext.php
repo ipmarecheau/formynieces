@@ -37,6 +37,19 @@ class ChildContext
         return ($chosen !== null ? $children->firstWhere('id', (int) $chosen) : null) ?? $children->first();
     }
 
+    /**
+     * Audit r2 N2: one of the guardian's own children by id, or null — the child a component was
+     * rendered for, so an action always lands on the child on screen, never the session's choice.
+     */
+    public function owned(User $guardian, ?int $childId): ?User
+    {
+        if ($childId === null) {
+            return null;
+        }
+
+        return $guardian->students()->whereKey($childId)->first();
+    }
+
     /** Remember a child as the chosen one. Returns false when the child is not this guardian's. */
     public function choose(User $guardian, int $childId): bool
     {

@@ -12,7 +12,9 @@ use App\Services\Classes\ClassPlan;
 use App\Services\Classes\ClassTimetable;
 use App\Services\Classes\ExamDrills;
 use App\Services\Classes\TopicProgress;
+use App\Services\Guardian\ChildProgressReport;
 use Carbon\CarbonImmutable;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -23,6 +25,7 @@ use Livewire\Component;
  */
 class GuardianClassCard extends Component
 {
+    #[Locked]
     public int $studentId;
 
     public function toggleReminders(): void
@@ -54,7 +57,12 @@ class GuardianClassCard extends Component
     {
         $student = User::where('id', $this->studentId)->where('parent_id', auth()->id())->firstOrFail();
         $group = $timetable->groupFor($student);
-        $data = ['student' => $student, 'group' => $group, 'remindersOn' => ! auth()->user()->class_push_opt_out];
+        $data = [
+            'student' => $student,
+            'first' => app(ChildProgressReport::class)->firstName($student), // audit r2 N15: first names throughout
+            'group' => $group,
+            'remindersOn' => ! auth()->user()->class_push_opt_out,
+        ];
 
         if ($group === null) {
             return view('livewire.guardian-class-card', $data);
@@ -62,7 +70,9 @@ class GuardianClassCard extends Component
 
         $config = $timetable->group($group);
         $today = $timetable->sessionOn($group);
-        $last = ClassSession::where('class_group', $group)->where('ends_at', '<', now())->latest('ends_at')->first();
+        // Audit r2 N6: never report a class that ended before the child's account existed.
+        $last = ClassSession::where('class_group', $group)->where('ends_at', '<', now())
+            ->where('ends_at', '>', $student->created_at)->latest('ends_at')->first();
         $weekStart = CarbonImmutable::now($timetable->timezone())->startOfWeek()->setTimezone(config('app.timezone'));
         $weekAnswers = LiveAnswer::where('student_id', $student->id)->where('created_at', '>=', $weekStart)->get();
 

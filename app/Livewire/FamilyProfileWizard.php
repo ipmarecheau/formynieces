@@ -4,7 +4,9 @@ namespace App\Livewire;
 
 use App\Models\SyllabusModule;
 use App\Models\User;
-use Illuminate\Support\Str;
+use App\Services\Guardian\ChildContext;
+use App\Services\Guardian\ChildProgressReport;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -21,6 +23,13 @@ class FamilyProfileWizard extends Component
 
     public bool $open = false;
 
+    /**
+     * Audit r2 N3: the child on Home when the card rendered — the one whose tricky areas are asked
+     * about and saved. Locked, and re-checked as this guardian's own on save.
+     */
+    #[Locked]
+    public ?int $childId = null;
+
     public string $name = '';
 
     public ?string $phone = null;
@@ -28,9 +37,11 @@ class FamilyProfileWizard extends Component
     /** @var array<int,string> Selected weak-area strands for the focus child. */
     public array $weakAreas = [];
 
-    public function mount(): void
+    public function mount(?int $childId = null): void
     {
         $guardian = auth()->user();
+        $context = app(ChildContext::class);
+        $this->childId = $guardian ? ($context->owned($guardian, $childId) ?? $context->current($guardian))?->id : null;
         $child = $this->child();
 
         $this->name = $guardian?->name ?? '';
@@ -47,18 +58,22 @@ class FamilyProfileWizard extends Component
     /** True when the guardian's name is still the local part of their email (never personalised). */
     private function nameIsPlaceholder(?User $guardian): bool
     {
-        return $guardian !== null
-            && $guardian->name === Str::before($guardian->email, '@');
+        return $guardian !== null && $guardian->hasPlaceholderName();
     }
 
-    /** The first child — the one this profile wizard is about. */
+    /** The child this card is about: the locked id, only if it is still this guardian's. */
     private function child(): ?User
     {
-        return auth()->user()?->students()->orderBy('id')->first();
+        $guardian = auth()->user();
+
+        return $guardian ? app(ChildContext::class)->owned($guardian, $this->childId) : null;
     }
 
     public function save(): void
     {
+        // Audit r2 N13: "+1 868 555 1234" (the placeholder) is accepted — spaces, dashes and brackets go.
+        $this->phone = $this->phone !== null ? (preg_replace('/[\s\-().]/', '', $this->phone) ?: null) : null;
+
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'regex:/^\+[1-9]\d{7,14}$/'],
@@ -100,6 +115,10 @@ class FamilyProfileWizard extends Component
 
     public function render()
     {
-        return view('livewire.family-profile-wizard');
+        $child = $this->child();
+
+        return view('livewire.family-profile-wizard', [
+            'childFirstName' => $child ? app(ChildProgressReport::class)->firstName($child) : null,
+        ]);
     }
 }

@@ -29,7 +29,7 @@
             <div>
                 <details class="ui-acc" open>
                     <summary>How do I sign up?</summary>
-                    <div>Tap <a href="{{ route('register') }}"><strong>Create your account</strong></a> — Google, Facebook, Microsoft or email, about 2 minutes. Add your child, and we create their own login. Then get the apps, or just use the website on any device.</div>
+                    <div>Tap <a href="{{ route('register') }}"><strong>Create your account</strong></a> — {{ \App\Services\Auth\SocialProviders::signUpChoices() }}, about 2 minutes. Add your child, and we create their own login. Then get the apps, or just use the website on any device.</div>
                 </details>
                 <details class="ui-acc">
                     <summary>What exactly is SmoothSeas?</summary>
@@ -106,7 +106,7 @@
                 </details>
                 <details class="ui-acc">
                     <summary>What equipment do we need?</summary>
-                    <div>The <strong>Zoom app</strong> for live classes, and SmoothSeas on a phone, tablet or computer. Best: Zoom on a laptop or TV and SmoothSeas on a phone, so your child can answer the class quizzes without leaving the video. One device works too, but the video pauses while they answer. The <strong>SmoothSeas Parent</strong> and <strong>SmoothSeas Kids</strong> apps are available for Android now, and coming soon to the App Store; on iPhone and iPad you can add the website to your home screen meanwhile. <a href="{{ url('/') }}#get-the-app">Get the apps</a>.</div>
+                    <div>The <strong>Zoom app</strong> for live classes, and SmoothSeas on a phone, tablet or computer. Best: Zoom on a laptop or TV and SmoothSeas on a phone, so your child can answer the class quizzes without leaving the video. One device works too, but the video pauses while they answer. The <strong>SmoothSeas Parent</strong> and <strong>SmoothSeas Kids</strong> apps are available for Android now, and coming soon to the App Store; on iPhone and iPad, use the website in Safari and add it to your home screen meanwhile (children sign in at <strong>{{ parse_url(url('/'), PHP_URL_HOST) }}/go</strong>). <a href="{{ url('/') }}#get-the-app">Get the apps</a>.</div>
                 </details>
                 <details class="ui-acc">
                     <summary>Is my child safe on the platform — and what about the AI?</summary>

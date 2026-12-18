@@ -7,7 +7,8 @@
         .wz-boat { position: absolute; top: 0; font-size: 24px; transform: translateX(-50%); transition: left 0.6s cubic-bezier(.3,1.4,.5,1); animation: wz-bob 2.4s ease-in-out infinite; }
         .wz-flag { position: absolute; right: -6px; top: 4px; font-size: 18px; }
         .wz-top { display: flex; justify-content: space-between; align-items: center; max-width: 360px; margin: 0 auto 4px; min-height: 28px; }
-        .wz-back { background: none; border: none; color: #93b2cc; font-weight: 800; cursor: pointer; padding: 4px 0; font-size: 0.95rem; }
+        .wz-back { min-height: 44px; min-width: 64px; margin-left: -10px; background: none; border: none; color: #93b2cc; font-weight: 800; cursor: pointer; padding: 0 10px; font-size: 1rem; text-align: left; }
+        .wz-signin { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: #fde68a; font-weight: 800; }
         .wz-step { color: #93b2cc; font-weight: 700; font-size: 0.85rem; }
         .wz-say { display: flex; align-items: flex-end; gap: 10px; text-align: left; width: 100%; max-width: 380px; }
         .wz-say img { width: 84px; height: 84px; object-fit: contain; flex: none; animation: wz-bob 2.8s ease-in-out infinite; }
@@ -21,6 +22,15 @@
         .wz-dot.is-on { background: #fde68a; }
         .wz-shake { animation: wz-shake 0.4s; }
         .wz-keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; justify-content: center; }
+        /* Week-sim audit W9: the whole keypad fits a 568px-tall phone without scrolling mid-PIN. */
+        @media (max-height: 700px) {
+            .wz-keys { gap: 8px; }
+            .wz-key { height: 52px; }
+            .wz-say img { width: 60px; height: 60px; }
+            .wz-sea { margin-bottom: 6px; }
+            .wz-pass-login b { font-size: 1.45rem; }
+            .wz-keep li { padding: 7px 10px; font-size: .9rem; }
+        }
         .wz-key { height: 64px; border-radius: 18px; border: 2px solid rgba(34,211,238,0.4); background: #0c2440; color: #fff; font-size: 1.6rem; font-weight: 900; cursor: pointer; }
         .wz-key:active { transform: scale(0.94); background: #134063; }
         .wz-key-blank { visibility: hidden; }
@@ -82,7 +92,7 @@
                     <button type="submit" class="ov-btn">That's me →</button>
                 </form>
                 @guest
-                    <p class="ov-note">Already sailing with us? <a href="{{ route('student.login') }}" style="color:#fde68a;font-weight:800;">Sign in</a></p>
+                    <p class="ov-note">Already sailing with us? <a href="{{ route('student.login') }}" class="wz-signin">Sign in</a></p>
                 @endguest
             </div>
 

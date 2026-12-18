@@ -5,9 +5,12 @@ namespace App\Services\Motivation;
 use App\Models\DailyPlan;
 use App\Models\ModuleStageCompletion;
 use App\Models\PracticeAttempt;
+use App\Models\ReadingPassage;
 use App\Models\StudentProgress;
+use App\Models\User;
 use App\Models\WeeklyTarget;
 use App\Models\WritingPrompt;
+use App\Services\Reading\DailyReadingService;
 use Illuminate\Support\Carbon;
 
 /**
@@ -30,6 +33,8 @@ class DailyPlanComposer
 
     /** ISO weekdays that carry a writing duty: every school day, Monday to Friday (WR-06). */
     public const WRITING_DAYS = [1, 2, 3, 4, 5];
+
+    public function __construct(private readonly DailyReadingService $reading) {}
 
     /**
      * Compose (or refresh) the day's plan for a student, persisting it.
@@ -95,6 +100,31 @@ class DailyPlanComposer
     }
 
     /**
+     * Refresh an existing plan's live duties without rebuilding it (week-sim audit W2/W3): the
+     * map ticks when she has finished a stage today (CO-22), and an undone Morning Tide is stood
+     * down when there is nothing left for her to read. Other duties are left exactly as they are.
+     */
+    public function refreshLiveDuties(DailyPlan $plan, Carbon $on): DailyPlan
+    {
+        $duties = $plan->duties ?? [];
+
+        if (($duties['map'] ?? null) === false && $this->hasMapActivity((int) $plan->student_id, $on)) {
+            $duties['map'] = true;
+        }
+
+        if (($duties['morning_tide'] ?? null) === false && $this->withoutUnreadableTide(['morning_tide'], (int) $plan->student_id, $on) === []) {
+            unset($duties['morning_tide']);
+        }
+
+        if ($duties !== ($plan->duties ?? [])) {
+            $plan->duties = $duties;
+            $plan->save();
+        }
+
+        return $plan;
+    }
+
+    /**
      * Mark a single duty done for the day (used by a thread's engine, or the
      * sidebar for threads whose engines are not yet built).
      */
@@ -123,10 +153,10 @@ class DailyPlanComposer
         if ($on->isWeekend()) {
             // Shore leave when on pace (CO-08); bounded catch-up when behind (CO-09).
             // Weekends never carry a writing duty (WR-06).
-            return $this->isOnPace($studentId, $on) ? [] : self::WEEKDAY_DUTIES;
+            return $this->isOnPace($studentId, $on) ? [] : $this->withoutUnreadableTide(self::WEEKDAY_DUTIES, $studentId, $on);
         }
 
-        $duties = self::WEEKDAY_DUTIES;
+        $duties = $this->withoutUnreadableTide(self::WEEKDAY_DUTIES, $studentId, $on);
         // WR-08: writing is a duty (and the map gate) only when a prompt actually
         // exists this week. With no prompt, writing is stood down so she is never
         // stranded behind an impossible task.
@@ -135,6 +165,26 @@ class DailyPlanComposer
         }
 
         return $duties;
+    }
+
+    /**
+     * Week-sim audit W2: the Morning Tide is stood down for the day (like writing under WR-08)
+     * when she has read every passage in the pool, so Orders never lists a job she cannot do and
+     * the day can still be completed. (With no reading pool installed at all — a fresh install —
+     * nothing is stood down: that is missing content to fix, not her situation.)
+     *
+     * @param  list<string>  $duties
+     * @return list<string>
+     */
+    private function withoutUnreadableTide(array $duties, int $studentId, Carbon $on): array
+    {
+        $student = User::find($studentId);
+
+        if ($student === null || ! ReadingPassage::where('is_active', true)->exists() || $this->reading->hasReadingFor($student, $on)) {
+            return $duties;
+        }
+
+        return array_values(array_diff($duties, ['morning_tide']));
     }
 
     /**
@@ -180,7 +230,9 @@ class DailyPlanComposer
             return true;
         }
 
-        if (StudentProgress::where('student_id', $studentId)->where('status', 'mastered')->whereDate('updated_at', $day)->exists()) {
+        // Mastered by her own work today (mastered_at) — never a level the placement quiz marked
+        // known, which would tick the map before she has sailed anything (week-sim audit W11).
+        if (StudentProgress::where('student_id', $studentId)->where('status', 'mastered')->whereDate('mastered_at', $day)->exists()) {
             return true;
         }
 

@@ -12,7 +12,7 @@ use Livewire\Component;
 /**
  * The post-registration verification screen. Email (link OR code) and phone
  * (WhatsApp code, with an SMS fallback) are confirmed here; once BOTH are done
- * the parent is sent straight into onboarding (/child-setup). Polls so that
+ * the parent goes to the dashboard (or /child-setup when no child is added yet). Polls so that
  * verifying the email via the link in another tab advances this page too.
  */
 class VerifyAccount extends Component
@@ -152,11 +152,15 @@ class VerifyAccount extends Component
         }
     }
 
-    /** Both verified → into onboarding; otherwise stay on the page. */
+    /**
+     * Both verified → on to the next step; otherwise stay on the page. FR-08 lets a parent add
+     * their first child before verifying, so a parent who already has one goes to the dashboard,
+     * not back to an empty "Add your first child".
+     */
     private function redirectIfDone(): RedirectResponse|Redirector|null
     {
         if (auth()->user()->isFullyVerified()) {
-            return redirect()->intended(route('child.setup'));
+            return redirect()->intended(auth()->user()->homeAfterVerification());
         }
 
         return null;

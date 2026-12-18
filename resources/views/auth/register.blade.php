@@ -252,7 +252,9 @@
         .email-form { margin-top:8px; }
     </style>
 
-    <p class="reg-lead">Create your parent account. The quickest way in is an account you already have.</p>
+    {{-- Only promise a quicker way in when a provider is actually switched on. --}}
+    @php($hasSocial = ! empty(\App\Services\Auth\SocialProviders::enabled()))
+    <p class="reg-lead">{{ $hasSocial ? 'Create your parent account. The quickest way in is an account you already have.' : 'Create your parent account with your email address. It takes about 2 minutes.' }}</p>
 
     {{-- One clear consent, gating BOTH the providers and the email form. Kept as two
          hidden fields (age + terms) so the server contract is unchanged. --}}
@@ -267,13 +269,15 @@
     {{-- Social-first: continue with an existing account. Gated on the consent above. --}}
     @include('auth.partials.social-buttons', ['consent' => false])
 
-    <div class="or-line">or</div>
+    @if ($hasSocial)
+        <div class="or-line">or</div>
 
-    <button type="button" class="email-toggle" id="email-toggle" aria-expanded="false" aria-controls="register-form">
-        Sign up with an email address instead
-    </button>
+        <button type="button" class="email-toggle" id="email-toggle" aria-expanded="false" aria-controls="register-form">
+            Sign up with an email address instead
+        </button>
+    @endif
 
-    <form method="POST" action="{{ route('register') }}" id="register-form" class="email-form" hidden>
+    <form method="POST" action="{{ route('register') }}" id="register-form" class="email-form" @if ($hasSocial) hidden @endif>
         @csrf
         {{-- The single consent above drives these (kept for the unchanged server contract). --}}
         <input type="hidden" name="age_attestation" id="hid-age" value="{{ old('age_attestation') }}">
@@ -430,6 +434,8 @@
                 if (show) { form.removeAttribute('hidden'); toggle.setAttribute('aria-expanded', 'true'); toggle.textContent = 'Hide the email form'; document.getElementById('email').focus(); }
                 else { form.setAttribute('hidden', ''); toggle.setAttribute('aria-expanded', 'false'); toggle.textContent = 'Sign up with an email address instead'; }
             });
+        }
+        if (form) {
             form.addEventListener('submit', function (e) {
                 if (!consent.checked) { e.preventDefault(); nudge(); }
             });

@@ -25,7 +25,7 @@ return [
     'timezone' => 'America/Port_of_Spain',
 
     /* CL-02/03/04: the Join button opens this early; the reminder and the "hasn't joined" alert fire at these offsets. */
-    'join_opens_minutes_before' => 10,
+    'join_opens_minutes_before' => 15,
     'reminder_minutes_before' => 15,
     'absent_after_minutes' => 10,
 

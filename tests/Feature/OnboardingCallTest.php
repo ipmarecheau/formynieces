@@ -33,8 +33,8 @@ it('offers the right windows — weekday evenings, Saturday daytime, never Sunda
 })->group('scenario:OC-01');
 
 it('books a call and confirms the day and time', function () {
-    // A simple request form: the parent picks any future date and time (OC-02).
-    $date = now()->addDays(3)->toDateString();
+    // A simple request form: the parent picks a future weekday inside the opening hours (OC-02).
+    $date = now()->addDays(3)->nextWeekday()->toDateString();
 
     $response = $this->post(route('book.store'), [
         'parent_name' => 'Maria Joseph',
@@ -47,7 +47,7 @@ it('books a call and confirms the day and time', function () {
 
     $response->assertRedirect(route('book.call'));
     $this->get(route('book.call'))
-        ->assertSee('You are on the calendar!')
+        ->assertSee('Request received!')               // audit-r2 #22: a request, not a booking
         ->assertSee('Maria Joseph')
         ->assertSee('15-minute onboarding call');
 

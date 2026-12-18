@@ -139,7 +139,7 @@ it('offers a short video tour of a child\'s day and the parent view, played on t
         ->toContain(asset('reels/child-reel.mp4'))
         ->toContain(asset('reels/parent-reel.mp4'))
         ->toContain('preload="none"')
-        ->toContain('poster="'.asset('reels/child-reel-poster.png').'"')
+        ->toContain('data-lazy-poster="'.asset('reels/child-reel-poster.webp').'"')   // audit-r2: light WebP, loaded near view
         ->not->toContain('autoplay');
 })->group('scenario:LP-13');
 
@@ -164,7 +164,7 @@ it('explains how to get both apps on Android and iPhone, marking unreleased stor
         ->toContain('Android')->toContain('iPhone')
         ->toContain('href="https://apps.example.test/parent.apk"')
         ->toContain('href="https://play.example.test/kids"')
-        ->toContain('Coming soon')                      // App Store not live yet: no dead link
+        ->toContain('Use web app')                      // App Store not live yet: no dead link, the web app instead
         ->toContain('Add to Home Screen')
         ->toContain('any device can use SmoothSeas in the web browser');
 })->group('scenario:LP-15');

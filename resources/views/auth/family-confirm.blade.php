@@ -20,20 +20,29 @@
 
     <div class="card">
         <h1>Confirm {{ $child->name }}'s account</h1>
-        <p class="sub">{{ $child->name }} signed up for SmoothSeas and gave your email. Set up your free parent account to keep their voyage going. You'll see their progress, and billing only starts once you confirm.</p>
+        <p class="sub">{{ $child->name }} signed up for SmoothSeas and gave your email. Set up your parent account to keep their voyage going and see their progress. The plan is from ${{ config('classes.groups.foundation.price') }} {{ config('classes.currency') }} a month, billed monthly by our team, and billing only starts once you confirm.</p>
 
         @if ($hasAccount)
             <p class="sub">You already have a SmoothSeas account with this email.</p>
             <a href="{{ route('login') }}" class="btn" style="display:block;text-align:center;text-decoration:none;">Sign in to confirm →</a>
         @else
-            @include('auth.partials.social-buttons', ['consent' => true])
-            <p class="soc-divider">or with a password</p>
+            {{-- One consent for every path: it unlocks the social buttons and is sent with the password form. --}}
+            <label class="check" for="soc-agree">
+                <input type="checkbox" id="soc-agree" name="consent" value="1" form="confirm-form" required @checked(old('consent'))>
+                <span>I am {{ $child->name }}'s parent or guardian, I am 18 or older, and I accept the
+                    <a href="{{ route('terms') }}" target="_blank" rel="noopener">Terms &amp; Conditions</a>.</span>
+            </label>
+
+            @include('auth.partials.social-buttons', ['consent' => true, 'consentOutside' => true])
+            @if (! empty(\App\Services\Auth\SocialProviders::enabled()))
+                <p class="soc-divider">or with a password</p>
+            @endif
 
             @if ($errors->any())
                 <div class="err">{{ $errors->first() }}</div>
             @endif
 
-            <form method="POST" action="{{ route('family.confirm.store') }}">
+            <form method="POST" action="{{ route('family.confirm.store') }}" id="confirm-form">
                 @csrf
                 <div>
                     <label>Your email</label>
@@ -54,13 +63,11 @@
                 <div>
                     <label for="target_sea_year">{{ $child->name }}'s SEA year</label>
                     <select id="target_sea_year" name="target_sea_year" required>
-                        @for ($year = (int) now()->format('Y'); $year <= (int) now()->format('Y') + 3; $year++)
-                            <option value="{{ $year }}" @selected((int) old('target_sea_year', $child->target_sea_year) === $year)>{{ $year }}</option>
-                        @endfor
+                        @foreach (\App\Services\Onboarding\SeaYears::options() as $year => $label)
+                            <option value="{{ $year }}" @selected((int) old('target_sea_year', $child->target_sea_year) === $year)>{{ $label }}</option>
+                        @endforeach
                     </select>
                 </div>
-                <label class="check"><input type="checkbox" name="age_attestation" value="1" required> I am {{ $child->name }}'s parent or guardian and I am 18 or older.</label>
-                <label class="check"><input type="checkbox" name="terms" value="1" required> I accept the <a href="{{ route('terms') }}" target="_blank" rel="noopener">Terms &amp; Conditions</a>.</label>
                 <button type="submit" class="btn">Confirm and set up →</button>
             </form>
         @endif

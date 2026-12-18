@@ -13,7 +13,8 @@
     @include('partials.guided-locked', ['moduleId' => $moduleId])
 @else
 @include('partials.guided-heartbeat')
-<x-loop-rail stage="lesson" />
+{{-- N5: in a re-teach she came back from practice — the rail shows the loop-back, not a fresh lesson. --}}
+<x-loop-rail :stage="$reteach ? 'practice' : 'lesson'" :reteach="$reteach" />
 {{-- No how-to guide FAB here: on lesson pages the chat widget (clarify-chat) owns the bottom-right. --}}
 <style>
     .lw-wrap { min-height: 100vh; padding: clamp(8px, 3vw, 28px) clamp(14px, 4vw, 20px) 104px; max-width: 1120px; margin: 0 auto; }
@@ -520,11 +521,13 @@
                                 @break
                             @case('fillblank')
                                 @php $answered = array_key_exists($i, $checkResults); $correct = $checkResults[$i] ?? false;
-                                     $parts = explode('___', $block['prompt'] ?? ''); $hasBank = ! empty($block['options']); @endphp
+                                     $parts = explode('___', $block['prompt'] ?? ''); $hasBank = ! empty($block['options']);
+                                     // N18: the sentence already has its own comma/full stop after the blank — don't echo hers too ("Also,,").
+                                     $templatePunct = preg_match('/^[.,;:!?]/u', (string) ($parts[1] ?? '')) === 1; @endphp
                                 {{-- Level climb audit: a blank she already got right shows her answer, even after a resume. --}}
                                 <div class="lw-inter" x-data="{ val: @js($correct ? (string) ($block['answer'] ?? '') : '') }" wire:key="fb-{{ $i }}">
                                     <span class="lw-inter-tag lw-check-tag">Fill in the blank</span>
-                                    <p class="lw-inter-text">{{ $parts[0] ?? '' }}<span class="lw-blank" x-text="val || '____'"></span>{{ $parts[1] ?? '' }}</p>
+                                    <p class="lw-inter-text">{{ $parts[0] ?? '' }}<span class="lw-blank" x-text="val ? @if ($templatePunct) val.trim().replace(/[.,;:!?]+$/, '') @else val @endif : '____'"></span>{{ $parts[1] ?? '' }}</p>
                                     @if ($hasBank)
                                         <div class="lw-chips">
                                             @foreach ($block['options'] as $opt)

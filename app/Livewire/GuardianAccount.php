@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Services\Guardian\ChildContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
@@ -55,6 +56,9 @@ class GuardianAccount extends Component
     public function updateProfile(): void
     {
         $user = Auth::user();
+
+        // Audit r2 N13: the placeholder "+1 868 555 1234" saves — spaces, dashes and brackets are dropped.
+        $this->phone = (string) preg_replace('/[\s\-().]/', '', $this->phone);
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -156,8 +160,12 @@ class GuardianAccount extends Component
 
         $invoices = $user->invoices()->latest('issued_at')->get();
 
+        $children = $user->students()->orderBy('name')->get(['id', 'name']);
+
         return view('livewire.guardian-account', [
             'user' => $user,
+            'childId' => app(ChildContext::class)->current($user)?->id,
+            'childNames' => $children->map(fn ($child): string => explode(' ', trim($child->name))[0])->all(),
             'invoices' => $invoices,
             'isSocial' => $user->social_provider !== null,
             'billing' => $this->billing($user, $invoices),

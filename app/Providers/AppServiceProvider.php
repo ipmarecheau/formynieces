@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\Crews\XpLedger;
+use App\Services\Motivation\StreakEconomyService;
 use App\Services\Push\PushTransportRegistry;
 use App\Services\Push\Transports\ApnsTransport;
 use App\Services\Push\Transports\FcmTransport;
@@ -53,13 +54,16 @@ class AppServiceProvider extends ServiceProvider
         // XP-10: XP is awarded from the actions the app already records.
         XpLedger::listen();
 
+        // Week-sim audit W3: finishing map work re-checks the day's Voyage streak.
+        StreakEconomyService::listen();
+
         // Allow Blade views in resources/views/layouts to be used as components,
         // so controller-returned pages can wrap themselves in <x-layouts.guardian>
         // (the same chrome Livewire pages get via #[Layout('layouts.guardian')]).
         Blade::anonymousComponentPath(resource_path('views/layouts'), 'layouts');
 
         // Register the community Socialite driver (Microsoft covers Hotmail/Outlook/Live).
-        // Google, Facebook and LinkedIn (OpenID) are built into Socialite core.
+        // Google and Facebook are built into Socialite core.
         Event::listen(function (SocialiteWasCalled $event) {
             $event->extendSocialite('microsoft', Provider::class);
         });

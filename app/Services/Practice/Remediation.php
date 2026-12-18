@@ -65,8 +65,8 @@ class Remediation
     }
 
     /**
-     * Her open re-teach on this module, if any. One she walked away from more than
-     * ReteachSession::EXPIRY_DAYS ago is closed here, so it never blocks help again (LL-31).
+     * Her open re-teach on this module, if any. One she walked away from (no visit) for more than
+     * ReteachSession::EXPIRY_DAYS is closed here, so it never blocks help again (LL-31).
      */
     public function activeSession(int $studentId, int $moduleId): ?ReteachSession
     {
@@ -78,8 +78,11 @@ class Remediation
             ->latest('id')
             ->first();
 
-        if ($session !== null && $session->started_at !== null
-            && $session->started_at->lt(now()->subDays(ReteachSession::EXPIRY_DAYS))) {
+        // Loop re-audit 2 (N12): counted from her LAST visit (any work on it touches the session),
+        // not from when it began — a child who keeps coming back never has it closed under her.
+        $lastSeen = $session?->updated_at ?? $session?->started_at;
+        if ($session !== null && $lastSeen !== null
+            && $lastSeen->lt(now()->subDays(ReteachSession::EXPIRY_DAYS))) {
             $session->update(['expired_at' => now()]);
 
             return null;

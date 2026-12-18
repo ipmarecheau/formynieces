@@ -50,11 +50,13 @@ final class VoyageController extends Controller
         unset($island);
 
         // VC-01..03: this week's topics, pulled from the already-loaded island
-        // levels (no extra query), for the companion's plan line.
+        // levels (no extra query), for the companion's plan line. Orders re-audit 2 (N4): only the
+        // ones still to do, by the short names the orders use ("Factors and primes").
         $thisWeekTopics = collect($islands)
             ->flatMap(fn ($island) => $island['levels'])
             ->whereIn('id', $thisWeekModuleIds)
-            ->pluck('topic')
+            ->reject(fn (array $level): bool => (bool) $level['mastered'])
+            ->pluck('title')   // #14: child-facing short names, never the syllabus label
             ->values()
             ->all();
 
@@ -114,8 +116,8 @@ final class VoyageController extends Controller
 
         // The first not-yet-mastered level is where the boat sits; earlier
         // levels are done, later ones wait their turn (sequential, kind).
-        $currentStop = collect($current['levels'])->search(fn ($level) => ! $level['mastered']);
-        $currentStop = $currentStop === false ? count($current['levels']) - 1 : $currentStop;
+        // Loop re-audit 2 (N2): a level with nothing to play in is skipped.
+        $currentStop = AdventureMapBuilder::currentStopIndex($current['levels']);
 
         return view('voyage.island', [
             'user' => $user,

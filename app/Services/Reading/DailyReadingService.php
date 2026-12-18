@@ -39,8 +39,61 @@ class DailyReadingService
     }
 
     /**
+     * Her reading level clamped to the nearest level the passage pool actually has (week-sim
+     * audit W2): the pool only spans some levels (3–7 today), so a level that drifted below or
+     * above it would otherwise serve nothing at all. Ties go to the easier level.
+     */
+    public function effectiveLevel(User $student): int
+    {
+        $level = $this->readingLevel($student);
+        $available = $this->availableLevels();
+
+        if ($available === [] || in_array($level, $available, true)) {
+            return $level;
+        }
+
+        usort($available, fn (int $a, int $b): int => [abs($a - $level), $a] <=> [abs($b - $level), $b]);
+
+        return $available[0];
+    }
+
+    /**
+     * Whether there is a Morning Tide reading for her on this day: today's assignment already
+     * exists, or at least one active passage she has not read yet (week-sim audit W2). When this
+     * is false the Morning Tide duty is stood down for the day instead of listed as undoable.
+     */
+    public function hasReadingFor(User $student, ?Carbon $on = null): bool
+    {
+        $on ??= Carbon::today();
+
+        if (DailyReadingAssignment::where('student_id', $student->id)->where('date', $on->toDateString())->exists()) {
+            return true;
+        }
+
+        return ReadingPassage::where('is_active', true)
+            ->whereNotIn('id', DailyReadingAssignment::where('student_id', $student->id)->select('passage_id'))
+            ->exists();
+    }
+
+    /**
+     * The reading levels that have at least one active passage, lowest first.
+     *
+     * @return list<int>
+     */
+    private function availableLevels(): array
+    {
+        return ReadingPassage::where('is_active', true)
+            ->distinct()->orderBy('reading_level')
+            ->pluck('reading_level')
+            ->map(fn ($level): int => (int) $level)
+            ->all();
+    }
+
+    /**
      * Serve today's assignment: one unseen passage at (or near) her level, one per
-     * day (DR-01). Returns null if the pool near her level is exhausted.
+     * day (DR-01). Her level is clamped to the pool, and when nothing is left at it she
+     * gets the nearest unseen passage at any level. Returns null only when she has read
+     * every active passage.
      */
     public function serve(User $student, ?Carbon $on = null): ?DailyReadingAssignment
     {
@@ -53,7 +106,7 @@ class DailyReadingService
         }
 
         $seen = DailyReadingAssignment::where('student_id', $student->id)->pluck('passage_id');
-        $level = $this->readingLevel($student);
+        $level = $this->effectiveLevel($student);
 
         // Knowledge-building passages (news, history, geography, arts, science) come first;
         // the original story pool is the fallback once she has read them all (child-day audit).
@@ -64,8 +117,8 @@ class DailyReadingService
             ->inRandomOrder()->first()
             ?? ReadingPassage::where('is_active', true)
                 ->whereNotIn('id', $seen)
-                ->whereBetween('reading_level', [$level - 1, $level + 1])
                 ->orderByRaw('ABS(reading_level - ?)', [$level])
+                ->orderBy('reading_level')
                 ->orderByRaw('subject IS NULL')
                 ->first();
 
@@ -138,22 +191,36 @@ class DailyReadingService
     /**
      * Nudge the reading level up after three straight strong sessions, ease it back
      * after three weak ones (DR-04).
+     *
+     * Week-sim audit W2: only readings at her current level count, so a level moves at most one
+     * step per three readings (not every day while the same weak window lingers), and it never
+     * leaves the range of levels the passage pool actually has.
      */
     public function adaptLevel(User $student): void
     {
-        $recent = DailyReadingAssignment::where('student_id', $student->id)
-            ->whereNotNull('comprehension_score')
-            ->orderByDesc('date')->take(3)->pluck('comprehension_score');
+        $level = $this->effectiveLevel($student);
 
-        if ($recent->count() < 3) {
+        $recent = DailyReadingAssignment::query()
+            ->join('reading_passages', 'reading_passages.id', '=', 'daily_reading_assignments.passage_id')
+            ->where('daily_reading_assignments.student_id', $student->id)
+            ->whereNotNull('daily_reading_assignments.comprehension_score')
+            ->orderByDesc('daily_reading_assignments.date')
+            ->take(3)
+            ->get(['daily_reading_assignments.comprehension_score', 'reading_passages.reading_level']);
+
+        if ($recent->count() < 3 || $recent->contains(fn ($row): bool => (int) $row->reading_level !== $level)) {
             return;
         }
 
-        $level = $this->readingLevel($student);
-        if ($recent->min() >= self::COMPREHENSION_GOAL && $level < self::MAX_LEVEL) {
+        $available = $this->availableLevels();
+        $lowest = max(self::MIN_LEVEL, $available[0] ?? self::MIN_LEVEL);
+        $highest = min(self::MAX_LEVEL, $available !== [] ? $available[array_key_last($available)] : self::MAX_LEVEL);
+        $scores = $recent->pluck('comprehension_score');
+
+        if ($scores->min() >= self::COMPREHENSION_GOAL && $level < $highest) {
             $student->reading_level = $level + 1;
             $student->save();
-        } elseif ($recent->max() < self::STRUGGLE_THRESHOLD && $level > self::MIN_LEVEL) {
+        } elseif ($scores->max() < self::STRUGGLE_THRESHOLD && $level > $lowest) {
             $student->reading_level = $level - 1;
             $student->save();
         }

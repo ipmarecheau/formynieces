@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\Onboarding\ChildSignup;
+use App\Services\Onboarding\SeaYears;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
 
@@ -51,19 +53,27 @@ class FamilyConfirmController extends Controller
         $child = $this->pendingChild($request);
         abort_if($child === null, 404);
 
+        // One tick on the page covers both (parent/guardian 18+ and the Terms).
+        if ($request->boolean('consent')) {
+            $request->merge(['age_attestation' => '1', 'terms' => '1']);
+        }
+
         $data = $request->validate([
             'name' => ['nullable', 'string', 'max:255'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'target_sea_year' => ['required', 'integer', 'min:2025', 'max:2035'],
+            'target_sea_year' => ['required', 'integer', Rule::in(array_keys(SeaYears::options()))],
             'age_attestation' => ['accepted'],
             'terms' => ['accepted'],
+        ], [
+            'age_attestation.accepted' => 'Please tick the box to confirm you are the parent or guardian and accept the Terms.',
+            'terms.accepted' => 'Please tick the box to confirm you are the parent or guardian and accept the Terms.',
         ]);
 
         abort_if(User::whereRaw('LOWER(email) = ?', [$child->guardian_email])->exists(), 409);
 
         // They opened the link in their inbox, so the email is verified.
         $guardian = User::create([
-            'name' => $data['name'] ?: strstr($child->guardian_email, '@', true),
+            'name' => ($data['name'] ?? null) ?: User::nameFromEmail($child->guardian_email),
             'email' => $child->guardian_email,
             'password' => Hash::make($data['password']),
             'role' => 'guardian',

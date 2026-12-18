@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Notifications\ReconciliationPendingNotification;
 use App\Services\Diagnostic\DiagnosticReconciliation;
@@ -14,11 +15,13 @@ use App\Support\VoyageChart;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 #[Layout('components.layouts.diagnostic')]
 class DiagnosticWalk extends Component
 {
+    #[Locked]
     public int $sessionId;
 
     public ?array $question = null;
@@ -189,8 +192,12 @@ class DiagnosticWalk extends Component
 
     /**
      * A warm, non-quantitative completion summary from her mastery map: up to two
-     * strands she already showed strength in, and the strand her map begins with.
+     * strands she already showed strength in, and the first level her map begins with.
      * Strand = the "Strand: Topic" prefix. No scores or percentages.
+     *
+     * Week-sim audit W7: the starting point is named by its level (the child's short title,
+     * "Factors and primes"), and the strand it sits in is never also called a strength — so the
+     * summary can't say "strong in Number Concepts… begin with Number Concepts".
      *
      * @return array{strengths:array<int,string>, startWith:?string}
      */
@@ -200,19 +207,22 @@ class DiagnosticWalk extends Component
             ->join('syllabus_modules', 'syllabus_modules.id', '=', 'student_progress.module_id')
             ->where('student_progress.student_id', $studentId)
             ->orderBy('syllabus_modules.sequence_order')
-            ->get(['student_progress.status', 'syllabus_modules.topic']);
+            ->get(['student_progress.status', 'syllabus_modules.topic', 'syllabus_modules.code']);
 
         $strandOf = fn (string $topic): string => trim(Str::before($topic, ':'));
 
-        $strengths = $rows->where('status', 'mastered')
-            ->map(fn ($r) => $strandOf($r->topic))->unique()->take(2)->values()->all();
-
         $firstToLearn = $rows->firstWhere('status', 'needs_work')
             ?? $rows->first(fn ($r) => $r->status !== 'mastered');
+        $startStrand = $firstToLearn ? $strandOf($firstToLearn->topic) : null;
+
+        $strengths = $rows->where('status', 'mastered')
+            ->map(fn ($r) => $strandOf($r->topic))
+            ->reject(fn (string $strand): bool => $strand === $startStrand)
+            ->unique()->take(2)->values()->all();
 
         return [
             'strengths' => $strengths,
-            'startWith' => $firstToLearn ? $strandOf($firstToLearn->topic) : null,
+            'startWith' => $firstToLearn ? SyllabusModule::childTitleFor($firstToLearn->code, (string) $firstToLearn->topic) : null,
         ];
     }
 

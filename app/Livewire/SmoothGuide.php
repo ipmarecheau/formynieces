@@ -153,6 +153,8 @@ class SmoothGuide extends Component
             return;
         }
         $this->chatOpen = true;
+        // Week-sim audit W9: one Smooth surface at a time — opening the chat retires the tip offer.
+        $this->offered = false;
     }
 
     public function closeChat(): void

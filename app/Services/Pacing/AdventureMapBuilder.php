@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Pacing;
 
+use App\Models\Lesson;
+use App\Models\PracticeQuestion;
 use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
 use App\Models\User;
@@ -33,7 +35,7 @@ final class AdventureMapBuilder
      * @return array<int, array{
      *     slug:string, name:string, icon:string, x:float, y:float,
      *     conquered:int, total:int, state:string, current:bool,
-     *     levels: array<int, array{id:int, topic:string, title:string, subject:string, mastered:bool, review:bool}>
+     *     levels: array<int, array{id:int, topic:string, title:string, subject:string, mastered:bool, review:bool, playable:bool}>
      * }>
      */
     public function buildVoyage(User $student): array
@@ -48,6 +50,8 @@ final class AdventureMapBuilder
             ->pluck('module_id')
             ->all();
 
+        $playableIds = array_flip($this->playableModuleIds());
+
         $chunks = $this->balanceChunk($modules->all(), VoyageIslands::COUNT);
         $definitions = VoyageIslands::all();
 
@@ -60,6 +64,7 @@ final class AdventureMapBuilder
 
             $levels = [];
             $conquered = 0;
+            $playableTotal = 0;
             foreach ($chunk as $module) {
                 $progress = $progressByModule[$module->id] ?? null;
                 // Level climb audit: a lapsed review keeps its star — the island still counts it
@@ -67,6 +72,10 @@ final class AdventureMapBuilder
                 $lapsed = ($progress?->status) === 'mastered_review';
                 $mastered = ($progress?->status) === 'mastered' || $lapsed;
                 $conquered += $mastered ? 1 : 0;
+                // Loop re-audit 2 (N2): a level with no questions and no lesson can't be played, so it
+                // is never "the next level" and never blocks conquering the island.
+                $playable = $mastered || isset($playableIds[$module->id]);
+                $playableTotal += $playable ? 1 : 0;
                 $levels[] = [
                     'id' => $module->id,
                     'topic' => $module->topic,
@@ -74,11 +83,12 @@ final class AdventureMapBuilder
                     'subject' => $module->subject,
                     'mastered' => $mastered,
                     'review' => $lapsed || ($progress?->isDueForReview() ?? false),
+                    'playable' => $playable,
                 ];
             }
 
             $total = count($levels);
-            $fullyConquered = $total > 0 && $conquered === $total;
+            $fullyConquered = $playableTotal > 0 && $conquered === $playableTotal;
 
             $holdsThisWeek = collect($levels)->pluck('id')->intersect($thisWeekModuleIds)->isNotEmpty();
 
@@ -133,13 +143,92 @@ final class AdventureMapBuilder
             }
 
             foreach ($island['levels'] as $level) {
-                if (! $level['mastered']) {
+                if (! $level['mastered'] && ($level['playable'] ?? true)) {
                     return ['id' => $level['id'], 'topic' => $level['topic'], 'island' => $island['name']];
                 }
             }
         }
 
         return null;
+    }
+
+    /**
+     * Loop re-audit 2 (N2 + N15): where "Next level →" goes after mastering a level — the next
+     * unmastered, playable level she may open on the SAME island (the island's current stop or one
+     * of this week's levels), preferring those after the one she just finished. Only when that
+     * island has nothing left does it fall back to the level her boat is on.
+     *
+     * @param  array<int, int>  $thisWeekModuleIds
+     * @return array{id:int, topic:string, island:string}|null
+     */
+    public function nextLevelAfter(User $student, int $moduleId, array $thisWeekModuleIds = []): ?array
+    {
+        $islands = $this->buildVoyage($student);
+
+        foreach ($islands as $island) {
+            $levels = $island['levels'];
+            $position = collect($levels)->search(fn (array $level): bool => $level['id'] === $moduleId);
+            if ($position === false) {
+                continue;
+            }
+
+            if ($island['state'] !== 'locked') {
+                $currentStop = self::currentStopIndex($levels);
+                $open = [];
+                foreach ($levels as $index => $level) {
+                    if ($level['id'] === $moduleId || $level['mastered'] || ! $level['playable']) {
+                        continue;
+                    }
+                    if ($index === $currentStop || in_array($level['id'], $thisWeekModuleIds, true)) {
+                        $open[$index] = $level;
+                    }
+                }
+                $after = array_filter($open, fn (int $index): bool => $index > $position, ARRAY_FILTER_USE_KEY);
+                $pick = $after !== [] ? reset($after) : ($open !== [] ? reset($open) : null);
+                if ($pick !== null) {
+                    return ['id' => $pick['id'], 'topic' => $pick['topic'], 'island' => $island['name']];
+                }
+            }
+
+            break;
+        }
+
+        $current = $this->currentLevel($student, $islands);
+
+        return $current !== null && $current['id'] !== $moduleId ? $current : null;
+    }
+
+    /**
+     * Where the boat sits on an island: the first unmastered level she can actually play, else the last stop.
+     *
+     * @param  array<int, array<string, mixed>>  $levels
+     */
+    public static function currentStopIndex(array $levels): int
+    {
+        foreach ($levels as $index => $level) {
+            if (! $level['mastered'] && ($level['playable'] ?? true)) {
+                return $index;
+            }
+        }
+
+        return max(0, count($levels) - 1);
+    }
+
+    /**
+     * Modules with something in them: an active practice question, a published lesson or at least a
+     * description. Only a bare placeholder row (like the stray "Number" level, PW-MATH) has none.
+     *
+     * @return array<int, int>
+     */
+    private function playableModuleIds(): array
+    {
+        return once(fn (): array => PracticeQuestion::query()->where('is_active', true)->distinct()->pluck('module_id')
+            ->merge(Lesson::query()->where('is_published', true)->pluck('module_id'))
+            ->merge(SyllabusModule::query()->whereNotNull('description')->where('description', '!=', '')->pluck('id'))
+            ->map(fn ($id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all());
     }
 
     /**

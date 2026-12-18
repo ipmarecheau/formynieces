@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureChildConfirmed;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\NativeAppScreens;
+use App\Http\Middleware\RecordDailyVisit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -24,7 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: ['qa/report']);
 
         // NA-03..10: keeps each SmoothSeas app on its own screens and adds the native bridge.
-        $middleware->web(append: [NativeAppScreens::class, EnsureChildConfirmed::class]);
+        // W4: a signed-in child's first request of the day extends her login (days-used) streak.
+        $middleware->web(append: [NativeAppScreens::class, EnsureChildConfirmed::class, RecordDailyVisit::class]);
         $middleware->encryptCookies(except: ['ss_native']);
 
         // Behind Caddy (TLS terminates at the reverse proxy, app runs on plain HTTP :8080).

@@ -40,16 +40,19 @@
         background: #ffffff; color: #12222e; border: 1px solid #e7ddcd; border-radius: 18px;
         box-shadow: 0 24px 60px rgba(0,0,0,.35); overflow: hidden;
         opacity: 0; transform: translateY(10px) scale(.98); pointer-events: none;
-        transition: opacity .2s ease, transform .2s ease;
+        max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); overflow-y: auto; overscroll-behavior: contain;
+        /* Week-sim audit W9: closed, it is hidden from the tab order and screen readers too. */
+        visibility: hidden;
+        transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
         font-family: 'Nunito', system-ui, sans-serif;
     }
-    .ssh-panel.open { opacity: 1; transform: none; pointer-events: auto; }
+    .ssh-panel.open { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition-delay: 0s; }
     .ssh-head { display: flex; align-items: center; gap: 8px; padding: 14px 16px 10px; }
     .ssh-head .t { font-family: 'Fredoka', 'Nunito', sans-serif; font-weight: 700; font-size: 16px; color: #12222e; }
-    .ssh-head .x { margin-left: auto; background: none; border: none; color: #6b8199; font-size: 18px; cursor: pointer; line-height: 1; padding: 4px; }
+    .ssh-head .x { margin: -8px -10px -8px auto; width: 44px; height: 44px; background: none; border: none; color: #6b8199; font-size: 18px; cursor: pointer; line-height: 1; padding: 0; }
     .ssh-body { padding: 0 16px 16px; }
     .ssh-kinds { display: flex; gap: 6px; margin-bottom: 10px; }
-    .ssh-kind { flex: 1; padding: 7px 4px; border-radius: 999px; border: 1.5px solid #e7ddcd; background: #fff;
+    .ssh-kind { flex: 1; min-height: 44px; padding: 7px 4px; border-radius: 999px; border: 1.5px solid #e7ddcd; background: #fff;
         color: #40566a; font-size: 12.5px; font-weight: 800; cursor: pointer; }
     .ssh-kind.on { background: #0d7d8c; border-color: #0d7d8c; color: #fff; }
     .ssh-ta {
@@ -60,7 +63,7 @@
     .ssh-ta:focus { border-color: #0d7d8c; }
     .ssh-rec-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
     .ssh-rec {
-        display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; border-radius: 999px;
+        display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 9px 13px; border-radius: 999px;
         border: 1.5px solid #e7ddcd; background: #fff; color: #40566a; font-size: 13px; font-weight: 800; cursor: pointer;
     }
     .ssh-rec.recording { border-color: #d14343; color: #d14343; }

@@ -66,18 +66,25 @@
     $meMastered = $phase === 'maintained' || ($phase === 'outcome' && ($mastered ?? false));
 @endphp
 @php
+    // Loop re-audit 2 (N5): the rail tells the same story as the list below it — it follows the
+    // stage she is actually on next, not just the screen she is looking at.
     $railStage = match (true) {
         $meMastered => 'mastered',
-        $phase === 'progress' && $nextStage === 'practice' => 'practice',
-        $phase === 'progress' => 'lesson',
-        default => 'check',
+        // Orders re-audit 2 (N3): a quick check left part-way is still the check, never a ticked one.
+        $phase !== 'progress' => 'check',
+        $nextStage === 'check' => 'check',
+        in_array($nextStage, ['practice', 'reteach'], true) => 'practice',
+        default => 'lesson',
     };
+    $railReteach = $phase === 'progress' && $nextStage === 'reteach';
+    $railLessonLabel = $phase === 'progress' && $nextStage === 'tutorial' ? 'Examples' : 'Lesson';
 @endphp
-<x-loop-rail :stage="$railStage" :via-check="$meMastered" />
+<x-loop-rail :stage="$railStage" :via-check="$meMastered" :reteach="$railReteach" :lesson-label="$railLessonLabel" />
 
 <div class="me-wrap">
     @include('partials.voyage-crumb')
     <p class="me-topic">{{ $topic }}</p>
+    @include('partials.map-order-ticked'){{-- Orders re-audit 2: the map order just ticked --}}
 
     <div class="me-card">
         @if ($phase === 'maintained')
@@ -115,7 +122,7 @@
                     'tutorial' => 'Next: worked examples →',
                     'practice' => 'Next: practice →',
                     'reteach' => 'Finish relearning with Smooth →',
-                    'check' => 'Finish your quick check ('.($checkResumeAt + 1).' of '.$checkResumeTotal.') →',
+                    'check' => $checkResumeAt > 0 ? 'Finish your quick check ('.$checkResumeAt.' of '.$checkResumeTotal.' done) →' : 'Start your quick check →',
                     default => $lessonResumeStep && $lessonSteps > 0
                         ? "Carry on with the lesson (step {$lessonResumeStep} of {$lessonSteps}) →"
                         : 'Next: the lesson →',
@@ -131,9 +138,9 @@
             <p class="me-head">Welcome back to this level!</p>
             @if ($nextStage === 'reteach')
                 {{-- LL-31: she left a re-teach part-way — say so, and where it picks up. --}}
-                <p class="me-lead" data-testid="reteach-resume">You were relearning <b>{{ $topic }}</b> with Smooth. {{ $reteachResumeRoute === 'practice.reteach' ? 'You finished the lesson part — just two quick answers to go.' : 'Pick up the lesson where it felt tricky.' }}</p>
+                <p class="me-lead" data-testid="reteach-resume">You were relearning <b>{{ $topic }}</b> with Smooth. {{ $reteachResumeRoute === 'practice.reteach' ? 'You finished the lesson part — just '.match ($reteachProofsLeft) { 1 => 'one more quick answer', 2 => 'two quick answers', default => $reteachProofsLeft.' quick answers' }.' to go.' : 'Pick up the lesson where it felt tricky.' }}</p>
             @elseif ($nextStage === 'check')
-                <p class="me-lead" data-testid="check-resume">You started the quick check on <b>{{ $topic }}</b> — you got to question {{ $checkResumeAt + 1 }} of {{ $checkResumeTotal }}.</p>
+                <p class="me-lead" data-testid="check-resume">You started the quick check on <b>{{ $topic }}</b> — {{ $checkResumeAt }} of {{ $checkResumeTotal }} done.</p>
             @else
                 <p class="me-lead">Here's where you are on <b>{{ $topic }}</b>:</p>
             @endif
@@ -162,9 +169,10 @@
             {{-- LL-46: three short lines instead of a wall of text; the calming line sits above the button. --}}
             <p class="me-head">How this level works</p>
             <ul class="me-steps">
-                <li class="me-step"><span class="me-dot" aria-hidden="true">✓</span><span>A <b>quick check</b> — six questions.</span></li>
-                <li class="me-step"><span class="me-dot" aria-hidden="true">✓</span><span>Then the <b>lesson</b>, <b>examples</b> and <b>practice</b>.</span></li>
-                <li class="me-step"><span class="me-dot" aria-hidden="true">✓</span><span>Three <b>tricky</b> ones right in a row — it's yours!</span></li>
+                {{-- N11: numbered steps — a tick would say she had already done them. --}}
+                <li class="me-step"><span class="me-dot" aria-hidden="true">1</span><span>A <b>quick check</b> — six questions.</span></li>
+                <li class="me-step"><span class="me-dot" aria-hidden="true">2</span><span>Then the <b>lesson</b>, <b>examples</b> and <b>practice</b>.</span></li>
+                <li class="me-step"><span class="me-dot" aria-hidden="true">3</span><span>Three <b>tricky</b> ones right in a row, first try — it's yours!</span></li>
             </ul>
             <details class="me-more">
                 <summary style="min-height:44px;cursor:pointer;color:#67e8f9;font-weight:800;">How does this work?</summary>

@@ -22,6 +22,11 @@
     .ov-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(191,230,255,0.28); }
     .ov-dot.is-on { background: #fde68a; }
     @media (hover: hover) { .ov-btn:hover, .ov-choice:hover { filter: brightness(1.08); } }
+    /* Week-sim audit W9: on phones a screen's main button stays in reach — it pins to the bottom of
+       the screen while the content above it scrolls (boarding pass, boat colours, the map). */
+    @media (max-width: 600px) {
+        .ov-card > .ov-btn, .ov-form > .ov-btn { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5; }
+    }
     @keyframes ov-fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) {
         .ov-card { animation: none !important; }

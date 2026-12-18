@@ -26,20 +26,15 @@ return [
             'icon' => 'google',
             'services_key' => 'google',
         ],
-        'microsoft' => [
-            'label' => 'Microsoft',
-            'icon' => 'microsoft',
-            'services_key' => 'microsoft',
-        ],
         'facebook' => [
             'label' => 'Facebook',
             'icon' => 'facebook',
             'services_key' => 'facebook',
         ],
-        'linkedin-openid' => [
-            'label' => 'LinkedIn',
-            'icon' => 'linkedin',
-            'services_key' => 'linkedin-openid',
+        'microsoft' => [
+            'label' => 'Microsoft',
+            'icon' => 'microsoft',
+            'services_key' => 'microsoft',
         ],
     ],
 
@@ -48,9 +43,9 @@ return [
     | Coming soon
     |--------------------------------------------------------------------------
     |
-    | Providers advertised but not yet live — rendered as greyed-out buttons with
-    | a "Coming soon!" hint, regardless of credentials. Move a row up into
-    | `providers` (and add its driver + creds) to switch it on.
+    | Providers planned but not yet live. Not shown on the sign-up pages (a dead
+    | button is the first thing an iPhone parent would tap); kept as the to-do
+    | list. Move a row up into `providers` (and add its driver + creds) to switch it on.
     |
     */
     'coming_soon' => [

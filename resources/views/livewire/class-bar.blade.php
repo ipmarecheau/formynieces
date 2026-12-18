@@ -8,8 +8,12 @@
         .cb-card { background: #fff; border-radius: 18px; padding: 14px 16px; margin: 0 0 14px; box-shadow: 0 8px 24px -14px rgba(7,29,39,.4); color: #0b1b24; }
         .cb-card.is-live { background: linear-gradient(155deg, #0d8796, #086773); color: #fff; }
         .cb-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .cb-label { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+        /* Orders re-audit 2: sentence case at 14px, like the orders sheet. */
+        .cb-label { font-size: 14px; font-weight: 800; opacity: .9; }
+        /* While the orders sheet is open, its class row is the one Join button. */
+        body:has(.co-panel) [data-live-class].is-not-joined { display: none; }
         .cb-title { font-size: 17px; font-weight: 800; margin-top: 2px; }
+        .cb-join.is-locked { background: #d9d4c7; color: #6f6a5e; cursor: not-allowed; }
         .cb-join { display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 22px; border-radius: 16px; background: #f5b301; color: #2d2100; font-weight: 900; font-size: 18px; text-decoration: none; flex: 1 1 200px; }
         .cb-q { font-size: 18px; font-weight: 800; margin: 6px 0 10px; }
         .cb-opts { display: grid; gap: 8px; }
@@ -68,14 +72,26 @@
 
         @endif
 
+        @php
+            $classTitle = match (true) {
+                $joined => 'You are in class',
+                ! $canJoin => 'Class starts soon — waiting for your teacher',
+                $started => 'Class is on — join now',
+                default => 'Class starts at '.$startsAt,
+            };
+        @endphp
         @if ($placement === 'live' && $joinable)
-            <div class="cb-card is-live" data-live-class>
+            <div @class(['cb-card', 'is-live', 'is-not-joined' => ! $joined]) data-live-class>
                 <div class="cb-row">
                     <div style="flex:1 1 160px;">
-                        <div class="cb-label">Live class · {{ $name }}</div>
-                        <div class="cb-title">{{ $joined ? 'You are in class 🎉' : 'Class is starting!' }}</div>
+                        <div class="cb-label">Live class with {{ $name }}</div>
+                        <div class="cb-title">{{ $classTitle }}</div>
                     </div>
-                    <a class="cb-join" href="{{ route('class.join') }}">{{ $joined ? 'Back to class' : 'Join class' }} ⛵</a>
+                    @if ($canJoin)
+                        <a class="cb-join" href="{{ route('class.join') }}">{{ $joined ? 'Back to class' : 'Join class' }}</a>
+                    @else
+                        <span class="cb-join is-locked" aria-disabled="true" data-testid="join-locked">Join class</span>
+                    @endif
                 </div>
             </div>
         @endif
@@ -84,15 +100,19 @@
             <div @class(['cb-card', 'is-live' => $joinable])>
                 <div class="cb-row">
                     <div style="flex:1 1 160px;">
-                        <div class="cb-label">Live class · {{ $name }}</div>
+                        <div class="cb-label">Live class with {{ $name }}</div>
                         @if ($joinable)
-                            <div class="cb-title">{{ $joined ? 'You are in class 🎉' : 'Class is starting!' }}</div>
+                            <div class="cb-title">{{ $classTitle }}</div>
+                        @elseif ($classToday)
+                            <div class="cb-title">Next class: {{ $next }} · Join opens at {{ $joinOpensAt }}</div>
                         @else
                             <div class="cb-title">Next class: {{ $next }}</div>
                         @endif
                     </div>
-                    @if ($joinable)
-                        <a class="cb-join" href="{{ route('class.join') }}">{{ $joined ? 'Back to class' : 'Join class' }} ⛵</a>
+                    @if ($joinable && $canJoin)
+                        <a class="cb-join" href="{{ route('class.join') }}">{{ $joined ? 'Back to class' : 'Join class' }}</a>
+                    @elseif ($classToday)
+                        <span class="cb-join is-locked" aria-disabled="true" data-testid="join-locked" title="Join opens at {{ $joinOpensAt }}">Join class</span>
                     @endif
                 </div>
                 <a href="{{ route('student.homework') }}" style="display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-weight:800;color:inherit;">📚 Homework{{ $homeworkToDo ? ' · '.$homeworkToDo.' to hand in' : '' }} →</a>

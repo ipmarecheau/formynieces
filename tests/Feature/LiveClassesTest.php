@@ -111,14 +111,16 @@ it("shows the guardian the child's class, days and times", function () {
 
 /* ───────────── CL-02 ───────────── */
 
-it('shows a Join class button from 10 minutes before the class and the next class time otherwise', function () {
+it('shows a live Join class button from 15 minutes before the class, greyed out earlier that day, and the next class time otherwise', function () {
     clMeetingLinks();
     $child = clChild(2028);
 
     clAt('2026-12-14 20:00:00'); // 4:00 pm local
     Livewire::actingAs($child)->test(ClassBar::class)
         ->assertSee('Next class: Today 5:15 pm')
-        ->assertDontSee('Join class');
+        ->assertSee('Join opens at 5:00 pm')
+        ->assertSeeHtml('data-testid="join-locked"')
+        ->assertDontSee(route('class.join'));
 
     clAt('2026-12-14 21:06:00'); // 5:06 pm local — 9 minutes before
     Livewire::actingAs($child)->test(ClassBar::class)

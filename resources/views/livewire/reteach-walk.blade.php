@@ -26,7 +26,8 @@
     @include('partials.voyage-crumb', ['islandSlug' => $islandSlug])
     <p class="rw-tag">Show you've got it</p>
     <p class="rw-topic">{{ $topic }}</p>
-    <p class="rw-lead">Nice work revisiting the lesson. Get {{ $proofTarget }} right and you're straight back to practice. 🐢</p>
+    @php $proofsLeft = max(0, $proofTarget - $proofsDone); @endphp
+    <p class="rw-lead">Nice work revisiting the lesson. Get {{ match ($proofsLeft) { 1 => 'one more', 2 => 'two', default => $proofsLeft } }} right and you're straight back to practice. 🐢</p>
 
     <div class="rw-card">
         <p class="rw-progress" aria-label="{{ $proofsDone }} of {{ $proofTarget }} right">

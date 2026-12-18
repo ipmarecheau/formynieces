@@ -108,8 +108,8 @@ it('heads the dashboard with the child name and the week it covers', function ()
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertSeeText($student->name)   // names the child
-        ->assertSeeText('week of '.now()->startOfWeek()->format('j M')); // and the week it covers
+        ->assertSeeText(explode(' ', $student->name)[0])   // names the child (first name, audit r2 N15)
+        ->assertSeeText(now()->format('l j M'));            // and today's date, with the Mon–Sun week strip under it
 })->group('scenario:GD-07');
 
 it('lets a guardian with more than one student switch between them', function () {

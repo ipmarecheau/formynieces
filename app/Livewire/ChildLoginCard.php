@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\User;
 use App\Services\Auth\AppPairing;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -15,6 +16,7 @@ use Livewire\Component;
  */
 class ChildLoginCard extends Component
 {
+    #[Locked]
     public int $childId;
 
     public bool $revealed = false;

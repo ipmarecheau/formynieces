@@ -2,7 +2,7 @@
     <style>
         /* PH-03 Progress — same numbers as Home, more detail. */
         .p-sum { display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px 18px; }
-        .p-big { font-family:'Fredoka',sans-serif; font-weight:600; font-size:clamp(34px,8vw,46px); line-height:1; color:var(--ink); }
+        .p-big { font-family:'Fredoka','Nunito',sans-serif; font-weight:600; font-size:clamp(34px,8vw,46px); line-height:1; color:var(--ink); }
         .p-bar { height:12px; border-radius:999px; background:var(--paper); overflow:hidden; margin:12px 0 8px; }
         .p-bar i { display:block; height:100%; background:var(--teal); border-radius:999px; }
         .p-subjects { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
@@ -12,7 +12,7 @@
         .p-bucket { margin-top:14px; }
         .p-bucket-h { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:800; color:var(--ink); margin:0 0 4px; }
         .p-dot { width:10px; height:10px; border-radius:50%; flex:none; }
-        .p-dot.working { background:#c27a12; } .p-dot.checking { background:#5aa9b3; } .p-dot.mastered { background:var(--good); } .p-dot.not_started { background:#b9ad9a; }
+        .p-dot.working { background:#c27a12; } .p-dot.checking { background:#5aa9b3; } .p-dot.mastered { background:var(--good); } .p-dot.not_started { background:#93a3b3; }
         .p-count { color:var(--ink-faint); font-weight:700; }
         .p-list { list-style:none; }
         .p-list li { font-size:15px; color:var(--ink-soft); padding:7px 0; border-top:1px solid var(--line); }
@@ -81,7 +81,14 @@
                             <div class="p-bucket">
                                 <p class="p-bucket-h"><span class="p-dot {{ $key }}"></span>{{ $label }} <span class="p-count">{{ count($items) }}</span></p>
                                 @if ($items)
-                                    <ul class="p-list">@foreach ($items as $item)<li>{{ $item['topic'] }}</li>@endforeach</ul>
+                                    {{-- Audit r2 N8: the first three name what's next; the rest fold away. --}}
+                                    <ul class="p-list">@foreach (array_slice($items, 0, 3) as $item)<li>{{ $item['topic'] }}</li>@endforeach</ul>
+                                    @if (count($items) > 3)
+                                        <details class="p-more">
+                                            <summary>{{ count($items) - 3 }} more</summary>
+                                            <ul class="p-list">@foreach (array_slice($items, 3) as $item)<li>{{ $item['topic'] }}</li>@endforeach</ul>
+                                        </details>
+                                    @endif
                                 @else
                                     <p class="g-muted">None right now.</p>
                                 @endif

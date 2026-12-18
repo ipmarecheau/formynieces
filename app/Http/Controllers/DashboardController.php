@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Livewire\TreasureChest;
 use App\Models\StudentPause;
 use App\Models\StudentProgress;
 use App\Models\StudentStreak;
@@ -57,7 +58,19 @@ class DashboardController extends Controller
 
         $firstStop = $isFirstVisit ? app(AdventureMapBuilder::class)->currentLevel($user) : null;
 
-        return view('student-splash', compact('user', 'voyageStreak', 'isFirstVisit', 'firstStop'));
+        // Week-sim audit W10: her sign-up day is "Welcome aboard", never "Welcome back".
+        $isFirstDay = $isFirstVisit || ($user->created_at?->isToday() ?? false);
+
+        // W10: the chest here offers everything earned so far; the Voyage's pop-up chest then only
+        // shows rewards earned after this, so the same prize is never offered twice in one visit.
+        if (! $isFirstVisit) {
+            session([TreasureChest::SPLASH_SEEN_KEY => [
+                'on' => now()->toDateString(),
+                'id' => (int) XpEvent::where('student_id', $user->id)->max('id'),
+            ]]);
+        }
+
+        return view('student-splash', compact('user', 'voyageStreak', 'isFirstVisit', 'isFirstDay', 'firstStop'));
     }
 
     private function studentDashboard($user): View

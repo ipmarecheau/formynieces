@@ -24,7 +24,7 @@ function fakeSocialUser(string $email, string $name = 'Parent Name', string $id 
 
 function enableAllSocialProviders(): void
 {
-    foreach (['google', 'microsoft', 'facebook', 'linkedin-openid'] as $p) {
+    foreach (['google', 'microsoft', 'facebook'] as $p) {
         config(["services.{$p}.client_id" => 'test-id', "services.{$p}.client_secret" => 'test-secret']);
     }
 }
@@ -97,9 +97,9 @@ it('renders every configured provider button on the register page', function () 
         ->assertSee('Continue with Google')
         ->assertSee('Continue with Microsoft')
         ->assertSee('Continue with Facebook')
-        ->assertSee('Continue with LinkedIn')
-        ->assertSee('Continue with Apple')   // coming soon (greyed)
-        ->assertSee('Coming soon')
+        ->assertDontSee('Continue with LinkedIn')   // removed 2026-12-17 (Isaac)
+        ->assertDontSee('Continue with Apple')   // audit-r2 #16: coming-soon providers are no longer shown
+        ->assertDontSee('Coming soon!')
         ->assertDontSee('Continue with TikTok')
         ->assertDontSee('Continue with Yahoo');
 });

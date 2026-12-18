@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Lesson;
 use App\Models\ModuleStageCompletion;
 use App\Models\PracticeQuestion;
+use App\Models\ReteachSession;
 use App\Models\StudentProgress;
 use App\Models\StudentQuestionExposure;
 use App\Models\SyllabusModule;
@@ -14,8 +15,10 @@ use App\Services\Practice\CompetencyCheck;
 use App\Services\Practice\LearningGate;
 use App\Services\Practice\Remediation;
 use App\Support\OptionShuffler;
+use App\Support\QuestionStem;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -35,6 +38,7 @@ class ModuleEntry extends Component
     /** The maintenance window: a mastered level is locked this many days before re-mastery. */
     public const MAINTENANCE_DAYS = 14;
 
+    #[Locked]
     public int $moduleId;
 
     public string $topic;
@@ -69,6 +73,9 @@ class ModuleEntry extends Component
 
     /** LL-31: where to pick an open re-teach back up — the lesson part, or the typed proof. */
     public ?string $reteachResumeRoute = null;
+
+    /** How many typed proof answers are still to go in her open re-teach (N4). */
+    public int $reteachProofsLeft = ReteachSession::PROOF_TARGET;
 
     /** A check answered before this date predates the "check done" marker (legacy fallback, LL-41). */
     private const CHECK_MARKER_SINCE = '2026-12-14 00:00:00';
@@ -130,7 +137,7 @@ class ModuleEntry extends Component
     public function mount(SyllabusModule $module): void
     {
         $this->moduleId = $module->id;
-        $this->topic = $module->topic;
+        $this->topic = $module->childTitle();   // #14: the child-facing short name (config/module_titles.php)
         $this->islandSlug = app(AdventureMapBuilder::class)->islandSlugForModule(auth()->user(), $module->id);
 
         // Journey audit: a level on a locked island doesn't open by link unless she was sent to it.
@@ -207,6 +214,7 @@ class ModuleEntry extends Component
             $this->phase = 'progress';
             $this->nextStage = 'reteach';
             $this->reteachResumeRoute = $reteach->lessonDone() ? 'practice.reteach' : 'practice.lesson';
+            $this->reteachProofsLeft = max(0, ReteachSession::PROOF_TARGET - (int) $reteach->correct_count);
             $this->lessonSteps = count(Lesson::where('module_id', $moduleId)->where('is_published', true)->value('blocks') ?? []);
 
             return;
@@ -214,7 +222,7 @@ class ModuleEntry extends Component
 
         // LL-41: a quick check she left part-way is finished, not counted as done.
         $partial = Cache::get($this->checkKey());
-        if (is_array($partial) && ! $gate->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_CHECK)) {
+        if (is_array($partial) && ! empty($partial['questions']) && ! $gate->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_CHECK)) {
             $this->phase = 'progress';
             $this->nextStage = 'check';
             $this->checkResumeAt = (int) ($partial['index'] ?? 0);
@@ -274,7 +282,7 @@ class ModuleEntry extends Component
 
         $this->checkQuestions = $served->map(fn (PracticeQuestion $q): array => [
             'id' => $q->id,
-            'prompt' => $q->prompt,
+            'prompt' => QuestionStem::readable((string) $q->prompt),
             'options' => $q->options,
             // Shown shuffled; the view sends back the ORIGINAL index, so grading is unchanged.
             'order' => OptionShuffler::displayOrder(count($q->options ?? []), auth()->id().':check:'.$q->id),
@@ -301,7 +309,7 @@ class ModuleEntry extends Component
             ->filter(fn ($id): bool => $byId->has($id))
             ->map(fn ($id): array => [
                 'id' => $byId[$id]->id,
-                'prompt' => $byId[$id]->prompt,
+                'prompt' => QuestionStem::readable((string) $byId[$id]->prompt),
                 'options' => $byId[$id]->options,
                 'order' => OptionShuffler::displayOrder(count($byId[$id]->options ?? []), auth()->id().':check:'.$id),
             ])->values()->all();
@@ -319,7 +327,8 @@ class ModuleEntry extends Component
     /** Remember a test-out in progress so leaving part-way can be finished later (LL-41). */
     private function saveCheckProgress(): void
     {
-        if ($this->isMaintenance) {
+        // N10: a level with no check questions has no check to come back to ("1 of 0").
+        if ($this->isMaintenance || $this->checkQuestions === []) {
             return;
         }
 

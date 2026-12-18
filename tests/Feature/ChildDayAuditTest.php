@@ -128,7 +128,7 @@ it('shows a conquered level as conquered even without a mastery date', function 
 
     Livewire::actingAs($student)->test(ModuleEntry::class, ['module' => $module])
         ->assertSet('phase', 'maintained')
-        ->assertSeeText('conquered Number: Place Value', false)
+        ->assertSeeText('conquered Place Value', false)   // #14: the child-facing short name
         ->assertDontSeeText('How this level works');
 })->group('child-day-audit');
 

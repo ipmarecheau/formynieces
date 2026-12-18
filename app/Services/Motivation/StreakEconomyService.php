@@ -3,6 +3,9 @@
 namespace App\Services\Motivation;
 
 use App\Models\DailyPlan;
+use App\Models\ModuleStageCompletion;
+use App\Models\PracticeAttempt;
+use App\Models\StudentProgress;
 use App\Models\StudentStreak;
 use App\Models\User;
 use App\Services\Push\Notifications\MilestoneNotifier;
@@ -36,11 +39,16 @@ class StreakEconomyService
     /**
      * Complete the day when the full minimum is met, extending the master Voyage
      * streak (CO-07/SE-01). No-op (returns false) when the minimum is not yet met.
+     *
+     * Week-sim audit W2/W3: the minimum is the jobs she can actually do today. Before it is
+     * judged, the plan's live duties are refreshed — the map ticks from today's work and a
+     * Morning Tide with nothing left to read is stood down (as writing is with no prompt,
+     * WR-08) — so a job that cannot be done never makes the streak impossible.
      */
     public function completeDailyMinimumIfMet(int $studentId, ?Carbon $on = null): bool
     {
         $on ??= Carbon::today();
-        $plan = $this->planFor($studentId, $on);
+        $plan = $this->planComposer->refreshLiveDuties($this->planFor($studentId, $on), $on);
 
         if (! $plan->isMinimumMet()) {
             return false;
@@ -61,6 +69,52 @@ class StreakEconomyService
         $this->streaks->recordActivity($studentId, self::MASTER_STREAK, $on);
 
         return true;
+    }
+
+    /**
+     * Week-sim audit W3: finishing map work can be the LAST job of the day (the Morning Tide and
+     * the Writer's Log already re-check the day when they finish), so map progress re-checks it
+     * too: a finished stage, a mastered level, or the day's practice set of answers.
+     */
+    public static function listen(): void
+    {
+        $check = function (int $studentId): void {
+            $today = Carbon::today();
+
+            // Only a day with orders can be completed — no plan yet means Orders never opened today.
+            if (! DailyPlan::where('student_id', $studentId)->whereDate('date', $today)->exists()) {
+                return;
+            }
+
+            $alreadyCounted = StudentStreak::query()
+                ->where('student_id', $studentId)
+                ->where('type', self::MASTER_STREAK)
+                ->whereDate('last_activity_date', $today)
+                ->exists();
+
+            if (! $alreadyCounted) {
+                app(self::class)->completeDailyMinimumIfMet($studentId, $today);
+            }
+        };
+
+        ModuleStageCompletion::created(fn (ModuleStageCompletion $completion) => $check((int) $completion->student_id));
+
+        StudentProgress::saved(function (StudentProgress $progress) use ($check): void {
+            if ($progress->status === 'mastered' && $progress->mastered_at !== null && ($progress->wasRecentlyCreated || $progress->wasChanged('status'))) {
+                $check((int) $progress->student_id);
+            }
+        });
+
+        PracticeAttempt::created(function (PracticeAttempt $attempt) use ($check): void {
+            $today = PracticeAttempt::query()
+                ->where('student_id', $attempt->student_id)
+                ->whereDate('created_at', Carbon::today())
+                ->count();
+
+            if ($today === DailyPlanComposer::PRACTICE_SET) {
+                $check((int) $attempt->student_id);
+            }
+        });
     }
 
     /**

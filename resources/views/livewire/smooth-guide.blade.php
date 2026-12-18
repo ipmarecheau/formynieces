@@ -7,7 +7,7 @@
     .sg-fab img { width: 100%; height: 100%; object-fit: contain; }
     .sg-fab-badge { position: absolute; top: -4px; right: -4px; background: #fcd34d; color: #06182e; font-family: 'Fredoka One', cursive; font-size: 13px; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
     .sg-overlay { position: fixed; inset: 0; z-index: 70; background: rgba(4,14,30,0.62); display: flex; align-items: center; justify-content: center; padding: 20px; animation: sgFade 0.25s ease both; }
-    .sg-card { background: #0c2440; border: 2px solid rgba(103,232,249,0.5); border-radius: 24px; padding: clamp(18px, 5vw, 26px) clamp(16px, 5vw, 24px) 22px; width: 100%; max-width: 420px; max-height: calc(100vh - 90px); overflow-y: auto; text-align: center; animation: sgPop 0.3s ease both; }
+    .sg-card { background: #0c2440; border: 2px solid rgba(103,232,249,0.5); border-radius: 24px; padding: clamp(18px, 5vw, 26px) clamp(16px, 5vw, 24px) 22px; width: 100%; max-width: 420px; max-height: calc(100vh - 90px); max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; text-align: center; animation: sgPop 0.3s ease both; }
     .sg-avatar { width: 104px; height: 104px; object-fit: contain; margin: 0 auto 6px; display: block; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4)); }
     .sg-title { font-family: 'Fredoka One', cursive; font-size: 21px; color: #67e8f9; margin: 0 0 14px; }
     .sg-lines { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -18,7 +18,7 @@
     @keyframes sgPop { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
     .sg-fab-locked { opacity: 0.5; cursor: default; filter: grayscale(0.6); }
-    .sg-chat { position: fixed; right: 18px; bottom: 18px; z-index: 65; width: min(360px, calc(100vw - 36px)); background: #0c2440; border: 2px solid rgba(103,232,249,0.5); border-radius: 20px; box-shadow: 0 20px 50px -18px rgba(0,0,0,0.7); overflow: hidden; animation: sgPop 0.25s ease both; display: flex; flex-direction: column; max-height: min(560px, calc(100vh - 36px)); }
+    .sg-chat { position: fixed; right: 18px; bottom: 18px; z-index: 65; width: min(360px, calc(100vw - 36px)); background: #0c2440; border: 2px solid rgba(103,232,249,0.5); border-radius: 20px; box-shadow: 0 20px 50px -18px rgba(0,0,0,0.7); overflow: hidden; animation: sgPop 0.25s ease both; display: flex; flex-direction: column; max-height: min(560px, calc(100vh - 36px)); max-height: min(560px, 85dvh); }
     .sg-chat-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: linear-gradient(135deg,#0e7490,#0c2440); }
     .sg-chat-head img { width: 40px; height: 40px; object-fit: contain; }
     .sg-chat-head b { font-family: 'Fredoka One', cursive; color: #67e8f9; font-size: 16px; }
@@ -41,20 +41,22 @@
         .sg-chat-foot button { min-width: 48px; min-height: 48px; }
         .sg-fab { right: 14px; bottom: 14px; width: 56px; height: 56px; }
     }
-    /* TP-01: the first-visit offer — a small card near the top, clear of the bottom controls. */
-    .sg-offer { position: fixed; left: 12px; right: 12px; top: 72px; margin: 0 auto; z-index: 66; max-width: 380px; display: flex; gap: 10px; align-items: center; background: #0c2440; border: 2px solid rgba(103,232,249,0.55); border-radius: 18px; padding: 10px 12px; box-shadow: 0 14px 34px -10px rgba(0,0,0,0.7); animation: sgPop 0.3s ease both; }
+    /* TP-01: the first-visit offer. Week-sim audit W9: a short bottom sheet (never fixed over the
+       page's main button near the top), with two full-size buttons side by side. */
+    .sg-offer { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; z-index: 66; max-width: 480px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #0c2440; border: 2px solid rgba(103,232,249,0.55); border-bottom: 0; border-radius: 20px 20px 0 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -14px 34px -10px rgba(0,0,0,0.7); animation: sgRise 0.3s ease both; }
     .sg-offer img { width: 48px; height: 48px; object-fit: contain; flex: none; }
     .sg-offer-text { flex: 1; min-width: 0; color: #e6f2fb; font-size: 14px; line-height: 1.35; }
     .sg-offer-text b { display: block; color: #67e8f9; font-family: 'Fredoka One', cursive; font-weight: 400; font-size: 15px; }
-    .sg-offer.is-inline { position: relative; left: auto; right: auto; top: auto; z-index: 1; max-width: 600px; margin: 0 0 16px; box-shadow: none; }
-    .sg-offer-btns { display: flex; flex-direction: column; gap: 6px; flex: none; }
-    .sg-offer-yes, .sg-offer-no { min-height: 40px; border-radius: 999px; padding: 0 14px; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .sg-offer.is-inline { position: relative; left: auto; right: auto; bottom: auto; z-index: 1; max-width: 600px; margin: 0 0 16px; box-shadow: none; border: 2px solid rgba(103,232,249,0.55); border-radius: 18px; padding: 10px 12px; animation: sgPop 0.3s ease both; }
+    .sg-offer-btns { display: flex; gap: 8px; flex: 1 1 100%; }
+    .sg-offer-yes, .sg-offer-no { flex: 1; min-height: 48px; border-radius: 999px; padding: 0 14px; font-weight: 800; font-size: 15px; cursor: pointer; }
+    @keyframes sgRise { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
     .sg-offer-yes { background: linear-gradient(135deg, #fcd34d, #f59e0b); border: none; color: #06182e; }
     .sg-offer-no { background: none; border: 1.5px solid rgba(147,178,204,0.5); color: #93b2cc; }
-    @media (prefers-reduced-motion: reduce) { .sg-overlay, .sg-card, .sg-chat, .sg-offer { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .sg-overlay, .sg-card, .sg-chat, .sg-offer, .sg-offer.is-inline { animation: none; } }
 </style>
 
-@if($offered)
+@if($offered && ! $chatOpen && ! $open)
     <div class="sg-offer {{ $inline ? 'is-inline' : '' }}" role="{{ $inline ? 'region' : 'dialog' }}" aria-label="Smooth has a tip">
         <img src="{{ $this->avatarUrl('wave') }}" alt="Smooth the turtle">
         <div class="sg-offer-text"><b>{{ $c['title'] }}</b>Want a quick tip from Smooth?</div>

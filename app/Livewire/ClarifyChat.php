@@ -10,6 +10,7 @@ use App\Services\LlmService;
 use App\Services\Practice\Remediation;
 use App\Services\Safety\ChildSafetyModerator;
 use App\Support\AnswerMatcher;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -25,6 +26,7 @@ use Livewire\Component;
  */
 class ClarifyChat extends Component
 {
+    #[Locked]
     public int $moduleId;
 
     public string $topic = '';

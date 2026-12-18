@@ -12,7 +12,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -67,8 +66,8 @@ class RegisteredUserController extends Controller
 
         $user = User::create([
             // Name is gathered later in the onboarding wizard (social sign-ups get it
-            // from the provider); until then fall back to the email's local part.
-            'name' => $validated['name'] ?? Str::before($validated['email'], '@'),
+            // from the provider); until then a readable stand-in made from the email.
+            'name' => $validated['name'] ?? User::nameFromEmail($validated['email']),
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
             'password' => Hash::make($validated['password']),

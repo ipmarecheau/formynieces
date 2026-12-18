@@ -46,7 +46,8 @@
     <div class="va-brand">
         <div class="va-mail" aria-hidden="true"><span class="va-mail-icon">📬</span></div>
         <h1 class="va-title">Check your email 📬</h1>
-        <p class="va-lede">We just sent you a link — tap it to confirm, then set up your child.</p>
+        @php($hasChild = $user->students()->exists())
+        <p class="va-lede">We just sent you a link — tap it to confirm{{ $hasChild ? ' and unlock your dashboard' : ', then set up your child' }}.</p>
         <p class="va-spam">Don't see it? Have a peek in your <strong>spam</strong> or <strong>junk</strong> folder.</p>
     </div>
 
@@ -122,11 +123,11 @@
 
     <p class="va-progress">
         @if ($user->isFullyVerified())
-            All set — taking you to onboarding…
+            All set — taking you {{ $hasChild ? 'to your dashboard' : 'to onboarding' }}…
         @elseif ($phoneRequired)
-            Verify both to continue and set up your child.
+            Verify both to {{ $hasChild ? 'unlock your dashboard' : 'continue and set up your child' }}.
         @else
-            Verify your email to continue and set up your child.
+            Verify your email to {{ $hasChild ? 'unlock your dashboard' : 'continue and set up your child' }}.
         @endif
     </p>
 

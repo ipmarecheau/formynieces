@@ -1,11 +1,11 @@
 <div>
     <style>
         .fm-head { margin-bottom: 22px; }
-        .fm-h1 { font-family:'Fredoka','Nunito',sans-serif; font-weight:600; font-size:30px; color:var(--ink); margin:0 0 3px; }
+        .fm-h1 { font-family:'Nunito',sans-serif; font-weight:800; font-size:30px; color:var(--ink); margin:0 0 3px; }
         .fm-sub { font-size:14px; color:var(--ink-faint); font-weight:700; margin:0; }
 
         .fm-card { background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; box-shadow:var(--shadow-sm); margin-bottom:16px; }
-        .fm-card h2 { font-family:'Fredoka','Nunito',sans-serif; font-weight:600; font-size:19px; color:var(--ink); margin:0 0 4px; }
+        .fm-card h2 { font-family:'Nunito',sans-serif; font-weight:800; font-size:19px; color:var(--ink); margin:0 0 4px; }
         .fm-note { font-size:14px; color:var(--ink-faint); margin:0 0 16px; }
 
         .fm-child { border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; background:var(--paper); }
@@ -17,10 +17,10 @@
         .fm-field .opt { color:var(--ink-faint); font-weight:700; text-transform:none; letter-spacing:0; }
         .fm-field input { width:100%; min-height:48px; font-family:'Nunito',sans-serif; font-size:16px; color:var(--ink); background:var(--paper-2); border:1px solid var(--line); border-radius:11px; padding:10px 13px; }
         .fm-field input:focus { outline:none; border-color:var(--teal); box-shadow:0 0 0 3px var(--teal-tint); }
-        .fm-err { color:var(--warn,#c0392b); font-size:12.5px; font-weight:700; margin:6px 0 0; }
+        .fm-err { color:var(--danger,#b42318); font-size:14px; font-weight:700; margin:6px 0 0; }
 
-        .fm-btn { display:inline-flex; align-items:center; gap:8px; min-height:46px; font-family:'Nunito',sans-serif; font-size:15px; font-weight:800; cursor:pointer; color:var(--amber-ink,#4a3300); background:var(--amber); border:none; border-radius:11px; padding:10px 18px; margin-top:12px; }
-        @media (hover: hover) { .fm-btn:hover { filter:brightness(1.05); } }
+        .fm-btn { display:inline-flex; align-items:center; gap:8px; min-height:46px; font-family:'Nunito',sans-serif; font-size:15px; font-weight:800; cursor:pointer; color:#fff; background:var(--sea); border:none; border-radius:11px; padding:10px 18px; margin-top:12px; }
+        @media (hover: hover) { .fm-btn:hover { background:var(--sea-deep); } }
         .fm-btn-out { color:var(--teal-deep); background:var(--paper-2); border:1px solid var(--line); }
         .fm-btn-danger { color:#fff; background:#b42318; padding:0 14px; font-size:14px; margin:0; }
         .fm-flash { background:var(--good-tint,#e6f6ee); border:1px solid var(--good,#2e9e6b); color:var(--good,#1f7a51); border-radius:11px; padding:12px 16px; margin-bottom:16px; font-weight:700; font-size:14px; }
@@ -198,4 +198,14 @@
         </form>
         @endif
     </div>
+    {{-- Audit r2 N9: a link to #child-{id}-{field} (Home's "Set the SEA year") lands on that field, focused. --}}
+    <script>
+        (function () {
+            var field = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+            if (field && field.matches('input, select')) {
+                field.scrollIntoView({ block: 'center' });
+                field.focus({ preventScroll: true });
+            }
+        })();
+    </script>
 </div>

@@ -7,6 +7,7 @@ use App\Models\ClassPlanTopic;
 use App\Models\HomeworkSubmission;
 use App\Models\ModuleStageCompletion;
 use App\Models\StudentProgress;
+use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Services\Homework\HomeworkService;
 use Carbon\CarbonImmutable;
@@ -28,7 +29,10 @@ class StudyLoopTasks
     ) {}
 
     /**
-     * @return list<array{kind: string, label: string, done: bool, url: ?string, note: ?string}>
+     * Class-plan rows name the lesson the way the orders do (CO-26): a short label, the child title
+     * as the detail and a subject chip — never the syllabus topic.
+     *
+     * @return list<array{kind: string, label: string, done: bool, url: ?string, note: ?string, detail?: string, subject?: string, locked?: bool, hint?: string, starts?: string}>
      */
     public function for(User $student, ?CarbonInterface $now = null): array
     {
@@ -44,22 +48,31 @@ class StudyLoopTasks
         $today = $this->timetable->occurrenceOn($group, $local);
         $mastered = StudentProgress::where('student_id', $student->id)->where('status', 'mastered')->pluck('module_id');
 
-        // CP-04: today is a class day and the class has not ended yet. CO-24: the row only gets a
-        // Join button once the join window opens (10 minutes before); until then it shows the time,
-        // so a button never bounces her back home. It ticks once she has joined.
+        // CP-04: today is a class day and the class has not ended yet. The row always shows a Join
+        // button (Isaac, 2026-12-17): greyed out until the window opens (15 minutes before) AND the
+        // class link is set, then live. It ticks once she has joined, and it counts in the ring.
         if ($today !== null && $now->lessThan($today['ends_at'])) {
-            $topics = $this->plan->topicsOn($group, $local)->map(fn (ClassPlanTopic $t) => $t->module->topic)->implode(', ');
-            $joinable = $this->timetable->isJoinable($group, $now);
-            $session = $joinable ? $this->timetable->sessionOn($group, $now) : null;
+            $topics = $this->plan->topicsOn($group, $local)->map(fn (ClassPlanTopic $t) => $t->module->childTitle())->implode(', ');
+            $session = $this->timetable->joinableSession($group, $now);
+            $canJoin = $session !== null && $this->timetable->meetingUrl($group) !== null;
             $joined = $session !== null && ClassAttendance::where('class_session_id', $session->id)
                 ->where('student_id', $student->id)->exists();
+            $opensAt = $today['starts_at']->subMinutes($this->timetable->joinOpensMinutesBefore());
+            $startsAt = $this->timetable->localTime($today['starts_at']);
 
             $tasks[] = [
                 'kind' => 'class',
                 'label' => 'Class today'.($topics !== '' ? " — {$topics}" : ''),
                 'done' => $joined,
-                'url' => $joinable ? route('class.join') : null,
-                'note' => $joinable ? 'Join class' : $this->timetable->localTime($today['starts_at']),
+                'url' => $canJoin ? route('class.join') : null,
+                'note' => 'Join class',
+                'locked' => ! $canJoin,
+                'starts' => $startsAt,
+                'hint' => "Starts {$startsAt} · ".match (true) {
+                    $canJoin => 'Join now',
+                    $session !== null => 'Opening soon',
+                    default => 'Join opens at '.$this->timetable->localTime($opensAt),
+                },
             ];
         }
 
@@ -80,7 +93,9 @@ class StudyLoopTasks
         foreach ($this->plan->upcomingFor($student, $now) as $topic) {
             $tasks[] = [
                 'kind' => 'introduce',
-                'label' => "Before class: {$topic->module->topic}",
+                'label' => 'Before class',
+                'detail' => $topic->module->childTitle(),
+                'subject' => SyllabusModule::childSubject((string) $topic->module->subject),
                 'done' => $lessonsDone->contains($topic->syllabus_module_id) || $mastered->contains($topic->syllabus_module_id),
                 'url' => route('practice.enter', $topic->syllabus_module_id),
                 'note' => 'Start',
@@ -91,7 +106,9 @@ class StudyLoopTasks
         foreach ($this->plan->toDrillFor($student, $now) as $topic) {
             $tasks[] = [
                 'kind' => 'drill',
-                'label' => "Drill: {$topic->module->topic}",
+                'label' => 'Drill',
+                'detail' => $topic->module->childTitle(),
+                'subject' => SyllabusModule::childSubject((string) $topic->module->subject),
                 'done' => false,
                 'url' => route('practice.enter', $topic->syllabus_module_id),
                 'note' => 'Start',

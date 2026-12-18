@@ -192,7 +192,7 @@ it('strikes through her first pick and promises honestly what try 2 brings', fun
         ->call('choose', 0)                           // the struck-through option does nothing
         ->assertSet('attemptsUsed', 1)
         ->call('choose', 2)
-        ->assertSee('The answer is')
+        ->assertSee('the answer is')   // loop re-audit 2 (N6): "You picked … · the answer is …"
         ->assertSee('B');
 })->group('scenario:LL-36');
 
@@ -273,7 +273,7 @@ it('resumes a quick check she left part-way instead of counting it as done', fun
     $back = Livewire::actingAs($child)->test(ModuleEntry::class, ['module' => $module])
         ->assertSet('nextStage', 'check')
         ->assertSet('stagesDone.check', false)
-        ->assertSeeText('Finish your quick check (3 of 6) →')
+        ->assertSeeText('Finish your quick check (2 of 6 done) →')   // loop re-audit 2 (N10): answers done, not the next question number
         ->call('resumeCheck')
         ->assertSet('phase', 'check')
         ->assertSet('checkIndex', 2);

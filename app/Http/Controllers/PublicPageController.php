@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use App\Models\ContactMessage;
 use App\Models\OnboardingCall;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -88,11 +91,49 @@ class PublicPageController extends Controller
             ->with('contact_sent', true);
     }
 
+    /**
+     * The web app manifest for Add to Home Screen. No start_url, so the icon opens the page it
+     * was added from (a child adds /go, a parent adds /login).
+     */
+    public function manifest(): JsonResponse
+    {
+        return response()->json([
+            'name' => 'SmoothSeas',
+            'short_name' => 'SmoothSeas',
+            'description' => 'SEA prep for Standards 3–5: live classes, a smart tutor app and past papers.',
+            'id' => '/',
+            'scope' => '/',
+            'display' => 'standalone',
+            'background_color' => '#071d27',
+            'theme_color' => '#071d27',
+            'icons' => [
+                ['src' => asset('icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png'],
+                ['src' => asset('icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png'],
+                ['src' => asset('icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+            ],
+        ], 200, ['Content-Type' => 'application/manifest+json'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+
     public function book(): View
     {
         return view('book', [
             'booked' => OnboardingCall::find(session('booked_call')),
         ]);
+    }
+
+    /**
+     * The first and last start times for a 15-minute call on a day (Trinidad & Tobago time):
+     * weekdays 5pm–8pm, Saturdays 8am–5pm, no Sundays.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    public static function callWindow(Carbon $day): ?array
+    {
+        return match (true) {
+            $day->isSunday() => null,
+            $day->isSaturday() => ['08:00', '16:45'],
+            default => ['17:00', '19:45'],
+        };
     }
 
     public function bookCall(Request $request): RedirectResponse
@@ -107,7 +148,18 @@ class PublicPageController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
             'call_date' => ['required', 'date', 'after_or_equal:today'],
             'call_time' => ['required', 'date_format:H:i'],
+        ], [
+            'call_date.after_or_equal' => 'Pick today or a later day.',
         ]);
+
+        // #22: only request times we can actually take — inside the published hours.
+        $window = self::callWindow(Carbon::parse($validated['call_date']));
+        if ($window === null) {
+            throw ValidationException::withMessages(['call_date' => "We don't take calls on Sundays. Pick a weekday or a Saturday."]);
+        }
+        if ($validated['call_time'] < $window[0] || $validated['call_time'] > $window[1]) {
+            throw ValidationException::withMessages(['call_time' => 'Pick a time between '.Carbon::parse($window[0])->format('g:ia').' and '.Carbon::parse($window[1])->format('g:ia').' that day.']);
+        }
 
         $call = OnboardingCall::create([
             ...$validated,

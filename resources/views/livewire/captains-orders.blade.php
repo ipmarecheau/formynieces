@@ -40,7 +40,7 @@
         .co-edge-text { display: none; }
         @media (hover: hover) { .co-edge-toggle:hover { background: linear-gradient(180deg, #7a5730, #533722); } }
         .co-frame {
-            max-height: calc(100vh - 120px); overflow-y: auto;
+            max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); overflow-y: auto;
             transform-origin: top center;
             animation: co-unroll .34s cubic-bezier(.2,.85,.25,1);
             background:
@@ -122,19 +122,22 @@
         .co-duty.is-info .co-check { border-color: transparent; }
         .co-duty-label { flex: 1; min-width: 0; }
         .co-duty-detail { display: block; font-weight: 800; color: #3d2b16; }
-        .co-subject { display: inline-block; margin-right: 4px; padding: 0 6px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+        .co-subject { display: inline-block; margin-right: 4px; padding: 0 6px; border-radius: 999px; font-size: 0.875rem; font-weight: 800;
             background: #e6f2ef; color: #1f5a4c; vertical-align: 1px; }
         .co-subject.is-english { background: #fbe4ea; color: #8a1f43; }
         /* CO-30: hints at 14px in a dark wood brown (AA on parchment). */
         .co-duty-hint { display: block; font-size: 0.875rem; font-weight: 700; color: #6b4a2b; }
         .co-tasks-head { font-family: 'Fredoka One', cursive; font-size: 0.9rem; color: #6b3f12; margin: 14px 0 7px; display: flex; align-items: center; gap: 6px; }
         /* CO-28: the whole row is the button — its ::after stretches over the row. */
-        .co-duty-do { cursor: pointer; border: none; border-radius: 6px; padding: 3px 8px; font-size: 0.8rem; font-weight: 800; color: #f4e8c8; background: #6b4a2b; text-decoration: none; white-space: nowrap; }
+        .co-duty-do { cursor: pointer; border: none; border-radius: 6px; padding: 3px 8px; font-size: 0.875rem; font-weight: 800; color: #f4e8c8; background: #6b4a2b; text-decoration: none; white-space: nowrap; }
         .co-duty-do::after { content: ""; position: absolute; inset: 0; border-radius: 9px; }
         .co-duty-do:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
         .co-duty:has(.co-duty-do):active { background: rgba(255,255,255,0.65); }
         .co-time { flex: none; padding: 3px 9px; border-radius: 999px; font-size: 0.875rem; font-weight: 800; background: rgba(90,61,33,0.12); color: #4a3119; }
         .co-duty-do.is-gold { background: #f5b301; color: #2d2100; }
+        .co-duty-do.is-locked { background: #d9d4c7; color: #6f6a5e; cursor: not-allowed; }
+        .co-duty-do.is-locked::after { content: none; }
+        .co-duty-do.is-quiet { background: transparent; color: #4a3119; text-decoration: underline; text-underline-offset: 3px; }
 
         .co-ring { margin-left: auto; flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
             background: conic-gradient(#2f7d5b calc(var(--p) * 1%), rgba(107,74,43,0.18) 0); }
@@ -158,14 +161,14 @@
         .co-substreaks li { display: flex; justify-content: space-between; align-items: center; padding: 6px 9px; border-radius: 7px; background: rgba(255,255,255,0.4); border: 1px solid #d9c396; font-size: 0.875rem; font-weight: 700; }
         .co-sub-num { font-family: 'Fredoka One', cursive; color: #6b4a2b; }
         .co-miles { display: flex; gap: 6px; margin-top: 14px; }
-        .co-mile { flex: 1; text-align: center; padding: 7px 4px; border-radius: 8px; border: 1.5px dashed #b98a4b; font-weight: 800; color: #5a3d21; font-size: 0.8rem; }
+        .co-mile { flex: 1; text-align: center; padding: 7px 4px; border-radius: 8px; border: 1.5px dashed #b98a4b; font-weight: 800; color: #5a3d21; font-size: 0.875rem; }
         .co-mile.is-hit { border-style: solid; background: rgba(201,121,31,0.16); color: #6b3f12; }
         .co-mile-n { font-family: 'Fredoka One', cursive; font-size: 1.05rem; display: block; }
 
         .co-logs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
         .co-logs li { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 7px; background: rgba(255,255,255,0.4); border: 1px solid #d9c396; font-size: 0.875rem; font-weight: 700; }
         .co-log-date { color: #3d2b16; }
-        .co-log-badge { font-size: 0.8rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+        .co-log-badge { font-size: 0.875rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
         .co-log-done { background: rgba(52,125,91,0.2); color: #1f513a; }
         .co-log-rest { background: rgba(90,61,33,0.14); color: #4a3119; }
         .co-log-open { background: rgba(90,61,33,0.14); color: #4a3119; }
@@ -242,7 +245,8 @@
                     <div>
                         <h2 class="co-title-main" id="co-title">Captain's Orders</h2>
                         <div class="co-title-sub">
-                            {{ $isEvening ? 'This evening' : 'Today' }}@if ($weeklyGoal > 0) · {{ $weeklyDone }} of {{ $weeklyGoal }} this week @endif
+                            {{-- Orders re-audit 2: one short line (the week's count lives on the mission card), so it never wraps. --}}
+                            {{ $isEvening ? 'This evening' : 'Today' }}
                         </div>
                     </div>
                     {{-- Journey audit: a finish line — how many of today's orders are done. --}}
@@ -324,12 +328,16 @@
                                 </button>
                                 @if ($showWeek)
                                     <ul class="co-week-list" data-testid="week-lessons">
+                                        {{-- Orders re-audit 2: today's lesson is marked "Today" (its button is the map order's);
+                                             the rest are a quiet "Have a look", so the week never shouts five more Starts. --}}
                                         @foreach ($weekLessons as $lesson)
+                                            @php($isToday = $lesson['id'] === $todayLessonId && $lesson['state'] !== 'completed')
                                             @include('livewire.partials.orders-row', ['row' => [
                                                 'key' => 'week-'.$loop->index, 'kind' => 'week', 'label' => $lesson['title'], 'detail' => null,
                                                 'subject' => $lesson['subject'], 'hint' => null, 'counted' => false,
                                                 'state' => match ($lesson['state']) { 'completed' => 'done', 'in_progress' => 'started', default => 'todo' },
-                                                'url' => $lesson['url'], 'verb' => $lesson['state'] === 'in_progress' ? 'Continue' : 'Start', 'subjectFirst' => true,
+                                                'url' => $isToday ? null : $lesson['url'], 'pill' => $isToday, 'quiet' => true,
+                                                'verb' => $isToday ? 'Today' : 'Have a look', 'subjectFirst' => true,
                                             ]])
                                         @endforeach
                                     </ul>

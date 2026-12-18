@@ -292,7 +292,7 @@ it('uses the AA text colours in the parent layout', function () {
     phActiveChild($guardian);
 
     $this->actingAs($guardian)->get(route('guardian.dashboard'))
-        ->assertSee('--ink-faint:#566b80', false)
+        ->assertSee('--ink-faint:#55697d', false) // audit r2 Harbour palette, still ≥ 5:1
         ->assertSee('--warn:#9a4d0d', false)
         ->assertDontSee('--ink-faint:#6b8199', false);
 })->group('scenario:PH-07');

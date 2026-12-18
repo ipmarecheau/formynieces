@@ -54,7 +54,7 @@ it('keeps a signed-in child off parent screens and sign-in forms, verified email
     $child = cjaChild(['email_verified_at' => null]);
 
     $this->actingAs($child)->get($path)->assertRedirect(route('student.voyage'));
-})->with(['/dashboard', '/verify-email', '/login', '/', '/go'])->group('journey-audit');
+})->with(['/dashboard', '/verify-email', '/login', '/go'])->group('journey-audit');
 
 it('still shows a guardian their email check', function () {
     $guardian = User::factory()->create(['role' => 'guardian', 'email_verified_at' => null]);

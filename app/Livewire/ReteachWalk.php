@@ -8,7 +8,9 @@ use App\Models\SyllabusModule;
 use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Practice\Remediation;
 use App\Support\AnswerMatcher;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -26,6 +28,7 @@ use Livewire\Component;
 #[Layout('components.layouts.diagnostic')]
 class ReteachWalk extends Component
 {
+    #[Locked]
     public int $moduleId;
 
     public string $topic;
@@ -55,6 +58,24 @@ class ReteachWalk extends Component
     /** The island this level lives on, for the way back (LL-38). */
     public ?string $islandSlug = null;
 
+    /** The open re-teach — its proof position is remembered against it (N4). */
+    public ?int $sessionId = null;
+
+    /** How long a re-teach remembers which proof word she is on. */
+    private const PROOF_MEMORY_DAYS = 30;
+
+    /** Where the proof word she is on is remembered, so a return never repeats one she got right (N4). */
+    public static function proofIndexKey(int $sessionId): string
+    {
+        return "reteach-proof-index:{$sessionId}";
+    }
+
+    /** The practice prompts Smooth already used in this re-teach's chat — the proof starts elsewhere (N4). */
+    public static function chatUsedKey(int $sessionId): string
+    {
+        return "reteach-chat-used:{$sessionId}";
+    }
+
     public function mount(SyllabusModule $module): void
     {
         $session = app(Remediation::class)->activeSession(auth()->id(), $module->id);
@@ -74,9 +95,10 @@ class ReteachWalk extends Component
         }
 
         $this->moduleId = $module->id;
-        $this->topic = $module->topic;
+        $this->topic = $module->childTitle();   // #14: the child-facing short name (config/module_titles.php)
         $this->subject = $module->subject;
         $this->proofsDone = $session->correct_count;
+        $this->sessionId = $session->id;
         $this->islandSlug = app(AdventureMapBuilder::class)->islandSlugForModule(auth()->user(), $module->id);
 
         // No practice words authored: there is nothing to prove, so the re-teach ends here
@@ -120,11 +142,13 @@ class ReteachWalk extends Component
         }
 
         $this->feedback = ['correct' => true, 'answer' => $item['answer'], 'rule' => $item['rule'], 'revealed' => false];
+        $this->rememberIndex(($this->questionIndex + 1) % max(1, count($this->lessonItems())));
 
         $session = app(Remediation::class)->activeSession(auth()->id(), $this->moduleId);
         if ($session !== null) {
             $session = app(Remediation::class)->recordCorrectProof($session);
             $this->proofsDone = $session->correct_count;
+            $this->sessionId = $session->id;
 
             // Understanding proven — back to practice on the rung she left, told so (LL-30).
             if ($session->isComplete()) {
@@ -159,15 +183,44 @@ class ReteachWalk extends Component
             return;
         }
 
-        $idx = $this->question === null ? 0 : ($this->questionIndex + 1) % count($items);
+        $count = count($items);
+        if ($this->question === null) {
+            // A return picks up at the word she was on (never one she already got right), and a
+            // fresh start skips the word Smooth just used in the chat (loop re-audit 2, N4).
+            $saved = $this->sessionId !== null ? Cache::get(self::proofIndexKey($this->sessionId)) : null;
+            $idx = is_int($saved) ? $saved % $count : $this->firstUnusedIndex($items);
+        } else {
+            $idx = ($this->questionIndex + 1) % $count;
+        }
 
         $this->questionIndex = $idx;
+        $this->rememberIndex($idx);
         $this->question = [
             'prompt' => $items[$idx]['prompt'],
             'question' => $items[$idx]['question'],
             'rule' => $items[$idx]['rule'],
             'numeric' => $items[$idx]['numeric'],
         ];
+    }
+
+    /** @param  array<int, array{prompt:string}>  $items */
+    private function firstUnusedIndex(array $items): int
+    {
+        $used = $this->sessionId !== null ? (array) Cache::get(self::chatUsedKey($this->sessionId), []) : [];
+        foreach ($items as $index => $item) {
+            if (! in_array($item['prompt'], $used, true)) {
+                return $index;
+            }
+        }
+
+        return 0;
+    }
+
+    private function rememberIndex(int $index): void
+    {
+        if ($this->sessionId !== null) {
+            Cache::put(self::proofIndexKey($this->sessionId), $index, now()->addDays(self::PROOF_MEMORY_DAYS));
+        }
     }
 
     /**

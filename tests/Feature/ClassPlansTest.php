@@ -123,10 +123,12 @@ it('introduces the next class\'s topic before class, shows the class today, and 
 
     // CO-24: hours before class the row shows the time, not a Join button that would bounce her.
     Livewire::actingAs($child)->test(CaptainsOrders::class)
-        ->assertSee('Class today — Fractions: Equivalent Fractions')
+        ->assertSee('Class today — Equivalent Fractions')
         ->assertSee('5:15 pm')
         ->assertDontSeeHtml('href="'.route('class.join').'"')
-        ->assertSee('Before class: Fractions: Equivalent Fractions')
+        ->assertSeeHtml('data-order="introduce-')
+        ->assertSee('Before class')
+        ->assertDontSee('Fractions: Equivalent Fractions')
         ->assertSeeHtml('href="'.route('practice.enter', $fractions->id).'"');
 
     $introduce = fn () => collect(app(StudyLoopTasks::class)->for($child))->firstWhere('kind', 'introduce');
@@ -146,12 +148,13 @@ it('drills a topic after its class, until it is mastered', function () {
     cpPin('foundation', $fractions, '2026-12-14');
 
     Livewire::actingAs($child)->test(CaptainsOrders::class)
-        ->assertSee('Drill: Topic 1')
+        ->assertSeeHtml('data-order="drill-')
+        ->assertSee('Topic 1')
         ->assertDontSee('Class today');
 
     StudentProgress::create(['student_id' => $child->id, 'module_id' => $fractions->id, 'status' => 'mastered']);
 
-    Livewire::actingAs($child)->test(CaptainsOrders::class)->assertDontSee('Drill: Topic 1');
+    Livewire::actingAs($child)->test(CaptainsOrders::class)->assertDontSeeHtml('data-order="drill-');
 })->group('scenario:CP-05');
 
 /* ───────────── CP-06 ───────────── */

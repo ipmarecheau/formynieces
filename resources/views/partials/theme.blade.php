@@ -2,6 +2,7 @@
      can reach without an account is built from (landing, public pages, legal, blog, funnel, auth).
      Mobile-first: base rules target a 320px phone; min-width queries only add.
      Components are prefixed ui- so they never collide with the in-app brand layer (ss-). --}}
+@include('partials.app-icons')
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">

@@ -24,8 +24,13 @@ class NativeAppScreens
     /** Parent-only pages a child is sent home from. */
     private const PARENT_PAGES = ['guardian/*', 'family', 'account', 'child-setup', 'go/handoff/*'];
 
-    /** Pages a signed-in child is sent home from: the parent landing, sign-in forms and email check. */
-    private const CHILD_HOME_INSTEAD = ['', 'go', 'login', 'dashboard', 'verify-email'];
+    /**
+     * Pages a signed-in child is sent home from: sign-in forms and the parent email check.
+     * Not the home page: on the web it stays the public landing page (with a "signed in as" bar),
+     * because a child's sign-in is remembered for months and the browser is often a parent's
+     * (week-sim audit W5). Inside the Kids app the home page still goes home (below).
+     */
+    private const CHILD_HOME_INSTEAD = ['go', 'login', 'dashboard', 'verify-email'];
 
     public function __construct(private readonly HomeRoute $home) {}
 
@@ -52,8 +57,8 @@ class NativeAppScreens
         $user = $request->user();
         $path = trim($request->path(), '/');
 
-        // A child never sees a parent page, a parent's email check, the marketing page or a
-        // sign-in form once signed in — browser or app, verified email or not (journey audit).
+        // A child never sees a parent page, a parent's email check or a sign-in form once signed
+        // in — browser or app, verified email or not (journey audit).
         if ($user?->isStudent() && ($request->is(...self::PARENT_PAGES) || in_array($path, self::CHILD_HOME_INSTEAD, true))) {
             return redirect()->to($this->home->for($user));
         }

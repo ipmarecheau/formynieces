@@ -37,10 +37,10 @@
             @if ($booked)
                 <div class="ui-card ui-lift booked ui-narrow" style="margin-inline:auto">
                     <div class="icon">⚓</div>
-                    <h2>You are on the calendar!</h2>
-                    <p>{{ $booked->parent_name }}, your 15-minute onboarding call is booked for:</p>
+                    <h2>Request received!</h2>
+                    <p>Thanks, {{ $booked->parent_name }}. You asked for a 15-minute onboarding call on:</p>
                     <span class="when">{{ $booked->call_date->format('l j F') }} at {{ $booked->call_time->format('g:ia') }}</span>
-                    <p>We will confirm by email at <strong>{{ $booked->email }}</strong>. If anything changes, just <a href="{{ route('contact') }}">send us a message</a>.</p>
+                    <p>It isn't booked yet: we'll confirm this time (or suggest the nearest free one) by email at <strong>{{ $booked->email }}</strong>{{ $booked->phone ? ' or WhatsApp' : '' }}. If anything changes, just <a href="{{ route('contact') }}">send us a message</a>.</p>
                     @guest
                         <div class="ui-actions" style="justify-content:center;margin-top:18px"><a class="ui-btn ui-btn--primary" href="{{ route('register') }}">Create your account meanwhile →</a></div>
                     @endguest
@@ -57,7 +57,7 @@
                             </div>
                             <div class="ui-field">
                                 <label class="ui-label" for="call_time">Preferred time</label>
-                                <input class="ui-input" id="call_time" name="call_time" type="time" value="{{ old('call_time') }}" required>
+                                <input class="ui-input" id="call_time" name="call_time" type="time" value="{{ old('call_time') }}" min="08:00" max="19:45" step="900" required>
                                 @error('call_time')<div class="ui-error">{{ $message }}</div>@enderror
                             </div>
                         </div>
@@ -79,7 +79,7 @@
                             </div>
                         </div>
                         <div class="ui-actions"><button type="submit" class="ui-btn ui-btn--primary">Request my call</button></div>
-                        <p class="ui-help">We'll confirm your 15-minute call by email and phone.</p>
+                        <p class="ui-help">Pick a time inside our hours: weekdays 5pm–8pm, Saturdays 8am–5pm. This sends a request; we'll confirm the time by email or WhatsApp.</p>
                     </form>
 
                     @guest

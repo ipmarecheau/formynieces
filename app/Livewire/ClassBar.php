@@ -67,14 +67,26 @@ class ClassBar extends Component
     {
         $student = auth()->user();
         $group = $student?->role === 'student' ? $timetable->groupFor($student) : null;
-        $state = ['group' => $group, 'joinable' => false, 'next' => null, 'question' => null, 'answered' => null, 'result' => null, 'nudge' => null, 'practice' => null, 'joined' => false];
+        $state = ['group' => $group, 'joinable' => false, 'canJoin' => false, 'started' => false, 'startsAt' => null, 'next' => null, 'question' => null, 'answered' => null, 'result' => null, 'nudge' => null, 'practice' => null, 'joined' => false, 'classToday' => false, 'joinOpensAt' => null];
 
         if ($group !== null) {
             $state['next'] = $timetable->localDayAndTime($timetable->nextOccurrence($group)['starts_at']);
             $session = $timetable->joinableSession($group);
             $state['joinable'] = $session !== null;
 
+            // The Join button shows all class day, greyed out until 15 minutes before class.
+            $today = $timetable->occurrenceOn($group, now()->setTimezone($timetable->timezone()));
+            if ($today !== null && now()->lessThan($today['ends_at'])) {
+                $state['classToday'] = true;
+                $state['joinOpensAt'] = $timetable->localTime($today['starts_at']->subMinutes($timetable->joinOpensMinutesBefore()));
+            }
+
             if ($session !== null) {
+                // Orders re-audit 2: a Join button only when tapping it really opens the class (a
+                // meeting link is set); "Class is on" once it has started, its time before then.
+                $state['canJoin'] = $timetable->meetingUrl($group) !== null;
+                $state['started'] = now()->greaterThanOrEqualTo($session->starts_at);
+                $state['startsAt'] = $timetable->localTime($session->starts_at);
                 $state['joined'] = ClassAttendance::where('class_session_id', $session->id)->where('student_id', $student->id)->exists();
                 $message = $classroom->unseenMessageFor($student);
 

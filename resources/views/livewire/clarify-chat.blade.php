@@ -13,9 +13,13 @@
         // LL-43: during a required step she may peek at the lesson; Smooth comes back on his own.
         peekLesson() { this.peek = true; clearTimeout(this.peekTimer); this.peekTimer = setTimeout(() => this.peek = false, 20000); },
         backToSmooth() { this.peek = false; clearTimeout(this.peekTimer); },
+        // Loop re-audit 2 (N1): whether Smooth is driving a required step is read LIVE from the
+        // component, never baked into server-rendered x-show attributes — a morph does not
+        // re-evaluate a changed x-show, which left the backdrop up with the panel hidden (child trapped).
+        get locked() { return this.$wire.reteachMode === 'remediation'; },
+        get panelShown() { return this.locked ? ! this.peek : this.open; },
     }"
     @smooth-spoke.window="glow = true; peek = false; $nextTick(() => { if ($refs.log) $refs.log.scrollTop = $refs.log.scrollHeight; if ($refs.ccInput) $refs.ccInput.value = '' })">
-    @php $locked = $reteachMode === 'remediation'; @endphp
     <style>
         [x-cloak] { display: none !important; }
         .cc-fab { position: fixed; z-index: 80; right: 20px; bottom: 20px; width: 66px; height: 66px; border-radius: 50%; border: 3px solid #67e8f9; background: #0c2440; padding: 4px; cursor: grab; touch-action: none; box-shadow: 0 8px 22px rgba(0,0,0,0.4); }
@@ -67,33 +71,28 @@
         .cc-worked { font-size: 15.5px; line-height: 1.6; color: #eaf9ff; background: rgba(255,255,255,0.05); border-left: 3px solid #67e8f9; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
     </style>
 
-    {{-- Collapsed bubble + its dim-on-open backdrop — only when Smooth isn't mid-required-step. --}}
-    @if (! $locked)
-        <button type="button" class="cc-fab" x-show="!open" @pointerdown="fabDown" :style="`transform: translate(${fabX}px, ${fabY}px)`" aria-label="Chat with Smooth — tap to open, drag to move">
-            <img src="{{ asset('images/voyage/companion/smooth-chart.webp') }}" alt="Smooth">
-            <span class="cc-fab-grip" aria-hidden="true">⠿</span>
-            @if (count($messages) > 0)<span class="cc-fab-badge">💬</span>@endif
-        </button>
-        <div class="cc-backdrop" x-show="open" x-cloak style="display:none"></div>
-    @else
-        {{-- Required step: dim the lesson and keep the panel open — but she may peek at the lesson (LL-43). --}}
-        <div class="cc-backdrop" x-show="!peek"></div>
-        <div class="cc-peekbar" x-show="peek" x-cloak style="display:none" data-testid="chat-peekbar">
-            <span>Smooth is waiting for your answer 🐢</span>
-            <button type="button" @click="backToSmooth()">Back to Smooth</button>
-        </div>
-    @endif
+    {{-- Collapsed bubble, its dim-on-open backdrop and the peek bar. Every element is always rendered
+         and shown/hidden by Alpine from the live `locked` state (N1): the bubble only when Smooth isn't
+         mid-required-step; during a required step the lesson is dimmed and the panel kept open, but she
+         may peek at the lesson (LL-43). --}}
+    <button type="button" class="cc-fab" x-show="!locked && !open" @pointerdown="fabDown" :style="`transform: translate(${fabX}px, ${fabY}px)`" aria-label="Chat with Smooth — tap to open, drag to move" data-testid="chat-fab">
+        <img src="{{ asset('images/voyage/companion/smooth-chart.webp') }}" alt="Smooth">
+        <span class="cc-fab-grip" aria-hidden="true">⠿</span>
+        @if (count($messages) > 0)<span class="cc-fab-badge">💬</span>@endif
+    </button>
+    <div class="cc-backdrop" x-show="panelShown" x-cloak style="display:none"></div>
+    <div class="cc-peekbar" x-show="locked && peek" x-cloak style="display:none" data-testid="chat-peekbar">
+        <span>Smooth is waiting for your answer 🐢</span>
+        <button type="button" @click="backToSmooth()">Back to Smooth</button>
+    </div>
 
-    <div class="cc-widget" @if (! $locked) x-show="open" x-cloak style="display:none" @else x-show="!peek" @endif>
+    <div class="cc-widget" x-show="panelShown" x-cloak style="display:none" data-testid="chat-widget">
         <div class="cc-panel" :class="{ 'is-glowing': glow }" @focusin="glow = false">
             <div class="cc-head">
                 <img src="{{ asset('images/voyage/companion/smooth-chart.webp') }}" alt="Smooth">
                 <span><b>Ask Smooth</b><small>your lesson buddy 🐢</small></span>
-                @if (! $locked)
-                    <button type="button" class="cc-min" @click="open = false" aria-label="Minimize chat">–</button>
-                @else
-                    <button type="button" class="cc-peek" @click="peekLesson()" data-testid="chat-peek">Peek at the lesson</button>
-                @endif
+                <button type="button" class="cc-min" x-show="!locked" @click="open = false" aria-label="Minimize chat">–</button>
+                <button type="button" class="cc-peek" x-show="locked" x-cloak style="display:none" @click="peekLesson()" data-testid="chat-peek">Peek at the lesson</button>
             </div>
 
             <div class="cc-log" wire:key="cc-log" x-ref="log">

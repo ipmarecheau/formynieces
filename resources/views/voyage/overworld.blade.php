@@ -97,7 +97,7 @@
         .vy-continue { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; max-width: 760px; margin: 0 auto 12px;
             padding: 12px 16px; min-height: 56px; border-radius: 16px; text-decoration: none; color: #0b2540;
             background: linear-gradient(135deg, #fde68a, #f6b71e); box-shadow: 0 10px 24px -14px rgba(0,0,0,.6); }
-        .vy-continue-kicker { grid-column: 1; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: #6b4a12; }
+        .vy-continue-kicker { grid-column: 1; font-size: 0.875rem; font-weight: 800; color: #5c3d0c; } /* Orders re-audit 2: sentence case, 14px */
         .vy-continue-topic { grid-column: 1; font-family: 'Fredoka One', 'Fredoka', cursive; font-size: 1.1rem; line-height: 1.2; }
         .vy-continue-go { grid-column: 2; grid-row: 1 / span 2; font-size: 1.5rem; font-weight: 900; }
         .vy-companion {
@@ -195,8 +195,10 @@
             filter: drop-shadow(0 3px 6px rgba(0,0,0,0.5));
             pointer-events: none;
         }
-        /* SH-02 this-week banner scales with the map too. */
-        .vy-thisweek { font-size: 2cqw; }
+        /* SH-02 this-week banner scales with the map too — Orders re-audit 2: never below 12px on a
+           phone, and it sits above the neighbouring island's number. */
+        .vy-thisweek { font-size: max(12px, 2cqw); z-index: 2; }
+        .vy-num { font-size: max(12px, min(2.6cqw, 15px)); }
 
         /* AM-10: map on one side, messaging + legend on the other. Fills the
            viewport height; only the legend list scrolls (the greeting stays put).
@@ -262,7 +264,8 @@
             .vy-brand { font-size: clamp(1rem, 4.8vw, 1.2rem); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .vy-nav-right { gap: 6px; flex: none; }
             .vy-wide { display: none; }
-            @media (max-width: 359px) { .vy-your { display: none; } }
+            /* Orders re-audit 2: drop "Your" on a narrow phone rather than cutting the name to "Your Voy…". */
+            @media (max-width: 420px) { .vy-your { display: none; } }
             .vy-logout, .vy-streak { min-height: 44px; padding: 0 13px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-size: 0.88rem; }
             .vy-wrap { max-width: none; padding: 10px 12px calc(96px + env(safe-area-inset-bottom)); }
             /* A tall window, so the map opens zoomed in with stops big enough to tap. */
@@ -277,6 +280,12 @@
             .vy-legend-count { font-size: 0.82rem; }
             .vy-legend-status { font-size: 0.8rem; }
             .vy-orders-chip { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 4px; font-size: 0.88rem; white-space: nowrap; }
+        }
+        /* Orders re-audit 2 (N5): on a wide screen the orders panel (and its rolled-up tab) is pinned to the
+           left; the page makes room for it, so it never covers the grown-up banner or the map. */
+        @media (min-width: 641px) {
+            body:has(.co-panel) .vy-wrap { max-width: none; margin-left: 0; padding-left: 344px; }
+            body:has(.co-rail) .vy-wrap { padding-left: 92px; }
         }
         /* A phone on its side: keep the map within one screen so the page can still be scrolled. */
         @media (max-height: 480px) and (max-width: 899px) {
