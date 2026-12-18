@@ -123,6 +123,54 @@
     .dw-route-smooth span { background: #fff; color: #0f3d5e; font-weight: 700; font-size: 14px; border-radius: 14px; padding: 10px 12px; text-align: left; }
     @keyframes dw-bob { 0%, 100% { transform: none; } 50% { transform: translateY(-5px); } }
 
+    /* ── SMALL SCREENS: phones, and short landscape/split-screen views ──
+       Tighter type and boxes so the question and all four answers fit with less scrolling;
+       the scroll-more pill covers whatever still sits below the fold. */
+    .dw-progress-short { display: none; }
+    @media (max-width: 480px), (max-height: 640px) {
+        .dw-wrap { padding: 10px 10px 64px; }
+        .dw-island { margin-bottom: 2px; }
+        .dw-island-name { font-size: 17px; gap: 6px; }
+        .dw-island-strand { font-size: 10.5px; }
+        .dw-trail { height: 26px; margin-bottom: 4px; }
+        .dw-boat { font-size: 18px; }
+        .dw-progress-text { font-size: 12px; margin: 0 0 2px; line-height: 1.4; }
+        .dw-progress-long { display: none; }
+        .dw-progress-short { display: inline; }
+        .dw-reassure-text { font-size: 12px; margin: 0 0 8px; line-height: 1.4; }
+        .dw-card { padding: 14px 12px; border-radius: 18px; }
+        .dw-prompt { font-size: 17px; line-height: 1.35; margin-bottom: 12px; }
+        .dw-options { gap: 8px; }
+        .dw-option { padding: 11px 14px; font-size: 15.5px; border-radius: 12px; }
+        .dw-checking { font-size: 12px; margin-top: 8px; }
+        .dw-route { gap: 8px; }
+        .dw-cheer { font-size: 19px; }
+        .dw-done { font-size: 20px; }
+        .dw-route-sub { font-size: 14px; }
+        /* The chart's max-width is inline (component prop), so it needs !important to shrink. */
+        .dw-route .ov-chart { max-width: min(200px, 32vh) !important; }
+        .dw-route-smooth img { width: 54px; height: 54px; }
+        .dw-route-smooth span { font-size: 13px; padding: 8px 10px; }
+        .dw-continue { padding: 12px 28px; font-size: 15px; }
+    }
+    /* Very short phones (e.g. 320×453 with browser chrome): drop the strand label and the
+       reassurance line, flatten the trail, so the prompt and all four answers fit one screen. */
+    @media (max-height: 520px) {
+        .dw-wrap { padding-top: 4px; }
+        .dw-island-name { font-size: 15px; }
+        .dw-island-strand, .dw-reassure-text { display: none; }
+        .dw-trail { height: 16px; margin-bottom: 2px; }
+        .dw-boat { font-size: 15px; }
+        .dw-progress-text { font-size: 11.5px; margin-bottom: 6px; }
+        .dw-card { padding: 10px 10px; }
+        .dw-prompt { font-size: 15.5px; margin-bottom: 8px; }
+        .dw-options { gap: 6px; }
+        .dw-option { padding: 8px 12px; font-size: 15px; }
+        .dw-route .ov-chart { max-width: min(150px, 28vh) !important; }
+        .dw-route-smooth img { width: 44px; height: 44px; }
+        .smh-pill { padding: 6px 12px; font-size: 12.5px; bottom: 8px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .dw-trail-fill, .dw-boat, .dw-card, .dw-route-smooth img { transition: none; animation: none; }
     }
@@ -142,6 +190,7 @@
             </div>
             <button type="button" class="dw-continue"
                 wire:click="continueFromInterstitial">Keep sailing →</button>
+            <x-scroll-more-hint label="Scroll to keep sailing" />
         </div>
 
     @elseif ($question === null && $awaitingGuardian)
@@ -188,6 +237,7 @@
         <a href="{{ route('student.world') }}" class="dw-continue" style="text-decoration:none; text-align:center;">
             See my world →
         </a>
+        <x-scroll-more-hint label="Scroll to see your world" />
     </div>
 
     @else
@@ -209,7 +259,8 @@
         @php($minsLeft = max(1, (int) ceil(($planTotal - $itemNumber + 1) * 0.4)))
         <p class="dw-progress-text" aria-live="polite">
             Question {{ $itemNumber }} of {{ $planTotal }} · about {{ $minsLeft }} min left ·
-            you can stop and come back anytime — your progress is saved 🐢
+            <span class="dw-progress-long">you can stop and come back anytime — your progress is saved 🐢</span>
+            <span class="dw-progress-short">progress saved 🐢</span>
         </p>
         <p class="dw-reassure-text">This isn't a test — I'm just finding the right place to start your map. 🌊</p>
 
@@ -227,6 +278,7 @@
                 @endforeach
             </div>
             <p class="dw-checking" wire:loading wire:target="choose">Checking your answer… 🐢</p>
+            <x-scroll-more-hint label="More answers below" />
         </div>
     @endif
 </div>

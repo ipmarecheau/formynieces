@@ -290,3 +290,15 @@ it('draws the child\'s own boat, in their colour and with its name, on the Voyag
         ->not->toContain('class="vy-boat" style="left: 0%; top: 0%;">⛵');
     expect(file_get_contents(resource_path('views/voyage/island.blade.php')))->toContain('<x-my-boat class="vy-boat"');
 })->group('scenario:OV-10');
+
+it('gives small screens a compact question layout with a scroll-for-more prompt', function () {
+    ovSeedQuiz();
+    $student = ovStudent(['onboarding_completed_at' => null, 'target_sea_year' => 2027]);
+    app(SessionLifecycle::class)->startOrResume($student->id);
+
+    Livewire::actingAs($student)->test(DiagnosticWalk::class)
+        ->assertSeeHtml('@media (max-width: 480px), (max-height: 640px)')
+        ->assertSeeHtml('class="dw-progress-short"')
+        ->assertSeeHtml('data-scroll-more-hint')
+        ->assertSeeText('More answers below');
+});
