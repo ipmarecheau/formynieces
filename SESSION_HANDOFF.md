@@ -1,14 +1,15 @@
-# Session Handoff — 2026-12-18 · Round 1 + round 2 audit fixes SHIPPED to main (6f4fcae); dev :8000 serves the merged tree
+# Session Handoff — 2026-12-18 · Round 1 + round 2 audit fixes LIVE on prod (da5f4c4); dev :8000 serves the merged tree
 
 Latest session on top. This section supersedes older ones where they conflict.
 
 
 ## 2026-12-18 — READ THIS FIRST
 
-**main = origin/main @ 6f4fcae**: 9cb8b8e (round 1) + 6f4fcae (round 2, 148 files). Pushed 2026-12-18 12:38 UTC, which
-triggered "CI & Deploy to VPS" (run 50296945308), including round 1's migration
-`2026_12_14_120835_add_lesson_completed_and_expired_to_reteach_sessions_table` (adds columns only). **Check first:**
-`curl -s https://smoothseas.org/version` should show 6f4fcae. If not, run `gh run view 50296945308 --log-failed`.
+**main = origin/main = PROD @ da5f4c4** (deployed and verified 2026-12-18: /version shows da5f4c4, and /, /register and
+/apps respond). Contains 9cb8b8e (round 1), 6f4fcae (round 2, 148 files) and da5f4c4 (test fix). The first deploy of
+6f4fcae FAILED the CI gate. GO-09 GuardianRegistrationTest expected the social-first wording, but CI has no social keys;
+da5f4c4 makes the test configure Google itself. LESSON: run tests with the GOOGLE_/FACEBOOK_/MICROSOFT_ keys blanked
+before pushing, because the local .env has them and CI doesn't. Round 1's migration (re-teach columns) ran on prod.
 Full suite on the merged tree before the commit: 1238 passed / 14 skipped / 0 failed. The browser suite was NOT run.
 
 **Isaac's decisions 2026-12-17 (all built into 6f4fcae):** classes count in Orders; Join greyed out until 15 min before
@@ -17,7 +18,7 @@ emailed; LinkedIn sign-in removed; there are no free parents; weekly parent dige
 (`guardians:weekly-digest`, Sundays 18:00, production only); one "confirm your child" reminder (the funnel's).
 
 **Dev site:** dev.smoothseas.org → Caddy → :8000, started 2026-12-18 by hand (`php artisan serve --no-reload`) from the
-INTEGRATION WORKTREE `.claude/worktrees/agent-a0d90a93b5c39d773` (branch worktree-agent-a0d90a93b5c39d773 = 6f4fcae),
+INTEGRATION WORKTREE `.claude/worktrees/agent-a0d90a93b5c39d773` (branch worktree-agent-a0d90a93b5c39d773 = da5f4c4),
 with `MAIL_MAILER=log` set on the command line (that worktree's .env says resend) and its own private SQLite copy
 (taken from dev on 15 Dec). Log: /root/dev/serve-8000.log. It had died before this session (the 502), and nothing
 restarts it automatically. The main checkout (landing/simple-devices) is NOT what dev serves right now.
@@ -35,7 +36,7 @@ be deleted (G7, ask first). The repo-ports.tsv row for 8014 is stale (that serve
 - Browser-check the fixes (on dev or prod after the deploy).
 
 ### NEXT (not decided; offer these)
-1. Verify the deploy, then send Isaac a sample digest (from the log on dev).
+1. Send Isaac a sample digest (from the log on dev).
 2. Check prod for any users whose only sign-in is LinkedIn (now removed).
 3. The Join link is only generated automatically once Isaac makes the Zoom vs LiveKit decision (memory: live-class-video-platform).
 4. Run the browser suite; tidy up the merged worktrees (ask first).
