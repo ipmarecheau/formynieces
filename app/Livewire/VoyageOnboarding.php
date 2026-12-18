@@ -7,6 +7,8 @@ use App\Services\Onboarding\ChildSignup;
 use App\Support\VoyageChart;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
@@ -29,7 +31,13 @@ class VoyageOnboarding extends Component
     /** The wizard's screens for a child whose parent made their login. */
     public const EXISTING_CHILD_STAGES = ['name', 'boat', 'likes', 'feel', 'chart'];
 
+    /** CS-22: the step lives in the address, so the phone's back button steps back through the wizard. */
+    #[Url(as: 'step', history: true)]
     public string $stage = 'name';
+
+    /** CS-22: the furthest step reached; the address can never jump ahead of it. */
+    #[Locked]
+    public string $furthest = 'name';
 
     public string $preferredName = '';
 
@@ -82,6 +90,8 @@ class VoyageOnboarding extends Component
         if ($user !== null && ! $user->isStudent()) {
             return redirect()->route('dashboard');
         }
+
+        $this->clampStage();
 
         if ($user !== null) {
             $this->preferredName = $user->displayName();
@@ -265,6 +275,34 @@ class VoyageOnboarding extends Component
         }
     }
 
+    /** CS-22: the phone's back (or forward) button changed the step in the address. */
+    public function updatedStage(): void
+    {
+        $this->clampStage();
+        $this->reaction = '';
+    }
+
+    /**
+     * CS-22: keep the step to one the child has reached; once the account exists the sign-up steps
+     * are behind them for good.
+     */
+    private function clampStage(): void
+    {
+        $stages = $this->stages();
+        $at = array_search($this->stage, $stages, true);
+        $furthest = (int) array_search($this->furthest, $stages, true);
+
+        // A brand-new child has nothing saved until the email step, so they can't skip ahead; a child
+        // whose parent made their login saves each answer as they go.
+        if ($at === false || ($this->isNewChild() && $at > $furthest)) {
+            $this->stage = $stages[$furthest];
+        }
+
+        if ($this->username !== '' && array_search($this->stage, $stages, true) < array_search('pass', $stages, true)) {
+            $this->stage = 'pass';
+        }
+    }
+
     /** One screen at a time: an action only counts on its own screen. */
     private function at(string $stage): bool
     {
@@ -276,6 +314,9 @@ class VoyageOnboarding extends Component
         $stages = $this->stages();
         $at = (int) array_search($this->stage, $stages, true);
         $this->stage = $stages[min($at + 1, count($stages) - 1)];
+        if (array_search($this->stage, $stages, true) > (int) array_search($this->furthest, $stages, true)) {
+            $this->furthest = $this->stage;
+        }
         $this->reaction = $reaction;
     }
 

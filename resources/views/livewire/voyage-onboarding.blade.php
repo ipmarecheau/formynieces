@@ -2,11 +2,13 @@
     @include('livewire.partials.ov-styles')
     <style>
         /* The wizard's progress: a little boat sailing across the top. */
-        .wz-sea { position: relative; height: 34px; margin: 0 auto 14px; max-width: 360px; }
-        .wz-sea::before { content: ''; position: absolute; left: 0; right: 0; top: 22px; border-top: 3px dotted rgba(191,230,255,0.35); }
+        .wz-sea { position: relative; height: 34px; margin: 0 auto 14px; max-width: 340px; width: calc(100% - 24px); }
+        .wz-sea::before { content: ''; position: absolute; left: 0; right: 0; top: 23px; height: 2px; background: rgba(191,230,255,0.25); }
+        .wz-stop { position: absolute; top: 18px; width: 12px; height: 12px; margin-left: -6px; border-radius: 999px; background: #0c2440; border: 2px solid rgba(191,230,255,0.5); }
+        .wz-stop.is-done { background: #fde68a; border-color: #fde68a; }
         .wz-boat { position: absolute; top: 0; font-size: 24px; transform: translateX(-50%); transition: left 0.6s cubic-bezier(.3,1.4,.5,1); animation: wz-bob 2.4s ease-in-out infinite; }
-        .wz-flag { position: absolute; right: -6px; top: 4px; font-size: 18px; }
         .wz-top { display: flex; justify-content: space-between; align-items: center; max-width: 360px; margin: 0 auto 4px; min-height: 28px; }
+        a.wz-back { display: inline-flex; align-items: center; text-decoration: none; }
         .wz-back { min-height: 44px; min-width: 64px; margin-left: -10px; background: none; border: none; color: #93b2cc; font-weight: 800; cursor: pointer; padding: 0 10px; font-size: 1rem; text-align: left; }
         .wz-signin { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: #fde68a; font-weight: 800; }
         .wz-step { color: #93b2cc; font-weight: 700; font-size: 0.85rem; }
@@ -67,14 +69,20 @@
         <div class="wz-top">
             @if ($canGoBack)
                 <button type="button" class="wz-back" wire:click="back">← Back</button>
+            @elseif ($at === 0 && auth()->guest())
+                {{-- CS-22: step 1 goes back to "student or parent?" --}}
+                <a class="wz-back" href="{{ route('signup.start') }}">← Back</a>
             @else
                 <span></span>
             @endif
             <span class="wz-step">Step {{ $at + 1 }} of {{ count($stages) }}</span>
         </div>
+        {{-- CS-22: one stop per step; the boat sails from stop to stop. --}}
         <div class="wz-sea" aria-hidden="true">
-            <span class="wz-boat" style="left: {{ max(4, min(92, $this->progress())) }}%">⛵</span>
-            <span class="wz-flag">🏝️</span>
+            @foreach ($stages as $i => $s)
+                <span class="wz-stop{{ $i <= $at ? ' is-done' : '' }}" style="left: {{ count($stages) > 1 ? round($i / (count($stages) - 1) * 100, 2) : 0 }}%"></span>
+            @endforeach
+            <span class="wz-boat" style="left: {{ $this->progress() }}%">⛵</span>
         </div>
 
         @if ($reaction !== '')
