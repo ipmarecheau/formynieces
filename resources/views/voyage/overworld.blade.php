@@ -323,6 +323,27 @@
                 <span>Ask your grown-up to check their email and say yes. {{ $daysLeft }} {{ \Illuminate\Support\Str::plural('day', $daysLeft) }} left to sail free!</span>
             </div>
         @endif
+        @if (session('status'))
+            <div role="status" style="background:#e6f7f5;color:#0f766e;border-radius:14px;padding:10px 14px;margin:0 0 12px;font-weight:700;">{{ session('status') }}</div>
+        @endif
+        {{-- CS-20: Smooth asks for the grown-up's email (twice a day, first two days). --}}
+        @if ($grownUpAsk ?? false)
+            <div data-grownup-ask role="dialog" aria-labelledby="ga-title" style="background:#fff;color:#0f3d5e;border-radius:18px;padding:14px;margin:0 0 12px;box-shadow:0 8px 22px rgba(0,0,0,.25);">
+                <div style="display:flex;gap:10px;align-items:center;">
+                    <img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="" width="44" height="44" style="flex:none;">
+                    <p id="ga-title" style="margin:0;font-weight:800;line-height:1.35;">Who's your grown-up? Add their email so they can say yes.</p>
+                </div>
+                <form method="POST" action="{{ route('student.grownup.store') }}" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+                    @csrf
+                    <label for="ga-email" style="font-weight:800;font-size:.9rem;">Your grown-up's email</label>
+                    <input id="ga-email" type="email" name="guardian_email" required autocapitalize="none" spellcheck="false" placeholder="mum@example.com" style="border:2px solid #9cc9e3;border-radius:12px;padding:10px 12px;font-size:1rem;font-weight:700;color:#0f3d5e;">
+                    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;">
+                        <button type="button" onclick="this.closest('[data-grownup-ask]').remove()" style="min-height:44px;background:none;border:none;color:#0f3d5e;font-weight:800;text-decoration:underline;cursor:pointer;">Later</button>
+                        <button type="submit" style="min-height:44px;background:linear-gradient(135deg,#f97316,#f6b71e);color:#241a0a;border:none;border-radius:999px;padding:0 20px;font-weight:900;cursor:pointer;">Send it →</button>
+                    </div>
+                </form>
+            </div>
+        @endif
         {{-- CL-02: the live class — next class, then a big Join class button from 10 minutes before. --}}
         {{-- CO-13: the class card lives in Captain's Orders; the map only shows live class moments. --}}
         <livewire:class-bar placement="live" wire:key="class-bar" />

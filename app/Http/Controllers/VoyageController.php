@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\StudentStreak;
+use App\Models\User;
 use App\Models\WeeklyTarget;
 use App\Services\Motivation\StreakEconomyService;
 use App\Services\Motivation\TodaysOrders;
@@ -14,6 +15,7 @@ use App\Support\VoyageCompanion;
 use App\Support\VoyageInteriors;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 /**
@@ -89,7 +91,23 @@ final class VoyageController extends Controller
             'streakMilestone' => $streakMilestone,
             'continueLevel' => $continueLevel,
             'continueStarted' => $continueStarted,
+            'grownUpAsk' => $this->grownUpAskDue($user),
         ]);
+    }
+
+    /**
+     * CS-20: Smooth asks a child who chose "I'll add it later" for their grown-up's email at most
+     * once before noon and once after noon each day, until the day-3 hold takes over (CS-21).
+     */
+    private function grownUpAskDue(User $user): bool
+    {
+        if (! $user->needsGrownUpEmail() || $user->mustAddGrownUpEmail()) {
+            return false;
+        }
+
+        $slot = now()->format('Y-m-d').(now()->hour < 12 ? '-am' : '-pm');
+
+        return Cache::add("grownup-ask:{$user->id}:{$slot}", true, now()->addDay());
     }
 
     /**

@@ -48,7 +48,7 @@ class ForgotCodeController extends Controller
             return;
         }
 
-        $key = 'cs-email:'.sha1(mb_strtolower(trim($address)));
+        $key = ChildSignup::emailLimitKey($address);
         if (RateLimiter::tooManyAttempts($key, ChildSignup::EMAILS_PER_ADDRESS)) {
             return;
         }

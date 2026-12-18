@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\DeviceHandoffController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\FamilyConfirmController;
 use App\Http\Controllers\Auth\ForgotCodeController;
+use App\Http\Controllers\Auth\GrownUpEmailController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -39,6 +40,9 @@ Route::middleware('auth')->group(function () {
     // CS-08: waiting on the grown-up.
     Route::get('go/waiting', [PendingChildController::class, 'show'])->name('student.pending');
     Route::post('go/waiting', [PendingChildController::class, 'resend'])->middleware('throttle:6,1')->name('student.pending.resend');
+    // CS-20/21: the child adds their grown-up's email later.
+    Route::get('go/grown-up', [GrownUpEmailController::class, 'show'])->name('student.grownup');
+    Route::post('go/grown-up', [GrownUpEmailController::class, 'store'])->middleware('throttle:6,1')->name('student.grownup.store');
     Route::get('family/confirm/complete', [FamilyConfirmController::class, 'complete'])->name('family.confirm.complete');
 });
 

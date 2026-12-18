@@ -244,6 +244,22 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->pending_since !== null;
     }
 
+    /** CS-21: from this day of the free days (day 1 = sign-up day), a child without a grown-up's email is held until they add it. */
+    public const GROWNUP_EMAIL_HOLD_DAY = 3;
+
+    /** CS-19: a self-signed-up child who chose to add their grown-up's email later. */
+    public function needsGrownUpEmail(): bool
+    {
+        return $this->isStudent() && $this->isPendingConfirmation() && blank($this->guardian_email);
+    }
+
+    /** CS-21: day 3 onwards without the grown-up's email — the child must add it to carry on. */
+    public function mustAddGrownUpEmail(): bool
+    {
+        return $this->needsGrownUpEmail()
+            && $this->pending_since->copy()->startOfDay()->diffInDays(now()->startOfDay()) >= self::GROWNUP_EMAIL_HOLD_DAY - 1;
+    }
+
     /** CS-08: pending past the grace period — suspended until the grown-up confirms. */
     public function isSuspendedPendingConfirmation(): bool
     {
