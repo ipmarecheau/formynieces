@@ -71,10 +71,10 @@ Feature: Landing page — a parent's one-screen decision
     And a quieter option lets her book a free call first
 
   @scenario:LP-09
-  Scenario: Parents and children enter through separate, obvious doors
-    Then the hero offers "I'm a parent" and "I'm a student: start free for 10 days" side by side
-    And each goes straight into its own sign-up path, skipping the "student or parent?" question
-    And the closing section offers the same two doors
+  Scenario: One sign-up button opens the "student or parent?" wizard
+    Then the hero offers one "Sign up now" button
+    And it opens the sign-up wizard, which first asks whether a student or a parent is signing up
+    And the closing section offers the same button
     And the page never says a child needs a parent to start
 
   @scenario:LP-10

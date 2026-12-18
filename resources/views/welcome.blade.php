@@ -147,7 +147,7 @@
            then a short promise and two side-by-side doors, so the whole pitch and both buttons fit a
            320×453 phone. Store badges, the long copy and sign-in links (they live in the menu) wait
            for the desktop layout. Scoped to .hero: the closing section reuses .hero-cta. ── */
-        .hero-map, .h1-phone, .lede-phone, .door-short, .hero-tour { display: none; }
+        .hero-map, .h1-phone, .lede-phone, .hero-tour { display: none; }
         @media (max-width: 959px) {
             .hero { padding: 0 0 28px; }
             .hero-map { display: block; position: relative; height: clamp(150px, 40vh, 380px); margin: 0 calc(-1 * var(--gutter)); }
@@ -156,16 +156,13 @@
             .hero-map .smooth { position: absolute; right: 10px; bottom: -6px; z-index: 1; width: auto; height: 52%; }
             .hero-map .tag { position: absolute; left: 10px; top: 10px; z-index: 1; background: rgba(7,29,39,.85); color: #fde68a;
                 font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 4px 10px; }
-            .hero .chip, .h1-wide, .lede-wide, .door-long, .hero .micro, .hero-or, .hero .badges, .hero-doors { display: none; }
+            .hero .chip, .h1-wide, .lede-wide, .hero .micro, .hero-or, .hero .badges, .hero-doors { display: none; }
             .h1-phone { display: inline; }
             .hero h1 { font-size: clamp(1.55rem, 1.1rem + 2.4vw, 2.6rem); margin-top: 4px; letter-spacing: -.015em; }
             .hero .lede-phone { display: block; font-size: clamp(.9rem, .8rem + .5vw, 1.1rem); line-height: 1.4; margin-top: 8px; color: #cfe3ea; }
-            .hero .hero-cta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; max-width: 560px; }
+            .hero .hero-cta { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; max-width: 560px; }
             .hero .hero-cta > :not(.btn) { grid-column: 1 / -1; }
-            .hero .hero-cta .btn { min-height: 52px; padding: 6px 8px; border-radius: 14px; }
-            .door-short { display: flex; flex-direction: column; align-items: center; line-height: 1.15; text-align: center; }
-            .door-short b { font-size: .95rem; font-weight: 800; }
-            .door-short small { font-size: .75rem; font-weight: 700; opacity: .85; }
+            .hero .hero-cta .btn { min-height: 52px; padding: 6px 16px; border-radius: 14px; }
             .hero-tour { display: flex; align-items: center; justify-content: center; max-width: 560px; gap: 6px; min-height: 44px; margin-top: 2px;
                 color: #fde68a; font-weight: 700; font-size: .9rem; text-decoration: none; }
             /* The shared bar, slimmer on this page's phones: name always shown; the hero's doors replace "Sign up". */
@@ -396,9 +393,8 @@
                 @auth
                     <a class="btn btn-primary" href="{{ $homeUrl }}">Go to your dashboard →</a>
                 @else
-                    {{-- LP-09: two doors side by side, each straight into its own sign-up path. --}}
-                    <a class="btn btn-primary" href="{{ $signUpUrl }}"><span class="door-long">I'm a parent: create your account →</span><span class="door-short"><b>I'm a parent</b><small>Set up my child</small></span></a>
-                    <a class="btn btn-glass" href="{{ route('student.onboard') }}"><span class="door-long">I'm a student: start free for {{ \App\Models\User::PENDING_GRACE_DAYS }} days →</span><span class="door-short"><b>I'm a student</b><small>Start free · {{ \App\Models\User::PENDING_GRACE_DAYS }} days</small></span></a>
+                    {{-- LP-09: one button into the sign-up wizard, which first asks "student or parent?". --}}
+                    <a class="btn btn-primary" href="{{ route('signup.start') }}">Sign up now →</a>
                     <div class="micro"><span>About 2 minutes</span><span>{{ $signUpChoices === 'email' ? 'Just an email and password' : ucfirst(\App\Services\Auth\SocialProviders::signUpChoices(2)) }}</span><span>From ${{ config('classes.groups.foundation.price') }} TTD a month, all 3 subjects</span></div>
                     <p class="hero-or">or get the app</p>
                     <div class="badges">
@@ -662,10 +658,9 @@
             <p class="lede">Your child's voyage is already under way.</p>
             <div class="hero-cta"><a class="btn btn-primary" href="{{ $homeUrl }}">Go to your dashboard →</a></div>
         @else
-            <p class="lede">Create your account now — your child can be practising tonight.</p>
+            <p class="lede">Sign up now — your child can be practising tonight.</p>
             <div class="hero-cta">
-                <a class="btn btn-primary" href="{{ $signUpUrl }}">I'm a parent: create your account →</a>
-                <a class="btn btn-glass" href="{{ route('student.onboard') }}">I'm a student: start free for {{ \App\Models\User::PENDING_GRACE_DAYS }} days →</a>
+                <a class="btn btn-primary" href="{{ route('signup.start') }}">Sign up now →</a>
             </div>
             <p class="sub"><a href="#get-the-app">Get the app</a></p>
             <p class="sub">Prefer to talk first? <a href="{{ route('book.call') }}">Book a free call</a> — 15 minutes with our team.</p>

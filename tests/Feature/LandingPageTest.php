@@ -9,8 +9,8 @@ it('answers who, what, teacher and price in the hero, with one tap to sign up an
         ->assertSeeText('Standards 3, 4 & 5')
         ->assertSee('Live classes with a real teacher, a smart daily tutor app')
         ->assertSee('From $600 TTD a month')
-        ->assertSeeInOrder(['create your account', 'or get the app', 'Download for', 'Android'])
-        ->assertSee('href="'.route('register').'"', false);
+        ->assertSeeInOrder(['Sign up now', 'or get the app', 'Download for', 'Android'])
+        ->assertSee('href="'.route('signup.start').'"', false);
 })->group('scenario:LP-01');
 
 it('offers a signed-in visitor their dashboard instead of the sales pitch', function () {
@@ -79,28 +79,30 @@ it('promises SEA coverage', function () {
 it('offers sign-up from the hero to the close, a phone action bar, and a quieter call option', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
-    expect(substr_count($html, 'href="'.route('register').'"'))->toBeGreaterThanOrEqual(5) // nav, hero, step 1, plan, close (+ bar)
+    expect(substr_count($html, 'href="'.route('register').'"'))->toBeGreaterThanOrEqual(3) // step 1, plan (+ bar)
+        ->and(substr_count($html, 'href="'.route('signup.start').'"'))->toBeGreaterThanOrEqual(3) // nav, hero, close
         ->and($html)->toContain('data-cta-bar')
         ->and($html)->toContain("Set your child's course for SEA.")
         ->and($html)->toContain('Prefer to talk first?')
         ->and($html)->toContain('href="'.route('book.call').'"');
 })->group('scenario:LP-08');
 
-it('gives parents and children separate, obvious doors', function () {
+it('offers one sign-up button that opens the student-or-parent wizard', function () {
     $html = $this->get('/')->assertOk()
-        ->assertSeeText("I'm a parent", false)
-        ->assertSeeText("I'm a student: start free for 10 days", false)
         ->assertSee(route('login'))
         ->assertSee(route('student.login'))
+        ->assertDontSeeText("I'm a parent: create your account", false)
+        ->assertDontSeeText("I'm a student: start free for", false)
         ->assertDontSeeText('with the login their parent sets up')
         ->getContent();
 
-    // Each door goes straight into its own path (no chooser) — in the hero and again at the close.
-    expect(substr_count($html, 'href="'.route('student.onboard').'"'))->toBeGreaterThanOrEqual(2)
-        ->and($html)->not->toContain('href="'.route('signup.start').'" class="btn');
+    // The hero and the close each have one "Sign up now" button into the wizard; no direct student door.
+    expect(substr_count($html, 'href="'.route('signup.start').'">Sign up now'))->toBe(2)
+        ->and($html)->not->toContain('href="'.route('student.onboard').'"')
+        ->and($html)->toContain('href="'.route('signup.start').'">Sign up');
 
-    // The generic "Sign up" in the navigation opens the student-or-parent question.
-    expect($html)->toContain('href="'.route('signup.start').'">Sign up');
+    // The wizard it opens asks who is signing up.
+    $this->get(route('signup.start'))->assertOk()->assertSeeText('student', false);
 })->group('scenario:LP-09');
 
 it('carries the same SmoothSeas navigation across the public site', function (string $path) {
@@ -199,15 +201,14 @@ it('renders the timetable from config, so a time change is a one-line edit', fun
     $this->get('/')->assertOk()->assertSee('4:45–5:45');
 })->group('scenario:LP-16');
 
-it('leads phones and tablets with the voyage map, a short promise, two side-by-side doors and a tour link', function () {
+it('leads phones and tablets with the voyage map, a short promise, one sign-up button and a tour link', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
     expect($html)
         ->toContain('class="hero-map"')
         ->toContain(asset('images/landing/hero-map.webp'))
         ->toContain('SEA prep your child will want to do.')
-        ->toContain('<b>I\'m a parent</b><small>Set up my child</small>')
-        ->toContain('<b>I\'m a student</b><small>Start free · '.User::PENDING_GRACE_DAYS.' days</small>')
+        ->toContain('href="'.route('signup.start').'">Sign up now')
         ->toContain('href="#tour" data-tour-link')
         ->toContain('@media (max-width: 959px)')
         ->not->toContain('autoplay');
@@ -230,5 +231,5 @@ it('keeps the phone map hero out of a signed-in visitor\'s way', function () {
     $this->actingAs(User::factory()->create())
         ->get('/')
         ->assertOk()
-        ->assertDontSee('Set up my child');
+        ->assertDontSee('Sign up now');
 })->group('scenario:LP-17');
