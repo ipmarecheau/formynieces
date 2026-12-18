@@ -109,6 +109,11 @@
         .co-week-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 
         /* Checklist */
+        .co-ask { background: #fff8e6; border: 2px solid #c9a15a; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+        .co-ask-q { margin: 0 0 8px; font-family: 'Fredoka One', cursive; font-size: 1.05rem; color: #3a2712; }
+        .co-ask-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+        .co-ask-opt { min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 2px solid #3a2712; background: #fff; font-weight: 800; color: #3a2712; cursor: pointer; }
+        .co-ask-skip { margin-top: 6px; min-height: 44px; background: none; border: none; color: #6b4a2b; font-weight: 700; text-decoration: underline; cursor: pointer; }
         .co-checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
         .co-duty { position: relative; display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px;
             background: rgba(255,255,255,0.4); border: 1.5px dashed #b98a4b; font-size: 0.9rem; font-weight: 700; }
@@ -268,6 +273,19 @@
 
                 @if ($tab === 'orders')
                     <div class="co-body" id="co-panel-body" role="tabpanel" aria-labelledby="co-tab-orders">
+                        @if ($smoothAsk)
+                            {{-- CS-15: Smooth gets to know a child who signed up themselves, one tap, skippable. --}}
+                            <div class="co-ask" data-testid="smooth-ask" wire:key="smooth-ask-{{ $smoothAsk['key'] }}">
+                                <p class="co-ask-q">{{ $smoothAsk['prompt'] }}</p>
+                                <div class="co-ask-opts">
+                                    @foreach ($smoothAsk['choices'] as $choice => $option)
+                                        <button type="button" class="co-ask-opt" wire:click="answerSmooth('{{ $smoothAsk['key'] }}', '{{ $choice }}')">{{ $option['label'] }}</button>
+                                    @endforeach
+                                </div>
+                                <button type="button" class="co-ask-skip" wire:click="skipSmooth('{{ $smoothAsk['key'] }}')">Skip</button>
+                            </div>
+                        @endif
+
                         @if ($todayLog && ($isRestDay || $allDone))
                             @include('livewire.partials.orders-today-log')
                         @endif

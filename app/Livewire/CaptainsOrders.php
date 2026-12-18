@@ -14,6 +14,7 @@ use App\Models\XpEvent;
 use App\Services\Classes\ClassTimetable;
 use App\Services\Classes\ExamDrills;
 use App\Services\Crews\CrewBuilder;
+use App\Services\LearningProfile;
 use App\Services\Motivation\TodaysOrders;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
@@ -67,6 +68,12 @@ class CaptainsOrders extends Component
     ];
 
     private const MILESTONES = [3, 7, 14, 30];
+
+    /** CS-15: Smooth's two get-to-know-you questions, asked from day 2 instead of at sign-up. */
+    private const SMOOTH_QUESTIONS = [
+        'likes' => ['prompt' => 'Which do you like more?', 'choices' => VoyageOnboarding::LIKES],
+        'feel' => ['prompt' => 'How does maths feel?', 'choices' => VoyageOnboarding::MATHS_FEELS],
+    ];
 
     public function mount(): void
     {
@@ -136,6 +143,49 @@ class CaptainsOrders extends Component
     public function toggleWeek(): void
     {
         $this->showWeek = ! $this->showWeek;
+    }
+
+    /** CS-15: the child answers one of Smooth's get-to-know-you questions; it goes to their learning profile. */
+    public function answerSmooth(string $question, string $choice): void
+    {
+        $student = auth()->user();
+        $choices = self::SMOOTH_QUESTIONS[$question]['choices'] ?? null;
+        if ($choices === null || ! array_key_exists($choice, $choices) || ($this->smoothQuestion($student)['key'] ?? null) !== $question) {
+            return;
+        }
+
+        app(LearningProfile::class)->remember($student, $choices[$choice]['tag']);
+        $student->markGuideSeen('ask-'.$question);
+    }
+
+    /** CS-15: the child skips one of Smooth's questions; it is never asked again. */
+    public function skipSmooth(string $question): void
+    {
+        if (array_key_exists($question, self::SMOOTH_QUESTIONS)) {
+            auth()->user()->markGuideSeen('ask-'.$question);
+        }
+    }
+
+    /**
+     * CS-15: the next of Smooth's questions for a child who signed up themselves, from the day after
+     * they joined, each asked once. Null when there is nothing to ask.
+     *
+     * @return array{key: string, prompt: string, choices: array<string, array{label: string, tag: string, reaction: string}>}|null
+     */
+    private function smoothQuestion(User $student): ?array
+    {
+        if (! $student->isStudent() || $student->guardian_email === null
+            || $student->created_at === null || $student->created_at->gt($this->today()->copy()->setTimeFrom(now())->subDay())) {
+            return null;
+        }
+
+        foreach (self::SMOOTH_QUESTIONS as $key => $question) {
+            if (! $student->hasSeenGuide('ask-'.$key)) {
+                return ['key' => $key] + $question;
+            }
+        }
+
+        return null;
     }
 
     private function today(): Carbon
@@ -272,6 +322,7 @@ class CaptainsOrders extends Component
             ->map(fn (array $g) => $g + ['kind_word' => ExamDrills::kindWord($g['percent'])]);
 
         return view('livewire.captains-orders', [
+            'smoothAsk' => $this->smoothQuestion($student),
             'todayLog' => $this->todayLog($student, $today),
             'classRows' => $classRows,
             'classLine' => $classLine,
