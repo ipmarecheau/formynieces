@@ -8,9 +8,9 @@
 
 {{ $child->name }} just signed up for SmoothSeas, our SEA preparation app, and gave this email as their grown-up's.
 
-They can explore everything for **{{ \App\Models\User::PENDING_GRACE_DAYS }} days**.
+They can use everything, live classes included, free for **{{ \App\Models\User::PENDING_GRACE_DAYS }} days**.
 @endif
-To keep their voyage going, please confirm you're their grown-up and set up your parent account. It takes about a minute. The plan (live classes plus the app) is from ${{ config('classes.groups.foundation.price') }} {{ config('classes.currency') }} a month, billed monthly by our team, and billing only starts once you confirm.
+To keep their voyage going, please confirm you're their grown-up and set up your parent account. It takes about a minute. The plan (live classes plus the app) is from ${{ config('classes.groups.foundation.price') }} {{ config('classes.currency') }} a month, billed monthly by our team. {{ $child->name }} has {{ \App\Models\User::PENDING_GRACE_DAYS }} free days, live classes included, and your first bill falls when they end.
 
 <x-mail::panel>
 **{{ $child->name }}'s login:** {{ \App\Services\Onboarding\ChildSignup::usernameOf($child) }}<br>

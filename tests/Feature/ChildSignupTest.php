@@ -266,16 +266,25 @@ it('deletes the account at once when the grown-up says "This isn\'t my child"', 
     expect(User::find($child->id))->toBeNull();
 })->group('scenario:CS-10');
 
-it('starts billing only when the grown-up confirms', function () {
+it('dates the first bill to the end of the child\'s free days, and keeps the parent portal open', function () {
     $this->travelTo(now()->setDate(2026, 12, 11)->setTime(10, 0));
-    $child = csPendingChild();
+    $child = csPendingChild(['pending_since' => now()->subDays(3)]);
     expect($child->parent_id)->toBeNull();
 
     $guardian = User::factory()->create(['role' => 'guardian', 'email_verified_at' => now()]);
     expect($guardian->first_bill_at)->toBeNull();
 
     app(ChildSignup::class)->confirm($child, $guardian);
-    expect($guardian->fresh()->first_bill_at->toDateString())->toBe('2026-12-11');
+    expect($guardian->fresh()->first_bill_at->toDateString())->toBe('2026-12-18'); // signed up 8 Dec + 10 days
+
+    // Confirmed after the free days ran out: the bill falls today.
+    $late = csPendingChild(['pending_since' => now()->subDays(14)]);
+    $other = User::factory()->create(['role' => 'guardian', 'email_verified_at' => now()]);
+    app(ChildSignup::class)->confirm($late, $other);
+    expect($other->fresh()->first_bill_at->toDateString())->toBe('2026-12-11');
+
+    $this->actingAs($guardian->fresh())->get(route('dashboard'))->assertRedirect();
+    $this->actingAs($guardian->fresh())->get(route('guardian.dashboard'))->assertOk();
 })->group('scenario:CS-11');
 
 it('limits sign-ups per network and per grown-up email, and never shows the email back to the child', function () {

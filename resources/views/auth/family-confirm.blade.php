@@ -20,7 +20,7 @@
 
     <div class="card">
         <h1>Confirm {{ $child->name }}'s account</h1>
-        <p class="sub">{{ $child->name }} signed up for SmoothSeas and gave your email. Set up your parent account to keep their voyage going and see their progress. The plan is from ${{ config('classes.groups.foundation.price') }} {{ config('classes.currency') }} a month, billed monthly by our team, and billing only starts once you confirm.</p>
+        <p class="sub">{{ $child->name }} signed up for SmoothSeas and gave your email. Set up your parent account to keep their voyage going and see their progress. The plan is from ${{ config('classes.groups.foundation.price') }} {{ config('classes.currency') }} a month, billed monthly by our team. {{ $child->name }} has {{ \App\Models\User::PENDING_GRACE_DAYS }} free days, live classes included; your first bill falls when they end.</p>
 
         @if ($hasAccount)
             <p class="sub">You already have a SmoothSeas account with this email.</p>

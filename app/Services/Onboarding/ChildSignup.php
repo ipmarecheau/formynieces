@@ -88,10 +88,14 @@ class ChildSignup
     }
 
     /**
-     * CS-06/07/11 — link a pending child to the grown-up who confirmed, and start billing.
+     * CS-06/07/11 — link a pending child to the grown-up who confirmed. Their first bill falls at the
+     * end of the child's free days (or today, if those have run out); the parent portal stays open.
      */
     public function confirm(User $child, User $guardian, ?int $seaYear = null): void
     {
+        $freeDaysEnd = $child->pending_since?->copy()->addDays(User::PENDING_GRACE_DAYS);
+        $firstBill = $freeDaysEnd !== null && $freeDaysEnd->isFuture() ? $freeDaysEnd : now();
+
         $child->forceFill([
             'parent_id' => $guardian->id,
             'pending_since' => null,
@@ -99,7 +103,7 @@ class ChildSignup
         ])->save();
 
         if ($guardian->first_bill_at === null) {
-            $guardian->forceFill(['first_bill_at' => now()])->save();
+            $guardian->forceFill(['first_bill_at' => $firstBill])->save();
         }
     }
 
