@@ -260,7 +260,7 @@ it('shows the class, plan, times, price and the Zoom check when a parent adds a 
     $guardian = User::factory()->create(['role' => 'guardian', 'email_verified_at' => now()]);
 
     $this->actingAs($guardian)->get(route('child.setup'))->assertOk()
-        ->assertSee('Your child joins a live class')
+        ->assertSee('Your child&#039;s live class', false) // GO-19: the offer for each class, shown for the Std picked
         ->assertSee('Standard 5 — Accelerated')
         ->assertSee('$'.config('classes.groups.foundation.price'), false)
         ->assertSee('install the Zoom app', false);

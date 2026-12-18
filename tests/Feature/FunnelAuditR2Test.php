@@ -232,10 +232,10 @@ it('never offers a past SEA year on child set-up or the grown-up confirm page', 
     $this->travelTo(CarbonImmutable::parse('2026-12-15 10:00'));
 
     $guardian = funnelGuardian();
+    // GO-19: the parent picks a class; each chip names the (sittable) SEA year it means.
     $this->actingAs($guardian)->get(route('child.setup'))->assertOk()
-        ->assertDontSee('value="2026"', false)
-        ->assertSee('value="2027"', false)
-        ->assertSee('Std 5 now');
+        ->assertDontSee('SEA 2026')
+        ->assertSee('SEA 2027');
 
     $this->actingAs($guardian)
         ->post(route('child.store'), ['name' => 'Past Year', 'target_sea_year' => 2026])

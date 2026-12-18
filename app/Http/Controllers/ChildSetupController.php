@@ -6,6 +6,7 @@ use App\Mail\ChildAccountCreated;
 use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Services\Auth\AppPairing;
+use App\Services\Onboarding\ChildSignup;
 use App\Services\Onboarding\SeaYears;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -74,7 +75,10 @@ class ChildSetupController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'target_sea_year' => ['required', 'integer', Rule::in(array_keys(SeaYears::options()))],
+            // GO-19: the guardian picks the class; the SEA year is worked out from it. A bare SEA year
+            // is still accepted from older clients (the Parent app).
+            'standard' => ['required_without:target_sea_year', 'nullable', 'integer', Rule::in([3, 4, 5])],
+            'target_sea_year' => ['required_without:standard', 'nullable', 'integer', Rule::in(array_keys(SeaYears::options()))],
             'known_weak_areas' => ['nullable', 'array'],
             'known_weak_areas.*' => ['string', 'max:100'],
         ]);
@@ -92,7 +96,9 @@ class ChildSetupController extends Controller
             'password' => Hash::make($password),
             'role' => 'student',
             'parent_id' => $request->user()->id,
-            'target_sea_year' => $validated['target_sea_year'],
+            'target_sea_year' => isset($validated['standard'])
+                ? ChildSignup::seaYearFor((int) $validated['standard'])
+                : (int) $validated['target_sea_year'],
             'known_weak_areas' => $validated['known_weak_areas'] ?? [],
             // onboarding_completed_at intentionally left null.
         ]);

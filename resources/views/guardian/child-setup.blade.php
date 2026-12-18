@@ -353,24 +353,35 @@
                 <div class="rw-step-nav"><button type="button" class="btn-submit rw-next">Next →</button></div>
             </div>
 
-            {{-- Step 2 — SEA year --}}
+            {{-- Step 2 — the child's class (GO-19): the SEA year is worked out from it. --}}
             <div class="rw-step" data-step="2">
                 <div class="field">
-                    <label class="lbl">Target SEA Year</label>
-                    {{-- Starts at the next SEA that can still be sat; each chip names the Standard it means. --}}
+                    <label class="lbl">Their class</label>
+                    @php
+                        $acceleratedYear = (int) config('classes.groups.accelerated.sea_year', 2027);
+                        $offerFor = ['foundation' => [], 'accelerated' => []];
+                        foreach ([3, 4, 5] as $std) {
+                            $offerFor[\App\Services\Onboarding\ChildSignup::seaYearFor($std) <= $acceleratedYear ? 'accelerated' : 'foundation'][] = $std;
+                        }
+                    @endphp
                     <div class="year-chips">
-                        @foreach (\App\Services\Onboarding\SeaYears::options() as $y => $yearLabel)
-                            @php($standardNow = \App\Services\Onboarding\SeaYears::standardNowFor($y))
+                        @foreach ([3, 4, 5] as $std)
                             <label class="year-chip">
-                                <input type="radio" name="target_sea_year" value="{{ $y }}"
-                                       {{ (int) old('target_sea_year') === $y ? 'checked' : '' }} required>
-                                <span>{{ $y }}@if ($standardNow)<small class="year-std">Std {{ $standardNow }} now</small>@endif</span>
+                                <input type="radio" name="standard" value="{{ $std }}"
+                                       {{ (int) old('standard') === $std ? 'checked' : '' }} required>
+                                <span>Std {{ $std }}<small class="year-std">SEA {{ \App\Services\Onboarding\ChildSignup::seaYearFor($std) }}</small></span>
                             </label>
                         @endforeach
                     </div>
                     <p class="hint" style="margin-top:8px;">A strong password is generated automatically — you can reveal or reset it anytime in your Parent Portal. You can add anything else (like areas they find tricky) right after, on your dashboard.</p>
-                    {{-- CL-20: the SEA year places the child in a class — show both, with the Zoom check --}}
-                    @include('partials.class-offer', ['classGroup' => null])
+                    {{-- CL-20: the class places the child in a live class — show the one that matches --}}
+                    @foreach ($offerFor as $group => $stds)
+                        @if ($stds !== [])
+                            <div class="class-offer-for" data-offer-for="{{ implode(' ', $stds) }}">
+                                @include('partials.class-offer', ['classGroup' => $group])
+                            </div>
+                        @endif
+                    @endforeach
                 </div>
                 <div class="rw-step-nav" style="margin-bottom:12px;"><button type="button" class="rw-back">← Back</button></div>
                 <button type="submit" class="btn-submit">Create the Account 🌟</button>
@@ -395,6 +406,19 @@
         `;
         container.appendChild(s);
     }
+
+    // GO-19: show only the live class that matches the chosen Std (both show until one is picked).
+    (function () {
+        const offers = document.querySelectorAll('[data-offer-for]');
+        function sync() {
+            const picked = document.querySelector('input[name="standard"]:checked');
+            offers.forEach(function (el) {
+                el.hidden = picked !== null && el.dataset.offerFor.split(' ').indexOf(picked.value) === -1;
+            });
+        }
+        document.querySelectorAll('input[name="standard"]').forEach(function (r) { r.addEventListener('change', sync); });
+        sync();
+    })();
 
     // Live username preview — mirrors the server rule (first initial + first 4 of
     // last name, lowercased, a–z0–9). The final login may gain a number if taken.
