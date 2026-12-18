@@ -72,10 +72,10 @@ Feature: Landing page — a parent's one-screen decision
 
   @scenario:LP-09
   Scenario: Parents and children enter through separate, obvious doors
-    Given a parent on the landing page
-    Then the navigation offers a Parent entrance and a Student entrance
-    And the page explains the child signs in separately, with credentials set up after enrolment
-    And a child who lands here is pointed to the Student entrance rather than the sales pitch
+    Then the hero offers "I'm a parent" and "I'm a student: start free for 10 days" side by side
+    And each goes straight into its own sign-up path, skipping the "student or parent?" question
+    And the closing section offers the same two doors
+    And the page never says a child needs a parent to start
 
   @scenario:LP-10
   Scenario: The same navigation carries across the whole public site

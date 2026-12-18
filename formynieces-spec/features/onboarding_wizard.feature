@@ -53,7 +53,7 @@ Feature: Guided onboarding wizard
 
   @scenario:WZ-05
   Scenario: Adding the child captures her exam date and unlocks pacing
-    Given adding a child asks for her SEA exam year as part of setup
+    Given adding a child asks for her class (Std 3, 4 or 5) as part of setup, from which her SEA exam year is worked out
     When the guardian completes the "add a child" step
     Then that child's exam year is saved without a separate wizard step
     And pacing can now keep her ahead of where she needs to be

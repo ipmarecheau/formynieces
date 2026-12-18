@@ -32,7 +32,7 @@ Feature: Guardian account and child setup
   @scenario:GO-04
   Scenario: A guardian creates a child profile
     Given a verified guardian is on the child setup screen
-    When she submits the child's name, target SEA year, and optional known weak areas
+    When she submits the child's name, their class (from which the SEA year is worked out), and optional known weak areas
     Then a student account linked to her is created
     And the student's onboarding is not yet completed
     And the child's login details are shown to her once
@@ -163,3 +163,10 @@ Feature: Guardian account and child setup
     Then registration is rejected and no account is created
     And when she accepts, the acceptance time and terms version are recorded on her account
     And the full terms are shown on the form (scroll-gated) and on a public /terms page
+
+  @scenario:GO-19
+  Scenario: A guardian picks the child's class, not an exam year
+    When a guardian adds a child
+    Then they choose Std 3, Std 4 or Std 5
+    And the SEA year is worked out from the class
+    And the live class, its times and its price are shown for that class

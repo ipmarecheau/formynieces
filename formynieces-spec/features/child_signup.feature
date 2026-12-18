@@ -7,16 +7,14 @@ Feature: Child sign-up with grown-up confirmation
 
   @scenario:CS-01
   Scenario: A child signs up inside Smooth's onboarding wizard
-    Given a child opens the Kids app or /go and taps "I'm new"
+    Given a child chooses "I'm a student" or opens the Kids app and taps "I'm new"
     Then Smooth's wizard asks, one fun screen at a time, for their first name,
-      their class, their boat, two questions, a 4-digit PIN and their grown-up's email
+      their class, their boat, a 4-digit PIN and their grown-up's email
     And only then is a pending account created and their login and PIN shown on a boarding pass
-    And Smooth tells them to write it on paper and have a grown-up photograph it,
-      that a copy went to their grown-up's email, and that the PIN becomes a secret once they close the page
-    And the confirmation email carries a copy of their login and PIN
+    And the pass says their login went to their grown-up's email, and never says the PIN did
     And once they close the pass the PIN is never shown to them again
     And they are signed in and go straight on to charting their map
-    And leaving before that step creates no account
+    And leaving before the email step creates no account
 
   @scenario:CS-02
   Scenario: The child stays signed in
@@ -39,10 +37,10 @@ Feature: Child sign-up with grown-up confirmation
     And a "This isn't my child" link
 
   @scenario:CS-05
-  Scenario: A pending child can use everything for 3 days, except crew chat
-    Given a pending child signed up less than 3 days ago
-    Then they can use every part of the app except posting in crew chat
-    And Smooth gently reminds them their grown-up needs to check their email
+  Scenario: A pending child can use everything for 10 days, including live classes, except crew chat
+    Given a pending child signed up less than 10 days ago
+    Then they can use every part of the app and join their live class, except posting in crew chat
+    And Smooth gently reminds them how many free days are left
 
   @scenario:CS-06
   Scenario: The grown-up confirms and is onboarded
@@ -60,8 +58,8 @@ Feature: Child sign-up with grown-up confirmation
     Then the child is added to their existing family
 
   @scenario:CS-08
-  Scenario: After 3 days without confirmation the account is suspended
-    Given a pending child signed up 3 or more days ago
+  Scenario: After 10 days without confirmation the account is suspended
+    Given a pending child signed up 10 or more days ago
     When they open the app
     Then they see "Your grown-up needs to say yes" and cannot continue
     And they can resend the email or correct the grown-up's email
@@ -79,11 +77,12 @@ Feature: Child sign-up with grown-up confirmation
     And no more emails go to that address from that sign-up
 
   @scenario:CS-11
-  Scenario: Billing starts only when the grown-up confirms
+  Scenario: The grown-up's first bill falls at the end of the child's free days
     Given a pending child
     Then no plan or bill exists
     When the grown-up confirms
-    Then billing starts from that day
+    Then their first bill is dated 10 days after the child signed up, or today if that has passed
+    And the grown-up keeps full access to the parent portal
 
   @scenario:CS-12
   Scenario: Sign-ups are limited to stop abuse
@@ -95,3 +94,41 @@ Feature: Child sign-up with grown-up confirmation
   Scenario: Parents can still sign up first
     Given a grown-up goes to /register
     Then the existing parent sign-up and add-child flow works unchanged
+
+  @scenario:CS-14
+  Scenario: Sign-up asks "student or parent?" first
+    Given a visitor opens Sign up
+    Then the first screen asks "I'm a student" or "I'm a parent"
+    And "I'm a student" continues into Smooth's sign-up wizard
+    And "I'm a parent" continues into parent sign-up
+    And the same screen offers "Sign in" and "Use a code from your grown-up"
+    And a signed-in visitor is sent to their own home instead
+
+  @scenario:CS-15
+  Scenario: Smooth asks the get-to-know-you questions on day 2
+    Given a child who signed up themselves has not yet said what they like or how maths feels
+    When they open Captain's Orders a day or more after signing up
+    Then Smooth asks "Which do you like more?" and then "How does maths feel?", one tap each
+    And either can be skipped, and each is asked only once
+    And the answers go to their learning profile
+
+  @scenario:CS-16
+  Scenario: The grown-up is reminded through the free days
+    Given a pending child
+    Then their grown-up is emailed a reminder on days 1, 3, 7 and 9 after sign-up
+    And each says how many free days are left and carries the confirm button
+    And no reminder is sent once the grown-up confirms or says "This isn't my child"
+
+  @scenario:CS-17
+  Scenario: A child who forgets their code asks their grown-up
+    Given a child forgets their PIN
+    When they tap "Forgot my code" on the sign-in screen and type their login
+    Then their grown-up is emailed a link to confirm the account or sign in, and reset the code
+    And the child sees "We've asked your grown-up", never the email address
+    And the CS-12 limits apply
+
+  @scenario:CS-18
+  Scenario: Confirming doesn't ask for what the child already told us
+    When the grown-up opens the confirm page
+    Then the child's SEA year is already selected from the class they chose
+    And the grown-up can still change it
