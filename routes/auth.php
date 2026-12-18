@@ -21,6 +21,17 @@ use Illuminate\Support\Facades\Route;
 // the page itself explains the parent-vs-child options. It posts to the shared /login.
 Route::view('go', 'auth.student-login')->name('student.login');
 
+// CS-14: one sign-up door asks "student or parent?" first; a signed-in visitor goes home instead.
+Route::get('start', function () {
+    $user = auth()->user();
+
+    if ($user !== null) {
+        return redirect()->route($user->isStudent() ? 'student.voyage' : 'dashboard');
+    }
+
+    return view('auth.start');
+})->name('signup.start');
+
 // CS-01: "I'm new" signs up inside Smooth's onboarding wizard (/onboard).
 Route::redirect('go/new', '/onboard')->name('student.signup');
 Route::middleware('auth')->group(function () {
