@@ -4,6 +4,7 @@
      white card, the same font, inputs and gold primary button. These pages are also the first
      screen of the SmoothSeas apps, so everything is thumb-sized and works with no hover. --}}
 @include('partials.theme')
+@include('partials.scroll-hint')
 <style>
     body, body.ss-body { min-height: 100vh; min-height: 100dvh; margin: 0; display: block; padding: 0 0 40px; color: var(--ink);
         font-family: var(--font); background: var(--sea); position: relative; isolation: isolate; overflow-x: hidden; }
@@ -18,7 +19,7 @@
         font-family: 'Fredoka', var(--font); font-weight: 700; font-size: 20px; }
     .auth-brand img { width: 32px; height: 32px; }
     .auth-switch { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
-    .auth-switch a { display: inline-flex; align-items: center; min-height: 38px; padding: 0 12px; border-radius: 9px; color: #c6d7dc;
+    .auth-switch a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 9px; color: #c6d7dc;
         font-weight: 800; font-size: .85rem; text-decoration: none; }
     .auth-switch a.is-on { background: #fff; color: var(--ink); }
 
@@ -68,5 +69,12 @@
     @media (min-width: 600px) {
         .auth-top { padding: 22px 0; }
         .ss-card, .login-card, .guest-card, body > .card, .auth-card { margin: 8px auto 0; padding: 34px 32px 30px; }
+    }
+    /* CS-23: the smallest phones — a tighter card, text kept readable. */
+    @media (max-width: 360px) {
+        .auth-top { padding: 10px 12px; }
+        .ss-card, .login-card, .guest-card, body > .card, .auth-card { margin: 6px 8px 0; padding: 20px 16px 20px; border-radius: 20px; }
+        .auth-card h1, .ss-card h1, body > .card h1, .guest-card h1 { font-size: 1.4rem; }
+        .auth-switch a { padding: 0 9px; font-size: .8rem; }
     }
 </style>

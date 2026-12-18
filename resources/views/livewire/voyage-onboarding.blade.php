@@ -26,6 +26,16 @@
         .wz-shake { animation: wz-shake 0.4s; }
         .wz-keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; justify-content: center; }
         /* Week-sim audit W9: the whole keypad fits a 568px-tall phone without scrolling mid-PIN. */
+        @media (max-width: 360px), (max-height: 640px) {
+            .wz-say img { width: 52px; height: 52px; }
+            .wz-say { gap: 8px; }
+            .wz-tile { padding: 14px 4px; font-size: 1.05rem; }
+            .wz-boatpic svg { width: 84px; }
+            .wz-top { min-height: 0; }
+            .wz-pass-top { padding: 10px 12px; font-size: .9rem; }
+            .wz-pass-body, .wz-pass-login { padding: 10px 12px; gap: 8px; }
+            .wz-pass-body small, .wz-pass-login small { font-size: .8rem; }
+        }
         @media (max-height: 700px) {
             .wz-keys { gap: 8px; }
             .wz-key { height: 52px; }
@@ -67,6 +77,8 @@
     @endphp
 
     <div class="ov-wrap">
+        {{-- CS-23: each new step starts at the top (an isolated Alpine element, nothing clickable inside). --}}
+        <span x-data x-init="window.scrollTo(0, 0)" wire:key="wz-top-{{ $stage }}" hidden></span>
         <div class="wz-top">
             @if ($canGoBack)
                 <button type="button" class="wz-back" wire:click="back">← Back</button>

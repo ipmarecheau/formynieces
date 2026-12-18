@@ -55,6 +55,7 @@
          styles must be printed too: they are what keep wire:loading messages hidden. --}}
     @livewireStyles
     <x-mobile-base />
+    @include('partials.scroll-hint')
 </head>
 <body>
     <div class="dx-stars" id="dx-stars"></div>

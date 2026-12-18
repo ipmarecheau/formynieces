@@ -8,6 +8,7 @@
         body > .card { text-align: center; }
         .turtle { width: 80px; margin: 0 auto 6px; }
         body > .card form { text-align: left; display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+        .later, .signout { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; }
     </style>
     @include('partials.auth-shell')
     <x-mobile-base />
@@ -34,12 +35,12 @@
         </form>
 
         @unless ($isHeld)
-            <p class="foot"><a href="{{ route('student.voyage') }}">Later</a></p>
+            <p class="foot"><a class="later" href="{{ route('student.voyage') }}">Later</a></p>
         @endunless
 
         <form method="POST" action="{{ route('logout') }}" style="margin-top: 18px;">
             @csrf
-            <button type="submit" class="foot" style="background:none;border:none;text-decoration:underline;cursor:pointer;">Sign out</button>
+            <button type="submit" class="foot signout" style="background:none;border:none;text-decoration:underline;cursor:pointer;">Sign out</button>
         </form>
     </div>
 </body>

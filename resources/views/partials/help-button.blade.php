@@ -77,7 +77,7 @@
         background: #f2a900; color: #3a2900; font-family: 'Fredoka','Nunito',sans-serif; font-weight: 700; font-size: 15px;
     }
     .ssh-send:disabled { opacity: .5; cursor: default; }
-    .ssh-hint { font-size: 11.5px; color: #6b8199; margin-top: 8px; line-height: 1.4; }
+    .ssh-hint { font-size: 12.5px; color: #6b8199; margin-top: 8px; line-height: 1.4; }
     .ssh-ok { padding: 18px 16px 20px; text-align: center; }
     .ssh-ok .big { font-size: 30px; }
     .ssh-ok .t { font-family: 'Fredoka','Nunito',sans-serif; font-weight: 700; font-size: 16px; margin: 6px 0 4px; }

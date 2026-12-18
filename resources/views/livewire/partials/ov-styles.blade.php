@@ -22,10 +22,22 @@
     .ov-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(191,230,255,0.28); }
     .ov-dot.is-on { background: #fde68a; }
     @media (hover: hover) { .ov-btn:hover, .ov-choice:hover { filter: brightness(1.08); } }
-    /* Week-sim audit W9: on phones a screen's main button stays in reach — it pins to the bottom of
-       the screen while the content above it scrolls (boarding pass, boat colours, the map). */
-    @media (max-width: 600px) {
-        .ov-card > .ov-btn, .ov-form > .ov-btn { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5; }
+    /* CS-23: no pinned buttons — a pinned button covered the boat colours and the name box on small
+       phones. Screens stay in the page flow; the "More below" hint (partials.scroll-hint) shows the way. */
+    /* CS-23: the smallest phones (320 wide, or short screens) — a smaller Smooth and tighter spacing,
+       text kept at a readable size. */
+    @media (max-width: 360px), (max-height: 640px) {
+        .ov-wrap { padding: 12px 12px 96px; }
+        .ov-card { gap: 12px; }
+        .ov-smooth { width: 84px; height: 84px; }
+        .ov-title { font-size: 1.35rem; }
+        .ov-bubble { font-size: .95rem; padding: 11px 13px; border-radius: 16px; }
+        .ov-reaction { font-size: .92rem; padding: 8px 12px; margin-bottom: 10px; }
+        .ov-input { font-size: 1rem; padding: 10px 12px; }
+        .ov-btn { font-size: 1rem; padding: 13px 24px; }
+        .ov-choice { font-size: 1rem; padding: 12px; }
+        .ov-note { font-size: .88rem; margin: 0; }
+        .ov-swatches { gap: 10px; }
     }
     @keyframes ov-fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) {
