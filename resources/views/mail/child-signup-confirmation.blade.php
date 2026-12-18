@@ -1,5 +1,9 @@
 <x-mail::message>
-@if ($isReminder)
+@if ($isReminder && ($daysLeft ?? 1) > 1)
+# {{ $child->name }} has {{ $daysLeft }} free days left ⛵
+
+{{ $child->name }} is sailing with SmoothSeas, live classes included, and gave this email as their grown-up's. They have **{{ $daysLeft }} free days left**. After that their account waits, with nothing lost, until a grown-up confirms.
+@elseif ($isReminder)
 # {{ $child->name }}'s voyage pauses tomorrow ⏳
 
 {{ $child->name }} signed up for SmoothSeas {{ \App\Models\User::PENDING_GRACE_DAYS - 1 }} days ago and gave this email as their grown-up's. Their free days end **tomorrow**: after that their account waits, with nothing lost, until a grown-up confirms.
