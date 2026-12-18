@@ -326,23 +326,35 @@
         @if (session('status'))
             <div role="status" style="background:#e6f7f5;color:#0f766e;border-radius:14px;padding:10px 14px;margin:0 0 12px;font-weight:700;">{{ session('status') }}</div>
         @endif
-        {{-- CS-20: Smooth asks for the grown-up's email (twice a day, first two days). --}}
+        {{-- CS-20: Smooth asks for the grown-up's email (twice a day, first two days) — a pop-up above
+             everything else on the map, so it isn't buried under the orders or the welcome. --}}
         @if ($grownUpAsk ?? false)
-            <div data-grownup-ask role="dialog" aria-labelledby="ga-title" style="background:#fff;color:#0f3d5e;border-radius:18px;padding:14px;margin:0 0 12px;box-shadow:0 8px 22px rgba(0,0,0,.25);">
-                <div style="display:flex;gap:10px;align-items:center;">
-                    <img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="" width="44" height="44" style="flex:none;">
-                    <p id="ga-title" style="margin:0;font-weight:800;line-height:1.35;">Who's your grown-up? Add their email so they can say yes.</p>
+            <div data-grownup-ask class="ga-backdrop">
+                <div class="ga-card" role="dialog" aria-modal="true" aria-labelledby="ga-title">
+                    <img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="" width="72" height="72" class="ga-smooth">
+                    <p id="ga-title" class="ga-title">Who's your grown-up?</p>
+                    <p class="ga-sub">Add their email so they can say yes. Ask them to type it for you.</p>
+                    <form method="POST" action="{{ route('student.grownup.store') }}" class="ga-form">
+                        @csrf
+                        <label for="ga-email">Your grown-up's email</label>
+                        <input id="ga-email" type="email" name="guardian_email" required autocapitalize="none" spellcheck="false" placeholder="mum@example.com">
+                        <button type="submit" class="ga-send">Send it →</button>
+                    </form>
+                    <button type="button" class="ga-later" onclick="this.closest('[data-grownup-ask]').remove()">Later</button>
                 </div>
-                <form method="POST" action="{{ route('student.grownup.store') }}" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-                    @csrf
-                    <label for="ga-email" style="font-weight:800;font-size:.9rem;">Your grown-up's email</label>
-                    <input id="ga-email" type="email" name="guardian_email" required autocapitalize="none" spellcheck="false" placeholder="mum@example.com" style="border:2px solid #9cc9e3;border-radius:12px;padding:10px 12px;font-size:1rem;font-weight:700;color:#0f3d5e;">
-                    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;">
-                        <button type="button" onclick="this.closest('[data-grownup-ask]').remove()" style="min-height:44px;background:none;border:none;color:#0f3d5e;font-weight:800;text-decoration:underline;cursor:pointer;">Later</button>
-                        <button type="submit" style="min-height:44px;background:linear-gradient(135deg,#f97316,#f6b71e);color:#241a0a;border:none;border-radius:999px;padding:0 20px;font-weight:900;cursor:pointer;">Send it →</button>
-                    </div>
-                </form>
             </div>
+            <style>
+                .ga-backdrop { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(4, 18, 34, .72); }
+                .ga-card { width: 100%; max-width: 360px; max-height: calc(100dvh - 32px); overflow-y: auto; background: #fff; color: #0f3d5e; border-radius: 22px; padding: 18px 16px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+                .ga-smooth { display: block; margin: 0 auto 4px; }
+                .ga-title { margin: 0; font-family: 'Fredoka One', cursive; font-size: 1.35rem; }
+                .ga-sub { margin: 6px 0 12px; font-weight: 600; font-size: .95rem; line-height: 1.4; color: #3d5a73; }
+                .ga-form { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+                .ga-form label { font-weight: 800; font-size: .9rem; }
+                .ga-form input { min-height: 50px; border: 2px solid #9cc9e3; border-radius: 14px; padding: 10px 12px; font-size: 16px; font-weight: 700; color: #0f3d5e; }
+                .ga-send { min-height: 50px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #f97316, #f6b71e); color: #241a0a; font-weight: 900; font-size: 1rem; cursor: pointer; }
+                .ga-later { margin-top: 6px; min-height: 44px; padding: 0 16px; background: none; border: 0; color: #0f3d5e; font-weight: 800; text-decoration: underline; cursor: pointer; }
+            </style>
         @endif
         {{-- CL-02: the live class — next class, then a big Join class button from 10 minutes before. --}}
         {{-- CO-13: the class card lives in Captain's Orders; the map only shows live class moments. --}}
