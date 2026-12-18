@@ -26,22 +26,22 @@ worktree-agent-a0d90a93b5c39d773 @ d0a8e96, served live on dev.smoothseas.org / 
    <960: tour link + native play → requestFullscreen / iOS via removing playsinline; exiting full screen pauses.
    Desktop ≥960 unchanged. iPad landscape (≥1024) still gets the desktop hero — Isaac may want the cutoff raised to 1200.
 
-**In flight (background agent, started this session):** re-shooting the child's-day tour as a phone-PORTRAIT video
-(1080×1920, touch ripples, big captions, Piper narration) from the real app on dev. Writes ONLY new files:
-`public/reels/child-reel-mobile.{mp4,webm}`, `public/reels/child-reel-mobile-poster.webp`,
-`scripts/reels/record-child-reel-mobile.mjs` (+ pipeline script), in the dev worktree. No commits/seeders. If the
-session was cleared before it reported: check those files exist, extract frames to review, and if missing, re-run it.
-**Then wire it in:** on <960px swap the tour `<video>` sources/poster to the mobile reel (JS, since `<source media>`
-is unreliable for video), keep the landscape reel on desktop; add an LP-17 test; then G4 for both commits.
+**Mobile reel DONE + WIRED (uncommitted):** background agent shot `public/reels/child-reel-mobile.{mp4,webm}`
+(1080×1920, 38s, 4.3 MB each, narrated) + `child-reel-mobile-poster.webp`, scripts `scripts/reels/record-child-reel-mobile.mjs`,
+`build-child-reel-mobile.mjs`, `run-pipeline-mobile.sh` (needs FFMPEG_DIR + PIPER_VOICE; downloads in scratch, may be
+gone). Recorded as dev child amara25@smoothseas.org (dev data advanced: rounding lesson, practice module 1 now Tricky;
+briefing shows once/day, cache key `smooth-briefed:158`). Known flaw: "Level up!" ghosts faintly behind the end card
+(end card ~97% opaque) — fix = one line + re-record. welcome.blade.php swaps the child pick to the mobile reel <960px
+(data-mobile-* attrs); verified: phone plays mobile webm full screen, desktop keeps landscape reel. 26 landing tests green.
 
 **Artifacts:** mobile landing audit https://claude.ai/artifact/DF6BWoGPQptQNH22GWCUvF · hero mockups canvas
 (Isaac picked A "Map hero" + two doors) https://claude.ai/artifact/Ck9tTrpe4nt2Wp3AToE97L
 
-**Waiting on Isaac:** G4 for the two commits (suggested: hold until the mobile reel is wired in); try the full-screen
+**Waiting on Isaac:** G4 for the two commits; try the full-screen
 tour on a real iPhone; decide iPad-landscape cutoff (960 vs 1200); then everything rides with feat/signup-chooser's
 verify → G6 push → merge → deploy.
 
-**NEXT:** review the mobile reel when the agent finishes → wire it in for <960px → G4 commits. Landing content
+**NEXT:** G4 commits (landing commit now also includes the 3 reel files + 3 reel scripts). Optional: re-record to fix the end-card ghost. Landing content
 leftovers from the audit (not started, not decided): delete duplicate price section, collapse "3 steps", drop
 "Get the app" from the sticky bar, teacher photo/bio, real parent quotes.
 
