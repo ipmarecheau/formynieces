@@ -3,6 +3,39 @@
 Latest session on top. This section supersedes older ones where they conflict.
 
 
+## 2026-12-18 (late) — sign-up chooser + child self-signup set BUILT on feat/signup-chooser (UNPUSHED)
+
+**Prod unchanged @ da5f4c4.** All work is on branch **feat/signup-chooser @ d0a8e96** (worktree
+`.claude/worktrees/signup-chooser`), 19 commits ahead of main, NOT on origin. Dev (dev.smoothseas.org, :8000) serves it:
+the integration worktree agent-a0d90a93b5c39d773 was fast-forwarded to d0a8e96 (mail=log, its private DB). Full suite
+1261 passed / 14 skipped / 0 failed (before the last view-only tweaks; targeted tests green after).
+
+**What was built (Isaac pre-approved commits; G1 approved):**
+- Set 1: /start chooser (student or parent), landing two doors, 10 free days incl. live classes (PENDING_GRACE_DAYS=10),
+  first bill at end of the child's free days, Smooth asks likes/feel on day 2 (Captain's Orders), trial reminder
+  emails days 1/3/7/9, "Forgot my code" (/go/forgot), parent add-child class picker Std 3/4/5. CS-01/05/08/11/14–18,
+  LP-09, GO-19, GO-04 wording.
+- Set 2 (this session's second ask): CS-19 "I'll add it later" on the email step; CS-20 voyage pop-up asking for the
+  grown-up's email at most once before noon + once after, days 1–2, with Later; CS-21 from day 3 every page redirects
+  to /go/grown-up (no Later) until added, then confirmation email goes out (CS-12 limit applies); CS-22 Back on every
+  step + phone back button (?step= in URL, can't jump ahead) + 7-stop progress track; CS-23 fits 320×568
+  (no pinned buttons, compact styles, "↓ More" pass-through scroll chip, browser test SmallestPhoneFitBrowserTest).
+- Artifacts: friction audit https://claude.ai/artifact/UyxVqyiUca97xsegSEDDgx · chooser mockup
+  https://claude.ai/artifact/Ayy5qpVwheu2me7bEhMrTQ · mobile audit https://claude.ai/artifact/1NmeAMrwdH6DtewqbLXkRo
+
+**Warnings before push:** blank GOOGLE_/FACEBOOK_/MICROSOFT_ keys and run the suite (CI lesson). Pest browser tests
+and feature tests must run in SEPARATE invocations here (mixed runs hang). Keep "<" out of inline scripts in pages that
+feature tests assertSeeText (strip_tags swallows the page). No migrations in this set.
+
+**Waiting on Isaac:** browser checks on dev (checklist in the mobile-audit artifact), then specs:verify for
+CS-01/05/08/11/14–23, LP-09, GO-19, GO-04 (re-verify). Then G6 push → merge to main → prod deploy.
+
+**NEXT (not decided; offer):** (1) push/merge after verify; (2) mobile-audit leftovers: wizard steps still scroll at
+320×568 (shorter Smooth lines), parent sign-up/sign-in text links <44px, day-1 double pop-up (email ask then welcome
+briefing — maybe skip the morning ask on sign-up day), voyage map text down to 10.7px at 320 wide.
+
+---
+
 ## 2026-12-18 — READ THIS FIRST
 
 **main = origin/main = PROD @ da5f4c4** (deployed and verified 2026-12-18: /version shows da5f4c4, and /, /register and
