@@ -143,6 +143,38 @@
         .hero-doors { margin-top: 18px; font-size: .9rem; color: #a9bec6; }
         .hero-doors a { color: #fff; font-weight: 700; }
 
+        /* ── Phone + tablet map hero (LP-17): below the 960px desktop layout the voyage map leads,
+           then a short promise and two side-by-side doors, so the whole pitch and both buttons fit a
+           320×453 phone. Store badges, the long copy and sign-in links (they live in the menu) wait
+           for the desktop layout. Scoped to .hero: the closing section reuses .hero-cta. ── */
+        .hero-map, .h1-phone, .lede-phone, .door-short, .hero-tour { display: none; }
+        @media (max-width: 959px) {
+            .hero { padding: 0 0 28px; }
+            .hero-map { display: block; position: relative; height: clamp(150px, 40vh, 380px); margin: 0 calc(-1 * var(--gutter)); }
+            .hero-map img.map { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
+            .hero-map::after { content: ''; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(rgba(7,29,39,0), var(--sea)); }
+            .hero-map .smooth { position: absolute; right: 10px; bottom: -6px; z-index: 1; width: auto; height: 52%; }
+            .hero-map .tag { position: absolute; left: 10px; top: 10px; z-index: 1; background: rgba(7,29,39,.85); color: #fde68a;
+                font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 4px 10px; }
+            .hero .chip, .h1-wide, .lede-wide, .door-long, .hero .micro, .hero-or, .hero .badges, .hero-doors { display: none; }
+            .h1-phone { display: inline; }
+            .hero h1 { font-size: clamp(1.55rem, 1.1rem + 2.4vw, 2.6rem); margin-top: 4px; letter-spacing: -.015em; }
+            .hero .lede-phone { display: block; font-size: clamp(.9rem, .8rem + .5vw, 1.1rem); line-height: 1.4; margin-top: 8px; color: #cfe3ea; }
+            .hero .hero-cta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; max-width: 560px; }
+            .hero .hero-cta > :not(.btn) { grid-column: 1 / -1; }
+            .hero .hero-cta .btn { min-height: 52px; padding: 6px 8px; border-radius: 14px; }
+            .door-short { display: flex; flex-direction: column; align-items: center; line-height: 1.15; text-align: center; }
+            .door-short b { font-size: .95rem; font-weight: 800; }
+            .door-short small { font-size: .75rem; font-weight: 700; opacity: .85; }
+            .hero-tour { display: flex; align-items: center; justify-content: center; max-width: 560px; gap: 6px; min-height: 44px; margin-top: 2px;
+                color: #fde68a; font-weight: 700; font-size: .9rem; text-decoration: none; }
+            /* The shared bar, slimmer on this page's phones: name always shown; the hero's doors replace "Sign up". */
+            .ss-nav .ss-nav-inner { height: 52px; }
+            .ss-nav .ss-brand-word { display: inline; font-size: 17px; }
+            .ss-nav .ss-brand img { width: 28px; height: 28px; }
+            .ss-nav .ss-book { display: none; }
+        }
+
         /* ── The study loop strip: app introduces, class clarifies, app tests and drills ── */
         .loop { margin: 30px auto 0; max-width: 880px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); list-style: none; padding: 0; }
         .loop li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: .92rem; color: var(--muted); }
@@ -343,17 +375,30 @@
 <section class="hero">
     <div class="wrap hero-grid">
         <div>
+            {{-- LP-17: phones and tablets. The 1×1 source keeps wider screens from downloading the map. --}}
+            <div class="hero-map">
+                <picture>
+                    <source media="(min-width: 960px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+                    <img class="map" src="{{ asset('images/landing/hero-map.webp') }}" alt="Your child's voyage map: islands joined by a sea route" width="960" height="536" fetchpriority="high">
+                </picture>
+                <span class="tag">Your child's map to SEA</span>
+                <picture>
+                    <source media="(min-width: 960px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+                    <img class="smooth" src="{{ asset('images/voyage/companion/smooth-cheer.webp') }}" alt="Smooth the turtle cheering" width="373" height="512">
+                </picture>
+            </div>
             <span class="chip"><span class="pulse" aria-hidden="true"></span>SEA prep · Standards 3, 4 &amp; 5 · 🇹🇹</span>
-            <h1>Your child's SEA prep, <span class="hl">ready tonight.</span></h1>
-            <p class="lede">Live classes with a real teacher, a smart daily tutor app on any device, and every past-paper booklet. Sign up in about 2 minutes and your child can start today.</p>
+            <h1><span class="h1-wide">Your child's SEA prep, <span class="hl">ready tonight.</span></span><span class="h1-phone">SEA prep your child will want to do.</span></h1>
+            <p class="lede lede-wide">Live classes with a real teacher, a smart daily tutor app on any device, and every past-paper booklet. Sign up in about 2 minutes and your child can start today.</p>
+            <p class="lede lede-phone">A real teacher 3 evenings a week, plus a daily practice voyage.</p>
 
             <div class="hero-cta" data-hero-cta>
                 @auth
                     <a class="btn btn-primary" href="{{ $homeUrl }}">Go to your dashboard →</a>
                 @else
                     {{-- LP-09: two doors side by side, each straight into its own sign-up path. --}}
-                    <a class="btn btn-primary" href="{{ $signUpUrl }}">I'm a parent: create your account →</a>
-                    <a class="btn btn-glass" href="{{ route('student.onboard') }}">I'm a student: start free for {{ \App\Models\User::PENDING_GRACE_DAYS }} days →</a>
+                    <a class="btn btn-primary" href="{{ $signUpUrl }}"><span class="door-long">I'm a parent: create your account →</span><span class="door-short"><b>I'm a parent</b><small>Set up my child</small></span></a>
+                    <a class="btn btn-glass" href="{{ route('student.onboard') }}"><span class="door-long">I'm a student: start free for {{ \App\Models\User::PENDING_GRACE_DAYS }} days →</span><span class="door-short"><b>I'm a student</b><small>Start free · {{ \App\Models\User::PENDING_GRACE_DAYS }} days</small></span></a>
                     <div class="micro"><span>About 2 minutes</span><span>{{ $signUpChoices === 'email' ? 'Just an email and password' : ucfirst(\App\Services\Auth\SocialProviders::signUpChoices(2)) }}</span><span>From ${{ config('classes.groups.foundation.price') }} TTD a month, all 3 subjects</span></div>
                     <p class="hero-or">or get the app</p>
                     <div class="badges">
@@ -365,6 +410,9 @@
                     </div>
                 @endauth
             </div>
+            <a class="hero-tour" href="#tour" data-tour-link>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch the 40-second tour
+            </a>
             @guest
                 <p class="hero-doors">Already have an account? <a href="{{ route('login') }}">Parent sign in</a> · <a href="{{ route('student.login') }}">Student sign in</a></p>
             @endguest
@@ -598,7 +646,8 @@
         </div>
         <div class="reel-picks" role="group" aria-label="Choose a tour">
             <button class="reel-pick" type="button" aria-pressed="true"
-                data-poster="{{ asset('reels/child-reel-poster.webp') }}" data-webm="{{ asset('reels/child-reel.webm') }}" data-mp4="{{ asset('reels/child-reel.mp4') }}" data-reel-pick>▶ Your child's day</button>
+                data-poster="{{ asset('reels/child-reel-poster.webp') }}" data-webm="{{ asset('reels/child-reel.webm') }}" data-mp4="{{ asset('reels/child-reel.mp4') }}"
+                data-mobile-poster="{{ asset('reels/child-reel-mobile-poster.webp') }}" data-mobile-webm="{{ asset('reels/child-reel-mobile.webm') }}" data-mobile-mp4="{{ asset('reels/child-reel-mobile.mp4') }}" data-reel-pick>▶ Your child's day</button>
             <button class="reel-pick" type="button" aria-pressed="false"
                 data-poster="{{ asset('reels/parent-reel-poster.webp') }}" data-webm="{{ asset('reels/parent-reel.webm') }}" data-mp4="{{ asset('reels/parent-reel.mp4') }}" data-reel-pick>▶ Your parent view</button>
         </div>
@@ -675,6 +724,53 @@
 
         // LP-13 tour: swap reels; nothing starts until the visitor presses play.
         var video = document.querySelector('[data-reel]');
+        // LP-17: on phones and tablets the tour plays full screen, from the hero's tour link or the
+        // player's own play button. Without playsinline, iPhone Safari plays it full screen itself;
+        // elsewhere the Fullscreen API does, inside the tap that started it.
+        var small = window.matchMedia('(max-width: 959px)');
+        var tourLink = document.querySelector('[data-tour-link]');
+        var fullScreen = function () {
+            if (document.fullscreenElement || document.webkitFullscreenElement) { return; }
+            try {
+                if (video.requestFullscreen) {
+                    var asked = video.requestFullscreen();
+                    if (asked && asked.catch) { asked.catch(function () {}); }
+                } else if (video.webkitEnterFullscreen) {
+                    video.webkitEnterFullscreen();
+                }
+            } catch (e) {}
+        };
+        var playTour = function () {
+            showPoster();
+            var playing = video.play();
+            if (playing && playing.catch) { playing.catch(function () {}); }
+        };
+        if (video && small.matches) {
+            video.removeAttribute('playsinline');
+            // Phones and tablets get the portrait, phone-shot cut of the child's day.
+            var pick = document.querySelector('[data-reel-pick][data-mobile-mp4]');
+            if (pick) {
+                pick.dataset.poster = pick.dataset.mobilePoster;
+                pick.dataset.webm = pick.dataset.mobileWebm;
+                pick.dataset.mp4 = pick.dataset.mobileMp4;
+                video.dataset.lazyPoster = pick.dataset.mobilePoster;
+                video.innerHTML = '<source src="' + pick.dataset.mobileWebm + '" type="video/webm"><source src="' + pick.dataset.mobileMp4 + '" type="video/mp4">';
+                video.load();
+            }
+        }
+        if (video) {
+            video.addEventListener('play', function () { if (small.matches) { fullScreen(); } });
+            // Leaving full screen stops the tour rather than leaving it playing off-screen.
+            document.addEventListener('fullscreenchange', function () {
+                if (!document.fullscreenElement && small.matches) { video.pause(); }
+            });
+        }
+        if (tourLink && video) {
+            tourLink.addEventListener('click', function (e) {
+                if (small.matches) { e.preventDefault(); fullScreen(); }
+                playTour();
+            });
+        }
         // The poster loads only when the tour comes near the screen (it is below the fold).
         function showPoster() {
             if (video.dataset.lazyPoster && !video.getAttribute('poster')) { video.setAttribute('poster', video.dataset.lazyPoster); }

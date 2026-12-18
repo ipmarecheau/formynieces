@@ -198,3 +198,37 @@ it('renders the timetable from config, so a time change is a one-line edit', fun
 
     $this->get('/')->assertOk()->assertSee('4:45–5:45');
 })->group('scenario:LP-16');
+
+it('leads phones and tablets with the voyage map, a short promise, two side-by-side doors and a tour link', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('class="hero-map"')
+        ->toContain(asset('images/landing/hero-map.webp'))
+        ->toContain('SEA prep your child will want to do.')
+        ->toContain('<b>I\'m a parent</b><small>Set up my child</small>')
+        ->toContain('<b>I\'m a student</b><small>Start free · '.User::PENDING_GRACE_DAYS.' days</small>')
+        ->toContain('href="#tour" data-tour-link')
+        ->toContain('@media (max-width: 959px)')
+        ->not->toContain('autoplay');
+})->group('scenario:LP-17');
+
+it('plays the tour full screen on phones and tablets, only when tapped', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)
+        ->toContain("window.matchMedia('(max-width: 959px)')")
+        ->toContain('requestFullscreen')
+        ->toContain('webkitEnterFullscreen')
+        ->toContain("video.removeAttribute('playsinline')")
+        ->toContain('data-mobile-mp4="'.asset('reels/child-reel-mobile.mp4').'"')
+        ->toContain('data-mobile-poster="'.asset('reels/child-reel-mobile-poster.webp').'"')
+        ->not->toContain('autoplay');
+})->group('scenario:LP-17');
+
+it('keeps the phone map hero out of a signed-in visitor\'s way', function () {
+    $this->actingAs(User::factory()->create())
+        ->get('/')
+        ->assertOk()
+        ->assertDontSee('Set up my child');
+})->group('scenario:LP-17');
