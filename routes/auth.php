@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\DeviceHandoffController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\FamilyConfirmController;
+use App\Http\Controllers\Auth\ForgotCodeController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -45,6 +46,10 @@ Route::middleware('auth')->group(function () {
 Route::get('family/confirm/{child}', [FamilyConfirmController::class, 'show'])->middleware('signed')->name('family.confirm');
 Route::post('family/confirm', [FamilyConfirmController::class, 'store'])->middleware('throttle:10,1')->name('family.confirm.store');
 Route::get('family/not-mine/{child}', [FamilyConfirmController::class, 'notMine'])->middleware('signed')->name('family.not-mine');
+
+// CS-17: a child who forgot their secret code asks their grown-up by email.
+Route::get('go/forgot', [ForgotCodeController::class, 'show'])->name('student.forgot');
+Route::post('go/forgot', [ForgotCodeController::class, 'store'])->middleware('throttle:10,1')->name('student.forgot.store');
 
 // FR-05: a child signs in with a 6-digit code from their parent (typed, or handed over by the Parent app).
 Route::get('go/pair', [AppPairController::class, 'show'])->name('student.pair');

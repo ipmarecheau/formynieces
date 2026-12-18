@@ -88,6 +88,8 @@
             </div>
             <button type="submit" class="btn">Set sail →</button>
         </form>
+        {{-- CS-17: a forgotten code goes to the grown-up, never shown here. --}}
+        <p class="foot"><a href="{{ route('student.forgot') }}">Forgot my code</a></p>
 
         {{-- FR-05: or sign in with the 6-digit code from the parent's dashboard or Parent app. --}}
         <p class="or-code">or use a code</p>
