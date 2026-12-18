@@ -9,7 +9,7 @@ it('answers who, what, teacher and price in the hero, with one tap to sign up an
         ->assertSeeText('Standards 3, 4 & 5')
         ->assertSee('Live classes with a real teacher, a smart daily tutor app')
         ->assertSee('From $600 TTD a month')
-        ->assertSeeInOrder(['Create your account', 'or get the app', 'Download for', 'Android'])
+        ->assertSeeInOrder(['create your account', 'or get the app', 'Download for', 'Android'])
         ->assertSee('href="'.route('register').'"', false);
 })->group('scenario:LP-01');
 
@@ -87,13 +87,20 @@ it('offers sign-up from the hero to the close, a phone action bar, and a quieter
 })->group('scenario:LP-08');
 
 it('gives parents and children separate, obvious doors', function () {
-    $this->get('/')
-        ->assertOk()
+    $html = $this->get('/')->assertOk()
+        ->assertSeeText("I'm a parent", false)
+        ->assertSeeText("I'm a student: start free for 10 days", false)
         ->assertSee(route('login'))
         ->assertSee(route('student.login'))
-        ->assertSee('Parent sign in')
-        ->assertSee('Student sign in')
-        ->assertSee('Children sign in through Student sign in');
+        ->assertDontSeeText('with the login their parent sets up')
+        ->getContent();
+
+    // Each door goes straight into its own path (no chooser) — in the hero and again at the close.
+    expect(substr_count($html, 'href="'.route('student.onboard').'"'))->toBeGreaterThanOrEqual(2)
+        ->and($html)->not->toContain('href="'.route('signup.start').'" class="btn');
+
+    // The generic "Sign up" in the navigation opens the student-or-parent question.
+    expect($html)->toContain('href="'.route('signup.start').'">Sign up');
 })->group('scenario:LP-09');
 
 it('carries the same SmoothSeas navigation across the public site', function (string $path) {

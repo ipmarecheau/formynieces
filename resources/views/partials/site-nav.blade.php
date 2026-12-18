@@ -70,7 +70,7 @@
             @auth
                 <form method="POST" action="{{ route('logout') }}" class="ss-logout">@csrf<button type="submit">Log out</button></form>
             @else
-                <a class="ss-book" href="{{ route('register') }}">Sign up</a>
+                <a class="ss-book" href="{{ route('signup.start') }}">Sign up</a>
             @endauth
             <details class="ss-menu">
                 <summary aria-label="Menu">

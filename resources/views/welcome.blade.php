@@ -351,7 +351,9 @@
                 @auth
                     <a class="btn btn-primary" href="{{ $homeUrl }}">Go to your dashboard →</a>
                 @else
-                    <a class="btn btn-primary" href="{{ $signUpUrl }}">Create your account →</a>
+                    {{-- LP-09: two doors side by side, each straight into its own sign-up path. --}}
+                    <a class="btn btn-primary" href="{{ $signUpUrl }}">I'm a parent: create your account →</a>
+                    <a class="btn btn-glass" href="{{ route('student.onboard') }}">I'm a student: start free for {{ \App\Models\User::PENDING_GRACE_DAYS }} days →</a>
                     <div class="micro"><span>About 2 minutes</span><span>{{ $signUpChoices === 'email' ? 'Just an email and password' : ucfirst(\App\Services\Auth\SocialProviders::signUpChoices(2)) }}</span><span>From ${{ config('classes.groups.foundation.price') }} TTD a month, all 3 subjects</span></div>
                     <p class="hero-or">or get the app</p>
                     <div class="badges">
@@ -613,12 +615,13 @@
         @else
             <p class="lede">Create your account now — your child can be practising tonight.</p>
             <div class="hero-cta">
-                <a class="btn btn-primary" href="{{ $signUpUrl }}">Create your account →</a>
-                <a class="btn btn-glass" href="#get-the-app">Get the app</a>
+                <a class="btn btn-primary" href="{{ $signUpUrl }}">I'm a parent: create your account →</a>
+                <a class="btn btn-glass" href="{{ route('student.onboard') }}">I'm a student: start free for {{ \App\Models\User::PENDING_GRACE_DAYS }} days →</a>
             </div>
+            <p class="sub"><a href="#get-the-app">Get the app</a></p>
             <p class="sub">Prefer to talk first? <a href="{{ route('book.call') }}">Book a free call</a> — 15 minutes with our team.</p>
         @endauth
-        <p class="sub">Children sign in through Student sign in, with the login their parent sets up.</p>
+        <p class="sub">Students can start on their own, with live classes included for {{ \App\Models\User::PENDING_GRACE_DAYS }} days. We'll email their grown-up to say yes. Already sailing? <a href="{{ route('student.login') }}">Student sign in</a>.</p>
         <p class="sub">Questions? <a href="{{ route('faq') }}">Read the Parent FAQ</a> or <a href="{{ route('contact') }}">message our team</a>.</p>
     </div>
 </section>
