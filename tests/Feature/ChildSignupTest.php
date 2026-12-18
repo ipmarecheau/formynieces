@@ -161,12 +161,18 @@ it('emails the grown-up a confirm link and a "This isn\'t my child" link', funct
     });
 })->group('scenario:CS-04');
 
-it('gives a pending child the whole app for 3 days, with a gentle reminder, but keeps crew chat closed', function () {
+it('gives a pending child the whole app for 10 days, with a gentle reminder, but keeps crew chat closed', function () {
+    expect(User::PENDING_GRACE_DAYS)->toBe(10);
     $child = csPendingChild(['pending_since' => now()->subDays(2)]);
 
     $this->actingAs($child)->get(route('student.voyage'))->assertOk()
         ->assertSeeText('Ask your grown-up to check their email and say yes')
+        ->assertSeeText('8 days left');
+
+    // Day 9 is still open; their live class is part of it.
+    $this->actingAs(csPendingChild(['pending_since' => now()->subDays(9)]))->get(route('student.voyage'))->assertOk()
         ->assertSeeText('1 day left');
+    $this->get(route('class.join'))->assertRedirect(route('student.voyage'));
 
     expect(app(CrewChat::class)->closedReason($child))->toBe('Chat opens when your grown-up says yes.');
 })->group('scenario:CS-05');
@@ -220,8 +226,8 @@ it('adds the child to an existing parent\'s family', function () {
     expect($child->fresh())->parent_id->toBe($guardian->id)->pending_since->toBeNull();
 })->group('scenario:CS-07');
 
-it('suspends a pending child after 3 days until the grown-up confirms, keeping everything', function () {
-    $child = csPendingChild(['pending_since' => now()->subDays(3)->subMinute()]);
+it('suspends a pending child after 10 days until the grown-up confirms, keeping everything', function () {
+    $child = csPendingChild(['pending_since' => now()->subDays(10)->subMinute()]);
 
     $this->actingAs($child)->get(route('student.voyage'))->assertRedirect(route('student.pending'));
     $this->get(route('student.pending'))->assertOk()->assertSeeText('Your grown-up needs to say yes');

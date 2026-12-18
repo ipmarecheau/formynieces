@@ -232,8 +232,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             || $this->name === Str::before($this->email, '@');
     }
 
-    /** CS-05: a self-signed-up child has full use of the app for this many days before confirmation. */
-    public const PENDING_GRACE_DAYS = 3;
+    /** CS-05: a self-signed-up child has full use of the app, live classes included, for this many days before confirmation. */
+    public const PENDING_GRACE_DAYS = 10;
 
     /** CS-09: an unconfirmed child account is deleted after this many days. */
     public const PENDING_DELETE_DAYS = 365;

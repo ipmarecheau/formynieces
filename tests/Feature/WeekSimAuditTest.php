@@ -309,9 +309,9 @@ it('sizes the pop-ups for small phones: bottom sheets, dvh limits, 44px targets'
 
 it('reminds the grown-up once, about a day before the grace period ends', function () {
     Mail::fake();
-    $due = wsChild(['pending_since' => now()->subHours(50), 'guardian_email' => 'gran@example.com']);
+    $due = wsChild(['pending_since' => now()->subDays(9)->subHours(2), 'guardian_email' => 'gran@example.com']);
     wsChild(['pending_since' => now()->subHours(10), 'guardian_email' => 'new@example.com']);
-    wsChild(['pending_since' => now()->subHours(80), 'guardian_email' => 'held@example.com']);
+    wsChild(['pending_since' => now()->subDays(10)->subHours(8), 'guardian_email' => 'held@example.com']);
 
     $this->artisan('children:remind-unconfirmed')->assertSuccessful();
 
