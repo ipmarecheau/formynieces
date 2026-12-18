@@ -1,7 +1,48 @@
-# Session Handoff — 2026-12-16 · Round-1 committed (9cb8b8e); round-2 fixes built in 5 worktrees (loop still finishing); NEXT = merge + one G4
+# Session Handoff — 2026-12-18 · Round 1 + round 2 audit fixes SHIPPED to main (6f4fcae); dev :8000 serves the merged tree
 
 Latest session on top. This section supersedes older ones where they conflict.
 
+
+## 2026-12-18 — READ THIS FIRST
+
+**main = origin/main @ 6f4fcae**: 9cb8b8e (round 1) + 6f4fcae (round 2, 148 files). Pushed 2026-12-18 12:38 UTC, which
+triggered "CI & Deploy to VPS" (run 50296945308), including round 1's migration
+`2026_12_14_120835_add_lesson_completed_and_expired_to_reteach_sessions_table` (adds columns only). **Check first:**
+`curl -s https://smoothseas.org/version` should show 6f4fcae. If not, run `gh run view 50296945308 --log-failed`.
+Full suite on the merged tree before the commit: 1238 passed / 14 skipped / 0 failed. The browser suite was NOT run.
+
+**Isaac's decisions 2026-12-17 (all built into 6f4fcae):** classes count in Orders; Join greyed out until 15 min before
+class AND a link is set (config classes.join_opens_minutes_before); streak = finishing the day's jobs; PIN no longer
+emailed; LinkedIn sign-in removed; there are no free parents; weekly parent digest built per child
+(`guardians:weekly-digest`, Sundays 18:00, production only); one "confirm your child" reminder (the funnel's).
+
+**Dev site:** dev.smoothseas.org → Caddy → :8000, started 2026-12-18 by hand (`php artisan serve --no-reload`) from the
+INTEGRATION WORKTREE `.claude/worktrees/agent-a0d90a93b5c39d773` (branch worktree-agent-a0d90a93b5c39d773 = 6f4fcae),
+with `MAIL_MAILER=log` set on the command line (that worktree's .env says resend) and its own private SQLite copy
+(taken from dev on 15 Dec). Log: /root/dev/serve-8000.log. It had died before this session (the 502), and nothing
+restarts it automatically. The main checkout (landing/simple-devices) is NOT what dev serves right now.
+
+**Branches:** landing/simple-devices @34ffa29 (handoff commits only) is 2 ahead / 2 behind main and pushed. It needs
+main merged in before more work on it. fix/r2-* (5) and the 3 old agent worktrees are fully contained in main and can
+be deleted (G7, ask first). The repo-ports.tsv row for 8014 is stale (that server is down).
+
+### Isaac's open to-dos (prod settings, not code)
+- Prod env: GOOGLE_/FACEBOOK_/MICROSOFT_ client IDs (sign-in buttons appear only once set); APP_IOS_TESTFLIGHT_URL /
+  App Store URLs; host the Android APKs on smoothseas.org and set APP_*_APK_URL (defaults still point at dev);
+  APP_NAME=SmoothSeas (emails still come from "ForMyNieces").
+- Confirm the prod scheduler runs: the weekly digest goes to REAL parents from Sunday 18:00, plus the daily
+  confirmation reminder.
+- Browser-check the fixes (on dev or prod after the deploy).
+
+### NEXT (not decided; offer these)
+1. Verify the deploy, then send Isaac a sample digest (from the log on dev).
+2. Check prod for any users whose only sign-in is LinkedIn (now removed).
+3. The Join link is only generated automatically once Isaac makes the Zoom vs LiveKit decision (memory: live-class-video-platform).
+4. Run the browser suite; tidy up the merged worktrees (ask first).
+
+Audit reports: artifact 8Crcwjv43vwDMeLeN6UEnk (funnel), /root/dev/audits-2026-12-14/.
+
+---
 
 ## 2026-12-16 — READ THIS FIRST (round-2 fix threads)
 
