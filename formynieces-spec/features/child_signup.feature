@@ -9,7 +9,7 @@ Feature: Child sign-up with grown-up confirmation
   Scenario: A child signs up inside Smooth's onboarding wizard
     Given a child chooses "I'm a student" or opens the Kids app and taps "I'm new"
     Then Smooth's wizard asks, one fun screen at a time, for their first name,
-      their class, their boat, a 4-digit PIN and their grown-up's email
+      their class, their boat, a 4-digit PIN and their grown-up's email, or chooses to add it later (CS-19)
     And only then is a pending account created and their login and PIN shown on a boarding pass
     And the pass says their login went to their grown-up's email, and never says the PIN did
     And once they close the pass the PIN is never shown to them again
@@ -31,7 +31,7 @@ Feature: Child sign-up with grown-up confirmation
 
   @scenario:CS-04
   Scenario: The grown-up gets a confirmation email
-    When a child signs up
+    When a child signs up, or later adds their grown-up's email (CS-19)
     Then their grown-up's email receives "Maya has started SmoothSeas"
     With a button to confirm and set up their account
     And a "This isn't my child" link
@@ -132,3 +132,42 @@ Feature: Child sign-up with grown-up confirmation
     When the grown-up opens the confirm page
     Then the child's SEA year is already selected from the class they chose
     And the grown-up can still change it
+
+  @scenario:CS-19
+  Scenario: A child can add their grown-up's email later
+    Given a child is on the grown-up's email step of sign-up
+    Then they can choose "I'll add it later"
+    And their account is still created and their boarding pass shown
+    And they start sailing straight away
+    And their 10 free days count from the day they signed up
+
+  @scenario:CS-20
+  Scenario: Smooth asks for the grown-up's email twice a day for the first two days
+    Given a child signed up without their grown-up's email less than 2 days ago
+    When they open the app
+    Then Smooth asks for their grown-up's email, at most once before noon and once after noon each day
+    And they can add it there, or tap "Later"
+
+  @scenario:CS-21
+  Scenario: From the third day the child needs their grown-up's email to continue
+    Given a child signed up without their grown-up's email 2 or more days ago
+    When they open the app, each time
+    Then a screen asks for their grown-up's email and they cannot continue without it
+    And once they add it, their grown-up gets the confirmation email and the child carries on
+    And the CS-12 limits apply
+
+  @scenario:CS-22
+  Scenario: Every sign-up step can be revisited
+    Given a child is part-way through sign-up
+    Then every step before the boarding pass has a Back button, and step 1 goes back to "student or parent?"
+    And the phone's own back button goes to the previous step, not out of sign-up
+    And their earlier answers are still filled in
+    And the progress track at the top shows one stop per step
+
+  @scenario:CS-23
+  Scenario: Sign-up fits the smallest phone
+    Given a 320 by 568 phone screen
+    Then the chooser, every sign-up step, the boarding pass, the sign-in screens and parent sign-up
+      show without sideways scrolling, with text sized to read comfortably
+    And a fixed button never covers fields or choices
+    And where a screen is taller than the phone, a scroll hint shows until the child reaches the end
