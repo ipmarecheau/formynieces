@@ -1,7 +1,51 @@
-# Session Handoff — 2026-12-18 · Round 1 + round 2 audit fixes LIVE on prod (da5f4c4); dev :8000 serves the merged tree
+# Session Handoff — 2026-12-18 · small-screen pass (diagnostic + LP-17 map hero) uncommitted in dev worktree; sign-up chooser unpushed; prod da5f4c4
 
 Latest session on top. This section supersedes older ones where they conflict.
 
+
+## 2026-12-18 (evening) — small-screen pass: diagnostic compact layout + LP-17 map hero + full-screen tour (UNCOMMITTED)
+
+**Prod unchanged @ da5f4c4. feat/signup-chooser unchanged @ d0a8e96 (unpushed, see next section).** This session's
+work is UNCOMMITTED in the dev worktree `.claude/worktrees/agent-a0d90a93b5c39d773` (branch
+worktree-agent-a0d90a93b5c39d773 @ d0a8e96, served live on dev.smoothseas.org / :8000). Isaac has NOT given G4 yet.
+**Smallest target screen is now 320×453** (Isaac: small phone with browser bars).
+
+**Uncommitted, two planned commits (G4 pending — messages were shown to Isaac):**
+1. Diagnostic (`feat(diagnostic): compact small-screen quiz layout + scroll-for-more prompts`):
+   `resources/views/livewire/diagnostic-walk.blade.php` (compact CSS at ≤480 wide/≤640 tall; extra-compact ≤520 tall
+   hides strand + reassure line; short progress text), new `resources/views/components/scroll-more-hint.blade.php`
+   (gold "More answers below ↓" pill, IntersectionObserver on a sentinel, isolated x-data — no wire:* inside),
+   `tests/Feature/ChildOnboardingVoyageTest.php` (+1 test, 16 green). 320×453 fits a whole question + 4 answers.
+2. Landing LP-17 (`feat(lp-17): phone + tablet map hero with parent/student doors and tour link`):
+   `resources/views/welcome.blade.php`, new `public/images/landing/hero-map.webp` (64 KB), `tests/Feature/LandingPageTest.php`
+   (+3 LP-17 tests, 26 green). Below 960px: voyage map + Smooth cheering, h1 "SEA prep your child will want to do.",
+   one line, side-by-side doors (I'm a parent / Set up my child · I'm a student / Start free · 10 days), "▶ Watch the
+   40-second tour". Badges, long lede, sign-in links hidden <960 (still in HTML; tests rely on them). Header shows the
+   SmoothSeas word at all widths and hides "Sign up" <960. Styles scoped to `.hero` (the close section reuses
+   .hero-cta — an unscoped rule broke it once). Map image not downloaded ≥960 (1×1 <source>). Tour plays FULL SCREEN
+   <960: tour link + native play → requestFullscreen / iOS via removing playsinline; exiting full screen pauses.
+   Desktop ≥960 unchanged. iPad landscape (≥1024) still gets the desktop hero — Isaac may want the cutoff raised to 1200.
+
+**In flight (background agent, started this session):** re-shooting the child's-day tour as a phone-PORTRAIT video
+(1080×1920, touch ripples, big captions, Piper narration) from the real app on dev. Writes ONLY new files:
+`public/reels/child-reel-mobile.{mp4,webm}`, `public/reels/child-reel-mobile-poster.webp`,
+`scripts/reels/record-child-reel-mobile.mjs` (+ pipeline script), in the dev worktree. No commits/seeders. If the
+session was cleared before it reported: check those files exist, extract frames to review, and if missing, re-run it.
+**Then wire it in:** on <960px swap the tour `<video>` sources/poster to the mobile reel (JS, since `<source media>`
+is unreliable for video), keep the landscape reel on desktop; add an LP-17 test; then G4 for both commits.
+
+**Artifacts:** mobile landing audit https://claude.ai/artifact/DF6BWoGPQptQNH22GWCUvF · hero mockups canvas
+(Isaac picked A "Map hero" + two doors) https://claude.ai/artifact/Ck9tTrpe4nt2Wp3AToE97L
+
+**Waiting on Isaac:** G4 for the two commits (suggested: hold until the mobile reel is wired in); try the full-screen
+tour on a real iPhone; decide iPad-landscape cutoff (960 vs 1200); then everything rides with feat/signup-chooser's
+verify → G6 push → merge → deploy.
+
+**NEXT:** review the mobile reel when the agent finishes → wire it in for <960px → G4 commits. Landing content
+leftovers from the audit (not started, not decided): delete duplicate price section, collapse "3 steps", drop
+"Get the app" from the sticky bar, teacher photo/bio, real parent quotes.
+
+---
 
 ## 2026-12-18 (late) — sign-up chooser + child self-signup set BUILT on feat/signup-chooser (UNPUSHED)
 
