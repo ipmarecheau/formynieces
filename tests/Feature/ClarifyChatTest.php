@@ -195,21 +195,24 @@ it('returns to the lesson when she types the right same-rule answer (LL-24)', fu
         ->assertDispatched('remediation-return');
 })->group('scenario:LL-24');
 
-/** LL-15 — typing when nothing is active nudges her back to the lesson, never a tutor turn. */
-it('nudges typing back to the lesson when nothing is active (LL-15)', function () {
+/** LL-15 + LL-53 — typing when no remediation step is waiting is a normal (guarded) question to Smooth.
+ *  It used to get a canned "tap Got it — next" line, which the loop audit found useless (F4). */
+it('answers a question when no remediation step is waiting (LL-15, LL-53)', function () {
     $student = ccStudent();
     $module = ccModule();
     ccStartReteach($student, $module);
+    fakeModerator(SafetyResult::safe());
 
     $llm = Mockery::mock(LlmService::class);
-    $llm->shouldReceive('chat')->never();   // no tutor turn in a re-teach
+    $llm->shouldReceive('chat')->once()->andReturn('Which place is the 4 in? 🐢');   // a Socratic tutor turn
     $this->instance(LlmService::class, $llm);
 
     Livewire::actingAs($student)
         ->test(ClarifyChat::class, ['moduleId' => $module->id])
         ->set('draft', 'just tell me the answer')->call('send')
-        ->assertSee('continue the lesson');
-})->group('scenario:LL-15');
+        ->assertSee('Which place is the 4 in?')
+        ->assertSet('reteachMode', 'dormant');
+})->group('scenario:LL-15', 'scenario:LL-53');
 
 /** LL-15/24 — the end-of-lesson review uses the LESSON'S OWN practice items, guides on a miss, never gives the answer up front. */
 /** LL-15/33 — the lesson's own practice items are reviewed ONCE, in the typed proof — the chat no longer runs a second review. */

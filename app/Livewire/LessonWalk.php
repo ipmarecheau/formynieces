@@ -159,11 +159,13 @@ class LessonWalk extends Component
         }
         // In preview the guided-time cap and remediation-session lookups are bypassed; the re-teach
         // flow is driven by the chosen mode rather than a real student's active session.
-        $this->guidedLocked = $this->previewMode === null && app(GuidedTime::class)->isExhausted(auth()->id());
         $this->gatedSequence = app(LearningGate::class)->gated($module->id);
         $reteachSession = $this->previewMode === null
             ? app(Remediation::class)->activeSession(auth()->id(), $module->id)
             : null;
+        // LL-52: a re-teach is help she is already inside — the daily guided cap never locks her out of it.
+        $this->guidedLocked = $this->previewMode === null && $reteachSession === null
+            && app(GuidedTime::class)->isExhausted(auth()->id());
         $this->reteachSessionId = $reteachSession?->id;
         $this->reteach = $this->previewMode !== null
             ? $this->previewMode === 'reteach'

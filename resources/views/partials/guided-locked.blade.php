@@ -16,9 +16,20 @@
         <img class="gl-avatar" src="{{ asset('images/voyage/companion/smooth-chart.webp') }}" alt="Smooth the turtle">
         <p class="gl-head">Great learning today! 🌟</p>
         <p class="gl-lead">That is your guided lessons and tutorials done for today — nice work. Let it sink in and come back tomorrow for more.</p>
-        <p class="gl-open">Practice is always open — keep your streak going!</p>
+        @php
+            // LL-52: "Keep practising" only when practice really opens for this level (not gated, no re-teach waiting).
+            $practiceOpen = app(\App\Services\Practice\LearningGate::class)->practiceUnlocked(auth()->id(), $moduleId)
+                && app(\App\Services\Practice\Remediation::class)->activeSession(auth()->id(), $moduleId) === null;
+        @endphp
+        @if ($practiceOpen)
+            <p class="gl-open">Practice is always open — keep your streak going!</p>
+        @else
+            <p class="gl-open">This level's practice opens after its lesson — pick it up tomorrow, or practise a level you've already started.</p>
+        @endif
         <div class="gl-cta">
-            <a href="{{ route('practice.walk', $moduleId) }}" class="gl-btn">Keep practising →</a>
+            @if ($practiceOpen)
+                <a href="{{ route('practice.walk', $moduleId) }}" class="gl-btn">Keep practising →</a>
+            @endif
             <a href="{{ route('student.voyage') }}" class="gl-btn secondary">Back to my Voyage</a>
         </div>
     </div>

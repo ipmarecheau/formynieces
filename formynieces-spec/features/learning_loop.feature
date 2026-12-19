@@ -445,3 +445,31 @@ Feature: Module learning loop
   Scenario: One name for each thing
     Then practice difficulties are called rungs (Easy, Medium, Tricky), never steps or levels
     And a parent is told their child mastered a level, not an island
+
+  # ---- Learning loop v2, Phase 0 (2026-12-18): remove the traps the loop audit found (F2, F3, F4, F7).
+
+  @scenario:LL-50
+  Scenario: The say-back still works when Smooth's AI is unavailable
+    Given she is saying a rule back to Smooth in a re-teach
+    And her AI budget is spent, or the safety checker or judge cannot be reached
+    Then her answer is judged by a simple check of the rule's key words instead
+    And she is never told to "keep our chat about the lesson" over and over for a fair answer
+
+  @scenario:LL-51
+  Scenario: Key-mashing never passes the say-back
+    Given she is saying a rule back to Smooth
+    When she types random letters, a single word, or "idk"
+    Then it is not accepted, and she gets the rule's opening to finish instead
+    And after three tries Smooth tells her the rule and moves on, so she is never stuck
+
+  @scenario:LL-52
+  Scenario: Running out of guided time never traps her in a re-teach
+    Given she is part-way through a re-teach when her daily guided time runs out
+    Then the re-teach lesson stays open so she can finish the help she is in
+    And the "guided time done" page only offers "Keep practising" when practice is really open for that level
+
+  @scenario:LL-53
+  Scenario: She can ask Smooth a question during a re-teach
+    Given she is re-walking a lesson in a re-teach and no remediation step is waiting for her answer
+    When she asks Smooth a question about the lesson
+    Then Smooth answers it like any lesson question — safety-checked, budget-capped, and never giving away a practice answer

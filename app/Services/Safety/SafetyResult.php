@@ -14,7 +14,14 @@ class SafetyResult
         public readonly bool $safe,
         public readonly ?string $category = null,
         public readonly bool $concerning = false,
+        private readonly bool $classifierUnavailable = false,
     ) {}
+
+    /** True when the classifier could not be reached (budget spent, provider down) — not a real "unsafe". */
+    public function unavailable(): bool
+    {
+        return $this->classifierUnavailable;
+    }
 
     public static function safe(): self
     {
@@ -29,6 +36,6 @@ class SafetyResult
     /** Fail-closed: the classifier was unavailable, so the content is withheld (AG-14). */
     public static function blocked(): self
     {
-        return new self(false);
+        return new self(false, classifierUnavailable: true);
     }
 }

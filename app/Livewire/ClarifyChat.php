@@ -10,6 +10,7 @@ use App\Services\LlmService;
 use App\Services\Practice\Remediation;
 use App\Services\Safety\ChildSafetyModerator;
 use App\Support\AnswerMatcher;
+use App\Support\SaybackJudge;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -63,8 +64,6 @@ class ClarifyChat extends Component
     private const UNSAFE_OUTPUT_REPLY = 'Hmm, let me put that a better way — try asking me about a specific step in the lesson!';
 
     private const OVER_BUDGET_REPLY = "Smooth's chat is taking a little rest for now — keep going with the lesson and practice, you've got this! 🌊";
-
-    private const CONTINUE_LESSON_REPLY = "You're doing great — tap “Got it — next →” to continue the lesson. 🐢";
 
     /** Tappable starter prompts shown before she's asked anything (non-re-teach only). */
     public const STARTERS = ['Explain this simply', 'Give me an example', 'Quiz me on this'];
@@ -144,19 +143,26 @@ class ClarifyChat extends Component
             return;
         }
 
-        // 'sayback' — she restates the rule; the LLM judges "close enough" (LL-25), with a safe fallback.
+        // 'sayback' — she restates the rule. Key-mashing, one word or "idk" never pass and never reach
+        // the AI (LL-51); a fair answer is judged by the AI when it can be, else by its key words (LL-50).
         $studentId = auth()->id();
-        if (! app(ChildSafetyModerator::class)->moderate($typed, $studentId)->safe) {
-            $this->reply(self::UNSAFE_INPUT_REPLY);
+        if (! SaybackJudge::isGibberish($typed)) {
+            $safety = app(ChildSafetyModerator::class)->moderate($typed, $studentId);
+            // A real "unsafe" verdict is withheld as always. "Blocked" only means the checker couldn't
+            // be reached (e.g. no budget): her words go no further than the local key-word check, so
+            // carry on rather than loop her on "keep our chat about the lesson" (LL-50).
+            if (! $safety->safe && ! $safety->unavailable()) {
+                $this->reply(self::UNSAFE_INPUT_REPLY);
 
-            return;
-        }
+                return;
+            }
 
-        if ($this->saybackIsCloseEnough($typed, $this->remRule)) {
-            $this->reply("That's it — you've got the rule! 🎉");
-            $this->finishRemediation();
+            if ($this->saybackIsCloseEnough($typed, $this->remRule, aiAllowed: $safety->safe)) {
+                $this->reply("That's it — you've got the rule! 🎉");
+                $this->finishRemediation();
 
-            return;
+                return;
+            }
         }
 
         $this->remSaybackTries++;
@@ -189,12 +195,15 @@ class ClarifyChat extends Component
         $this->dispatch('remediation-return');
     }
 
-    /** Whether her restated rule captures the main idea — LLM judged, budget-safe (accepts if no budget). */
-    private function saybackIsCloseEnough(string $said, string $rule): bool
+    /**
+     * Whether her restated rule captures the main idea. The AI judges when budget allows and it answers;
+     * otherwise her answer must reuse enough of the rule's key words (LL-50) — never a blind pass.
+     */
+    private function saybackIsCloseEnough(string $said, string $rule, bool $aiAllowed = true): bool
     {
         $studentId = auth()->id();
-        if (! app(LlmBudget::class)->canSpend($studentId, false)) {
-            return true;   // budget spent — accept so she is never left stuck
+        if (! $aiAllowed || ! app(LlmBudget::class)->canSpend($studentId, false)) {
+            return SaybackJudge::coversRule($said, $rule);
         }
 
         // LL-43: the judge is told the real subject — it used to call every rule "a spelling rule".
@@ -207,7 +216,11 @@ class ClarifyChat extends Component
             essential: false,
         );
 
-        return ($result['match'] ?? false) === true;
+        if (! array_key_exists('match', $result)) {
+            return SaybackJudge::coversRule($said, $rule);   // no verdict (unreachable): judge locally
+        }
+
+        return $result['match'] === true;
     }
 
     // ---------------------------------------------------------------------- free chat (LE-04)
@@ -223,19 +236,13 @@ class ClarifyChat extends Component
         $this->messages[] = ['role' => 'user', 'content' => $question];
         $this->draft = '';
 
-        // In a re-teach, typing IS the remediation input (type the word / say the rule back); when nothing
-        // is active she is doing fine, so gently point her back to the lesson (LL-15/24/25).
+        // In a re-teach, typing IS the remediation input while a step waits for her answer (LL-15/24/25);
+        // otherwise she can ask Smooth about the lesson like anywhere else (LL-53).
         if ($this->reteachMode === 'remediation') {
             $this->handleRemediationInput($question);
 
             return;
         }
-        if ($this->reteach) {
-            $this->reply(self::CONTINUE_LESSON_REPLY);
-
-            return;
-        }
-
         // Discretionary + budget-gated (AG-02): no budget → a kind rest message, no calls.
         if (! app(LlmBudget::class)->canSpend($studentId, false)) {
             $this->reply(self::OVER_BUDGET_REPLY);
