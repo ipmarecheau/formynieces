@@ -55,6 +55,9 @@
     .pw-master-head { font-family: 'Fredoka One', cursive; font-size: 28px; color: #fcd34d; text-align: center; margin-bottom: 10px; }
     .pw-master-sub { font-size: 16px; line-height: 1.6; color: rgba(234,243,255,0.9); text-align: center; margin-bottom: 26px; }
     .pw-tries { font-size: 14px; font-weight: 700; color: rgba(186,214,235,0.85); text-align: center; margin: -12px 0 20px; }
+    .pw-clue { font-size: 16px; line-height: 1.55; color: #e6f2fb; background: rgba(252,211,77,0.12); border: 1.5px solid rgba(252,211,77,0.45); border-radius: 14px; padding: 12px 14px; margin: 0 auto 18px; max-width: 46ch; }
+    .pw-clue-btn { display: block; margin: 0 auto 18px; min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 2px solid rgba(252,211,77,0.6); background: transparent; color: #fde68a; font-weight: 800; font-size: 15px; cursor: pointer; }
+    .pw-clue-none { font-size: 14px; color: rgba(186,214,235,0.9); text-align: center; margin: 0 auto 18px; }
     .pw-retry-hint { font-size: 15px; line-height: 1.55; color: rgba(253,230,138,0.95); text-align: center; margin: 8px auto 20px; max-width: 40ch; }
     .pw-splash { text-align: center; }
     .pw-splash-img { width: 116px; height: 116px; object-fit: contain; margin: 0 auto 16px; display: block; animation: pwBob 2.2s ease-in-out infinite; }
@@ -216,6 +219,14 @@
                 <p class="pw-feedback-head notyet">Not yet — one more go! 🌱</p>
                 {{-- LL-36: an honest promise, and the option she tried is struck through. --}}
                 <p class="pw-retry-hint">Try 2 of 2 — then I'll show you how it works.</p>
+                {{-- LL-64..66: help fades as she climbs — a clue on Easy, one if she asks on Medium, none on Tricky. --}}
+                @if ($clueShown)
+                    <p class="pw-clue" data-testid="practice-clue">💡 {{ $clue }}</p>
+                @elseif ($clue)
+                    <button type="button" class="pw-clue-btn" wire:click="showClue" data-testid="clue-button">Need a clue? 💡</button>
+                @elseif ($rungOrdinal === 3)
+                    <p class="pw-clue-none" data-testid="no-clue">No clues on Tricky — this is where you show it's yours. 💪</p>
+                @endif
             @else
                 <p class="pw-tries">Try 1 of 2</p>
             @endif

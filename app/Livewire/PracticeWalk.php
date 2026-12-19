@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\Lesson;
 use App\Models\PracticeAttempt;
 use App\Models\PracticeQuestion;
 use App\Models\StudentProgress;
@@ -70,6 +71,14 @@ class PracticeWalk extends Component
 
     /** LL-36: the option she picked on her first try, struck through and turned off for try 2. */
     public ?int $firstPick = null;
+
+    /**
+     * LL-64..66: help that fades as she climbs. After a first-try miss, Easy shows a clue, Medium
+     * offers one if she wants it, and Tricky gives none — there she shows it's hers.
+     */
+    public ?string $clue = null;
+
+    public bool $clueShown = false;
 
     /** LL-37: said when an answer just restarted her in-a-row count, so progress never vanishes silently. */
     public ?string $streakNote = null;
@@ -247,6 +256,8 @@ class PracticeWalk extends Component
         if (! $wasCorrect && $this->attemptsUsed < 2) {
             $this->awaitingRetry = true;
             $this->firstPick = $chosenIndex;
+            $this->clue = $this->rungOrdinal < 3 ? $this->clueFor($stored) : null;
+            $this->clueShown = $this->clue !== null && $this->rungOrdinal === 1;
 
             return;
         }
@@ -367,8 +378,32 @@ class PracticeWalk extends Component
         $this->awaitingRetry = false;
         $this->attemptsUsed = 0;
         $this->firstPick = null;
+        $this->clue = null;
+        $this->clueShown = false;
         $this->streakNote = null;
         $this->loadQuestion();
+    }
+
+    /** LL-65: on Medium the clue waits until she asks for it. */
+    public function showClue(): void
+    {
+        if ($this->awaitingRetry && $this->clue !== null) {
+            $this->clueShown = true;
+        }
+    }
+
+    /** The question's own hint, else the rule from this level's lesson. */
+    private function clueFor(PracticeQuestion $question): ?string
+    {
+        $hint = trim(strip_tags((string) $question->hint));
+        if ($hint !== '') {
+            return $hint;
+        }
+
+        $rule = collect(Lesson::where('module_id', $this->moduleId)->where('is_published', true)->value('blocks') ?? [])
+            ->pluck('rule')->first(fn ($rule) => is_string($rule) && trim($rule) !== '');
+
+        return $rule !== null ? 'Remember the rule: '.trim(strip_tags($rule)) : null;
     }
 
     /**

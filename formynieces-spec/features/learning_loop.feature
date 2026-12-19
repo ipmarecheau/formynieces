@@ -548,3 +548,24 @@ Feature: Module learning loop
   Scenario: Levels mastered before Learned-then-Mastered keep their star
     Given she mastered a level before this change
     Then it stays Mastered and keeps its two-week review clock
+
+  # ---- Learning loop v2, Phase 4 (2026-12-18): help that fades as she climbs (VanLehn; Kalyuga's
+  # expertise reversal). She always tries first; the re-teach stays a separate, bigger step (LL-54).
+
+  @scenario:LL-64
+  Scenario: On Easy, a missed first try shows a clue
+    Given she is on Easy and misses a question on her first try
+    Then her second try comes with a clue — the question's own hint, or the rule from the level's lesson
+    And no clue is shown before her first try
+
+  @scenario:LL-65
+  Scenario: On Medium, a clue is there only if she asks
+    Given she is on Medium and misses a question on her first try
+    Then a "Need a clue?" button is offered
+    And the clue shows only when she taps it
+
+  @scenario:LL-66
+  Scenario: On Tricky, there are no clues
+    Given she is on Tricky and misses a question on her first try
+    Then no clue is offered, and Smooth says this is where she shows it's hers
+    And a miss still ends with the full worked answer, and being stuck still leads to the re-teach
