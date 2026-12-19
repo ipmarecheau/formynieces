@@ -1,6 +1,40 @@
-# Session Handoff — 2026-12-18 · PROD @ 46d6179: one "Sign up now" → wizard, on top of sign-up chooser + LP-17 map hero + full-screen portrait tour + compact diagnostic
+# Session Handoff — 2026-12-18 · PROD @ 46d6179 · DEV @ 90a0ce2: learning loop v2 (all 5 phases) on dev for browser checks
 
 Latest session on top. This section supersedes older ones where they conflict.
+
+
+## 2026-12-18 (latest) — BUILT: learning loop v2, all 5 phases + How we teach page — ON DEV, NOT PUSHED
+
+Isaac: "document all the research … on the FAQs, also give a dedicated webpage that explains the methodology … then
+build all phases and test one by one", then "push all these to dev so I can test". Inputs: audit artifact 38afe4e1,
+alternatives 22c3e566, research report /root/dev/research/reports/Mastery learning loops and Alpha School.md,
+recommendation artifact 3b22259e ("Recommended learning loop"). Isaac never answered the 4 design questions →
+defaults used: daily missions yes; grown-up stuck note by push+email ≤1/level/week; re-check 2 days after Learned;
+Phase 0 first.
+
+Branch **feat/learning-loop-v2** (worktree /root/dev/formynieces-loop), 8 commits on top of main 46d6179, LOCAL ONLY:
+- 2599c0b HT-01..03, FQ-07 — /how-we-teach methodology page (footer + sitemap) + FAQ group "How we teach (and the research behind it)"
+- 25e1fc1 LL-50..53 Phase 0 — audit traps: gibberish say-back screen (SaybackJudge), no-AI-budget say-back judged by key words, guided-time lock lifted during re-teach, Ask Smooth works in re-teach
+- f67c6f3 LL-54..59 Phase 1 — stuck ladder (StuckLadder): stuck #1 → re-teach; #2 → level rests till tomorrow, reopens warm-up (WarmupWalk, /practice/{m}/warmup) → worked examples; #3+ → StuckLevelNotification mail + push (weekly cap); 10 answers on a rung = wheel-spin; new student_progress cols help_rounds/parked_until/reopen_step/stuck_noted_at/last_help_at
+- fcf6636 LL-60..63 Phase 2 — Tricky clear = Learned (confirmed_at null); no-help 3-Q Tricky re-check after 2 days = Mastered (parent push), 14-day review after; missed re-check/review → Medium, fresh streak (fixes audit F8); migration backfills confirmed_at for old masteries
+- 8ddc204 DM-01..05 Phase 3 — daily missions: Orders "Sail the map" now opens /mission (student.mission, MissionPage + DailyMission service, daily_plans.mission JSON): due re-check + today's level + 2-Q exam mix (D3/D5 from learned levels, never counts for climb) → "Mission complete" + optional bonus round
+- e58e3ac LL-64..66 Phase 4 — fading clues on retry: Easy auto clue, Medium "Need a clue?", Tricky none. Clue = question hint else lesson rule (bank has 1 hint in 6,176 Qs → lessons' `rule` fields matter)
+- 9f1b5af HM-01..03 Phase 5 — HonestProgress: parent dashboard "Exam-style questions" card (first 10 vs latest 10 exam-mix answers, up/level/down vs her own start, needs 20 answers); Filament page "Loop results" = share of real children not progressing
+- 90a0ce2 docs:generate
+Full suite 1309 passed / 14 skipped. New specs: learning_loop.feature LL-50..66, daily_missions.feature, honest_measurement.feature, how_we_teach.feature, FQ-07; index updated.
+
+**DEV:** :8000 worktree agent-a0d90a93b5c39d773 fast-forwarded to 90a0ce2; its dev DB migrated (3 additive migrations).
+Backup of dev DB before: /tmp/claude-0/s/268896286646/scratchpad/dev-db-before-loop-v2.sqlite. /how-we-teach, /faq 200.
+
+**Browser checks owed (Isaac, on dev):** /how-we-teach + FAQ section; Orders → Sail the map → mission + exam mix;
+clues on Easy/Medium/none on Tricky; get stuck → re-teach → "resting until tomorrow"; clear Tricky → "You learned it!"
++ re-check in 2 days; parent "Exam-style questions" card; admin "Loop results". Time-based screens (2-day re-check,
+next-day reopen, 20-answer trend) need a time-shifted test child — offered to seed one.
+
+**NEXT:** Isaac's browser checks → specs:verify (HT, FQ-07, LL-50..66, DM, HM) → G6 before merging to main / pushing
+(push to main deploys prod; 3 migrations run there). Old Orders tests updated: map row URL now /mission.
+
+---
 
 
 ## 2026-12-18 (late night) — SHIPPED: main + prod @ 46d6179 (LP-09 one button)
