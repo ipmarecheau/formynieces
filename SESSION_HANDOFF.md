@@ -1,4 +1,4 @@
-# Session Handoff — 2026-12-18 · PROD @ 46d6179 · DEV @ 90a0ce2: learning loop v2 (all 5 phases) on dev for browser checks
+# Session Handoff — 2026-12-18 · PROD @ 46d6179 · DEV @ 3f574b5: learning loop v2 (all 5 phases) on dev for browser checks
 
 Latest session on top. This section supersedes older ones where they conflict.
 
@@ -21,6 +21,8 @@ Branch **feat/learning-loop-v2** (worktree /root/dev/formynieces-loop), 8 commit
 - e58e3ac LL-64..66 Phase 4 — fading clues on retry: Easy auto clue, Medium "Need a clue?", Tricky none. Clue = question hint else lesson rule (bank has 1 hint in 6,176 Qs → lessons' `rule` fields matter)
 - 9f1b5af HM-01..03 Phase 5 — HonestProgress: parent dashboard "Exam-style questions" card (first 10 vs latest 10 exam-mix answers, up/level/down vs her own start, needs 20 answers); Filament page "Loop results" = share of real children not progressing
 - 90a0ce2 docs:generate
+- 3f574b5 docs: wiki learning-loop.md rewritten for v2 (+overview/index), /how-we-teach hint copy → fading clues, config/guides.php practice+review guides. Dev fast-forwarded to 3f574b5.
+- A background detailed audit of loop v2 was launched (artifact "Learning loop v2 audit — 2026-12-18") — check its findings before merge.
 Full suite 1309 passed / 14 skipped. New specs: learning_loop.feature LL-50..66, daily_missions.feature, honest_measurement.feature, how_we_teach.feature, FQ-07; index updated.
 
 **DEV:** :8000 worktree agent-a0d90a93b5c39d773 fast-forwarded to 90a0ce2; its dev DB migrated (3 additive migrations).
