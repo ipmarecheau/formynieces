@@ -11,6 +11,9 @@ class StudentProgress extends Model
     /** A mastered level is locked this many days, then its re-mastery comes due (LL-23/24). */
     public const MAINTENANCE_DAYS = 14;
 
+    /** LL-61: a Learned level's no-help re-check comes due this many days after she learned it. */
+    public const RECHECK_DAYS = 2;
+
     /** After the due day she has this many days of grace before it decays to review (LL-17/25). */
     public const GRACE_DAYS = 5;
 
@@ -29,6 +32,7 @@ class StudentProgress extends Model
         'reopen_step',
         'stuck_noted_at',
         'last_help_at',
+        'confirmed_at',
     ];
 
     protected $casts = [
@@ -42,7 +46,20 @@ class StudentProgress extends Model
         'parked_until' => 'datetime',
         'stuck_noted_at' => 'datetime',
         'last_help_at' => 'datetime',
+        'confirmed_at' => 'datetime',
     ];
+
+    /** LL-60: cleared Tricky (or tested out) but not yet confirmed by the no-help re-check. */
+    public function isLearned(): bool
+    {
+        return $this->status === 'mastered' && $this->confirmed_at === null;
+    }
+
+    /** When the next re-check comes due: two days after Learned, two weeks after Mastered (LL-61). */
+    public function reviewDueAt(): ?Carbon
+    {
+        return $this->mastered_at?->copy()->addDays($this->isLearned() ? self::RECHECK_DAYS : self::MAINTENANCE_DAYS);
+    }
 
     /** LL-55: the level is resting until tomorrow after she got stuck again. */
     public function isParked(): bool
@@ -61,7 +78,7 @@ class StudentProgress extends Model
             return false;
         }
 
-        $due = $this->mastered_at->copy()->addDays(self::MAINTENANCE_DAYS);
+        $due = $this->reviewDueAt();
         $graceEnd = $due->copy()->addDays(self::GRACE_DAYS);
 
         return now()->gte($due) && now()->lt($graceEnd);
@@ -78,9 +95,7 @@ class StudentProgress extends Model
         }
 
         $asOf ??= now();
-        $graceEnd = $this->mastered_at->copy()
-            ->addDays(self::MAINTENANCE_DAYS)
-            ->addDays(self::GRACE_DAYS);
+        $graceEnd = $this->reviewDueAt()->addDays(self::GRACE_DAYS);
 
         return $asOf->gte($graceEnd);
     }

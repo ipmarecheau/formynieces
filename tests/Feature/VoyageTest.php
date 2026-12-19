@@ -80,6 +80,7 @@ it('glows a mastered level red on the map while it is due for review', function 
         'module_id' => $module->id,
         'status' => 'mastered',
         'mastered_at' => now()->subDays(15),
+        'confirmed_at' => now()->subDays(15),   // a confirmed Mastered level (LL-61)
         'score' => 100,
     ]);
 

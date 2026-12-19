@@ -6,7 +6,10 @@ namespace App\Services\Practice;
 
 use App\Models\PracticeQuestion;
 use App\Models\StudentProgress;
+use App\Models\SyllabusModule;
+use App\Models\User;
 use App\Services\Motivation\StreakService;
+use App\Services\Push\Notifications\MilestoneNotifier;
 use Illuminate\Support\Collection;
 
 /**
@@ -129,14 +132,41 @@ class CompetencyCheck
             && $served->every(fn (PracticeQuestion $q): bool => ($answers[$q->id] ?? null) === $q->correct_index);
 
         if ($passed) {
-            $this->master($studentId, $moduleId);
+            $this->master($studentId, $moduleId, confirmed: true);   // LL-61: proven twice — Mastered
+        } else {
+            $this->topUp($studentId, $moduleId);                      // LL-62
         }
 
         return $passed;
     }
 
-    /** Project a mastered state onto the read-model, mirroring the practice climb. */
-    private function master(int $studentId, int $moduleId): void
+    /**
+     * LL-62: a missed re-check (or two-week review) sends the level back to Medium practice with a
+     * fresh in-a-row count — a short top-up, never the lesson or the quick check again.
+     */
+    private function topUp(int $studentId, int $moduleId): void
+    {
+        $progress = StudentProgress::where('student_id', $studentId)->where('module_id', $moduleId)->first();
+        if ($progress === null) {
+            return;
+        }
+
+        $progress->previous_score = $progress->score;
+        $progress->status = 'needs_work';
+        $progress->mastered_at = null;
+        $progress->confirmed_at = null;
+        $progress->current_rung = 3;
+        $progress->current_streak = 0;
+        $progress->streak_question_ids = [];
+        $progress->score = 33;   // Easy cleared, Medium to climb
+        $progress->save();
+    }
+
+    /**
+     * Project a mastered state onto the read-model, mirroring the practice climb. A test-out makes the
+     * level Learned (LL-60); a passed re-check confirms it as Mastered (LL-61).
+     */
+    private function master(int $studentId, int $moduleId, bool $confirmed = false): void
     {
         $progress = StudentProgress::firstOrNew([
             'student_id' => $studentId,
@@ -144,10 +174,12 @@ class CompetencyCheck
         ]);
 
         $wasMastered = $progress->status === 'mastered';
+        $wasLearned = $progress->confirmed_at === null && in_array($progress->status, ['mastered', 'mastered_review'], true);
 
         $progress->previous_score = $progress->score;
         $progress->status = 'mastered';
-        $progress->mastered_at = now();   // anchors the maintenance window (LL-23/24)
+        $progress->mastered_at = now();   // anchors the re-check / review window (LL-23/24/61)
+        $progress->confirmed_at = $confirmed ? now() : null;
         $progress->current_rung = 5;
         $progress->current_streak = 3;
         $progress->score = 100;
@@ -155,6 +187,16 @@ class CompetencyCheck
 
         if (! $wasMastered) {
             $this->streaks->recordActivity($studentId, 'mastery');
+        }
+
+        // LL-61: confirming a Learned level is the milestone her grown-up hears about.
+        if ($confirmed && $wasLearned && ($student = User::find($studentId))) {
+            $topic = SyllabusModule::find($moduleId)?->topic;
+            app(MilestoneNotifier::class)->reached(
+                $student,
+                'Level mastered! 🏆',
+                $topic ? "just mastered {$topic} — proven twice." : 'just mastered a new level — proven twice.',
+            );
         }
     }
 }

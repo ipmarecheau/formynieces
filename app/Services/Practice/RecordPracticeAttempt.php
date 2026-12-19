@@ -115,7 +115,8 @@ class RecordPracticeAttempt
                     StuckLadder::cleared($progress);   // LL-59: she climbed — her help rounds start again
                     if ($isMasteryRung) {
                         $progress->status = 'mastered';
-                        $progress->mastered_at = now();   // anchors the maintenance window (LL-23/24)
+                        $progress->mastered_at = now();   // anchors the re-check window (LL-23/24/61)
+                        $progress->confirmed_at = null;   // LL-60: Learned — the no-help re-check confirms it
                         $progress->current_streak = self::STREAK_TO_CLEAR; // cap
                     } else {
                         $progress->current_rung = $this->nextRung($progress->current_rung);
@@ -153,8 +154,8 @@ class RecordPracticeAttempt
                 $topic = $progress->module?->topic;
                 app(MilestoneNotifier::class)->reached(
                     $student,
-                    'Level mastered! 🏆',
-                    $topic ? "just mastered {$topic}." : 'just mastered a new level.',
+                    'Level learned! ⭐',
+                    ($topic ? "just learned {$topic}." : 'just learned a new level.').' A quick re-check in two days makes it mastered.',
                 );
             }
         }

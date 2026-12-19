@@ -369,7 +369,10 @@ it('keeps the island page inside a phone screen', function () {
 })->group('scenario:LL-48');
 
 it('calls practice steps rungs and tells the parent a level was mastered', function () {
+    // LL-60/61: clearing Tricky tells the parent the level was learned; the re-check, that it was mastered.
     expect(file_get_contents(app_path('Services/Practice/RecordPracticeAttempt.php')))
+        ->toContain('Level learned! ⭐')->not->toContain('Island mastered');
+    expect(file_get_contents(app_path('Services/Practice/CompetencyCheck.php')))
         ->toContain('Level mastered! 🏆')->not->toContain('Island mastered')
         ->and(config('guides.practice.lines') ?? config('guides.practice'))->not->toBeNull();
     expect(file_get_contents(resource_path('views/livewire/practice-walk.blade.php')))->not->toContain('step {{');

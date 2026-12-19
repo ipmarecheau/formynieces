@@ -293,8 +293,8 @@ class PracticeWalk extends Component
             $this->prepareMasteryExits();
             $this->celebration = [
                 'type' => 'mastery',
-                'title' => 'You mastered it! 🎉',
-                'sub' => "You climbed {$this->climbedText} on {$this->topic}. Brilliant work, explorer!",
+                'title' => 'You learned it! ⭐',
+                'sub' => "You climbed {$this->climbedText} on {$this->topic}. In two days, three tricky ones with no help make it Mastered!",
             ];
 
             return;

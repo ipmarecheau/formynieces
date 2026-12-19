@@ -72,7 +72,7 @@ it('plays a headline mastery celebration that leads back to the Voyage', functio
     }
 
     $c->assertSet('celebration.type', 'mastery')
-        ->assertSee('You mastered it!')
+        ->assertSee('You learned it!')   // LL-60: Tricky cleared = Learned
         ->assertSee(route('student.voyage'));
 })->group('scenario:CE-03');
 

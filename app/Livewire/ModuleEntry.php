@@ -39,6 +39,9 @@ class ModuleEntry extends Component
     /** The maintenance window: a mastered level is locked this many days before re-mastery. */
     public const MAINTENANCE_DAYS = 14;
 
+    /** LL-60/61: the level is Learned — its no-help re-check makes it Mastered. */
+    public bool $isLearned = false;
+
     #[Locked]
     public int $moduleId;
 
@@ -174,7 +177,9 @@ class ModuleEntry extends Component
             $this->phase = 'maintained';
             $this->daysToDue = null;
         } elseif ($progress?->status === 'mastered' && $progress->mastered_at !== null) {
-            $due = $progress->mastered_at->copy()->addDays(self::MAINTENANCE_DAYS);
+            // LL-61: a Learned level's no-help re-check is two days out; a Mastered one's review, two weeks.
+            $this->isLearned = $progress->isLearned();
+            $due = $progress->reviewDueAt();
 
             if (now()->lt($due)) {
                 $this->phase = 'maintained';

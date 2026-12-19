@@ -89,10 +89,15 @@
     <div class="me-card">
         @if ($phase === 'maintained')
             <img class="me-smooth" src="{{ asset('images/voyage/companion/smooth-cheer.webp') }}" alt="Smooth the turtle">
-            <p class="me-head">You've mastered this! ⭐</p>
-            @if ($daysToDue === null)
+            @if ($isLearned)
+                {{-- LL-60/61: Learned — the no-help re-check in two days makes it Mastered. --}}
+                <p class="me-head" data-testid="level-learned">You've learned this! ⭐</p>
+                <p class="me-lead">You've got <b>{{ $topic }}</b>. In <b>{{ $daysToDue }}</b> {{ $daysToDue === 1 ? 'day' : 'days' }}, three tricky questions with no help will make it <b>Mastered</b> — sail on until then!</p>
+            @elseif ($daysToDue === null)
+                <p class="me-head">You've mastered this! ⭐</p>
                 <p class="me-lead">You've conquered <b>{{ $topic }}</b>. There's nothing to do here — sail on to your next level!</p>
             @else
+                <p class="me-head">You've mastered this! ⭐</p>
                 <p class="me-lead">You've got <b>{{ $topic }}</b> locked in. Come back in <b>{{ $daysToDue }}</b> {{ $daysToDue === 1 ? 'day' : 'days' }} to keep it sharp — no need to do anything until then.</p>
             @endif
             <a href="{{ $backHref }}" class="me-start">Back to the island →</a>
@@ -103,6 +108,10 @@
                 <p class="me-head">Time to polish this one ⭐</p>
                 <p class="me-lead" data-testid="review-lead">You conquered <b>{{ $topic }}</b> — your star is still yours. It's been a while, so let's polish it: just <b>three tricky questions</b>, first try. No lesson, no starting over.</p>
                 <button type="button" class="me-start" wire:click="beginCheck">Polish my star →</button>
+            @elseif ($isLearned)
+                <p class="me-head" data-testid="recheck-due">Make it Mastered! 🏆</p>
+                <p class="me-lead">You learned <b>{{ $topic }}</b> a couple of days ago. Now show it's stuck: <b>three tricky questions</b>, one try each, no hints. Get all three and it's Mastered.</p>
+                <button type="button" class="me-start" wire:click="beginCheck">Start the re-check →</button>
             @else
                 <p class="me-head">Time to keep it sharp! ✨</p>
                 <p class="me-lead">You mastered <b>{{ $topic }}</b> a while back. Answer three tricky ones first try to prove you've still got it — and keep your star.</p>
@@ -211,7 +220,14 @@
             @endif
 
         @else
-            @if (! $mastered)
+            @if (! $mastered && $isMaintenance)
+                {{-- LL-62: a missed re-check is a short top-up on Medium, never the lesson or the check again. --}}
+                <img class="me-smooth" src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle">
+                <p class="me-head" data-testid="recheck-topup">Nearly! Let's top it up 🌊</p>
+                <p class="me-dots" aria-hidden="true">@foreach ($checkResults as $right)<span class="{{ $right ? 'is-right' : '' }}">{{ $right ? '✓' : '·' }}</span>@endforeach</p>
+                <p class="me-lead">You got <b>{{ $checkCorrect }} of {{ count($checkQuestions) }}</b>. A few Medium ones to warm it back up, then Tricky again — you've done it before, you'll do it again.</p>
+                <a href="{{ route('practice.walk', $moduleId) }}" class="me-start">Top up on Medium →</a>
+            @elseif (! $mastered)
                 <img class="me-smooth" src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle">
                 <p class="me-head">That's okay — let's learn it together!</p>
                 @if (count($checkQuestions) > 0)
@@ -272,10 +288,12 @@
 
     @if ($phase === 'outcome' && $mastered)
         <x-celebration
-            :title="$isMaintenance ? 'Still sharp! ⭐' : 'You tested out! 🎉'"
+            :title="$isMaintenance ? ($isLearned ? 'Mastered! 🏆' : 'Still sharp! ⭐') : 'You tested out! 🎉'"
             :sub="$isMaintenance
-                ? 'Three tricky ones, first try — you\'ve still got '.$topic.'. Your star is safe for another two weeks!'
-                : 'You aced the easy, medium and tricky one first try — '.$topic.' is mastered. No lesson needed!'">
+                ? ($isLearned
+                    ? 'Three tricky ones, no help — '.$topic.' is Mastered. Proven twice! It comes back for a quick review in two weeks.'
+                    : 'Three tricky ones, first try — you\'ve still got '.$topic.'. Your star is safe for another two weeks!')
+                : 'You aced the easy, medium and tricky one first try — '.$topic.' is learned. In two days, three tricky ones with no help make it Mastered!'">
             <a href="{{ $backHref }}">Back to the island →</a>
         </x-celebration>
     @endif

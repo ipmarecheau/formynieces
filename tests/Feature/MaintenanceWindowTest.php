@@ -66,6 +66,7 @@ it('greets a mastered level within its window with a come-back confirmation, not
         'module_id' => $module->id,
         'status' => 'mastered',
         'mastered_at' => now()->subDays(3),   // due in 11 days
+        'confirmed_at' => now()->subDays(3),   // a confirmed Mastered level (LL-61)
     ]);
 
     Livewire::actingAs($student)
@@ -94,6 +95,7 @@ it('unlocks the re-mastery check on the due day, and re-mastering resets the win
         'module_id' => $module->id,
         'status' => 'mastered',
         'mastered_at' => $oldMastered,
+        'confirmed_at' => $oldMastered,   // a confirmed Mastered level (LL-61)
     ]);
 
     Livewire::actingAs($student)
@@ -128,6 +130,7 @@ it('does not offer the re-mastery check before the due day', function () {
         'module_id' => $module->id,
         'status' => 'mastered',
         'mastered_at' => now()->subDays(5),   // due in 9 days — still locked
+        'confirmed_at' => now()->subDays(5),   // a confirmed Mastered level (LL-61)
     ]);
 
     Livewire::actingAs($student)
@@ -152,6 +155,7 @@ it('decays an un-maintained mastered level to review once its grace has passed',
         'module_id' => $module->id,
         'status' => 'mastered',
         'mastered_at' => now()->subDays(20),   // 14d window + 5d grace fully passed
+        'confirmed_at' => now()->subDays(20),   // a confirmed Mastered level (LL-61)
     ]);
 
     $decayed = app(MaintenanceDecay::class)->run();
@@ -169,6 +173,7 @@ it('leaves a mastered level within its grace window alone', function () {
         'module_id' => $module->id,
         'status' => 'mastered',
         'mastered_at' => now()->subDays(16),   // past due (14d) but inside 5d grace
+        'confirmed_at' => now()->subDays(16),   // a confirmed Mastered level (LL-61)
     ]);
 
     app(MaintenanceDecay::class)->run();
@@ -190,6 +195,7 @@ it('makes a decayed level eligible for a future weekly target again', function (
         'module_id' => $module->id,
         'status' => 'mastered_review',   // already decayed
         'mastered_at' => now()->subDays(20),
+        'confirmed_at' => now()->subDays(20),   // a confirmed Mastered level (LL-61)
     ]);
 
     $targets = app(WeeklyRollover::class)->runFor($student);
@@ -211,6 +217,7 @@ it('restores a decayed level to mastered with three D5 first-try-correct', funct
         'module_id' => $module->id,
         'status' => 'mastered_review',
         'mastered_at' => now()->subDays(20),
+        'confirmed_at' => now()->subDays(20),   // a confirmed Mastered level (LL-61)
     ]);
 
     $check = app(CompetencyCheck::class);

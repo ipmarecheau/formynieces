@@ -520,3 +520,31 @@ Feature: Module learning loop
     Given she needed help on a level
     When she clears a rung or learns the level
     Then her help rounds on that level start again from zero
+
+  # ---- Learning loop v2, Phase 2 (2026-12-18): Learned, then Mastered — mastery proven twice.
+
+  @scenario:LL-60
+  Scenario: Clearing Tricky makes a level Learned, not yet Mastered
+    Given she answers three Tricky questions right in a row, first try (or tests out on the quick check)
+    Then the level is Learned
+    And Smooth celebrates and tells her a three-question re-check in two days makes it Mastered
+    And her grown-up hears that she learned it
+
+  @scenario:LL-61
+  Scenario: A no-help re-check two days later makes it Mastered
+    Given she learned a level two or more days ago
+    When she opens it
+    Then it offers a three-question Tricky re-check, one try each, with no hints
+    And three right makes the level Mastered, her grown-up hears about it, and it next comes back for review in two weeks
+
+  @scenario:LL-62
+  Scenario: Missing a re-check means a short top-up, not starting over
+    Given she misses a question in a Learned level's re-check, or in a Mastered level's two-week review
+    Then the level goes back to Medium practice with a fresh in-a-row count
+    And she is told kindly, with a button straight into the top-up
+    And she is never sent back to the lesson or the quick check
+
+  @scenario:LL-63
+  Scenario: Levels mastered before Learned-then-Mastered keep their star
+    Given she mastered a level before this change
+    Then it stays Mastered and keeps its two-week review clock
