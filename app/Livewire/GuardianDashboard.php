@@ -13,6 +13,7 @@ use App\Services\ExamAgentService;
 use App\Services\Guardian\ChildContext;
 use App\Services\Guardian\ChildProgressReport;
 use App\Services\Pacing\PauseService;
+use App\Services\Practice\HonestProgress;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -88,6 +89,7 @@ class GuardianDashboard extends Component
             'classLine' => $child ? $this->classLine($child, $report) : null,
             'reconciliationPending' => $reconciliationPending,
             'clearedStrands' => $reconciliationPending ? $reconciliation->clearedStrands($child) : [],
+            'examTrend' => $child ? app(HonestProgress::class)->forStudent($child) : null,   // HM-01/02
         ]);
     }
 

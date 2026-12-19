@@ -28,6 +28,7 @@
 | `faq_page.feature` | @mvp | — (FQ-01…05 built: programme / child-experience / parent / money-safety questions, funnels to the call) | guardian, public |
 | `how_we_teach.feature` | @mvp | — (HT-01…03: public methodology page — the learning loop step by step with the research behind each choice; linked from footer, FAQ, sitemap) | guardian, public |
 | `daily_missions.feature` | @mvp | learning_loop, captains_orders (DM-01…05: "Sail the map" opens one short daily mission — due re-check, today's level, 2-question exam mix from learned levels; always ends, then an optional bonus round) | student |
+| `honest_measurement.feature` | @mvp | daily_missions, guardian_dashboard (HM-01…03: exam-mix accuracy vs her own start on the parent dashboard; admin "Loop results" leads with the share not progressing) | guardian, admin |
 | `contact_us.feature` | @mvp | — (CU-01…03 built: form → `contact_messages`, validation, admin inbox with mark-handled) | guardian, public, admin |
 | `parent_onboarding_call.feature` | @mvp | — (OC-01…05 built: weekday-evening + Saturday windows in TT time, live availability, no double-booking, admin calendar with statuses) | guardian, public, admin |
 | `live_chat.feature` | @mvp | — (LC-01…06 built: proactive Smooth popup for guests, scripted bot qualification, Slack + email notify, WhatsApp/book-call handoffs, admin Chats inbox with transcript) | guardian, public, admin |
