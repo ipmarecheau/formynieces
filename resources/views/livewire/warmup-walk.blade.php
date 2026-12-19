@@ -9,6 +9,12 @@
     .ww-count { font-size: 15px; color: rgba(214,232,246,0.9); margin-bottom: 10px; }
     .ww-from { font-size: 14px; font-weight: 800; color: #67e8f9; margin: 0 0 6px; }
     .ww-q { font-size: 21px; font-weight: 700; color: #eaf3ff; margin: 0 0 16px; line-height: 1.4; }
+    /* Audit v2 #1: bank questions carry figures, tables and worked-solution HTML — rendered as practice renders them. */
+    .ww-q p, .ww-explain p { margin: 0 0 8px; }
+    .ww-q img, .ww-explain img { max-width: 100%; height: auto; display: block; margin: 12px auto; border-radius: 12px; background: #fff; padding: 6px; }
+    .ww-q table, .ww-explain table { max-width: 100%; border-collapse: collapse; margin: 8px 0; }
+    .ww-q td, .ww-q th, .ww-explain td, .ww-explain th { border: 1px solid rgba(103,232,249,0.35); padding: 4px 8px; }
+    .ww-explain ol, .ww-explain ul { margin: 8px 0; padding-left: 22px; }
     .ww-opt { display: block; width: 100%; text-align: left; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(103,232,249,0.35); border-radius: 14px; padding: 13px 16px; margin: 8px 0; color: #eaf3ff; font-size: 17px; font-weight: 700; cursor: pointer; min-height: 50px; }
     .ww-feedback { margin: 14px 0 0; font-size: 17px; line-height: 1.6; color: #e6f2fb; }
     .ww-feedback.ok { color: #86efac; }
@@ -30,16 +36,18 @@
             @if ($question['from'])
                 <p class="ww-from">From: {{ $question['from'] }}</p>
             @endif
-            <p class="ww-q" data-testid="warmup-question">{{ $question['prompt'] }}</p>
+            <div class="ww-q" data-testid="warmup-question">{!! $question['prompt'] !!}</div>
             @if (! $feedback)
                 @foreach ($question['order'] as $original)
-                    <button type="button" class="ww-opt" wire:click="choose({{ $original }})" wire:key="ww-{{ $question['id'] }}-{{ $original }}">{{ $question['options'][$original] ?? '' }}</button>
+                    <button type="button" class="ww-opt" wire:click="choose({{ $original }})" wire:key="ww-{{ $question['id'] }}-{{ $original }}">{{ \App\Support\NumberFormat::groups((string) ($question['options'][$original] ?? '')) }}</button>
                 @endforeach
             @else
-                <p class="ww-feedback {{ $feedback['correct'] ? 'ok' : '' }}" data-testid="warmup-feedback">
-                    {{ $feedback['correct'] ? 'Yes! ⭐' : 'The answer is “'.$feedback['answer'].'”.' }}
-                    {{ $feedback['explanation'] }}
-                </p>
+                <div aria-live="polite">
+                    <p class="ww-feedback {{ $feedback['correct'] ? 'ok' : '' }}" data-testid="warmup-feedback">{{ $feedback['correct'] ? 'Yes! ⭐' : 'The answer is “'.\App\Support\NumberFormat::groups((string) $feedback['answer']).'”.' }}</p>
+                    @if (trim(strip_tags((string) $feedback['explanation'])) !== '')
+                        <div class="ww-feedback ww-explain" data-testid="warmup-explanation">{!! $feedback['explanation'] !!}</div>
+                    @endif
+                </div>
                 <button type="button" class="ww-btn" wire:click="next">{{ $index + 1 >= count($questionIds) ? 'Done →' : 'Next →' }}</button>
             @endif
         </div>

@@ -43,7 +43,46 @@ class DailyMission
     {
         $on ??= Carbon::today();
         $plan = $this->planFor($student, $on);
-        $mission = $plan->mission;
+        $mission = $this->withoutRestingLevel($student, $plan, $on);
+        $parts = $this->parts($student->id, $mission, $on);
+        $levelId = $mission['level'] ?? null;
+
+        return [
+            'parts' => $parts,
+            'complete' => self::allDone($parts),
+            'levelId' => $levelId,
+            'mix' => $mission['mix'] ?? [],
+            'mixAnswers' => $mission['mix_answers'] ?? [],
+        ];
+    }
+
+    /**
+     * Audit v2 #4: whether a stored mission is finished — the one rule "Sail the map" ticks on once a
+     * mission exists for the day. Read-only: it never composes or refreshes the plan.
+     *
+     * @param  array<string, mixed>  $mission
+     */
+    public function isComplete(int $studentId, array $mission, Carbon $on): bool
+    {
+        return self::allDone($this->parts($studentId, $mission, $on));
+    }
+
+    /**
+     * Audit v2 #11: an empty mission (nothing due, no level, nothing learned to mix) is done, never stuck.
+     *
+     * @param  list<array{done:bool}>  $parts
+     */
+    private static function allDone(array $parts): bool
+    {
+        return collect($parts)->every(fn (array $part): bool => $part['done']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $mission
+     * @return list<array{key:string, label:string, detail:?string, done:bool, url:?string}>
+     */
+    private function parts(int $studentId, array $mission, Carbon $on): array
+    {
         $parts = [];
 
         if (($recheckId = $mission['recheck'] ?? null) !== null) {
@@ -61,7 +100,7 @@ class DailyMission
                 'key' => 'level',
                 'label' => "Today's level",
                 'detail' => SyllabusModule::find($levelId)?->childTitle(),
-                'done' => $this->levelWorkedOn($student->id, $levelId, $on),
+                'done' => $this->levelWorkedOn($studentId, $levelId, $on),
                 'url' => route('practice.enter', $levelId),
             ];
         }
@@ -77,13 +116,40 @@ class DailyMission
             ];
         }
 
-        return [
-            'parts' => $parts,
-            'complete' => $parts !== [] && collect($parts)->every(fn (array $part): bool => $part['done']),
-            'levelId' => $levelId,
-            'mix' => $mix,
-            'mixAnswers' => $mission['mix_answers'] ?? [],
-        ];
+        return $parts;
+    }
+
+    /**
+     * Audit v2 #6: when today's level goes to rest mid-day (and she has done no other work on it),
+     * the mission's level part moves to the next level she can work on. With nothing else open, the
+     * rest itself counts as today's level work, so the mission still ends.
+     *
+     * @return array<string, mixed>
+     */
+    private function withoutRestingLevel(User $student, DailyPlan $plan, Carbon $on): array
+    {
+        $mission = $plan->mission;
+        $levelId = $mission['level'] ?? null;
+        if ($levelId === null || ! $on->isSameDay(Carbon::today())) {
+            return $mission;
+        }
+
+        $progress = StudentProgress::where('student_id', $student->id)->where('module_id', $levelId)->first();
+        if (! $progress?->isParked()) {
+            return $mission;
+        }
+
+        $next = $this->orders->nextLesson($student, $on)['id'] ?? null;
+        if ($next === null || $next === $levelId || $next === ($mission['recheck'] ?? null)) {
+            return $mission;
+        }
+
+        $mission['rested_level'] = $levelId;
+        $mission['level'] = $next;
+        $plan->mission = $mission;
+        $plan->save();
+
+        return $mission;
     }
 
     /** DM-02: she took the due re-check today, pass or miss. */
@@ -118,6 +184,11 @@ class DailyMission
 
         $question = PracticeQuestion::find($questionId);
         $right = $question !== null && (int) $question->correct_index === $chosenIndex;
+        if ($question?->content_hash) {
+            // Audit v2 #5: an exam-mix question she has seen (and seen answered) is never served again —
+            // not in practice, not in the no-help re-check.
+            app(QuestionExposure::class)->record($student->id, $question->content_hash, 'mission');
+        }
         $answers[(string) $questionId] = $right;
         $mission['mix_answers'] = $answers;
         $plan->mission = $mission;
@@ -142,11 +213,13 @@ class DailyMission
     /** @return array{recheck:?int, level:?int, mix:list<int>, mix_answers:array<string,bool>} */
     private function compose(User $student, Carbon $on): array
     {
+        // Audit v2 #9: a review that lapsed past its grace (mastered_review) is due too — it comes back
+        // as the mission's re-check, not only as a carried weekly target.
         $recheck = StudentProgress::where('student_id', $student->id)
-            ->where('status', 'mastered')
+            ->whereIn('status', StudentProgress::CONQUERED_STATUSES)
             ->whereNotNull('mastered_at')
             ->get()
-            ->filter(fn (StudentProgress $progress): bool => $progress->reviewDueAt()->lte(now()))
+            ->filter(fn (StudentProgress $progress): bool => $progress->status === 'mastered_review' || $progress->reviewDueAt()->lte(now()))
             ->sortBy(fn (StudentProgress $progress): int => $progress->reviewDueAt()->getTimestamp())
             ->first()?->module_id;
 
@@ -164,6 +237,10 @@ class DailyMission
      * DM-04: Medium or Tricky questions from levels she has learned or mastered, one per level
      * where possible, never from today's re-check or level.
      *
+     * Audit v2 #5: never a question she has already seen anywhere in the loop, and never from a level
+     * still waiting for its no-help re-check (Learned, not yet confirmed) — the mix must not show her
+     * the re-check's questions, with their answers, days before it.
+     *
      * @param  list<int>  $exclude
      * @return list<int>
      */
@@ -172,12 +249,17 @@ class DailyMission
         $known = StudentProgress::where('student_id', $studentId)
             ->whereIn('status', ['mastered', 'mastered_review', 'inferred_mastered'])
             ->whereNotIn('module_id', $exclude)
+            ->get()
+            ->reject(fn (StudentProgress $progress): bool => $progress->isLearned())
             ->pluck('module_id');
+
+        $seen = array_flip(app(QuestionExposure::class)->seenHashes($studentId));
 
         $byLevel = PracticeQuestion::whereIn('module_id', $known)
             ->where('is_active', true)
             ->where('difficulty', '>=', 3)
-            ->get(['id', 'module_id'])
+            ->get(['id', 'module_id', 'content_hash'])
+            ->reject(fn (PracticeQuestion $question): bool => isset($seen[$question->content_hash]))
             ->shuffle()
             ->groupBy('module_id');
 
@@ -191,7 +273,7 @@ class DailyMission
         return $mix->map(fn ($id): int => (int) $id)->values()->all();
     }
 
-    /** DM-03: a stage finished, five answers, learned today, or resting. */
+    /** DM-03: a stage finished, five answers, learned today, or resting (with no other level to swap in, #6). */
     private function levelWorkedOn(int $studentId, int $moduleId, Carbon $on): bool
     {
         $day = $on->toDateString();

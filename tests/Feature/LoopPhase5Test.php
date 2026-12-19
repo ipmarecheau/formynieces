@@ -43,14 +43,14 @@ function p5Missions(User $student, array $rightPerDay): void
 
 it('shows her grown-up exam-style accuracy against her own start', function () {
     [$guardian, $student] = p5Family('Maya');
-    // First five days: 1 of 2 right (50%). Last five days: 2 of 2 (100%).
-    p5Missions($student, [1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
+    // First fifteen days: 1 of 2 right (50%). Last fifteen days: 2 of 2 (100%).
+    p5Missions($student, [...array_fill(0, 15, 1), ...array_fill(0, 15, 2)]);
 
     expect(app(HonestProgress::class)->forStudent($student))
-        ->toMatchArray(['answers' => 20, 'baseline' => 50, 'recent' => 100, 'trend' => 'up']);
+        ->toMatchArray(['answers' => 60, 'baseline' => 50, 'recent' => 100, 'trend' => 'up']);
 
     Livewire::actingAs($guardian)->test(GuardianDashboard::class)
-        ->assertSeeText('Exam-style questions')
+        ->assertSeeText('Exam-style practice questions')
         ->assertSeeText('50%')
         ->assertSeeText('100%')
         ->assertSeeText('Up on where Maya started')
@@ -59,10 +59,10 @@ it('shows her grown-up exam-style accuracy against her own start', function () {
 
 it('says plainly when she is not progressing', function () {
     [$guardian, $student] = p5Family('Leah');
-    p5Missions($student, array_fill(0, 10, 1));
+    p5Missions($student, array_fill(0, 30, 1));
 
     Livewire::actingAs($guardian)->test(GuardianDashboard::class)
-        ->assertSeeText('not progressing yet on exam-style questions');
+        ->assertSeeText('no clear change yet on exam-style questions');
 })->group('scenario:HM-01');
 
 it('shows no trend until there are enough answers', function () {
@@ -72,9 +72,9 @@ it('shows no trend until there are enough answers', function () {
     expect(app(HonestProgress::class)->forStudent($student)['trend'])->toBe('not_enough');
 
     Livewire::actingAs($guardian)->test(GuardianDashboard::class)
-        ->assertSeeText('6 of 20 answers so far')
-        ->assertSeeText('about ten days of missions')
-        ->assertDontSeeText('First 10:');
+        ->assertSeeText('6 of 60 answers so far')
+        ->assertSeeText('about a month of missions')
+        ->assertDontSeeText('First 30:');
 })->group('scenario:HM-02');
 
 it('leads the admin Loop results page with the share not progressing, leaving test accounts out', function () {
@@ -85,13 +85,14 @@ it('leads the admin Loop results page with the share not progressing, leaving te
     $tester->forceFill(['is_test' => true])->save();
     p5Family('Dee');   // not enough answers yet
 
-    p5Missions($up, [1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
-    p5Missions($flat, array_fill(0, 10, 1));
-    p5Missions($down, [2, 2, 2, 2, 2, 1, 1, 1, 1, 1]);
-    p5Missions($tester, array_fill(0, 10, 0));
+    p5Missions($up, [...array_fill(0, 15, 1), ...array_fill(0, 15, 2)]);
+    p5Missions($flat, array_fill(0, 30, 1));
+    p5Missions($down, [...array_fill(0, 15, 2), ...array_fill(0, 15, 1)]);
+    p5Missions($tester, array_fill(0, 30, 0));
 
     expect(app(HonestProgress::class)->cohort())->toMatchArray([
         'students' => 4, 'measured' => 3, 'progressing' => 1, 'not_progressing' => 2, 'share_not_progressing' => 67,
+        'average_change' => 0,
     ]);
 
     $admin = User::create(['name' => 'Admin', 'email' => 'admin-p5@test.com', 'password' => 'secret', 'role' => 'admin', 'email_verified_at' => now()]);

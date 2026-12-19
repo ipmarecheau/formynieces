@@ -31,7 +31,7 @@ it('pops a chest for each reward moment, shows what earned it, and celebrates it
         ->assertSet('opened', true)
         ->assertSeeText('+90 XP')
         ->assertSeeText('You finished a lesson ×2')
-        ->assertSeeText('You mastered a topic')
+        ->assertSeeText('You learned a new level')
         ->call('close')
         ->assertDontSeeText('Treasure!');
 

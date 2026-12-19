@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\Lesson;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Livewire\Features\SupportTesting\Testable;
 use Tests\TestCase;
 
 /*
@@ -16,7 +19,7 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->afterEach(fn () => \Illuminate\Support\Carbon::setTestNow())
+    ->afterEach(fn () => Carbon::setTestNow())
     ->in('Feature', 'Browser');
 
 /*
@@ -48,4 +51,17 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * F13: lesson-check answers are no longer in the page. The shown index of a check block's right option,
+ * worked out from the authored lesson and the block's shuffle (optionOrder: shown => authored).
+ */
+function lessonCheckAnswer(Testable $component, int $index): int
+{
+    $block = $component->get('lessonBlocks')[$index];
+    $authored = Lesson::where('module_id', $component->get('moduleId'))->where('is_published', true)->value('blocks')[$index];
+    $order = $block['optionOrder'] ?? null;
+
+    return is_array($order) ? (int) array_search((int) $authored['answer'], $order, true) : (int) $authored['answer'];
 }

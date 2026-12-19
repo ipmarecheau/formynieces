@@ -134,7 +134,12 @@
                 <button type="button" class="pw-next" wire:click="enterReteach">Finish relearning with Smooth →</button>
             @else
                 <p class="pw-splash-head">Let's take a little detour together!</p>
+                @if ($stuckTrigger === 'wheelspin')
+                    {{-- Audit v2 #14: the ten-answer cap can fire on a right answer — say what really happened. --}}
+                    <p class="pw-splash-body" data-testid="wheelspin-splash">We've done ten of these — let me show you another way. Let's look at the key ideas again with Smooth, then get two quick ones right, and you're back where you were. This isn't a test. 🐢</p>
+                @else
                 <p class="pw-splash-body">A few of these were tricky — no worries at all. Let's look at the key ideas again with Smooth, then get two quick ones right, and you're back where you were. This isn't a test. 🐢</p>
+                @endif
                 <button type="button" class="pw-next" wire:click="enterReteach">Let's revisit it →</button>
             @endif
         </div>
@@ -154,7 +159,7 @@
 
     @elseif ($isMastered)
         <div class="pw-card">
-            <p class="pw-master-head">You mastered this! 🎉</p>
+            <p class="pw-master-head">{{ $isConfirmed ? 'You mastered this! 🏆' : 'You learned this! ⭐' }}</p>
             <p class="pw-master-sub">You climbed {{ $climbedText }} on {{ $topic }}. Brilliant work, explorer!</p>
             @if ($nextLevelId)
                 <a href="{{ route('practice.enter', $nextLevelId) }}" class="pw-next" data-testid="next-level">Next level →</a>
@@ -221,7 +226,7 @@
                 <p class="pw-retry-hint">Try 2 of 2 — then I'll show you how it works.</p>
                 {{-- LL-64..66: help fades as she climbs — a clue on Easy, one if she asks on Medium, none on Tricky. --}}
                 @if ($clueShown)
-                    <p class="pw-clue" data-testid="practice-clue">💡 {{ $clue }}</p>
+                    <p class="pw-clue" data-testid="practice-clue" aria-live="polite">💡 {{ $clue }}<br><small data-testid="clue-free">Clues are free: a clued answer won't count towards 3 in a row, and won't break it.</small></p>
                 @elseif ($clue)
                     <button type="button" class="pw-clue-btn" wire:click="showClue" data-testid="clue-button">Need a clue? 💡</button>
                 @elseif ($rungOrdinal === 3)
@@ -229,6 +234,12 @@
                 @endif
             @else
                 <p class="pw-tries">Try 1 of 2</p>
+                {{-- F9: after a rough lesson or set of examples, the clue is there from the first try. --}}
+                @if ($clueShown && $clue)
+                    <p class="pw-clue" data-testid="practice-clue" aria-live="polite">💡 {{ $clue }}<br><small data-testid="clue-free">Clues are free: a clued answer won't count towards 3 in a row, and won't break it.</small></p>
+                @elseif ($clue)
+                    <button type="button" class="pw-clue-btn" wire:click="showClue" data-testid="clue-button">Need a clue? 💡</button>
+                @endif
             @endif
             <div class="pw-options">
                 @foreach ($question['order'] ?? array_keys($question['options']) as $index)

@@ -569,3 +569,67 @@ Feature: Module learning loop
     Given she is on Tricky and misses a question on her first try
     Then no clue is offered, and Smooth says this is where she shows it's hers
     And a miss still ends with the full worked answer, and being stuck still leads to the re-teach
+
+  # ---- Loop v2 audit fixes (2026-12-19): nothing visible is taken away; every promise matches the code.
+
+  @scenario:LL-67
+  Scenario: A missed re-check keeps the star
+    Given she misses a question in a level's re-check or two-week review
+    Then she tops it up on Medium, and the level keeps its star while she does
+    And every island after it stays open, and a past week's target stays completed
+    And re-climbing Tricky makes it Learned again
+
+  @scenario:LL-68
+  Scenario: A tested-out child's top-up goes straight to practice
+    Given she tested out of a level and then missed its re-check
+    When she taps "Top up on Medium"
+    Then she lands in Medium practice, never the lesson or worked examples
+
+  @scenario:LL-69
+  Scenario: The wheel-spin count starts again on a new rung or a top-up
+    Given she answered many Medium questions weeks ago, and now tops the level up on Medium
+    Then only answers since the top-up count towards the ten-answer cap
+    And when the cap fires, Smooth says "We've done ten of these — let me show you another way"
+
+  @scenario:LL-70
+  Scenario: A say-back that never shows the rule is recorded, not looped
+    Given she cannot say the rule back after three tries (or her replies are withheld as unsafe)
+    Then Smooth tells her the rule and she carries on
+    And the re-teach records it as accepted without understanding, and it counts as a help round
+
+  @scenario:LL-71
+  Scenario: A lesson or worked examples that went mostly wrong ends honestly
+    Given she missed at least half of the lesson's checks, or most worked-example guesses
+    Then the finish line says it was tricky and that practice starts gently — never "you've got the idea! 🎉"
+    And practice on Easy and Medium offers its clue from her first try
+
+  @scenario:LL-72
+  Scenario: A sad or scared message is answered first
+    Given she tells Smooth she feels sad, scared, lonely or hurt
+    Then Smooth acknowledges the feeling warmly and suggests a grown-up she trusts
+    And it never steers her straight back to maths, and works with no AI budget
+
+  @scenario:LL-73
+  Scenario: A Learned level that lapsed becomes Mastered when she passes its review
+    Given a Learned level lapsed to review before its re-check
+    When she passes its three tricky questions
+    Then it is Mastered — "Mastered! 🏆", not "Still sharp!"
+    And messages match the state: XP says "You learned a new level", a test-out tells her grown-up it was learned, a re-climb after a top-up doesn't repeat the note, and a planned day-2 re-check doesn't glow "needs review"
+
+  @scenario:LL-74
+  Scenario: Clues fit the question and are free but don't count
+    Given she sees a clue on Easy or Medium
+    Then the clue is the lesson rule that best fits this question
+    And a right answer after a clue neither counts towards three in a row nor breaks it
+
+  @scenario:LL-75
+  Scenario: Thin banks and older re-teaches never trap her
+    Given a level has fewer than three Tricky questions
+    Then its re-check asks all it has, and can be passed
+    And a re-teach opened before the stuck ladder that doesn't land rests the level rather than re-teaching again
+
+  @scenario:LL-76
+  Scenario: The page never holds an answer she hasn't earned
+    Given a lesson has checks and fill-in blanks
+    Then their answers stay on the server until she solves them or is shown them
+    And a test-out says she got all six right, easy to tricky

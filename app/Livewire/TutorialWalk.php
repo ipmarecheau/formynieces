@@ -31,7 +31,7 @@ use Livewire\Component;
 class TutorialWalk extends Component
 {
     /** How many worked examples make up the tutorial. */
-    private const EXAMPLE_COUNT = 3;
+    public const EXAMPLE_COUNT = 3;
 
     #[Locked]
     public int $moduleId;
@@ -54,6 +54,9 @@ class TutorialWalk extends Component
     public ?int $picked = null;
 
     public bool $pickedCorrect = false;
+
+    /** F9: how many of the examples' predictions she got right — the finish line is honest about it. */
+    public int $predictionsRight = 0;
 
     public string $remark = '';
 
@@ -279,6 +282,7 @@ class TutorialWalk extends Component
 
         $this->picked = $index;
         $this->pickedCorrect = $index === $this->currentExample()['correctIndex'];
+        $this->predictionsRight += $this->pickedCorrect ? 1 : 0;
         $this->revealed = count($this->currentExample()['steps']); // show the final step now
         $this->remark = $this->smoothRemark($this->currentExample(), $index, $this->pickedCorrect);
         $this->phase = 'reveal';
@@ -298,6 +302,9 @@ class TutorialWalk extends Component
         }
 
         $this->phase = 'done';
+        if ($this->predictionsRight * 2 < count($this->examples)) {
+            session([PracticeWalk::clueFirstKey($this->moduleId) => true]);   // F9: practice offers its clue early
+        }
         app(StuckLadder::class)->finishReopenStep(auth()->id(), $this->moduleId, StuckLadder::REOPEN_EXAMPLES);   // LL-56
         app(LearningGate::class)->markCompleted(
             auth()->id(),

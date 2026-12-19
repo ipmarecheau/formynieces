@@ -51,9 +51,18 @@
         <div class="tw-card">
             <div class="tw-smooth">
                 <img src="{{ asset('images/voyage/companion/smooth-cheer.webp') }}" alt="Smooth the turtle">
-                <p>Three examples done — you've got the idea! 🎉</p>
+                @if ($predictionsRight * 2 < count($examples))
+                    {{-- F9: honest when most guesses missed — and practice offers its clue from the first try. --}}
+                    <p data-testid="tutorial-rough">Examples done! Those guesses were tricky — that's how learning starts. 🌱</p>
+                @else
+                    <p>{{ count($examples) === 1 ? 'Example done' : count($examples).' examples done' }} — you've got the idea! 🎉</p>
+                @endif
             </div>
-            <p class="tw-problem" style="font-size:16px;">Now it's all yours. Ready to practise for real?</p>
+            @if ($predictionsRight * 2 < count($examples))
+                <p class="tw-problem" style="font-size:16px;">Practice starts gently, and a clue is there from your first try if you want one.</p>
+            @else
+                <p class="tw-problem" style="font-size:16px;">Now it's all yours. Ready to practise for real?</p>
+            @endif
             <div class="tw-actions"><a href="{{ route('practice.walk', $moduleId) }}" class="tw-btn primary">Start practising →</a></div>
         </div>
 

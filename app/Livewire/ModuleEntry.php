@@ -9,6 +9,7 @@ use App\Models\ReteachSession;
 use App\Models\StudentProgress;
 use App\Models\StudentQuestionExposure;
 use App\Models\SyllabusModule;
+use App\Models\WeeklyTarget;
 use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Pacing\IslandLock;
 use App\Services\Practice\CompetencyCheck;
@@ -49,6 +50,9 @@ class ModuleEntry extends Component
 
     /** maintained | maintenance_due | explainer | progress | check | outcome */
     public string $phase = 'explainer';
+
+    /** Audit v2 #6: another open level to try while this one rests until tomorrow. */
+    public ?int $restingNextLevelId = null;
 
     /** Days until the mastered level's re-mastery comes due (maintained phase only). */
     public ?int $daysToDue = 0;
@@ -195,13 +199,34 @@ class ModuleEntry extends Component
             $this->phase = 'maintenance_due';
             $this->isMaintenance = true;
             $this->isReview = true;
+            // Audit v2 #10: a Learned level that lapsed before its re-check becomes Mastered when she passes.
+            $this->isLearned = $progress->confirmed_at === null;
         } elseif ($progress?->isParked()) {
             // LL-55: stuck again — the level rests until tomorrow; no door leads back into it today.
             $this->phase = 'resting';
+            // Audit v2 #6: "your other levels are open" — so offer one.
+            $this->restingNextLevelId = $this->openLevelAfter($module->id);
         } else {
             // needs_work means she has practised here; a diagnostic guess (inferred) is not a start.
             $this->placeInLevel($gate, $module->id, $progress?->status === 'needs_work');
         }
+    }
+
+    /** The next open level on this island (or this week's plan) to try while this one rests. */
+    private function openLevelAfter(int $moduleId): ?int
+    {
+        $student = auth()->user();
+        $thisWeek = WeeklyTarget::where('student_id', $student->id)
+            ->where('week_start_date', now()->startOfWeek()->toDateString())
+            ->pluck('module_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+        $next = app(AdventureMapBuilder::class)->nextLevelAfter($student, $moduleId, $thisWeek);
+
+        return ($next !== null && $next['id'] !== $moduleId
+            && app(IslandLock::class)->lockedMessageFor($student, $next['id']) === null)
+            ? $next['id']
+            : null;
     }
 
     /**

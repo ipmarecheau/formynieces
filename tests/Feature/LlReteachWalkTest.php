@@ -91,7 +91,7 @@ it('remediates the missed block with its own rule and lands in progress after th
 
     $c = Livewire::actingAs($student)->test(LessonWalk::class, ['module' => $module]);
     // Options are shuffled on mount — derive the wrong indices rather than assuming index 0.
-    [$wrong, $wrong2] = array_values(array_diff([0, 1, 2], [(int) $c->get('lessonBlocks')[0]['answer']]));
+    [$wrong, $wrong2] = array_values(array_diff([0, 1, 2], [lessonCheckAnswer($c, 0)]));
     $c->assertSet('reteach', true)
         ->call('answerCheck', 0, $wrong)            // 1st wrong -> retry (two tries)
         ->assertSet('handoffSplash', false)
@@ -132,7 +132,7 @@ it('resolves the remediation when she gets the re-asked block right', function (
 
     $c = Livewire::actingAs($student)->test(LessonWalk::class, ['module' => $module]);
     // Options are shuffled on mount — read the remapped correct index so the miss/hit are real.
-    $correct = (int) $c->get('lessonBlocks')[0]['answer'];
+    $correct = lessonCheckAnswer($c, 0);
     [$wrong, $wrong2] = array_values(array_diff([0, 1, 2], [$correct]));
     $c->call('answerCheck', 0, $wrong)->call('answerCheck', 0, $wrong2)   // two misses -> splash
         ->call('enterRemediation')->assertSet('remediationCycle', 1)

@@ -239,20 +239,21 @@
                     @if ($examTrend)
                         {{-- HM-01/02: exam-style questions, measured against her own start — never a predicted SEA score. --}}
                         <section class="g-card" aria-labelledby="exam-h" data-testid="exam-trend">
-                            <h2 id="exam-h">Exam-style questions</h2>
+                            <h2 id="exam-h">Exam-style practice questions</h2>
                             @if ($examTrend['trend'] === 'not_enough')
-                                <p class="g-muted">{{ $examTrend['answers'] }} of {{ \App\Services\Practice\HonestProgress::WINDOW * 2 }} answers so far. Each daily mission mixes in two SEA-style questions from topics {{ $name }} has learned, with no help. After about ten days of missions we can show a fair comparison with where {{ $name }} started.</p>
+                                <p class="g-muted">{{ $examTrend['answers'] }} of {{ \App\Services\Practice\HonestProgress::WINDOW * 2 }} answers so far. Each daily mission mixes in two exam-style practice questions from topics {{ $name }} has learned, with no help. After about a month of missions we can show a fair comparison with where {{ $name }} started — fewer answers than that would mostly show chance.</p>
                             @else
-                                <p class="g-p" style="color:var(--ink);">First {{ \App\Services\Practice\HonestProgress::WINDOW }}: <b>{{ $examTrend['baseline'] }}%</b> right · Latest {{ \App\Services\Practice\HonestProgress::WINDOW }}: <b>{{ $examTrend['recent'] }}%</b> right</p>
+                                {{-- Audit v2 #8: a range, not a single number, and Medium/Tricky weighted alike. --}}
+                                <p class="g-p" style="color:var(--ink);">First {{ \App\Services\Practice\HonestProgress::WINDOW }}: <b>{{ $examTrend['baseline'] }}%</b> right · Latest {{ \App\Services\Practice\HonestProgress::WINDOW }}: <b>about {{ $examTrend['recent_low'] }}–{{ $examTrend['recent_high'] }}%</b> right</p>
                                 <p class="g-muted">
                                     @if ($examTrend['trend'] === 'up')
                                         Up on where {{ $name }} started.
                                     @elseif ($examTrend['trend'] === 'down')
                                         Down on where {{ $name }} started. This happens, and it is worth knowing: the daily re-checks will bring weak topics back, and a word of encouragement helps.
                                     @else
-                                        About level with where {{ $name }} started — not progressing yet on exam-style questions. Practice alone isn't moving this, so it is worth a look at which topics are being missed.
+                                        About level with where {{ $name }} started — no clear change yet on exam-style questions. Practice alone isn't moving this, so it is worth a look at which topics are being missed.
                                     @endif
-                                    Compared with {{ $name }}'s own start, not a predicted SEA score.
+                                    Compared with {{ $name }}'s own start, on practice questions written in an exam style — not real SEA papers, and not a predicted SEA score.
                                 </p>
                             @endif
                         </section>

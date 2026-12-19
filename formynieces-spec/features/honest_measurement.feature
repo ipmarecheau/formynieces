@@ -23,3 +23,12 @@ Feature: Honest measurement — progress against her own start, and who is not p
     Given some real children have enough exam-mix answers to measure
     Then the admin "Loop results" page leads with the share who are flat or down
     And test accounts are left out
+
+  # ---- Loop v2 audit fix (2026-12-19)
+
+  @scenario:HM-04
+  Scenario: The trend is only called when it is past chance
+    Given she has at least 30 exam-mix answers in her first and latest windows
+    Then each window weights Medium and Tricky equally, and her latest accuracy is shown as a range
+    And "up" or "down" is only said when the change is past about two standard errors (never under 10 points)
+    And the questions are called exam-style practice questions, not SEA papers

@@ -79,7 +79,7 @@
             <div>
                 <details class="ui-acc">
                     <summary>What method does SmoothSeas use?</summary>
-                    <div>One short mission a day (about 10–15 minutes) that mixes a re-check of something learned a few days ago, today's level, and two SEA-style questions. Each new level is taught <strong>lesson first</strong>, then worked examples, then practice on three rungs (Easy, Medium, Tricky) with a hint and a second try after a miss. Our <a href="{{ route('how-we-teach') }}"><strong>How we teach</strong></a> page walks through every step.</div>
+                    <div>One short mission a day (about 10–15 minutes) that mixes a re-check of something learned a few days ago, today's level, and two exam-style practice questions. Each new level is taught <strong>lesson first</strong>, then worked examples, then practice on three rungs (Easy, Medium, Tricky) with a hint and a second try after a miss. Our <a href="{{ route('how-we-teach') }}"><strong>How we teach</strong></a> page walks through every step.</div>
                 </details>
                 <details class="ui-acc">
                     <summary>Is this based on research?</summary>

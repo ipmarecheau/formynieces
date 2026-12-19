@@ -499,7 +499,7 @@
                                 @break
                             @case('check')
                                 @php $answered = array_key_exists($i, $checkResults); $correct = $checkResults[$i] ?? false;
-                                     $shown = $revealedAnswers[$i] ?? false; $wrong = $wrongPicks[$i] ?? []; $rightIdx = (int) ($block['answer'] ?? -1); @endphp
+                                     $shown = $revealedAnswers[$i] ?? false; $wrong = $wrongPicks[$i] ?? []; $rightIdx = (int) ($answerKeys[$i] ?? -1); /* F13: known to the page only once solved or shown */ @endphp
                                 <div class="lw-checkq">
                                     <span class="lw-check-tag">Your turn</span>
                                     <p class="lw-checkq-text">{{ $block['question'] ?? '' }}</p>
@@ -525,7 +525,7 @@
                                      // N18: the sentence already has its own comma/full stop after the blank — don't echo hers too ("Also,,").
                                      $templatePunct = preg_match('/^[.,;:!?]/u', (string) ($parts[1] ?? '')) === 1; @endphp
                                 {{-- Level climb audit: a blank she already got right shows her answer, even after a resume. --}}
-                                <div class="lw-inter" x-data="{ val: @js($correct ? (string) ($block['answer'] ?? '') : '') }" wire:key="fb-{{ $i }}">
+                                <div class="lw-inter" x-data="{ val: @js($correct ? (string) ($answerKeys[$i] ?? '') : '') }" wire:key="fb-{{ $i }}">
                                     <span class="lw-inter-tag lw-check-tag">Fill in the blank</span>
                                     <p class="lw-inter-text">{{ $parts[0] ?? '' }}<span class="lw-blank" x-text="val ? @if ($templatePunct) val.trim().replace(/[.,;:!?]+$/, '') @else val @endif : '____'"></span>{{ $parts[1] ?? '' }}</p>
                                     @if ($hasBank)
@@ -537,12 +537,12 @@
                                     @else
                                         <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
                                             <input type="text" class="lw-input" x-model="val" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" @disabled($correct || $paused)
-                                                @if (\App\Support\AnswerMatcher::isNumeric((string) ($block['answer'] ?? ''))) inputmode="decimal" @endif>
+                                                @if ($block['numeric'] ?? false) inputmode="decimal" @endif>
                                             <button type="button" class="lw-verify" @click="$wire.answerFillBlank({{ $i }}, val)" x-bind:disabled="! val.trim()" @disabled($correct || $paused)>Check</button>
                                         </div>
                                     @endif
                                     @if ($revealedAnswers[$i] ?? false)
-                                        <p class="lw-coach is-reveal" data-testid="blank-reveal">The answer is <b>{{ $block['answer'] ?? '' }}</b>. {{ $coach[$i] ?? '' }}</p>
+                                        <p class="lw-coach is-reveal" data-testid="blank-reveal">The answer is <b>{{ $answerKeys[$i] ?? '' }}</b>. {{ $coach[$i] ?? '' }}</p>
                                     @elseif ($answered && $correct)<p class="lw-feedback ok">Yes! 🎉 {{ $block['explain'] ?? '' }}</p>
                                     @elseif ($answered)<p class="lw-feedback no">Not yet — one more go.</p>
                                         @if (($coach[$i] ?? '') !== '')<p class="lw-coach">{{ $coach[$i] }}</p>@endif
@@ -642,11 +642,17 @@
                 @if ($lessonComplete)
                     <div class="lw-complete">
                         <img src="{{ asset('images/voyage/companion/smooth-cheer.webp') }}" alt="Smooth cheering">
-                        <h3>Lesson complete! 🎉</h3>
-                        @if ($reteach)
-                            <p>Brilliant — you're all warmed up. Let's prove it!</p>
+                        @if ($roughLesson && ! $reteach)
+                            {{-- F9: an honest finish line when most checks were missed. --}}
+                            <h3 data-testid="lesson-rough">You made it to the end 🌱</h3>
+                            <p>Some of these were tricky — that's okay, it's new. Practice starts gently, and a clue is there from your first try if you want one.</p>
                         @else
-                            <p>You worked through the whole thing — now let's practise it.</p>
+                            <h3>Lesson complete! 🎉</h3>
+                            @if ($reteach)
+                                <p>Brilliant — you're all warmed up. Let's prove it!</p>
+                            @else
+                                <p>You worked through the whole thing — now let's practise it.</p>
+                            @endif
                         @endif
                         <div class="lw-cta-row">
                             @unless ($reteach)

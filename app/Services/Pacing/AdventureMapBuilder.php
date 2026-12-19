@@ -70,7 +70,10 @@ final class AdventureMapBuilder
                 // Level climb audit: a lapsed review keeps its star — the island still counts it
                 // conquered, and flags it for a polish instead of taking it away.
                 $lapsed = ($progress?->status) === 'mastered_review';
-                $mastered = ($progress?->status) === 'mastered' || $lapsed;
+                // Audit v2 #2: a missed re-check tops the level up on Medium — it keeps its star and
+                // glows for a polish, and the islands after it stay open.
+                $toppingUp = $progress?->isToppingUp() ?? false;
+                $mastered = ($progress?->status) === 'mastered' || $lapsed || $toppingUp;
                 $conquered += $mastered ? 1 : 0;
                 // Loop re-audit 2 (N2): a level with no questions and no lesson can't be played, so it
                 // is never "the next level" and never blocks conquering the island.
@@ -82,7 +85,11 @@ final class AdventureMapBuilder
                     'title' => $module->childTitle(),
                     'subject' => $module->subject,
                     'mastered' => $mastered,
-                    'review' => $lapsed || ($progress?->isDueForReview() ?? false),
+                    // Audit v2 #13: a Learned level's planned day-2 re-check is not "needs review" — only a
+                    // Mastered level's lapsed or due review glows.
+                    'review' => $lapsed || $toppingUp || (($progress?->isDueForReview() ?? false) && ! $progress->isLearned()),
+                    // Audit v2 #6: a level resting until tomorrow is never "the level she is on" today.
+                    'resting' => $progress?->isParked() ?? false,
                     'playable' => $playable,
                 ];
             }
@@ -137,14 +144,20 @@ final class AdventureMapBuilder
      */
     public function currentLevel(User $student, ?array $islands = null): ?array
     {
-        foreach ($islands ?? $this->buildVoyage($student) as $island) {
-            if (! $island['current'] || $island['state'] === 'locked') {
-                continue;
-            }
+        $islands ??= $this->buildVoyage($student);
 
-            foreach ($island['levels'] as $level) {
-                if (! $level['mastered'] && ($level['playable'] ?? true)) {
-                    return ['id' => $level['id'], 'topic' => $level['topic'], 'island' => $island['name']];
+        // The boat's island first; audit v2 #6: when everything left there is resting until tomorrow,
+        // any other open island's next level — she carries on with other levels.
+        foreach ([true, false] as $onlyCurrent) {
+            foreach ($islands as $island) {
+                if (($onlyCurrent && ! $island['current']) || $island['state'] === 'locked') {
+                    continue;
+                }
+
+                foreach ($island['levels'] as $level) {
+                    if (! $level['mastered'] && ($level['playable'] ?? true) && ! ($level['resting'] ?? false)) {
+                        return ['id' => $level['id'], 'topic' => $level['topic'], 'island' => $island['name']];
+                    }
                 }
             }
         }
@@ -176,7 +189,7 @@ final class AdventureMapBuilder
                 $currentStop = self::currentStopIndex($levels);
                 $open = [];
                 foreach ($levels as $index => $level) {
-                    if ($level['id'] === $moduleId || $level['mastered'] || ! $level['playable']) {
+                    if ($level['id'] === $moduleId || $level['mastered'] || ! $level['playable'] || ($level['resting'] ?? false)) {
                         continue;
                     }
                     if ($index === $currentStop || in_array($level['id'], $thisWeekModuleIds, true)) {

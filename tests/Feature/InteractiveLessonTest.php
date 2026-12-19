@@ -74,7 +74,7 @@ it('steps through the lesson, gates on checks, and unlocks practice on completio
     $component = Livewire::actingAs($student)->test(LessonWalk::class, ['module' => $module]);
     // Options are shuffled on mount so the correct choice is never a fixed default — read
     // the remapped answer index rather than assuming the authored position.
-    $correct = (int) $component->get('lessonBlocks')[1]['answer'];
+    $correct = lessonCheckAnswer($component, 1);
     $wrong = 1 - $correct;
 
     $component
@@ -137,7 +137,7 @@ it('leaves her module progress and mastery status unchanged when she completes t
 
     // Work all the way through the lesson, answering the inline check correctly.
     $component = Livewire::actingAs($student)->test(LessonWalk::class, ['module' => $module]);
-    $correct = (int) $component->get('lessonBlocks')[1]['answer'];   // options are shuffled on mount
+    $correct = lessonCheckAnswer($component, 1);   // options are shuffled on mount
     $component
         ->call('next')                  // reveal the check
         ->call('answerCheck', 1, $correct)     // answer it correctly

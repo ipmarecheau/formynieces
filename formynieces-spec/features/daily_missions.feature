@@ -35,3 +35,34 @@ Feature: Daily missions — one short mission a day that always ends
     Given every part of today's mission is ticked
     Then Smooth says the mission is complete and today is done
     And a bonus round is offered for anyone who wants more, with no pressure
+
+  # ---- Loop v2 audit fixes (2026-12-19)
+
+  @scenario:DM-06
+  Scenario: Exam-mix and warm-up questions show their pictures and formatting
+    Given a question's prompt or explanation holds HTML — a picture, table or list
+    Then the exam mix and the warm-up show it exactly as practice does, never as raw tags
+
+  @scenario:DM-07
+  Scenario: One finish line for the day
+    Given today's mission exists
+    Then "Sail the map" ticks only when every part of the mission is done
+    And the mission-complete screen says so and hands her on to her next order
+
+  @scenario:DM-08
+  Scenario: The exam mix never shows a question early or twice
+    Given she has Learned levels still waiting for their no-help re-check
+    Then the exam mix never draws from them, and never serves a question she has already seen
+    And every exam-mix answer is recorded as seen, so the re-check can't repeat it
+
+  @scenario:DM-09
+  Scenario: A resting level is not today's level
+    Given today's level goes to rest until tomorrow
+    Then the mission's level part moves to another open level, as do Orders and Continue
+    And the resting level page offers "Try another level"
+
+  @scenario:DM-10
+  Scenario: Lapsed reviews and empty missions
+    Given a mastered level's review has lapsed
+    Then it comes back as the mission's re-check part
+    And the mission counts its real parts, and a mission with no parts is already done

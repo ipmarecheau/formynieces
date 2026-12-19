@@ -15,6 +15,12 @@
     .mp-go { flex: 0 0 auto; min-height: 44px; display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 999px; background: linear-gradient(135deg, #fcd34d, #f59e0b); color: #06182e; font-family: 'Fredoka One', cursive; font-size: 15px; text-decoration: none; }
     .mp-card { background: #0c2440; border: 1.5px solid rgba(246,183,30,0.35); border-radius: 24px; padding: clamp(18px, 5vw, 28px); margin-bottom: 18px; }
     .mp-q { font-size: 20px; font-weight: 700; color: #eaf3ff; margin: 0 0 14px; line-height: 1.4; }
+    /* Audit v2 #1: bank questions carry figures, tables and worked-solution HTML — rendered as practice renders them. */
+    .mp-q p, .mp-explain p { margin: 0 0 8px; }
+    .mp-q img, .mp-explain img { max-width: 100%; height: auto; display: block; margin: 12px auto; border-radius: 12px; background: #fff; padding: 6px; }
+    .mp-q table, .mp-explain table { max-width: 100%; border-collapse: collapse; margin: 8px 0; }
+    .mp-q td, .mp-q th, .mp-explain td, .mp-explain th { border: 1px solid rgba(103,232,249,0.35); padding: 4px 8px; }
+    .mp-explain ol, .mp-explain ul { margin: 8px 0; padding-left: 22px; }
     .mp-opt { display: block; width: 100%; text-align: left; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(103,232,249,0.35); border-radius: 14px; padding: 13px 16px; margin: 8px 0; color: #eaf3ff; font-size: 17px; font-weight: 700; cursor: pointer; min-height: 50px; }
     .mp-feedback { margin: 14px 0 0; font-size: 17px; line-height: 1.6; color: #e6f2fb; }
     .mp-feedback.ok { color: #86efac; }
@@ -31,11 +37,17 @@
         <div class="mp-done" data-testid="mission-complete">
             <p class="mp-head">Mission complete! 🏁</p>
             <p class="mp-lead">That's today done, captain. Smooth is proud of you. 🐢 Rest up — or, if you fancy more, there's a bonus round.</p>
+            <p class="mp-lead" role="status" data-testid="map-order-done"><b>Sail the map — done for today!</b> ✓</p>
+            @if ($nextOrder)
+                <a href="{{ $nextOrder['url'] }}" class="mp-btn" data-testid="mission-next-order">Next: {{ $nextOrder['label'] }} →</a>
+            @endif
             <a href="{{ $bonusUrl }}" class="mp-ghost" data-testid="bonus-round">Bonus round (only if you want) →</a>
         </div>
     @else
-        <p class="mp-head">Three short parts, then you're done</p>
-        <p class="mp-lead">Tick them off in any order. When all are ticked, today is finished.</p>
+        @php $partWords = [1 => 'One short part', 2 => 'Two short parts', 3 => 'Three short parts']; @endphp
+        {{-- Audit v2 #11: count the parts she really has. --}}
+        <p class="mp-head">{{ $partWords[count($parts)] ?? count($parts).' short parts' }}, then you're done</p>
+        <p class="mp-lead">{{ count($parts) > 1 ? 'Tick them off in any order. When all are ticked, today is finished.' : 'Tick it off and today is finished.' }}</p>
     @endif
 
     <ul class="mp-parts" data-testid="mission-parts">
@@ -44,7 +56,7 @@
                 <span class="mp-mark">{{ $part['done'] ? '✓' : $loop->iteration }}</span>
                 <span class="mp-text"><b>{{ $part['label'] }}</b>@if ($part['detail'])<small>{{ $part['detail'] }}</small>@endif</span>
                 @if (! $part['done'] && $part['url'])
-                    <a href="{{ $part['url'] }}" class="mp-go">Go →</a>
+                    <a href="{{ $part['url'] }}" class="mp-go" aria-label="Go to {{ $part['label'] }}{{ $part['detail'] ? ': '.$part['detail'] : '' }}">Go →</a>
                 @endif
             </li>
         @endforeach
@@ -53,16 +65,18 @@
     @if ($question)
         <div class="mp-card">
             <p class="mp-tag">Exam mix — one try, doesn't count for or against you</p>
-            <p class="mp-q" data-testid="mix-question">{{ $question['prompt'] }}</p>
+            <div class="mp-q" data-testid="mix-question">{!! $question['prompt'] !!}</div>
             @if (! $feedback)
                 @foreach ($question['order'] as $original)
-                    <button type="button" class="mp-opt" wire:click="choose({{ $original }})" wire:key="mp-{{ $question['id'] }}-{{ $original }}">{{ $question['options'][$original] ?? '' }}</button>
+                    <button type="button" class="mp-opt" wire:click="choose({{ $original }})" wire:key="mp-{{ $question['id'] }}-{{ $original }}">{{ \App\Support\NumberFormat::groups((string) ($question['options'][$original] ?? '')) }}</button>
                 @endforeach
             @else
-                <p class="mp-feedback {{ $feedback['correct'] ? 'ok' : '' }}" data-testid="mix-feedback">
-                    {{ $feedback['correct'] ? 'Yes! ⭐' : 'The answer is “'.$feedback['answer'].'”.' }}
-                    {{ $feedback['explanation'] }}
-                </p>
+                <div aria-live="polite">
+                    <p class="mp-feedback {{ $feedback['correct'] ? 'ok' : '' }}" data-testid="mix-feedback">{{ $feedback['correct'] ? 'Yes! ⭐' : 'The answer is “'.\App\Support\NumberFormat::groups((string) $feedback['answer']).'”.' }}</p>
+                    @if (trim(strip_tags((string) $feedback['explanation'])) !== '')
+                        <div class="mp-feedback mp-explain" data-testid="mix-explanation">{!! $feedback['explanation'] !!}</div>
+                    @endif
+                </div>
                 <button type="button" class="mp-btn" wire:click="next">Next →</button>
             @endif
         </div>

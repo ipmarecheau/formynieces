@@ -4,6 +4,7 @@ namespace App\Services\Practice;
 
 use App\Models\Lesson;
 use App\Models\ModuleStageCompletion;
+use App\Models\StudentProgress;
 
 /**
  * LearningGate — the gated learning sequence: lesson -> worked examples -> practice (LE-03/LE-06).
@@ -63,14 +64,25 @@ class LearningGate
         return $this->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_LESSON);
     }
 
-    /** Practice is open unless the module is gated and she has not finished the worked examples. */
+    /**
+     * Practice is open unless the module is gated and she has not finished the worked examples.
+     * Audit v2 #3: a level she has already earned (tested out, learned or topping up after a missed
+     * re-check) is never sent back to the lesson — LL-62's top-up goes straight to Medium.
+     */
     public function practiceUnlocked(int $studentId, int $moduleId): bool
     {
         if (! $this->gated($moduleId)) {
             return true;
         }
 
-        return $this->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_TUTORIAL);
+        return $this->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_TUTORIAL)
+            || $this->earned($studentId, $moduleId);
+    }
+
+    /** She has earned this level before — it keeps its star (mastered, due a polish, or topping up). */
+    private function earned(int $studentId, int $moduleId): bool
+    {
+        return (bool) StudentProgress::where('student_id', $studentId)->where('module_id', $moduleId)->first()?->keepsStar();
     }
 
     /** Child-friendly copy shown when she taps a stage that is still locked (LE-06). */

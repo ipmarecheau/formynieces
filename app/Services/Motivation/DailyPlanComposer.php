@@ -10,6 +10,7 @@ use App\Models\StudentProgress;
 use App\Models\User;
 use App\Models\WeeklyTarget;
 use App\Models\WritingPrompt;
+use App\Services\Practice\DailyMission;
 use App\Services\Reading\DailyReadingService;
 use Illuminate\Support\Carbon;
 
@@ -225,6 +226,16 @@ class DailyPlanComposer
     public function hasMapActivity(int $studentId, Carbon $on): bool
     {
         $day = $on->toDateString();
+
+        // Audit v2 #4: one finish line. Once today's mission exists (the map order opens it), "Sail the
+        // map" means the mission is complete — not any stage or five answers before its re-check and mix.
+        $mission = DailyPlan::where('student_id', $studentId)->where('date', $day)->value('mission');
+        if (is_string($mission)) {
+            $mission = json_decode($mission, true);
+        }
+        if (is_array($mission)) {
+            return app(DailyMission::class)->isComplete($studentId, $mission, $on);
+        }
 
         if (ModuleStageCompletion::where('student_id', $studentId)->whereDate('created_at', $day)->exists()) {
             return true;

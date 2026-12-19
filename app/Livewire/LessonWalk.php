@@ -67,6 +67,20 @@ class LessonWalk extends Component
     /** True once she's worked through the whole lesson (or there's no authored lesson). */
     public bool $lessonComplete = false;
 
+    /**
+     * F13: the right answer of a check (shown option index) or blank (text), sent to the page only once
+     * she has answered it correctly or been shown it — never before.
+     *
+     * @var array<int, int|string>
+     */
+    public array $answerKeys = [];
+
+    /** F9: the lesson's checks went mostly wrong — the finish line says so honestly, and practice offers its clue early. */
+    public bool $roughLesson = false;
+
+    /** @var array<int, bool> F9: interactive blocks she missed at least once. */
+    public array $missedOnce = [];
+
     /** True when this module runs the gated sequence — the lesson leads to worked examples next (LE-03). */
     public bool $gatedSequence = false;
 
@@ -174,7 +188,8 @@ class LessonWalk extends Component
 
         $lesson = Lesson::where('module_id', $module->id)->where('is_published', true)->first();
         $this->lessonTitle = $lesson?->title;
-        $this->lessonBlocks = $this->shuffleChoiceBlocks($lesson?->blocks ?? []);
+        // F13: the page gets the blocks WITHOUT their answers; grading reads them on the server (fullBlock).
+        $this->lessonBlocks = self::withoutAnswers($this->shuffleChoiceBlocks($lesson?->blocks ?? []));
         $this->objectivesDirect = $lesson?->objectives_direct ?? [];
         $this->objectivesIndirect = $lesson?->objectives_indirect ?? [];
 
@@ -251,6 +266,7 @@ class LessonWalk extends Component
         foreach ($saved['passed'] ?? [] as $index) {
             if (is_int($index) && $index < $this->revealed) {
                 $this->checkResults[$index] = true;
+                $this->exposeAnswerIfEarned($index, $this->fullBlock($index) ?? []);
             }
         }
         // Loop re-audit 2 (N16): an answer shown after two misses comes back as shown ("The answer
@@ -262,6 +278,7 @@ class LessonWalk extends Component
                 $this->revealedAnswers[$index] = true;
                 $explain = trim((string) ($block['explain'] ?? ''));
                 $this->coach[$index] = $explain !== '' ? $explain : (string) ($block['rule'] ?? '');
+                $this->exposeAnswerIfEarned($index, $this->fullBlock($index) ?? []);
             }
         }
     }
@@ -365,7 +382,7 @@ class LessonWalk extends Component
             return;   // frozen while the chat drives — inputs are ignored
         }
 
-        $block = $this->lessonBlocks[$index] ?? null;
+        $block = $this->fullBlock($index);
         if ($block === null || ($block['type'] ?? '') !== 'check') {
             return;
         }
@@ -404,7 +421,7 @@ class LessonWalk extends Component
             return;   // frozen while the chat drives — inputs are ignored
         }
 
-        $block = $this->lessonBlocks[$index] ?? null;
+        $block = $this->fullBlock($index);
         if ($block === null || ($block['type'] ?? '') !== 'fillblank') {
             return;
         }
@@ -496,6 +513,7 @@ class LessonWalk extends Component
         if ($correct) {
             unset($this->coach[$index]);
         } else {
+            $this->missedOnce[$index] = true;
             $this->coachAfterMiss($index, $block);
         }
 
@@ -520,9 +538,83 @@ class LessonWalk extends Component
             }
         }
 
+        $this->exposeAnswerIfEarned($index, $block);
         $this->refreshCompletion();
         $this->saveProgress();
         $this->maybeHandOffFinal();
+    }
+
+    /** F13: once a check or blank is solved (or its answer shown), the page may know its answer. */
+    private function exposeAnswerIfEarned(int $index, array $block): void
+    {
+        if (($this->checkResults[$index] ?? false) !== true && ! ($this->revealedAnswers[$index] ?? false)) {
+            return;
+        }
+
+        $type = $block['type'] ?? '';
+        if ($type === 'check' && array_key_exists('answer', $block)) {
+            $this->answerKeys[$index] = (int) $block['answer'];
+        } elseif ($type === 'fillblank' && array_key_exists('answer', $block)) {
+            $this->answerKeys[$index] = (string) $block['answer'];
+        }
+    }
+
+    /** Block types whose answer is a hidden key (the others' answers ARE their interaction). */
+    private const SECRET_TYPES = ['check', 'fillblank'];
+
+    /**
+     * F13: strip what would give a check or blank away. A blank keeps only whether its answer is a number,
+     * so the phone shows the number pad.
+     *
+     * @param  array<int, array<string, mixed>>  $blocks
+     * @return array<int, array<string, mixed>>
+     */
+    public static function withoutAnswers(array $blocks): array
+    {
+        foreach ($blocks as $i => $block) {
+            if (! in_array($block['type'] ?? '', self::SECRET_TYPES, true)) {
+                continue;
+            }
+            if (($block['type'] ?? '') === 'fillblank') {
+                $blocks[$i]['numeric'] = AnswerMatcher::isNumeric((string) ($block['answer'] ?? ''));
+            }
+            unset($blocks[$i]['answer'], $blocks[$i]['accept']);
+        }
+
+        return $blocks;
+    }
+
+    /** @var array<int, array<string, mixed>>|null the authored blocks, loaded once per request */
+    private ?array $authoredBlocks = null;
+
+    /**
+     * F13: a block as shown, with its answer put back from the authored lesson on the server. A check's
+     * answer is remapped to the shuffled position through its optionOrder (shown => authored).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function fullBlock(int $index): ?array
+    {
+        $block = $this->lessonBlocks[$index] ?? null;
+        if ($block === null || ! in_array($block['type'] ?? '', self::SECRET_TYPES, true)) {
+            return $block;
+        }
+
+        $this->authoredBlocks ??= Lesson::where('module_id', $this->moduleId)->where('is_published', true)->value('blocks') ?? [];
+        $authored = $this->authoredBlocks[$index] ?? [];
+
+        if (($block['type'] ?? '') === 'check') {
+            $authoredAnswer = (int) ($authored['answer'] ?? 0);
+            $order = $block['optionOrder'] ?? null;
+            $block['answer'] = is_array($order) ? array_search($authoredAnswer, $order, true) : $authoredAnswer;
+        } else {
+            $block['answer'] = $authored['answer'] ?? '';
+            if (array_key_exists('accept', $authored)) {
+                $block['accept'] = $authored['accept'];
+            }
+        }
+
+        return $block;
     }
 
     /**
@@ -686,7 +778,7 @@ class LessonWalk extends Component
 
         $this->handoffSplash = false;
         $this->remediationCycle = 1;
-        $this->dispatchRemediation($this->lessonBlocks[$this->pausedBlock]);
+        $this->dispatchRemediation($this->fullBlock($this->pausedBlock) ?? []);
     }
 
     /** Freeze the lesson and hand the block's rule + this cycle's same-rule word to Smooth's chat (LL-24). */
@@ -845,6 +937,21 @@ class LessonWalk extends Component
         return ['text' => rtrim(substr($content, 0, $at)), 'words' => $words];
     }
 
+    /** F9: at least half of the lesson's checks were missed at least once (or answered for her). */
+    private function wentMostlyWrong(): bool
+    {
+        $interactive = collect($this->lessonBlocks)
+            ->filter(fn (array $block): bool => in_array($block['type'] ?? '', self::INTERACTIVE_TYPES, true))
+            ->keys();
+        if ($interactive->isEmpty()) {
+            return false;
+        }
+
+        $missed = $interactive->filter(fn (int $index): bool => ($this->missedOnce[$index] ?? false) || ($this->revealedAnswers[$index] ?? false));
+
+        return $missed->count() * 2 >= $interactive->count();
+    }
+
     private function refreshCompletion(): void
     {
         $atEnd = $this->revealed >= count($this->lessonBlocks);
@@ -866,6 +973,13 @@ class LessonWalk extends Component
         // Finishing an authored lesson records the 'lesson' stage — the first gate in the
         // lesson -> worked examples -> practice sequence (LE-03). Placeholder (no authored
         // blocks) never records: an ungated module has nothing to unlock.
+        if ($this->lessonComplete) {
+            $this->roughLesson = $this->wentMostlyWrong();
+            if ($this->roughLesson && $this->previewMode === null && ! $this->reteach) {
+                session([PracticeWalk::clueFirstKey($this->moduleId) => true]);
+            }
+        }
+
         if ($this->lessonComplete && $this->lessonBlocks !== [] && $this->previewMode === null) {
             app(LearningGate::class)->markCompleted(
                 auth()->id(),

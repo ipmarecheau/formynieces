@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Lesson;
+use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
 use App\Services\LearningProfile;
 use App\Services\LlmBudget;
@@ -10,6 +11,7 @@ use App\Services\LlmService;
 use App\Services\Practice\Remediation;
 use App\Services\Safety\ChildSafetyModerator;
 use App\Support\AnswerMatcher;
+use App\Support\FeelingsCheck;
 use App\Support\SaybackJudge;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -146,18 +148,17 @@ class ClarifyChat extends Component
         // 'sayback' — she restates the rule. Key-mashing, one word or "idk" never pass and never reach
         // the AI (LL-51); a fair answer is judged by the AI when it can be, else by its key words (LL-50).
         $studentId = auth()->id();
+        $flagged = false;
         if (! SaybackJudge::isGibberish($typed)) {
             $safety = app(ChildSafetyModerator::class)->moderate($typed, $studentId);
             // A real "unsafe" verdict is withheld as always. "Blocked" only means the checker couldn't
             // be reached (e.g. no budget): her words go no further than the local key-word check, so
             // carry on rather than loop her on "keep our chat about the lesson" (LL-50).
-            if (! $safety->safe && ! $safety->unavailable()) {
+            $flagged = ! $safety->safe && ! $safety->unavailable();
+            if ($flagged) {
+                // #17: a withheld reply still counts as a try, so flagged input can never loop her.
                 $this->reply(self::UNSAFE_INPUT_REPLY);
-
-                return;
-            }
-
-            if ($this->saybackIsCloseEnough($typed, $this->remRule, aiAllowed: $safety->safe)) {
+            } elseif ($this->saybackIsCloseEnough($typed, $this->remRule, aiAllowed: $safety->safe)) {
                 $this->reply("That's it — you've got the rule! 🎉");
                 $this->finishRemediation();
 
@@ -168,12 +169,29 @@ class ClarifyChat extends Component
         $this->remSaybackTries++;
         if ($this->remSaybackTries >= 3) {
             $this->reply("No worries — the rule is: {$this->remRule} Let's try the question again. 🐢");
+            $this->recordUnconfirmedSayback();
             $this->finishRemediation();
 
             return;
         }
+        if ($flagged) {
+            return;
+        }
         // LL-43: never praise an answer that isn't close — give her a start to build on instead.
         $this->reply("Let's try once more — here's a start: “{$this->ruleOpening()}…” Finish it in your own words. 🌱");
+    }
+
+    /**
+     * F7: three say-backs that never showed the rule ("idk", key-mashing) let her carry on, but it is
+     * recorded as accepted without understanding on the re-teach, and counts as a help round — so if she
+     * gets stuck again the stuck ladder moves on (a rest and a different way in), not round in a circle.
+     */
+    private function recordUnconfirmedSayback(): void
+    {
+        $studentId = (int) auth()->id();
+        app(Remediation::class)->activeSession($studentId, $this->moduleId)?->increment('sayback_unconfirmed');
+
+        StudentProgress::where('student_id', $studentId)->where('module_id', $this->moduleId)->increment('help_rounds');
     }
 
     /** The first few words of the rule, as a sentence starter for say-it-back (LL-43). */
@@ -235,6 +253,14 @@ class ClarifyChat extends Component
         $studentId = auth()->id();
         $this->messages[] = ['role' => 'user', 'content' => $question];
         $this->draft = '';
+
+        // F11: a child who says she is sad, scared or hurt gets the feeling answered first — never a
+        // steer back to maths, and never dependent on AI budget. It doesn't use up a say-back try.
+        if (FeelingsCheck::soundsUpset($question)) {
+            $this->reply(FeelingsCheck::REPLY);
+
+            return;
+        }
 
         // In a re-teach, typing IS the remediation input while a step waits for her answer (LL-15/24/25);
         // otherwise she can ask Smooth about the lesson like anywhere else (LL-53).
@@ -310,7 +336,10 @@ class ClarifyChat extends Component
             .'Teach Socratically: give a small hint or a guiding question first to make her think, '
             .'then confirm once she is close. Keep every reply to 1–2 SHORT sentences, very simple '
             .'words a 10-year-old knows, warm, with one emoji. NEVER give away the answer to a '
-            .'practice question. If she asks about anything outside this lesson, gently steer back to it. '
+            .'practice question. If she says she feels sad, scared, worried, lonely or hurt, or that someone is '
+            .'hurting her, do NOT steer back to the lesson: answer the feeling warmly first, tell her to talk to a '
+            .'grown-up she trusts (a parent, guardian or teacher), and say the lesson will wait for her. '
+            .'If she asks about anything else outside this lesson, gently steer back to it. '
             .($profile !== '' ? "About her: {$profile}" : '');
 
         $history = [['role' => 'system', 'content' => $system]];

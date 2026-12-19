@@ -90,7 +90,7 @@ it('picks a lesson up where the child left off', function () {
     ]]);
 
     $first = Livewire::actingAs($student)->test(LessonWalk::class, ['module' => $module]);
-    $correct = (int) $first->get('lessonBlocks')[1]['answer'];
+    $correct = lessonCheckAnswer($first, 1);
     $first->call('next')->call('answerCheck', 1, $correct)->call('next')->assertSet('revealed', 3);
 
     // She leaves and comes back: same place, the check still counted.
@@ -117,7 +117,7 @@ it('marks a wrong pick and lists a lesson\'s quick words', function () {
         ->assertSeeHtml('data-testid="quick-words"')
         ->assertSeeText('digit — one of 0 to 9');
 
-    $wrong = 1 - (int) $lesson->get('lessonBlocks')[1]['answer'];
+    $wrong = 1 - lessonCheckAnswer($lesson, 1);
     $lesson->call('next')->call('answerCheck', 1, $wrong)->assertSeeHtml('is-wrong');
 })->group('child-day-audit');
 

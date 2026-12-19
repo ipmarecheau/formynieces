@@ -74,6 +74,14 @@ class StuckLadder
             $session->update(['expired_at' => now(), 'left_in_progress_at' => $session->left_in_progress_at ?? now()]);
         }
 
+        // Audit v2 #15: a re-teach opened before the stuck ladder existed has no help round on record —
+        // it WAS round one, so the miss rests the level rather than starting a second re-teach.
+        $progress = $this->progress($session->student_id, $session->module_id);
+        if ((int) $progress->help_rounds === 0) {
+            $progress->help_rounds = 1;
+            $progress->save();
+        }
+
         return $this->onStuck($session->student_id, $session->module_id, 'reteach_did_not_land');
     }
 

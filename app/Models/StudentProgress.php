@@ -33,6 +33,7 @@ class StudentProgress extends Model
         'stuck_noted_at',
         'last_help_at',
         'confirmed_at',
+        'topped_up_at',
     ];
 
     protected $casts = [
@@ -47,12 +48,31 @@ class StudentProgress extends Model
         'stuck_noted_at' => 'datetime',
         'last_help_at' => 'datetime',
         'confirmed_at' => 'datetime',
+        'topped_up_at' => 'datetime',
     ];
+
+    /** Statuses that are a level she conquered, whatever polish it is due. */
+    public const CONQUERED_STATUSES = ['mastered', 'mastered_review'];
 
     /** LL-60: cleared Tricky (or tested out) but not yet confirmed by the no-help re-check. */
     public function isLearned(): bool
     {
         return $this->status === 'mastered' && $this->confirmed_at === null;
+    }
+
+    /**
+     * Loop v2 audit #2: a missed re-check sent her back to Medium for a top-up. She keeps the star —
+     * the level stays conquered for the map, island locks, the gate and the week — until she re-climbs.
+     */
+    public function isToppingUp(): bool
+    {
+        return $this->topped_up_at !== null && ! in_array($this->status, self::CONQUERED_STATUSES, true);
+    }
+
+    /** A level that counts as conquered: mastered, due a polish, or being topped up after a missed re-check. */
+    public function keepsStar(): bool
+    {
+        return in_array($this->status, self::CONQUERED_STATUSES, true) || $this->isToppingUp();
     }
 
     /** When the next re-check comes due: two days after Learned, two weeks after Mastered (LL-61). */

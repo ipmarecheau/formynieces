@@ -29,6 +29,8 @@ use Illuminate\Support\Facades\DB;
  *    the mastery streak; a second-attempt answer never advances it.
  *  - A repeat of a question already in the live streak does NOT count (and does not
  *    break it). A wrong answer keeps the rung.
+ *  - Audit v2 #12: clues are free but don't count. A right answer given after she saw a clue
+ *    neither advances nor breaks the in-a-row count (Tricky has no clues at all).
  *  - score = derived progress %: (rungIndex*3 + streak) / 9 * 100, integer.
  *
  * student_progress is the projection the heart-gauge UI reads; practice_attempts
@@ -52,13 +54,13 @@ class RecordPracticeAttempt
      * Process one submission. $attempt is 1 for a first try, 2 for the retry a
      * student gets after a first-try miss. Returns the fresh StudentProgress.
      */
-    public function handle(int $studentId, int $questionId, int $chosenIndex, int $attempt = 1): StudentProgress
+    public function handle(int $studentId, int $questionId, int $chosenIndex, int $attempt = 1, bool $clued = false): StudentProgress
     {
         $question = PracticeQuestion::findOrFail($questionId);
         $isCorrect = $chosenIndex === $question->correct_index;
         $isFirstTry = $attempt <= 1;
 
-        [$progress, $wasMasteredBefore] = DB::transaction(function () use ($studentId, $question, $isCorrect, $isFirstTry, $attempt, $chosenIndex) {
+        [$progress, $wasMasteredBefore, $wasToppingUp] = DB::transaction(function () use ($studentId, $question, $isCorrect, $isFirstTry, $attempt, $chosenIndex, $clued) {
             // 1. Diary: always record the raw attempt (with which try it was — hard-miss detection).
             PracticeAttempt::create([
                 'student_id' => $studentId,
@@ -81,6 +83,7 @@ class RecordPracticeAttempt
             $streakIds = $progress->streak_question_ids ?? [];
 
             $wasMasteredBefore = ($progress->status === 'mastered');
+            $wasToppingUp = $progress->isToppingUp();
             $priorScore = $progress->score;
 
             // 3. Only answers AT the current rung affect the climb.
@@ -101,7 +104,7 @@ class RecordPracticeAttempt
                 } else {
                     // Lower rungs: a correct answer within two tries advances; only a
                     // failed second attempt resets.
-                    if ($isCorrect && $isNewQuestion) {
+                    if ($isCorrect && $isNewQuestion && ! $clued) {
                         $streakIds[] = $question->id;
                         $progress->current_streak++;
                     } elseif (! $isCorrect && ! $isFirstTry) {
@@ -117,11 +120,13 @@ class RecordPracticeAttempt
                         $progress->status = 'mastered';
                         $progress->mastered_at = now();   // anchors the re-check window (LL-23/24/61)
                         $progress->confirmed_at = null;   // LL-60: Learned — the no-help re-check confirms it
+                        $progress->topped_up_at = null;   // audit v2 #2: the top-up is over
                         $progress->current_streak = self::STREAK_TO_CLEAR; // cap
                     } else {
                         $progress->current_rung = $this->nextRung($progress->current_rung);
                         $progress->current_streak = 0;
                         $streakIds = [];   // fresh streak at the new rung
+                        $progress->last_help_at = now();   // audit v2 #7: the wheel-spin count starts again on a new rung
                     }
                 }
             }
@@ -138,7 +143,7 @@ class RecordPracticeAttempt
 
             $progress->save();
 
-            return [$progress->fresh(), $wasMasteredBefore];
+            return [$progress->fresh(), $wasMasteredBefore, $wasToppingUp];
         });
 
         // Practice day-streak: every recorded attempt (correct or wrong) advances it.
@@ -149,8 +154,9 @@ class RecordPracticeAttempt
         if ($progress->status === 'mastered' && ! $wasMasteredBefore) {
             $this->streaks->recordActivity($studentId, 'mastery');
 
-            // PN-05: celebrate the milestone with the parent on their own device.
-            if ($student = User::find($studentId)) {
+            // PN-05: celebrate the milestone with the parent on their own device — once. Re-climbing after
+            // a top-up is the same level learned again, not news (audit v2 #13).
+            if (! $wasToppingUp && ($student = User::find($studentId))) {
                 $topic = $progress->module?->topic;
                 app(MilestoneNotifier::class)->reached(
                     $student,

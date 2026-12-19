@@ -83,6 +83,12 @@ class PracticeWalk extends Component
     /** LL-37: said when an answer just restarted her in-a-row count, so progress never vanishes silently. */
     public ?string $streakNote = null;
 
+    /** Audit v2 #14: why the stuck ladder stepped in — a wheel-spin cap gets its own words. */
+    public ?string $stuckTrigger = null;
+
+    /** Audit v2 #13: a cleared Tricky makes the level Learned; only the no-help re-check makes it Mastered. */
+    public bool $isConfirmed = false;
+
     /** LL-30: shown on arrival after a re-teach — which rung she is back on and what it takes to climb. */
     public ?string $resumeNotice = null;
 
@@ -122,6 +128,7 @@ class PracticeWalk extends Component
         $this->rungOrdinal = $this->ordinalFor($this->currentRung);
         $this->currentStreak = $progress->current_streak ?? 0;
         $this->isMastered = ($progress->status ?? null) === 'mastered';
+        $this->isConfirmed = $this->isMastered && $progress?->confirmed_at !== null;
         $this->islandSlug = app(AdventureMapBuilder::class)->islandSlugForModule(auth()->user(), $module->id);
 
         if (session('reteachResumed')) {
@@ -173,8 +180,6 @@ class PracticeWalk extends Component
             return;
         }
 
-        $questions = app(PracticeQuestions::class)->forModule($this->moduleId);
-
         $usedInStreak = StudentProgress::query()
             ->where('student_id', auth()->id())
             ->where('module_id', $this->moduleId)
@@ -183,22 +188,10 @@ class PracticeWalk extends Component
             $usedInStreak = json_decode($usedInStreak, true) ?: [];
         }
 
-        // Candidates at the current rung, minus the ones already used in this mastery
-        // streak (within-streak distinctness).
-        $candidates = $questions
-            ->where('difficulty', $this->currentRung)
-            ->reject(fn ($q) => in_array($q->id, $usedInStreak, true))
-            ->values();
-
-        // Global no-repeat (LL-18): serve a question she has not yet SEEN. A question is
-        // marked seen only when she ANSWERS it (recorded in choose()), never on mere serve
-        // — otherwise viewing, refreshing, or re-mounting the page silently burns questions
-        // and dead-ends practice on "coming soon" without any learning (the bug Cayla hit).
-        // Level climb audit: prefer a question she hasn't met as a worked example either; only when
-        // none is left does a worked-example question come back (so the pool never dead-ends).
-        $exposure = app(QuestionExposure::class);
-        $atRung = $exposure->pickUnseen(auth()->id(), $candidates, allowRecycle: false)
-            ?? $exposure->pickUnseen(auth()->id(), $candidates, allowRecycle: false, excludeContexts: ['tutorial']);
+        // Global no-repeat (LL-18): a question is marked seen only when she ANSWERS it (recorded in
+        // choose()), never on mere serve — otherwise refreshing silently burns questions (the bug Cayla
+        // hit). Level climb audit: a worked-example question comes back only when nothing else is left.
+        $atRung = app(PracticeQuestions::class)->nextForPractice(auth()->id(), $this->moduleId, $this->currentRung, $usedInStreak);
 
         $this->question = $atRung === null ? null : [
             'id' => $atRung->id,
@@ -208,6 +201,18 @@ class PracticeWalk extends Component
             // Shown in a shuffled order; the view sends back the ORIGINAL index.
             'order' => OptionShuffler::displayOrder(count($atRung->options ?? []), auth()->id().':practice:'.$atRung->id),
         ];
+
+        // F9: after a lesson or worked examples that went mostly wrong, the clue is offered from the
+        // first try on Easy and Medium (free, but a clued answer doesn't count, #12).
+        if ($atRung !== null && $this->rungOrdinal < 3 && session(self::clueFirstKey($this->moduleId))) {
+            $this->clue = $this->clueFor($atRung);
+        }
+    }
+
+    /** F9: the session flag a rough lesson or set of worked examples leaves for practice. */
+    public static function clueFirstKey(int $moduleId): string
+    {
+        return 'practice.clue-first.'.$moduleId;
     }
 
     public function choose(int $chosenIndex): void
@@ -239,12 +244,16 @@ class PracticeWalk extends Component
         $wasMastered = $this->isMastered;
 
         $progress = app(RecordPracticeAttempt::class)
-            ->handle(auth()->id(), $this->question['id'], $chosenIndex, $this->attemptsUsed);
+            ->handle(auth()->id(), $this->question['id'], $chosenIndex, $this->attemptsUsed, clued: $this->clueShown);
 
         $this->currentRung = $progress->current_rung;
         $this->rungOrdinal = $this->ordinalFor($this->currentRung);
         $this->currentStreak = $progress->current_streak;
         $this->isMastered = $progress->status === 'mastered';
+        $this->isConfirmed = $this->isMastered && $progress->confirmed_at !== null;
+        if ($this->currentRung > $priorRung || $this->isMastered) {
+            session()->forget(self::clueFirstKey($this->moduleId));   // F9: she climbed — the extra help has done its job
+        }
 
         // LL-37: a slip that restarts her in-a-row count is said out loud, kindly.
         $this->streakNote = ($priorStreak > 0 && $this->currentStreak === 0 && $this->currentRung === $priorRung && ! $this->isMastered)
@@ -257,7 +266,7 @@ class PracticeWalk extends Component
             $this->awaitingRetry = true;
             $this->firstPick = $chosenIndex;
             $this->clue = $this->rungOrdinal < 3 ? $this->clueFor($stored) : null;
-            $this->clueShown = $this->clue !== null && $this->rungOrdinal === 1;
+            $this->clueShown = $this->clueShown || ($this->clue !== null && $this->rungOrdinal === 1);
 
             return;
         }
@@ -275,6 +284,7 @@ class PracticeWalk extends Component
                 $trigger = 'wheelspin';
             }
             if ($trigger !== null) {
+                $this->stuckTrigger = $trigger;
                 if ($ladder->onStuck(auth()->id(), $this->moduleId, $trigger) === 'reteach') {
                     // Don't snap straight into the lesson — a warm hand-off splash first (LL-14).
                     $this->reteachSplash = true;
@@ -381,18 +391,19 @@ class PracticeWalk extends Component
         $this->clue = null;
         $this->clueShown = false;
         $this->streakNote = null;
+        $this->resumeNotice = null;   // F12: the "you're back on Medium" note is for arrival only
         $this->loadQuestion();
     }
 
-    /** LL-65: on Medium the clue waits until she asks for it. */
+    /** LL-65: on Medium the clue waits until she asks for it (F9: or from the first try, after a rough lesson). */
     public function showClue(): void
     {
-        if ($this->awaitingRetry && $this->clue !== null) {
+        if ($this->clue !== null && $this->feedback === null && $this->rungOrdinal < 3) {
             $this->clueShown = true;
         }
     }
 
-    /** The question's own hint, else the rule from this level's lesson. */
+    /** The question's own hint, else the rule from this level's lesson that best fits this question. */
     private function clueFor(PracticeQuestion $question): ?string
     {
         $hint = trim(strip_tags((string) $question->hint));
@@ -400,10 +411,47 @@ class PracticeWalk extends Component
             return $hint;
         }
 
-        $rule = collect(Lesson::where('module_id', $this->moduleId)->where('is_published', true)->value('blocks') ?? [])
-            ->pluck('rule')->first(fn ($rule) => is_string($rule) && trim($rule) !== '');
+        $rules = collect(Lesson::where('module_id', $this->moduleId)->where('is_published', true)->value('blocks') ?? [])
+            ->pluck('rule')
+            ->filter(fn ($rule) => is_string($rule) && trim($rule) !== '')
+            ->map(fn (string $rule): string => trim(strip_tags($rule)))
+            ->unique()
+            ->values();
 
-        return $rule !== null ? 'Remember the rule: '.trim(strip_tags($rule)) : null;
+        $rule = self::bestRuleFor($rules->all(), strip_tags((string) $question->prompt).' '.implode(' ', array_map('strval', $question->options ?? [])));
+
+        return $rule !== null ? 'Remember the rule: '.$rule : null;
+    }
+
+    /**
+     * Audit v2 #12: the lesson rule sharing the most content words with the question (first rule on a tie
+     * or no overlap) — not always the lesson's first rule.
+     *
+     * @param  list<string>  $rules
+     */
+    public static function bestRuleFor(array $rules, string $questionText): ?string
+    {
+        if ($rules === []) {
+            return null;
+        }
+
+        $words = fn (string $text): array => array_unique(array_filter(
+            preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($text)) ?: [],
+            fn (string $word): bool => mb_strlen($word) > 3,
+        ));
+        $questionWords = $words($questionText);
+
+        $best = $rules[0];
+        $bestScore = 0;
+        foreach ($rules as $rule) {
+            $score = count(array_intersect($words($rule), $questionWords));
+            if ($score > $bestScore) {
+                $best = $rule;
+                $bestScore = $score;
+            }
+        }
+
+        return $best;
     }
 
     /**

@@ -31,17 +31,19 @@ class WeeklyTarget extends Model
 
     /**
      * The student-facing progress state of this target's module, derived live:
-     *   'completed'   — the module is mastered
+     *   'completed'   — the module is mastered (or due a polish, or being topped up — it keeps its star)
      *   'in_progress' — at least one practice attempt exists (even a wrong one)
      *   'not_started' — no practice attempts yet
      */
     public function state(): string
     {
-        $status = StudentProgress::where('student_id', $this->student_id)
+        $progress = StudentProgress::where('student_id', $this->student_id)
             ->where('module_id', $this->module_id)
-            ->value('status');
+            ->first();
 
-        if ($status === 'mastered') {
+        // Audit v2 #2: a level due a polish or being topped up is still a level she conquered —
+        // a past week's target never flips back from completed.
+        if ($progress?->keepsStar()) {
             return 'completed';
         }
 

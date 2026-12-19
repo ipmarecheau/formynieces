@@ -322,7 +322,7 @@ it('opens the re-teach with the whole lesson on one page', function () {
 
 it('shows the answer she gave in a blank she already got right', function () {
     expect(file_get_contents(resource_path('views/livewire/lesson-walk.blade.php')))
-        ->toContain("x-data=\"{ val: @js(\$correct ? (string) (\$block['answer'] ?? '') : '') }\"");
+        ->toContain("x-data=\"{ val: @js(\$correct ? (string) (\$answerKeys[\$i] ?? '') : '') }\"");
 })->group('level-climb-audit');
 
 it('never states the answer in a worked-example step before she picks', function () {

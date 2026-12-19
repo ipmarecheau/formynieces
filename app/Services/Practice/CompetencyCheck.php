@@ -120,15 +120,19 @@ class CompetencyCheck
 
     /**
      * Grade the maintenance re-check. Three D5 first-try-correct re-masters the module and
-     * resets its two-week window; anything less leaves the window as it was (LL-17 decay
-     * still governs the grace).
+     * resets its two-week window (a Learned level becomes Mastered, LL-61); anything less sends the
+     * level to a short Medium top-up (LL-62) — she keeps her star while she tops up (audit v2 #2).
      *
      * @param  Collection<int,PracticeQuestion>  $served
      * @param  array<int,int>  $answers
      */
     public function gradeMaintenance(int $studentId, int $moduleId, Collection $served, array $answers): bool
     {
-        $passed = $served->count() === self::MAINTENANCE_QUESTIONS
+        // Audit v2 #15: a level with fewer than three Tricky questions is re-checked on all it has —
+        // a thin bank must never make the re-check impossible to pass.
+        $available = $this->questions->forModule($moduleId)->where('difficulty', self::MASTERY_DIFFICULTY)->count();
+        $passed = $served->isNotEmpty()
+            && $served->count() >= min(self::MAINTENANCE_QUESTIONS, $available)
             && $served->every(fn (PracticeQuestion $q): bool => ($answers[$q->id] ?? null) === $q->correct_index);
 
         if ($passed) {
@@ -145,6 +149,10 @@ class CompetencyCheck
     /**
      * LL-62: a missed re-check (or two-week review) sends the level back to Medium practice with a
      * fresh in-a-row count — a short top-up, never the lesson or the quick check again.
+     *
+     * Audit v2 #2: nothing visible is taken away. topped_up_at keeps the level conquered for the map,
+     * the island locks and the week's targets, and opens practice past the stage gate (#3). It also
+     * restarts the wheel-spin count, so old Medium answers never trip the cap on her first new one (#7).
      */
     private function topUp(int $studentId, int $moduleId): void
     {
@@ -161,6 +169,8 @@ class CompetencyCheck
         $progress->current_streak = 0;
         $progress->streak_question_ids = [];
         $progress->score = 33;   // Easy cleared, Medium to climb
+        $progress->topped_up_at = now();
+        $progress->last_help_at = now();
         $progress->save();
     }
 
@@ -185,10 +195,21 @@ class CompetencyCheck
         $progress->current_rung = 5;
         $progress->current_streak = 3;
         $progress->score = 100;
+        $progress->topped_up_at = null;
         $progress->save();
 
         if (! $wasMastered) {
             $this->streaks->recordActivity($studentId, 'mastery');
+        }
+
+        // Audit v2 #13: a test-out is a level learned too — her grown-up hears about it like a practice climb.
+        if (! $confirmed && ! $wasMastered && ($student = User::find($studentId))) {
+            $topic = SyllabusModule::find($moduleId)?->topic;
+            app(MilestoneNotifier::class)->reached(
+                $student,
+                'Level learned! ⭐',
+                ($topic ? "just tested out of {$topic}." : 'just tested out of a new level.').' A quick re-check in two days makes it mastered.',
+            );
         }
 
         // LL-61: confirming a Learned level is the milestone her grown-up hears about.

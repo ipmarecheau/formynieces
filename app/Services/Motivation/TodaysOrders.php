@@ -50,7 +50,7 @@ class TodaysOrders
      */
     public const DUTY_HINTS = [
         'morning_tide' => 'About 10 min',
-        'map' => 'About 20 min · +20 XP a lesson',
+        'map' => 'About 10–15 min · +20 XP a lesson',   // audit v2 #16: the same length the mission says
         'writing' => 'About 15 min',
     ];
 
@@ -87,6 +87,9 @@ class TodaysOrders
             ->filter(fn (WeeklyTarget $target): bool => $target->module !== null)
             ->map(fn (WeeklyTarget $target): array => ['target' => $target, 'state' => $target->state()])
             ->reject(fn (array $row): bool => $row['state'] === 'completed')
+            // Audit v2 #6: a level resting until tomorrow is not today's level — she carries on with another.
+            ->reject(fn (array $row): bool => (bool) StudentProgress::where('student_id', $student->id)
+                ->where('module_id', $row['target']->module_id)->first()?->isParked())
             ->sortBy(fn (array $row): string => sprintf(
                 '%d-%010d-%010d',
                 $row['state'] === 'in_progress' ? 0 : 1,

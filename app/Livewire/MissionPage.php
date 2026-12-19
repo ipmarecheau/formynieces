@@ -13,7 +13,7 @@ use Livewire\Component;
 /**
  * MissionPage — today's mission behind "Sail the map" (DM-01..05).
  *
- * Three short parts: the due re-check, today's level, and an exam mix of two questions from levels
+ * Up to three short parts: the due re-check, today's level, and an exam mix of two questions from levels
  * she has learned (answered here, one try each, explained, never counted for her climb). When every
  * part is ticked, today is done and a bonus round is offered with no pressure.
  */
@@ -90,6 +90,8 @@ class MissionPage extends Component
         return view('livewire.mission-page', [
             'parts' => $mission['parts'],
             'complete' => $mission['complete'],
+            // Audit v2 #4: finishing the mission is what ticks "Sail the map" — say so, and hand her on.
+            'nextOrder' => $mission['complete'] ? CaptainsOrders::nextOrderFor(auth()->user(), 'map') : null,
             'bonusUrl' => $mission['levelId'] !== null ? route('practice.walk', $mission['levelId']) : route('student.voyage'),
         ]);
     }

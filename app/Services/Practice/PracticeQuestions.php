@@ -36,6 +36,27 @@ class PracticeQuestions
             ->get();
     }
 
+    /**
+     * The next practice question on a rung: one she hasn't used in this in-a-row streak and hasn't seen
+     * anywhere in the loop (LL-18); only when none is left, one she met as a worked example. Null means
+     * the rung has run dry ("More practice for this one is coming soon"). Shared by PracticeWalk and the
+     * lesson loop audit, so the audit serves exactly what a child is served.
+     *
+     * @param  list<int>  $streakQuestionIds
+     */
+    public function nextForPractice(int $studentId, int $moduleId, int $rung, array $streakQuestionIds = []): ?PracticeQuestion
+    {
+        $candidates = $this->forModule($moduleId)
+            ->where('difficulty', $rung)
+            ->reject(fn (PracticeQuestion $question): bool => in_array($question->id, $streakQuestionIds, true))
+            ->values();
+
+        $exposure = app(QuestionExposure::class);
+
+        return $exposure->pickUnseen($studentId, $candidates, allowRecycle: false)
+            ?? $exposure->pickUnseen($studentId, $candidates, allowRecycle: false, excludeContexts: ['tutorial']);
+    }
+
     /** How many active questions a module has — used later to gate practiceability. */
     public function countForModule(int $moduleId): int
     {

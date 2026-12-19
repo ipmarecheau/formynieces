@@ -147,7 +147,7 @@ it('coaches a lesson miss, turns the wrong pick off, and shows the answer and wh
     llaLesson($module);
 
     $c = Livewire::actingAs($child)->test(LessonWalk::class, ['module' => $module]);
-    $answer = (int) $c->get('lessonBlocks')[0]['answer'];
+    $answer = lessonCheckAnswer($c, 0);
     [$wrong, $wrong2] = array_values(array_diff([0, 1, 2], [$answer]));
 
     $c->call('answerCheck', 0, $wrong)
@@ -295,7 +295,7 @@ it('counts checks in a re-teach and returns her to the block she missed', functi
 
     $c = Livewire::actingAs($child)->test(LessonWalk::class, ['module' => $module])
         ->assertSee('Checks: 0 of 1');
-    $answer = (int) $c->get('lessonBlocks')[0]['answer'];
+    $answer = lessonCheckAnswer($c, 0);
     [$wrong, $wrong2] = array_values(array_diff([0, 1, 2], [$answer]));
 
     $c->call('answerCheck', 0, $wrong)->call('answerCheck', 0, $wrong2)

@@ -123,7 +123,12 @@
             <img class="me-smooth" src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle">
             <p class="me-head" data-testid="level-resting">This one's resting until tomorrow 🌙</p>
             <p class="me-lead"><b>{{ $topic }}</b> was being stubborn today — that happens to every sailor. Tomorrow we'll come at it a different way. Your other levels are open now.</p>
-            <a href="{{ $islandSlug ? route('student.voyage.island', $islandSlug) : route('student.voyage') }}" class="me-start">Back to the island →</a>
+            @if ($restingNextLevelId)
+                <a href="{{ route('practice.enter', $restingNextLevelId) }}" class="me-start" data-testid="resting-try-another">Try another level →</a>
+                <a href="{{ $islandSlug ? route('student.voyage.island', $islandSlug) : route('student.voyage') }}" class="me-ghost">Back to the island</a>
+            @else
+                <a href="{{ $islandSlug ? route('student.voyage.island', $islandSlug) : route('student.voyage') }}" class="me-start">Back to the island →</a>
+            @endif
 
         @elseif ($phase === 'progress')
             @php
@@ -293,7 +298,7 @@
                 ? ($isLearned
                     ? 'Three tricky ones, no help — '.$topic.' is Mastered. Proven twice! It comes back for a quick review in two weeks.'
                     : 'Three tricky ones, first try — you\'ve still got '.$topic.'. Your star is safe for another two weeks!')
-                : 'You aced the easy, medium and tricky one first try — '.$topic.' is learned. In two days, three tricky ones with no help make it Mastered!'">
+                : 'You got all six right first try, easy to tricky — '.$topic.' is learned. In two days, three tricky ones with no help make it Mastered!'">
             <a href="{{ $backHref }}">Back to the island →</a>
         </x-celebration>
     @endif

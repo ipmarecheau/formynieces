@@ -34,11 +34,13 @@ class ReteachSession extends Model
         'started_at',
         'completed_at',
         'expired_at',
+        'sayback_unconfirmed',
     ];
 
     protected $casts = [
         'correct_count' => 'integer',
         'remediation_cycles' => 'integer',
+        'sayback_unconfirmed' => 'integer',
         'left_in_progress_at' => 'datetime',
         'lesson_completed_at' => 'datetime',
         'started_at' => 'datetime',

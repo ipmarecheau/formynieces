@@ -37,7 +37,7 @@ class XpLedger
      */
     public const CHEST_REASONS = [
         'introduce' => 'You finished a lesson',
-        'mastery' => 'You mastered a topic',
+        'mastery' => 'You learned a new level',   // audit v2 #13: clearing Tricky makes it Learned; the re-check makes it Mastered
         'class' => 'You came to class',
         'homework' => 'You handed in your homework',
         'drill' => 'You finished an exam drill',
