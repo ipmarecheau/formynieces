@@ -109,10 +109,18 @@
                 <button type="button" class="me-start" wire:click="beginCheck">Start the re-check →</button>
             @endif
 
+        @elseif ($phase === 'resting')
+            {{-- LL-55: stuck again — the level rests until tomorrow. --}}
+            <img class="me-smooth" src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle">
+            <p class="me-head" data-testid="level-resting">This one's resting until tomorrow 🌙</p>
+            <p class="me-lead"><b>{{ $topic }}</b> was being stubborn today — that happens to every sailor. Tomorrow we'll come at it a different way. Your other levels are open now.</p>
+            <a href="{{ $islandSlug ? route('student.voyage.island', $islandSlug) : route('student.voyage') }}" class="me-start">Back to the island →</a>
+
         @elseif ($phase === 'progress')
             @php
                 $nextRoute = match ($nextStage) {
                     'tutorial' => route('practice.tutorial', $moduleId),
+                    'warmup' => route('practice.warmup', $moduleId),
                     'practice' => route('practice.walk', $moduleId),
                     'reteach' => route($reteachResumeRoute ?? 'practice.lesson', $moduleId),
                     'check' => null,
@@ -120,6 +128,7 @@
                 };
                 $nextLabel = match ($nextStage) {
                     'tutorial' => 'Next: worked examples →',
+                    'warmup' => 'Start with a quick warm-up →',
                     'practice' => 'Next: practice →',
                     'reteach' => 'Finish relearning with Smooth →',
                     'check' => $checkResumeAt > 0 ? 'Finish your quick check ('.$checkResumeAt.' of '.$checkResumeTotal.' done) →' : 'Start your quick check →',
@@ -136,7 +145,10 @@
             @endphp
             <img class="me-smooth" src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle">
             <p class="me-head">Welcome back to this level!</p>
-            @if ($nextStage === 'reteach')
+            @if ($nextStage === 'warmup')
+                {{-- LL-56: the rested level comes back a different way in. --}}
+                <p class="me-lead" data-testid="reopen-warmup">Let's come at <b>{{ $topic }}</b> a new way: a quick warm-up on the skill underneath it, then the examples, then practice.</p>
+            @elseif ($nextStage === 'reteach')
                 {{-- LL-31: she left a re-teach part-way — say so, and where it picks up. --}}
                 <p class="me-lead" data-testid="reteach-resume">You were relearning <b>{{ $topic }}</b> with Smooth. {{ $reteachResumeRoute === 'practice.reteach' ? 'You finished the lesson part — just '.match ($reteachProofsLeft) { 1 => 'one more quick answer', 2 => 'two quick answers', default => $reteachProofsLeft.' quick answers' }.' to go.' : 'Pick up the lesson where it felt tricky.' }}</p>
             @elseif ($nextStage === 'check')

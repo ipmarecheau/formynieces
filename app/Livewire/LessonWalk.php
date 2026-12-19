@@ -11,6 +11,7 @@ use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Pacing\IslandLock;
 use App\Services\Practice\LearningGate;
 use App\Services\Practice\Remediation;
+use App\Services\Practice\StuckLadder;
 use App\Support\AnswerMatcher;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -741,7 +742,12 @@ class LessonWalk extends Component
         $this->pausedBlock = null;
 
         $session = app(Remediation::class)->activeSession(auth()->id(), $this->moduleId);
-        $session?->update(['remediation_cycles' => self::MAX_REMEDIATION_CYCLES, 'left_in_progress_at' => now()]);
+        if ($session !== null) {
+            $session->update(['remediation_cycles' => self::MAX_REMEDIATION_CYCLES, 'left_in_progress_at' => now()]);
+            // LL-58: the re-teach ends here and counts as stuck again — the level rests until tomorrow
+            // and reopens a different way, instead of every door looping her back into this lesson.
+            app(StuckLadder::class)->reteachDidNotLand($session);
+        }
 
         $this->dispatch('lesson-resumed');
     }

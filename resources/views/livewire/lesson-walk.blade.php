@@ -233,7 +233,7 @@
                 <div class="lw-handoff">
                     <img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle" class="lw-handoff-img">
                     <h3 class="lw-handoff-head">Great effort today! 🐢</h3>
-                    <p class="lw-handoff-sub">This one's a bit tricky — and that's okay. @if ($inProgressAnswer !== '')The answer was <strong>{{ $inProgressAnswer }}</strong>. @endif We'll keep this lesson open and come back to it together another day. You can carry on with your other lessons now!</p>
+                    <p class="lw-handoff-sub">This one's a bit tricky — and that's okay. @if ($inProgressAnswer !== '')The answer was <strong>{{ $inProgressAnswer }}</strong>. @endif Let's rest this one until tomorrow — we'll come back to it a different way. You can carry on with your other lessons now!</p>
                     <a href="{{ $islandSlug ? route('student.voyage.island', $islandSlug) : route('student.voyage') }}" class="lw-start">Back to the island →</a>
                 </div>
             @elseif ($handoffSplash)

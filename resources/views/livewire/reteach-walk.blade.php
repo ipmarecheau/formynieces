@@ -53,7 +53,13 @@
                 <button type="button" class="rw-btn" wire:click="nextQuestion">Next one →</button>
             @else
                 <p class="rw-feedback reveal" data-testid="proof-reveal">That one's tricky — the answer is <b>“{{ $feedback['answer'] }}”</b>. {{ $feedback['rule'] }}</p>
-                <button type="button" class="rw-btn" wire:click="nextQuestion">Try another →</button>
+                @if ($ended)
+                    {{-- LL-58: five words without two right — the re-teach ends and the level rests until tomorrow. --}}
+                    <p class="rw-feedback" data-testid="proof-ended">Great effort today! 🐢 Let's rest this one until tomorrow — we'll come back to it a different way. Your other levels are open now.</p>
+                    <a href="{{ $islandSlug ? route('student.voyage.island', $islandSlug) : route('student.voyage') }}" class="rw-btn">Back to the island →</a>
+                @else
+                    <button type="button" class="rw-btn" wire:click="nextQuestion">Try another →</button>
+                @endif
             @endif
         @else
             <p class="rw-lead">No practice words are ready for this lesson yet.</p>

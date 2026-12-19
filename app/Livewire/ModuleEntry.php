@@ -14,6 +14,7 @@ use App\Services\Pacing\IslandLock;
 use App\Services\Practice\CompetencyCheck;
 use App\Services\Practice\LearningGate;
 use App\Services\Practice\Remediation;
+use App\Services\Practice\StuckLadder;
 use App\Support\OptionShuffler;
 use App\Support\QuestionStem;
 use Illuminate\Support\Facades\Cache;
@@ -189,6 +190,9 @@ class ModuleEntry extends Component
             $this->phase = 'maintenance_due';
             $this->isMaintenance = true;
             $this->isReview = true;
+        } elseif ($progress?->isParked()) {
+            // LL-55: stuck again — the level rests until tomorrow; no door leads back into it today.
+            $this->phase = 'resting';
         } else {
             // needs_work means she has practised here; a diagnostic guess (inferred) is not a start.
             $this->placeInLevel($gate, $module->id, $progress?->status === 'needs_work');
@@ -215,6 +219,21 @@ class ModuleEntry extends Component
             $this->nextStage = 'reteach';
             $this->reteachResumeRoute = $reteach->lessonDone() ? 'practice.reteach' : 'practice.lesson';
             $this->reteachProofsLeft = max(0, ReteachSession::PROOF_TARGET - (int) $reteach->correct_count);
+            $this->lessonSteps = count(Lesson::where('module_id', $moduleId)->where('is_published', true)->value('blocks') ?? []);
+
+            return;
+        }
+
+        // LL-56: a rested level reopens a different way in — the warm-up, then the worked examples.
+        $reopen = app(StuckLadder::class)->pendingReopenStep($studentId, $moduleId);
+        if ($reopen !== null) {
+            $this->stagesDone = [
+                'check' => true,
+                'lesson' => $gate->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_LESSON),
+                'tutorial' => $reopen !== StuckLadder::REOPEN_EXAMPLES && $gate->stageCompleted($studentId, $moduleId, ModuleStageCompletion::STAGE_TUTORIAL),
+            ];
+            $this->phase = 'progress';
+            $this->nextStage = $reopen === StuckLadder::REOPEN_WARMUP ? 'warmup' : 'tutorial';
             $this->lessonSteps = count(Lesson::where('module_id', $moduleId)->where('is_published', true)->value('blocks') ?? []);
 
             return;

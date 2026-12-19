@@ -24,6 +24,11 @@ class StudentProgress extends Model
         'current_rung',
         'current_streak',
         'streak_question_ids',
+        'help_rounds',
+        'parked_until',
+        'reopen_step',
+        'stuck_noted_at',
+        'last_help_at',
     ];
 
     protected $casts = [
@@ -33,7 +38,17 @@ class StudentProgress extends Model
         'current_streak' => 'integer',
         'streak_question_ids' => 'array',
         'mastered_at' => 'datetime',
+        'help_rounds' => 'integer',
+        'parked_until' => 'datetime',
+        'stuck_noted_at' => 'datetime',
+        'last_help_at' => 'datetime',
     ];
+
+    /** LL-55: the level is resting until tomorrow after she got stuck again. */
+    public function isParked(): bool
+    {
+        return $this->parked_until !== null && $this->parked_until->isFuture();
+    }
 
     /**
      * True while a mastered level sits in its grace window — past the due day

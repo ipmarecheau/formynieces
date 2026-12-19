@@ -7,6 +7,7 @@ use App\Models\ReteachSession;
 use App\Models\SyllabusModule;
 use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Practice\Remediation;
+use App\Services\Practice\StuckLadder;
 use App\Support\AnswerMatcher;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
@@ -60,6 +61,18 @@ class ReteachWalk extends Component
 
     /** The open re-teach — its proof position is remembered against it (N4). */
     public ?int $sessionId = null;
+
+    /** LL-58: the re-teach ended without landing (five proof words, fewer than two right). */
+    public bool $ended = false;
+
+    /** LL-58: proof words she may try before the re-teach ends and the level rests. */
+    public const PROOF_MAX_WORDS = 5;
+
+    /** Where the number of proof words she has missed is remembered (LL-58). */
+    public static function proofMissesKey(int $sessionId): string
+    {
+        return "reteach-proof-misses:{$sessionId}";
+    }
 
     /** How long a re-teach remembers which proof word she is on. */
     private const PROOF_MEMORY_DAYS = 30;
@@ -117,7 +130,7 @@ class ReteachWalk extends Component
     /** Grade her typed answer; enough right answers end the re-teach (LL-16/30/33). */
     public function submit(): void
     {
-        if ($this->question === null || ($this->feedback !== null && ! $this->awaitingRetry())) {
+        if ($this->ended || $this->question === null || ($this->feedback !== null && ! $this->awaitingRetry())) {
             return;
         }
 
@@ -138,6 +151,11 @@ class ReteachWalk extends Component
                 'revealed' => $revealed,
             ];
 
+            if ($revealed) {
+                $this->rememberIndex(($this->questionIndex + 1) % max(1, count($this->lessonItems())));
+                $this->countMissedWord();
+            }
+
             return;
         }
 
@@ -155,6 +173,28 @@ class ReteachWalk extends Component
                 session()->flash('reteachResumed', true);
                 $this->redirectRoute('practice.walk', ['module' => $this->moduleId]);
             }
+        }
+    }
+
+    /**
+     * LL-58: a missed proof word counts toward the cap. Five words tried without two right ends the
+     * re-teach — it counts as stuck again, and the level rests until tomorrow (never an endless proof).
+     */
+    private function countMissedWord(): void
+    {
+        if ($this->sessionId === null) {
+            return;
+        }
+
+        $misses = (int) Cache::get(self::proofMissesKey($this->sessionId), 0) + 1;
+        Cache::put(self::proofMissesKey($this->sessionId), $misses, now()->addDays(self::PROOF_MEMORY_DAYS));
+
+        if ($misses + $this->proofsDone >= self::PROOF_MAX_WORDS) {
+            $session = ReteachSession::find($this->sessionId);
+            if ($session !== null && ! $session->isComplete()) {
+                app(StuckLadder::class)->reteachDidNotLand($session);
+            }
+            $this->ended = true;
         }
     }
 

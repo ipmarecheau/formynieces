@@ -34,6 +34,7 @@ use App\Livewire\ReteachWalk;
 use App\Livewire\SyllabusMap;
 use App\Livewire\TutorialWalk;
 use App\Livewire\VoyageOnboarding;
+use App\Livewire\WarmupWalk;
 use App\Livewire\WorldReveal;
 use App\Livewire\WritingStop;
 use App\Services\Diagnostic\DiagnosticReconciliation;
@@ -301,6 +302,10 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/practice/{module}/tutorial', TutorialWalk::class)
             ->name('practice.tutorial');
+
+        // LL-56: the warm-up a rested level reopens with, before its worked examples.
+        Route::get('/practice/{module}/warmup', WarmupWalk::class)
+            ->name('practice.warmup');
 
         // The AI-assisted re-teach, entered when practice goes badly (LL-14…16, LL-22).
         Route::get('/practice/{module}/reteach', ReteachWalk::class)

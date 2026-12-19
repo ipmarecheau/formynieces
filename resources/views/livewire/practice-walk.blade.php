@@ -100,17 +100,29 @@
         </div>
     @endif
 
-    @if ($resumeNotice && ! $reteachSplash)
+    @if ($resumeNotice && ! $reteachSplash && ! $resting)
         <p class="pw-note" data-testid="reteach-resume-notice">{{ $resumeNotice }}</p>
     @endif
     @if ($streakNote)
         <p class="pw-note" data-testid="streak-note">{{ $streakNote }}</p>
     @endif
-    @if (! $reteachSplash && ! $celebration)
+    @if (! $reteachSplash && ! $celebration && ! $resting)
         @include('partials.map-order-ticked'){{-- Orders re-audit 2: the map order just ticked --}}
     @endif
 
-    @if ($reteachSplash)
+    @if ($resting)
+        {{-- LL-55: stuck again — the level rests until tomorrow and reopens a different way (LL-56). --}}
+        <div class="pw-card pw-splash" data-testid="level-resting">
+            <img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle" class="pw-splash-img">
+            <p class="pw-splash-head">Let's give this one a rest until tomorrow 🌙</p>
+            <p class="pw-splash-body">This one's being stubborn — that happens to every sailor. Your brain keeps working on it overnight. Tomorrow we'll come at it a different way: a quick warm-up first, then the examples, then you're back on {{ $rungName }}. Nothing is lost.</p>
+            @if ($nextLevelId)
+                <a href="{{ route('practice.enter', $nextLevelId) }}" class="pw-next">Try another level →</a>
+            @endif
+            <a href="{{ $islandHref }}" class="pw-next">Back to the island →</a>
+        </div>
+
+    @elseif ($reteachSplash)
         <div class="pw-card pw-splash">
             <img src="{{ asset('images/voyage/companion/smooth.webp') }}" alt="Smooth the turtle" class="pw-splash-img">
             @if ($reteachResuming)

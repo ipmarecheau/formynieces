@@ -45,8 +45,13 @@ class ClassBrief
             $mastered = StudentProgress::whereIn('student_id', $ids)->where('module_id', $module)
                 ->where('status', 'mastered')->pluck('student_id');
             $stuck = ReteachSession::whereIn('student_id', $ids)->where('module_id', $module)->whereNull('completed_at')
+                ->whereNull('expired_at')
                 ->where(fn ($q) => $q->where('remediation_cycles', '>=', 2)->orWhereNotNull('left_in_progress_at'))
-                ->pluck('student_id')->unique();
+                ->pluck('student_id')
+                // LL-57: still stuck after a re-teach — the level rested and the ladder took over.
+                ->merge(StudentProgress::whereIn('student_id', $ids)->where('module_id', $module)
+                    ->where('status', '!=', 'mastered')->where('help_rounds', '>=', 2)->pluck('student_id'))
+                ->unique()->values();
 
             return [
                 'topic' => $topic,

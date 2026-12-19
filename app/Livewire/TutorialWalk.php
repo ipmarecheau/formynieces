@@ -11,6 +11,7 @@ use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Practice\LearningGate;
 use App\Services\Practice\PracticeQuestions;
 use App\Services\Practice\QuestionExposure;
+use App\Services\Practice\StuckLadder;
 use App\Services\Practice\WorkedExampleGenerator;
 use App\Support\OptionShuffler;
 use Livewire\Attributes\Layout;
@@ -78,8 +79,10 @@ class TutorialWalk extends Component
             return;
         }
 
-        // Lock before any worked-example generation, so a spent pool costs nothing.
-        $this->guidedLocked = app(GuidedTime::class)->isExhausted(auth()->id());
+        // Lock before any worked-example generation, so a spent pool costs nothing. The examples a rested
+        // level reopens with are help she was sent to, so the guided cap never blocks them (LL-52/56).
+        $reopening = app(StuckLadder::class)->pendingReopenStep(auth()->id(), $module->id) === StuckLadder::REOPEN_EXAMPLES;
+        $this->guidedLocked = ! $reopening && app(GuidedTime::class)->isExhausted(auth()->id());
         if ($this->guidedLocked) {
             return;
         }
@@ -88,6 +91,8 @@ class TutorialWalk extends Component
 
         // If nothing could be built, there is no tutorial content to gate on.
         if ($this->examples === []) {
+            app(StuckLadder::class)->finishReopenStep(auth()->id(), $module->id, StuckLadder::REOPEN_EXAMPLES);
+
             return;
         }
 
@@ -293,6 +298,7 @@ class TutorialWalk extends Component
         }
 
         $this->phase = 'done';
+        app(StuckLadder::class)->finishReopenStep(auth()->id(), $this->moduleId, StuckLadder::REOPEN_EXAMPLES);   // LL-56
         app(LearningGate::class)->markCompleted(
             auth()->id(),
             $this->moduleId,

@@ -216,6 +216,8 @@ Feature: Module learning loop
     And this lesson is marked "in progress" for her
     And it returns for her each day until she completes it
     # Phase 2 (roadmap): her parent is notified with action items and given a worksheet printout.
+    # Amended 2026-12-18 (loop v2 phase 1): "in progress" no longer reopens the same re-teach every day
+    # (the audit found it looped forever). The re-teach ends and counts as being stuck again — see LL-58.
 
   @scenario:LL-16
   Scenario: Proving understanding returns her to practice on the rung she left
@@ -473,3 +475,48 @@ Feature: Module learning loop
     Given she is re-walking a lesson in a re-teach and no remediation step is waiting for her answer
     When she asks Smooth a question about the lesson
     Then Smooth answers it like any lesson question — safety-checked, budget-capped, and never giving away a practice answer
+
+  # ---- Learning loop v2, Phase 1 (2026-12-18): cap the struggle, switch the approach, tell a grown-up.
+
+  @scenario:LL-54
+  Scenario: Ten answers on one rung without clearing it counts as stuck
+    Given she has answered ten questions on her current rung since her last help, without clearing it
+    Then she is treated as stuck, exactly as if she had missed two in a row
+    And more of the same practice is not served
+
+  @scenario:LL-55
+  Scenario: Stuck a second time, the level rests until tomorrow
+    Given she has already had a re-teach on this level since she last climbed a rung
+    When she gets stuck on it again
+    Then the level rests until tomorrow, with a kind message and a way to her other levels
+    And practice, the level page and the re-teach doors all show it resting — none of them loops her back in
+    And her other levels stay open
+
+  @scenario:LL-56
+  Scenario: A rested level reopens with a different way in
+    Given a level rested overnight after she got stuck
+    When she opens it the next day
+    Then it starts with a short warm-up on the skill it builds on, with each answer explained
+    And then the worked examples again
+    And then practice on the same rung, with a fresh in-a-row count
+
+  @scenario:LL-57
+  Scenario: Still stuck after that, her grown-up gets a specific note
+    Given a level has rested and reopened, and she gets stuck on it again
+    Then her grown-up gets a short note naming the level, what she keeps answering, and a two-minute thing to try at home
+    And the note is sent at most once per level per week
+    And her teacher's class brief lists her as stuck on that topic
+    And she is never told she failed — the level rests and stays open
+
+  @scenario:LL-58
+  Scenario: A re-teach that doesn't land ends instead of looping
+    Given she is in a re-teach
+    When three remediation cycles on the same step don't land, or she has tried five proof words without getting two right
+    Then the re-teach ends and counts as being stuck again
+    And she is never sent back into the same re-teach by any door
+
+  @scenario:LL-59
+  Scenario: Climbing clears her help rounds
+    Given she needed help on a level
+    When she clears a rung or learns the level
+    Then her help rounds on that level start again from zero

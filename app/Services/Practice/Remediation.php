@@ -191,7 +191,7 @@ class Remediation
     }
 
     /** When her last re-teach on this module ended — completed, or expired after she left it (LL-31). */
-    private function resetBoundary(int $studentId, int $moduleId): ?Carbon
+    public function resetBoundary(int $studentId, int $moduleId): ?Carbon
     {
         $completed = ReteachSession::query()
             ->where('student_id', $studentId)
@@ -204,7 +204,13 @@ class Remediation
             ->whereNotNull('expired_at')
             ->max('expired_at');
 
-        $latest = max((string) $completed, (string) $expired);
+        // LL-55: a help round without a re-teach (resting the level) also restarts the counters.
+        $lastHelp = StudentProgress::query()
+            ->where('student_id', $studentId)
+            ->where('module_id', $moduleId)
+            ->value('last_help_at');
+
+        $latest = max((string) $completed, (string) $expired, (string) $lastHelp);
 
         return $latest === '' ? null : Carbon::parse($latest);
     }

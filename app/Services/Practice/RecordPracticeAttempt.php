@@ -112,6 +112,7 @@ class RecordPracticeAttempt
                 }
 
                 if ($progress->current_streak >= self::STREAK_TO_CLEAR) {
+                    StuckLadder::cleared($progress);   // LL-59: she climbed — her help rounds start again
                     if ($isMasteryRung) {
                         $progress->status = 'mastered';
                         $progress->mastered_at = now();   // anchors the maintenance window (LL-23/24)

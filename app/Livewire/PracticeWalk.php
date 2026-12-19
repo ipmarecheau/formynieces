@@ -14,6 +14,7 @@ use App\Services\Practice\PracticeQuestions;
 use App\Services\Practice\QuestionExposure;
 use App\Services\Practice\RecordPracticeAttempt;
 use App\Services\Practice\Remediation;
+use App\Services\Practice\StuckLadder;
 use App\Support\OptionShuffler;
 use App\Support\QuestionStem;
 use Illuminate\Support\Carbon;
@@ -49,6 +50,12 @@ class PracticeWalk extends Component
 
     /** After a re-teach trigger: show the warm hand-off splash before routing to the lesson (LL-14). */
     public bool $reteachSplash = false;
+
+    /** LL-55: stuck again — the level is resting until tomorrow, with no question served. */
+    public bool $resting = false;
+
+    /** LL-55: the rung she comes back on after the rest, for the resting message. */
+    public string $rungName = 'Easy';
 
     /** LL-31: the splash is for picking up a re-teach she left part-way, not starting one. */
     public bool $reteachResuming = false;
@@ -111,6 +118,27 @@ class PracticeWalk extends Component
         if (session('reteachResumed')) {
             $rung = self::RUNG_NAMES[$this->rungOrdinal];
             $this->resumeNotice = "You're back on {$rung} — get 3 in a row to climb. You've got this!";
+        }
+
+        $this->rungName = self::RUNG_NAMES[$this->rungOrdinal];
+
+        // LL-55/56: a resting level shows its rest; once rested it reopens a different way in —
+        // the warm-up, then the worked examples — before practice.
+        if (! $this->isMastered && $progress?->isParked()) {
+            $this->showResting();
+
+            return;
+        }
+        $reopen = $this->isMastered ? null : app(StuckLadder::class)->pendingReopenStep(auth()->id(), $module->id);
+        if ($reopen === StuckLadder::REOPEN_WARMUP) {
+            $this->redirectRoute('practice.warmup', ['module' => $module->id]);
+
+            return;
+        }
+        if ($reopen === StuckLadder::REOPEN_EXAMPLES) {
+            $this->redirectRoute('practice.tutorial', ['module' => $module->id]);
+
+            return;
         }
 
         // LL-31: an unfinished re-teach comes first — she picks it up where she left it.
@@ -225,19 +253,23 @@ class PracticeWalk extends Component
 
         $this->awaitingRetry = false;
 
-        // A bad-enough run (two hard misses in a row at D3/D5, or five of the last seven) pulls her
-        // into an AI-assisted re-teach — kindly, never framed as failure (LL-14/LL-22).
-        if (! $wasCorrect) {
+        // A bad-enough run (two hard misses in a row at D3/D5, or five of the last seven), or ten answers on
+        // this rung without clearing it, means she is stuck (LL-14/22/54). The stuck ladder changes the
+        // approach each time: a re-teach first, then a night's rest with a different way in (LL-55/56).
+        if (! $this->isMastered && $this->currentRung === $priorRung) {
             $remediation = app(Remediation::class);
-            // The normal bad-run trigger (two hard misses, or five of seven) applies.
-            $trigger = $remediation->triggerFor(auth()->id(), $this->moduleId);
+            $ladder = app(StuckLadder::class);
+            $trigger = $wasCorrect ? null : $remediation->triggerFor(auth()->id(), $this->moduleId);
+            if ($trigger === null && $ladder->wheelSpinning(auth()->id(), $this->moduleId, $this->currentRung)) {
+                $trigger = 'wheelspin';
+            }
             if ($trigger !== null) {
-                $remediation->start(auth()->id(), $this->moduleId, $trigger);
-                // Don't snap straight into the lesson — show a warm hand-off splash first so the
-                // switch never feels abrupt (LL-14). She taps through when she's ready, and the
-                // re-teach then re-walks the real interactive lesson (LessonWalk sees the open
-                // session and leads on to the D1 proof afterwards).
-                $this->reteachSplash = true;
+                if ($ladder->onStuck(auth()->id(), $this->moduleId, $trigger) === 'reteach') {
+                    // Don't snap straight into the lesson — a warm hand-off splash first (LL-14).
+                    $this->reteachSplash = true;
+                } else {
+                    $this->showResting();
+                }
 
                 return;
             }
@@ -384,6 +416,16 @@ class PracticeWalk extends Component
             && app(IslandLock::class)->lockedMessageFor($student, $next['id']) === null)
             ? $next['id']
             : null;
+    }
+
+    /** LL-55: the resting screen — no question, a kind message, and the way to her other levels. */
+    private function showResting(): void
+    {
+        $this->resting = true;
+        $this->question = null;
+        $this->feedback = null;
+        $this->rungName = self::RUNG_NAMES[$this->rungOrdinal];
+        $this->prepareMasteryExits();
     }
 
     /** Leave the re-teach hand-off splash and begin re-walking the real interactive lesson (LL-14). */
