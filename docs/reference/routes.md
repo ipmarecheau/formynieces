@@ -31,6 +31,7 @@
 | GET | `/admin/live-class` | filament.admin.pages.live-class |
 | GET | `/admin/login` | filament.admin.auth.login |
 | POST | `/admin/logout` | filament.admin.auth.logout |
+| GET | `/admin/loop-results` | filament.admin.pages.loop-results |
 | GET | `/admin/marking-inbox` | filament.admin.pages.marking-inbox |
 | GET | `/admin/onboarding-calls` | filament.admin.resources.onboarding-calls.index |
 | GET | `/admin/pacing-settings` | filament.admin.pages.pacing-settings |
@@ -148,6 +149,7 @@
 | POST | `/login` |  |
 | POST | `/logout` | logout |
 | GET | `/manifest.webmanifest` | manifest |
+| GET | `/mission` | student.mission |
 | GET | `/morning-tide` | student.morning-tide |
 | GET | `/my-map` | student.map |
 | GET | `/onboard` | student.onboard |
@@ -157,6 +159,7 @@
 | GET | `/practice/{module}/lesson` | practice.lesson |
 | GET | `/practice/{module}/reteach` | practice.reteach |
 | GET | `/practice/{module}/tutorial` | practice.tutorial |
+| GET | `/practice/{module}/warmup` | practice.warmup |
 | GET | `/privacy` | privacy |
 | POST | `/push/token` | push.token |
 | GET | `/qa/manifest` | qa.manifest |

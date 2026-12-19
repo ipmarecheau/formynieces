@@ -2,11 +2,11 @@
 
 # Feature Status
 
-Generated from `formynieces-spec/features/*.feature`. **699 scenarios** across 69 features (406 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
+Generated from `formynieces-spec/features/*.feature`. **720 scenarios** across 71 features (427 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
 
 | Feature | Tier | Scenarios |
 |---|---|---:|
-| Module learning loop | MVP | 58 |
+| Module learning loop | MVP | 71 |
 | Captain's Orders — the daily brief and the day's minimum | MVP | 32 |
 | Child sign-up with grown-up confirmation | MVP | 23 |
 | Guardian account and child setup | MVP | 19 |
@@ -34,6 +34,7 @@ Generated from `formynieces-spec/features/*.feature`. **699 scenarios** across 6
 | Guardian account and billing | MVP | 6 |
 | Smooth's guide — contextual how-to coaching | MVP | 6 |
 | Blog / resources library | MVP | 5 |
+| Daily missions — one short mission a day that always ends | MVP | 5 |
 | In-app help — a cry for help from anywhere, caught early | MVP | 5 |
 | Lesson bank import and export | MVP | 5 |
 | Discoverability — technical / on-page SEO | MVP | 5 |
@@ -41,6 +42,7 @@ Generated from `formynieces-spec/features/*.feature`. **699 scenarios** across 6
 | Admin content and pacing settings | MVP | 4 |
 | Parent onboarding call — book 15 minutes with the founder | MVP | 4 |
 | Contact us — a message reaches a human | MVP | 3 |
+| Honest measurement — progress against her own start, and who is not progressing | MVP | 3 |
 | How we teach — the methodology page | MVP | 3 |
 | Per-student activity log — one child's journey at a glance | MVP | 3 |
 | Parent daily task notifications | MVP | 2 |
