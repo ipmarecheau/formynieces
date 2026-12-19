@@ -1,7 +1,7 @@
 # SmoothSeas — Engineering Wiki
 
 SmoothSeas is an SEA-exam preparation platform for primary-school students in Trinidad & Tobago.
-A child works a daily **learning loop** (lesson → practice → mastery) across a gamified **Voyage**
+A child works a daily **learning loop** (a short daily mission: lesson → practice → learned → re-checked → mastered) across a gamified **Voyage**
 map; a guardian sees an honest **progress dashboard**. The teaching engine is deterministic PHP;
 AI is used only at the edges (essay scoring, re-teach chat, OCR), always behind budget caps.
 

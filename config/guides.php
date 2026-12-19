@@ -14,8 +14,8 @@ return [
         'pose' => 'chart',
         'lines' => [
             'You climb three rungs — Easy, then Medium, then Tricky — getting a little trickier each time.',
-            'Every question gives you two tries, so a slip is never the end — have another go!',
-            'To master a stop, get three right on your FIRST try on Tricky. You’ve got this! 🐢',
+            'Every question gives you two tries, so a slip is never the end. On Easy you get a clue, on Medium a clue if you ask, and on Tricky you show it’s yours!',
+            'Get three right on your FIRST try on Tricky and you’ve learned it. Two days later, three more with no help make it Mastered. You’ve got this! 🐢',
         ],
     ],
 
@@ -64,9 +64,9 @@ return [
         'title' => 'A level needs a quick review! ⭐',
         'pose' => 'chart',
         'lines' => [
-            'One of your mastered levels is glowing red on the map — keep it sharp before your star slips.',
+            'One of your levels is glowing red on the map: it’s time for its re-check, so keep it sharp before your star slips.',
             'Tap the red, pulsing stop to open its quick re-check.',
-            'Answer three tricky questions right on the first try, and your star is safe for another two weeks!',
+            'Answer three tricky questions right on the first try, with no help. Pass, and it’s Mastered for another two weeks!',
         ],
     ],
 

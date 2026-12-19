@@ -54,7 +54,7 @@
                 <div class="hw-steps">
                     <div class="hw-step"><h3>One mission a day</h3><p>About 10–15 minutes: a quick check on something learned a few days ago, today's level, and two SEA-style questions. It always ends.</p></div>
                     <div class="hw-step"><h3>Lesson first</h3><p>A new level starts with Smooth teaching the idea, then worked examples, before any practice.</p></div>
-                    <div class="hw-step"><h3>Practice with help</h3><p>Three rungs — Easy, Medium, Tricky — climbed three right answers in a row at a time. A miss gets a hint and a second try.</p></div>
+                    <div class="hw-step"><h3>Practice with help</h3><p>Three rungs — Easy, Medium, Tricky — climbed three right answers in a row at a time. A miss gets a second try, with a clue on the easier rungs.</p></div>
                     <div class="hw-step"><h3>Learned, then Mastered</h3><p>Three first-try right answers on Tricky means <strong>Learned</strong>. A few days later, three Tricky questions with no help means <strong>Mastered</strong>.</p></div>
                     <div class="hw-step"><h3>A safety net</h3><p>If your child is stuck, we change the approach instead of repeating it, give it a rest overnight, and then tell you exactly what to try.</p></div>
                 </div>
@@ -74,7 +74,7 @@
 
             <div class="hw-sec">
                 <h2>Practice with help that fades</h2>
-                <p>Practice climbs three rungs: Easy, Medium and Tricky. Three right answers in a row clears a rung. When your child gets one wrong, they see a hint and get a second try — and on Easy and Medium a right second try still counts. On Tricky, only first-try answers count toward the climb, because that's where we check they can do it alone. Asking for help never takes away progress they've already made.</p>
+                <p>Practice climbs three rungs: Easy, Medium and Tricky. Three right answers in a row clears a rung. When your child gets one wrong, they always get a second try, and the help fades as they climb: on Easy a clue appears straight away, on Medium a “Need a clue?” button is there if they want it, and on Tricky there are no clues. On Easy and Medium a right second try still counts. On Tricky, only first-try answers count toward the climb, because that's where we check they can do it alone. Asking for help never takes away progress they've already made.</p>
                 <div class="hw-why"><strong>Why</strong>Step-by-step help is what makes tutoring work. A major review found tutoring systems that give feedback on each step came close to a human tutor (effect size 0.76 against 0.79), while systems that only marked the final answer reached 0.31 (<a href="https://eric.ed.gov/?id=EJ946764">VanLehn, 2011</a>). Parents and children complain most about apps where one mistake wipes out progress, and children avoid asking for help when it costs them points (<a href="https://www.educationnext.org/comparing-online-ai-assisted-learning-students-view-khan-academy-khanmigo/">a student's account in Education Next</a>) — so help never costs visible progress here.</div>
             </div>
 

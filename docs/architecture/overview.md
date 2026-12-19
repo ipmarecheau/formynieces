@@ -69,7 +69,7 @@ See [Environments](../operations/environments.md) for the full prod/staging/dev 
 
 | Component | Role | Where |
 |---|---|---|
-| **Learning loop** | Lesson → competency check → practice → mastery, with re-teach | `app/Livewire/{LessonWalk,ModuleEntry,PracticeWalk,ReteachWalk,TutorialWalk}`, `app/Services/Practice/*` |
+| **Learning loop** | Daily mission → lesson → worked examples → practice (fading clues) → Learned → no-help re-check → Mastered, with the stuck ladder (re-teach, rest, grown-up note) and honest measurement | `app/Livewire/{MissionPage,LessonWalk,ModuleEntry,PracticeWalk,ReteachWalk,TutorialWalk,WarmupWalk}`, `app/Services/Practice/*` |
 | **Diagnostic engine** | Adaptive placement; prerequisite inference. **Pure PHP, no AI** | `app/Services/Diagnostic/*` |
 | **Voyage** | The gamified map that is the student home | `app/Services/Pacing/AdventureMapBuilder.php`, `app/Support/Voyage*` |
 | **Guardian portal** | Honest dashboard, family, billing, school journal | `app/Livewire/Guardian*`, `app/Http/Controllers/Guardian*` |
