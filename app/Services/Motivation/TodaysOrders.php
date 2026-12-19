@@ -213,7 +213,7 @@ class TodaysOrders
         return match ($key) {
             'morning_tide' => route('student.morning-tide'),
             'writing' => route('student.writing'),
-            default => $nextLesson !== null ? route('practice.enter', $nextLesson['id']) : route('student.voyage'),
+            default => route('student.mission'),   // DM-01: the map order opens today's mission
         };
     }
 

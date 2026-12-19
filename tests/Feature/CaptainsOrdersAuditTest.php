@@ -21,6 +21,7 @@ use App\Services\Crews\XpLedger;
 use App\Services\Motivation\DailyPlanComposer;
 use App\Services\Motivation\TodaysOrders;
 use App\Services\Pacing\AdventureMapBuilder;
+use App\Services\Practice\DailyMission;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
@@ -148,7 +149,9 @@ it('points the Continue card, Sail the map, the briefing and homework at the sam
     $url = route('practice.enter', $modules[9]->id);
     $this->actingAs($child)->get(route('student.voyage'))
         ->assertSeeHtml('data-testid="continue-level" href="'.$url.'"');
-    Livewire::actingAs($child)->test(CaptainsOrders::class)->assertSeeHtml('href="'.$url.'"')->assertSeeText('Continue');
+    // DM-01: the Orders row opens today's mission, whose level part is this same lesson.
+    Livewire::actingAs($child)->test(CaptainsOrders::class)->assertSeeHtml('href="'.route('student.mission').'"')->assertSeeText('Continue');
+    expect(collect(app(DailyMission::class)->for($child)['parts'])->firstWhere('key', 'level')['url'])->toBe($url);
     Livewire::actingAs($child)->test(SmoothBriefing::class)->assertSeeText('Sail the map: Topic 10');
     Livewire::actingAs($child)->test(HomeworkPanel::class)->assertSee($url, false);
 })->group('scenario:CO-18');

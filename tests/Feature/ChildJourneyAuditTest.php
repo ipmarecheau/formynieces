@@ -221,7 +221,7 @@ it('gives Orders a finish line: a done ring, a hint and a button on every order'
         ->assertSeeText('0/2')
         ->assertSeeText('About 10 min')
         ->assertSeeText('+20 XP a lesson')
-        ->assertSeeHtml('href="'.route('practice.enter', $modules[0]->id).'"')
+        ->assertSeeHtml('href="'.route('student.mission').'"')   // DM-01: Sail the map opens today's mission
         ->assertDontSeeText('AT SEA');
     Carbon::setTestNow();
 })->group('journey-audit');
@@ -268,7 +268,7 @@ it('chains a finished Morning Tide on to the next order', function () {
     DailyPlan::create(['student_id' => $child->id, 'date' => '2026-12-14', 'duties' => ['morning_tide' => true, 'map' => false]]);
 
     expect(CaptainsOrders::nextOrderFor($child, 'morning_tide'))
-        ->toBe(['label' => 'Sail the map', 'url' => route('student.voyage')]);
+        ->toBe(['label' => 'Sail the map', 'url' => route('student.mission')]);   // DM-01: the map order opens today's mission
     Carbon::setTestNow();
 })->group('journey-audit');
 

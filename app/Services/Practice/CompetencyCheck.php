@@ -137,6 +137,8 @@ class CompetencyCheck
             $this->topUp($studentId, $moduleId);                      // LL-62
         }
 
+        app(DailyMission::class)->recheckTaken($studentId, $moduleId);   // DM-02: pass or miss
+
         return $passed;
     }
 

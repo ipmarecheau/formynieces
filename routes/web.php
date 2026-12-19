@@ -27,6 +27,7 @@ use App\Livewire\GuardianFamily;
 use App\Livewire\GuardianProgress;
 use App\Livewire\HomeworkPanel;
 use App\Livewire\LessonWalk;
+use App\Livewire\MissionPage;
 use App\Livewire\ModuleEntry;
 use App\Livewire\MorningTide;
 use App\Livewire\PracticeWalk;
@@ -275,6 +276,10 @@ Route::middleware('auth')->group(function () {
         // The Morning Tide — the daily reading + vocabulary ritual. [DR/DV]
         Route::get('/morning-tide', MorningTide::class)
             ->name('student.morning-tide');
+
+        // Today's mission behind "Sail the map" — re-check, today's level, exam mix. [DM-01..05]
+        Route::get('/mission', MissionPage::class)
+            ->name('student.mission');
 
         // The Writer's Log — the parallel writing track's home, reached from the
         // Writer's Log stop on any island. [WR-01/02/03]

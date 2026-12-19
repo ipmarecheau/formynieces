@@ -14,6 +14,7 @@ class DailyPlan extends Model
         'duties',
         'completed_at',
         'parent_summary_sent_at',
+        'mission',
     ];
 
     protected $casts = [
@@ -22,6 +23,7 @@ class DailyPlan extends Model
         'duties' => 'array',
         'completed_at' => 'datetime',
         'parent_summary_sent_at' => 'datetime',
+        'mission' => 'array',
     ];
 
     public function student(): BelongsTo
