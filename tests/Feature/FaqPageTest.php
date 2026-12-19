@@ -51,3 +51,16 @@ it('funnels to the onboarding call at the end', function () {
         ->assertSee('Book a free 15-minute call')
         ->assertSee(route('book.call'));
 })->group('scenario:FQ-05');
+
+it('explains how we teach and the research behind it', function () {
+    $this->get(route('faq'))
+        ->assertOk()
+        ->assertSeeText('How we teach')
+        ->assertSeeText('What happens when my child gets stuck?')
+        ->assertSeeText('How do you know a topic is really learned?')
+        ->assertSeeText('Is this based on research?')
+        ->assertSeeText('Alpha School')
+        ->assertSeeText('What results should we expect?')
+        ->assertSee('https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html', false)
+        ->assertSee(route('how-we-teach'), false);
+})->group('scenario:FQ-07');

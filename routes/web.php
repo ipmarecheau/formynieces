@@ -49,6 +49,7 @@ Route::get('/', function () {
 // Public marketing pages + the parent onboarding call (AB/FQ/CU/OC).
 Route::get('/about', [PublicPageController::class, 'about'])->name('about');
 Route::get('/faq', [PublicPageController::class, 'faq'])->name('faq');
+Route::get('/how-we-teach', [PublicPageController::class, 'howWeTeach'])->name('how-we-teach');
 Route::get('/contact', [PublicPageController::class, 'contact'])->name('contact');
 Route::get('/terms', [PublicPageController::class, 'terms'])->name('terms');
 

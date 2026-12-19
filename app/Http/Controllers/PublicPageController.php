@@ -29,6 +29,12 @@ class PublicPageController extends Controller
         return view('faq');
     }
 
+    /** HT-01..03: the learning method, step by step, with the research behind each choice. */
+    public function howWeTeach(): View
+    {
+        return view('how-we-teach');
+    }
+
     public function contact(): View
     {
         return view('contact');
@@ -54,6 +60,7 @@ class PublicPageController extends Controller
             url('/'),
             route('about'),
             route('faq'),
+            route('how-we-teach'),
             route('contact'),
             route('book.call'),
             route('terms'),

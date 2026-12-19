@@ -19,6 +19,7 @@
         </div>
         <nav aria-label="Footer">
             <a href="{{ route('about') }}">About</a>
+            <a href="{{ route('how-we-teach') }}">How we teach</a>
             <a href="{{ route('faq') }}">FAQ</a>
             <a href="{{ route('blog.index') }}">Blog</a>
             <a href="{{ route('contact') }}">Contact</a>

@@ -46,3 +46,12 @@ Feature: FAQ page — answer the questions parents actually ask
     And SmoothSeas is described as the extra lessons, alongside school
     And daily time covers class nights and app-only days
     And the equipment answer names the Zoom app
+
+  @scenario:FQ-07
+  Scenario: The FAQ explains how we teach and the research behind it
+    Given a visitor reads the FAQ
+    Then a "How we teach" group explains the daily mission, lesson-first teaching, learned-then-mastered, and what happens when a child is stuck
+    And it says why the AI helps after authored hints instead of leading
+    And it names the research each choice rests on, with links to the studies
+    And it gives an honest answer about Alpha School / 2 Hour Learning and about the results to expect
+    And it links to the full "How we teach" methodology page

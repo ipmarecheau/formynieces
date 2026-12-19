@@ -137,6 +137,7 @@
 | GET | `/homework` | student.homework |
 | GET | `/homework/pages/{page}` | homework.page |
 | GET | `/homework/{assignment}/worksheet` | homework.worksheet |
+| GET | `/how-we-teach` | how-we-teach |
 | GET | `/lesson-bank/export/{lesson}` | lessons.export |
 | GET | `/livewire/livewire.js` |  |
 | GET | `/livewire/livewire.min.js.map` |  |
