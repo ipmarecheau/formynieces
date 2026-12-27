@@ -1,6 +1,126 @@
-# Session Handoff — 2026-12-18 · PROD @ 46d6179 · DEV @ 3f574b5: learning loop v2 (all 5 phases) on dev for browser checks
+# Session Handoff — 2026-12-27 · PROD = MAIN = DEV @ 1d232d9: learning loop v2 + audit fixes LIVE; browser checks + specs:verify owed
 
 Latest session on top. This section supersedes older ones where they conflict.
+
+
+## 2026-12-27 — SHIPPED loop v2 to PROD (1d232d9) + Obsidian vault of all project docs
+
+**State:** main = origin/main = prod = :8000 dev = `feat/learning-loop-v2` @ **1d232d9**. Nothing uncommitted in
+/root/dev/formynieces-loop. This checkout (`landing/simple-devices`) is 35 behind main and carries only handoff notes +
+untracked probe .mjs files — do not build from it.
+
+- 2026-12-19: committed 1d232d9 (v2 audit P1–P3 fixes + `lessons:loop-audit`), fast-forwarded the :8000 worktree,
+  backed up the dev DB to /root/dev/db-backups/dev-before-loop-audit-fixes-2026-12-19.sqlite, migrated dev.
+- 2026-12-21: Isaac said "commit and push to production" → pushed feat/learning-loop-v2 → origin/main (all 10 loop-v2
+  commits: How we teach page, phases 0–5, docs, audit fixes). CI run 50725391101 green; deploy ran the 5 new
+  migrations (stuck ladder cols, confirmed_at + backfill of existing mastered rows, daily_plans.mission, topped_up_at,
+  sayback_unconfirmed) — all additive. smoothseas.org/up = 200.
+- **Owed:** Isaac's browser checks (mission rich HTML + finish line; missed re-check keeps star → Medium top-up; free
+  clues; resting level → "Try another level"; parent trend range; feelings reply in Smooth chat), then specs:verify for
+  LL-50..76, DM-01..10, HM-01..04, HT-01..03, FQ-07.
+- **Content work from the lesson audit** (reports in /root/dev/formynieces-loop/storage/app/lesson-loop-audit/2026-12-19_084429/):
+  0 misconception tags in the whole bank; 7 levels lack a prerequisite; 7 fill-blanks use "__" not "___";
+  ELA-007 has no practiceItems. Re-run any time: `php artisan lessons:loop-audit`.
+- **Obsidian vault** built 2026-12-27 at /root/.config/ls-obsidian/smoothseas-vault (symlink /root/dev/smoothseas-vault; zip /root/dev/smoothseas-vault.zip), registered in the self-hosted Obsidian container ("obsidian", https://obsidian.172.233.163.6.nip.io, /config/smoothseas-vault): wiki, all
+  .feature specs as notes, handoffs, design/SEO docs, project memory (credentials redacted), audits, and a
+  "Live classes & Zoom" section collecting all the Zoom/LiveKit ideation (options, costings, class plan, integration
+  audit Phase 5, Zoom API map, open decisions). Regenerate with `python3 /root/dev/smoothseas-vault/_build/build.py`.
+- **Still open from before:** Zoom vs LiveKit decision (blocks CL-12 AI assistant, per-child join links, Zoom in-app);
+  sample parent digest; LinkedIn-only parents check; signup-chooser/LP-09/LP-17 browser checks.
+
+
+## 2026-12-19 (later) — v2 AUDIT P1–P3 ALL FIXED + lessons:loop-audit built. UNCOMMITTED in /root/dev/formynieces-loop.
+
+- Every finding from the v2 audit artifact fixed (P1 #1–2, P2 #3–8 + F7/F9/F11, P3 #9–17 + F12/F13). New scenarios
+  LL-67..76, DM-06..10, HM-04 (in the .feature files); tests/Feature/LoopV2AuditFixesTest.php (20 tests). Full suite
+  1333 passed / 14 skipped. Pint clean.
+- 2 NEW additive migrations: student_progress.topped_up_at (missed re-check keeps the star/islands), reteach_sessions.
+  sayback_unconfirmed (F7). Dev :8000 DB NOT migrated — needs Isaac's G7 yes after the commit is fast-forwarded there.
+- Defaults chosen (flag to Isaac): clued answers neither count nor break 3-in-a-row (#12); honest trend = 30 vs 30,
+  Medium/Tricky balanced, range shown, up/down only past ~2 SE (#8); "Sail the map" = mission complete once a mission
+  exists (#4); lesson answers now server-side (F13 — tests use lessonCheckAnswer() helper in tests/Pest.php).
+- NEW tool: `php artisan lessons:loop-audit [--module=] [--subject=] [--all] [--out=]` — LessonLoopTemplate (contract,
+  numbers pulled from the loop's own constants) + LessonLoopAudit (no-AI simulator: Ace / Learner / Struggler through the
+  real services, rolled-back transaction, mail/notifications/HTTP faked). 90 lessons ≈ 100 s.
+  Run on a scratch copy of the dev DB: 0 blocked · 14 gaps · 76 polish · 0 ready. Reports (git-ignored):
+  /root/dev/formynieces-loop/storage/app/lesson-loop-audit/2026-12-19_084429/index.md (+ lessons/*.md, audit.json).
+- Next: G4 commit (include docs/reference/schema.md + docs/features/index.md regen) → ff the :8000 worktree → G7 migrate
+  dev → Isaac browser checks → specs:verify. Content work from the audit: misconception tags (0 in bank), prerequisites
+  for 7 levels, "__"→"___" in 7 fill-blanks, practiceItems for ELA-007.
+
+
+## 2026-12-19 — v2 AUDIT DONE; NEXT = fix 2 P1s + top-up bug (awaiting Isaac's go). Nothing pushed.
+
+**State at handoff**
+- Branch **feat/learning-loop-v2** (worktree /root/dev/formynieces-loop) @ 3f574b5, 8 commits on main 46d6179, LOCAL ONLY
+  (see the 2026-12-18 section below for the per-commit list). Full suite at 3f574b5: 1309 passed / 14 skipped.
+- Loop worktree is DIRTY: `docs/reference/schema.md` +268 lines (uncommitted). The committed copy at 90a0ce2 has an
+  empty table list (docs:generate ran against an empty DB); this diff is the correct regenerated list. Commit it with
+  the next fix (G4) — don't discard.
+- DEV :8000 (worktree .claude/worktrees/agent-a0d90a93b5c39d773, artisan serve --no-reload, mail=log) @ 3f574b5,
+  dev DB migrated (3 additive migrations: student_progress stuck-ladder cols, student_progress.confirmed_at,
+  daily_plans.mission). Pre-migration backup: /tmp/claude-0/s/268896286646/scratchpad/dev-db-before-loop-v2.sqlite
+  (scratchpad — may be cleared on reboot; copy somewhere durable if it matters).
+- PROD untouched @ 46d6179. landing/simple-devices has handoff commits fd2a418, b7efdb8 (+ this one) unpushed.
+- Isaac's 4 design questions still unanswered → defaults in force: daily missions yes; grown-up note push+email
+  ≤1/level/week; re-check 2 days after Learned; Phase 0 first.
+
+**Docs pass (Isaac: "did you update all associated documentation?") — DONE in 3f574b5:** docs/architecture/learning-loop.md
+rewritten (mermaid, rungs, Learned/Mastered, fading clues, stuck ladder, mission, honest measurement, gates, specs),
+overview.md + docs/index.md, /how-we-teach clue copy, config/guides.php practice/review lines.
+
+**Audit artifact:** "Learning loop v2 audit — 2026-12-18" https://claude.ai/artifact/LSRLYZNY3P5WTFHJWvyQNq
+(background agent; read-only; couldn't build a test DB so some findings are from code reading). Original audit
+F1–F6 + F8 fixed, F7 partly, F9–F13 still open. New: 2 P1 · 9 P2 · 11 P3.
+
+P1 (must fix before Isaac tests):
+1. **Raw HTML in mission exam-mix + warm-up.** `resources/views/livewire/mission-page.blade.php:56,64` and
+   `warmup-walk.blade.php:33,41` output prompt/explanation with `{{ }}` → tags shown as text. Hits 2,176 of 4,181
+   D3/D5 questions; 233 lose a picture/table. Fix: render exactly the way PracticeWalk's view renders rich question
+   content (same sanitised `{!! !!}` path/helper — copy it, don't invent a new one). Tests used plain-text prompts.
+2. **Missed review re-locks islands.** `CompetencyCheck::topUp()` sets status needs_work + mastered_at null → the
+   island stops counting as conquered → later islands padlock again; a child who SKIPS the review keeps the star
+   (punishes trying). Fix direction: a missed review should drop her to Medium for the climb without un-conquering
+   for gating (e.g. keep a "was mastered" signal the island/gate check honours), or gate on ever-mastered.
+
+P2 worth fixing in the same batch:
+3. **Top-up → lesson (breaks LL-62).** Tested-out level + missed re-check → "Top up on Medium" → practice.walk →
+   LearningGate redirects to the lesson because lesson/tutorial stages were never done. Fix: let the gate pass
+   when progress shows the level was earned (mastered_at/confirmed history or the top-up state).
+4. Two finish lines: "Sail the map — done for today!" fires after any stage or 5 answers, while finishing the
+   mission ticks nothing in Captain's Orders. Should be one rule: mission complete = map order done.
+5. Exam-mix answers aren't written to QuestionExposure → a question just seen with its explanation can be served
+   in the no-help re-check.
+6. A parked (resting) level stays "today's level" in the mission all day.
+7. Wheel-spin count (10 answers on a rung) includes old Medium answers after a top-up → can fire instantly.
+8. HonestProgress 10-vs-10 trend is mostly noise, and uses practice-bank D3/D5, not real SEA papers — label it
+   honestly or widen the window.
+9. F7 (partly), F9, F11 still open from the original audit — details in the artifact.
+P3s (11): wording/edge cases — see artifact.
+
+**Plan offered to Isaac (no reply yet): "Shall I fix the two P1s and the top-up bug now and update dev?"**
+If yes, in /root/dev/formynieces-loop:
+1. Failing tests first (rich-HTML prompt renders as HTML on /mission + warm-up; missed review keeps later islands
+   open; tested-out top-up lands on practice, not lesson). Tag LL-/DM- groups (new IDs in the .feature files).
+2. Fix, run affected groups, then `./vendor/bin/pest --compact --parallel` + `vendor/bin/pint --dirty --format agent`.
+3. G4 commit (include schema.md), fast-forward the :8000 worktree (`git -C …/agent-a0d90a93b5c39d773 merge --ff-only
+   feat/learning-loop-v2`), no migrations expected; run repo-status.sh. No push without G6.
+Ask whether to include P2 #4–#8 in the same batch.
+
+**Still owed after that:** Isaac's browser checks on dev (list in the 2026-12-18 section below) → specs:verify
+(HT-01..03, FQ-07, LL-50..66, DM-01..05, HM-01..03) → G6 merge to main + push (deploys prod; the 3 migrations run
+there — they're additive; the confirmed_at backfill marks existing masteries as already Mastered).
+Offer stands: seed a time-shifted test child on dev to show the 2-day re-check, next-day reopen, 20-answer trend.
+
+**Gotchas learned this build** (for whoever fixes the above):
+- assertSee escapes apostrophes → use assertSeeText for "You've…".
+- PracticeWalk tests on gated modules need lesson + tutorial ModuleStageCompletion rows (with completed_at), or
+  LearningGate redirects and Livewire throws "Invalid snapshot".
+- Guardian dashboard hides cards for a "new" child — fixtures need a StudentJourney.
+- PracticeAttempt fixtures need `difficulty`.
+- Clue text falls back to the lesson block `rule` — the bank has 1 hint in 6,176 questions.
+
+---
 
 
 ## 2026-12-18 (latest) — BUILT: learning loop v2, all 5 phases + How we teach page — ON DEV, NOT PUSHED
@@ -25,7 +145,7 @@ Branch **feat/learning-loop-v2** (worktree /root/dev/formynieces-loop), 8 commit
 - A background detailed audit of loop v2 was launched (artifact "Learning loop v2 audit — 2026-12-18") — check its findings before merge.
 Full suite 1309 passed / 14 skipped. New specs: learning_loop.feature LL-50..66, daily_missions.feature, honest_measurement.feature, how_we_teach.feature, FQ-07; index updated.
 
-**DEV:** :8000 worktree agent-a0d90a93b5c39d773 fast-forwarded to 90a0ce2; its dev DB migrated (3 additive migrations).
+**DEV:** :8000 worktree agent-a0d90a93b5c39d773 fast-forwarded to 90a0ce2 (later 3f574b5); its dev DB migrated (3 additive migrations).
 Backup of dev DB before: /tmp/claude-0/s/268896286646/scratchpad/dev-db-before-loop-v2.sqlite. /how-we-teach, /faq 200.
 
 **Browser checks owed (Isaac, on dev):** /how-we-teach + FAQ section; Orders → Sail the map → mission + exam mix;
