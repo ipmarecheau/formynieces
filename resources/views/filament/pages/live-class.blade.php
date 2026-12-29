@@ -48,7 +48,9 @@
             @endif
             <span style="flex:1"></span>
             <input class="lc-in" style="width:min(320px,100%)" type="url" wire:model="meetingUrl" placeholder="Zoom meeting link" aria-label="Meeting link">
+            <input class="lc-in" style="width:min(140px,100%)" type="text" wire:model="meetingPasscode" placeholder="Passcode" aria-label="Meeting passcode" autocomplete="off">
             <button type="button" class="lc-btn" wire:click="saveMeetingUrl">Save link</button>
+            @error('meetingUrl') <span class="lc-muted" style="flex-basis:100%;color:#b42318;">{{ $message }}</span> @enderror
         </div>
 
         {{-- CL-13: cancel one class; families are told and no class pushes go out for it --}}

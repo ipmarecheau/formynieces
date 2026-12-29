@@ -14,9 +14,11 @@ use App\Services\Classes\ClassPlan;
 use App\Services\Classes\ClassTimetable;
 use App\Services\Classes\LiveClassroom;
 use App\Services\Classes\LiveQuiz;
+use App\Services\Classes\ZoomMeetingSdk;
 use App\Services\Push\Notifications\ClassNotifier;
 use BackedEnum;
 use Carbon\CarbonImmutable;
+use Closure;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -47,6 +49,9 @@ class LiveClass extends Page
     public string $group = 'foundation';
 
     public string $meetingUrl = '';
+
+    /** ZM-07: the plain meeting passcode — the pwd= in an invite link is encrypted. */
+    public string $meetingPasscode = '';
 
     public string $covered = '';
 
@@ -155,8 +160,18 @@ class LiveClass extends Page
 
     public function saveMeetingUrl(): void
     {
-        $this->validate(['meetingUrl' => ['nullable', 'url', 'max:500']]);
-        app(ClassTimetable::class)->setMeetingUrl($this->group, $this->meetingUrl);
+        $this->validate([
+            'meetingUrl' => ['nullable', 'url', 'max:500', function (string $attribute, mixed $value, Closure $fail): void {
+                // ZM-07: only a Zoom meeting link — the in-app class needs its meeting number.
+                if (filled($value) && ZoomMeetingSdk::meetingNumberFrom((string) $value) === null) {
+                    $fail('That is not a Zoom meeting link. Copy the "Join Zoom Meeting" link — it has /j/ and the meeting number.');
+                }
+            }],
+            'meetingPasscode' => ['nullable', 'string', 'max:20'],
+        ]);
+        $timetable = app(ClassTimetable::class);
+        $timetable->setMeetingUrl($this->group, $this->meetingUrl);
+        $timetable->setMeetingPasscode($this->group, trim($this->meetingPasscode));
         Notification::make()->title('Meeting link saved')->success()->send();
     }
 
@@ -339,6 +354,7 @@ class LiveClass extends Page
     {
         $timetable = app(ClassTimetable::class);
         $this->meetingUrl = (string) $timetable->meetingUrl($this->group);
+        $this->meetingPasscode = (string) $timetable->meetingPasscode($this->group);
         $session = $this->classSession();
         $this->covered = (string) $session?->covered;
         $this->groups = $session?->groups ?? [];

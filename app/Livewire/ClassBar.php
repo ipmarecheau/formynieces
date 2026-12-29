@@ -20,8 +20,14 @@ use Livewire\Component;
  */
 class ClassBar extends Component
 {
-    /** "home" = the full card on her Voyage; "inline" = only live moments, above practice. */
+    /**
+     * "home" = the full card on her Voyage; "inline" = only live moments, above practice;
+     * "room" = the activity panel beside the in-app class meeting (ZM-08..11).
+     */
     public string $placement = 'home';
+
+    /** ZM-11: on the class page, practice the teacher sent runs inside the panel, not a new page. */
+    public ?int $embeddedModuleId = null;
 
     public function answer(int $questionId, int $chosenIndex, LiveQuiz $quiz): void
     {
@@ -43,7 +49,7 @@ class ClassBar extends Component
 
         if ($message?->kind === ClassMessage::KIND_PRACTICE && $message->syllabus_module_id) {
             $message->update(['seen_at' => now()]);
-            $this->redirectRoute('practice.enter', ['module' => $message->syllabus_module_id]);
+            $this->openModule($message->syllabus_module_id);
         }
     }
 
@@ -54,8 +60,26 @@ class ClassBar extends Component
 
         if ($message?->syllabus_module_id) {
             $message->update(['seen_at' => now()]);
-            $this->redirectRoute('practice.enter', ['module' => $message->syllabus_module_id]);
+            $this->openModule($message->syllabus_module_id);
         }
+    }
+
+    /** ZM-11: close the practice running in the class page's panel. */
+    public function closePractice(): void
+    {
+        $this->embeddedModuleId = null;
+    }
+
+    /** Leaving the class page would end her meeting, so there the practice opens inside the panel. */
+    private function openModule(int $moduleId): void
+    {
+        if ($this->placement === 'room') {
+            $this->embeddedModuleId = $moduleId;
+
+            return;
+        }
+
+        $this->redirectRoute('practice.enter', ['module' => $moduleId]);
     }
 
     public function dismiss(int $messageId): void

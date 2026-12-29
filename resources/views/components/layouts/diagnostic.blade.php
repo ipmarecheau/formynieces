@@ -65,7 +65,8 @@
 
     <div class="dx-content">
         {{-- CL-06/07/08: live class moments (a question, a nudge, practice sent) reach her mid-practice. --}}
-        @if (auth()->user()?->role === 'student')
+        {{-- ZM-11: not inside the class page's practice frame — the panel around it already shows these. --}}
+        @if (auth()->user()?->role === 'student' && request()->header('Sec-Fetch-Dest') !== 'iframe')
             <div style="max-width:640px;margin:0 auto;padding:0 12px;">
                 <livewire:class-bar placement="inline" wire:key="class-bar-inline" />
             </div>

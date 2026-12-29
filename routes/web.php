@@ -3,6 +3,7 @@
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ChildSetupController;
 use App\Http\Controllers\Classes\ClassJoinController;
+use App\Http\Controllers\Classes\ClassRoomController;
 use App\Http\Controllers\Classes\HomeworkFileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceTokenController;
@@ -210,6 +211,9 @@ Route::middleware('auth')->group(function () {
 
         // CL-02/04: Join class — records attendance, then opens the class meeting.
         Route::get('/class/join', ClassJoinController::class)->name('class.join');
+
+        // ZM-01..11: the class inside the app — the Zoom meeting beside the activity panel.
+        Route::get('/class', ClassRoomController::class)->name('class.room');
 
         // ED-02: the fortnightly exam drill, sat in the app during class.
         Route::get('/exam-drill/{drill}', ExamDrillPanel::class)->name('student.exam-drill');

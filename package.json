@@ -19,6 +19,7 @@
     },
     "dependencies": {
         "@tailwindcss/forms": "^0.4.0-alpha.2",
+        "@zoom/meetingsdk": "^6.10.5",
         "daisyui": "^5.5.20",
         "playwright": "^1.60.0"
     }

@@ -20,13 +20,16 @@
         .cb-opt { min-height: 52px; border-radius: 14px; border: 2px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; font-size: 16px; font-weight: 800; text-align: left; padding: 10px 14px; cursor: pointer; }
         .cb-opt.is-mine { background: #fff; color: #086773; }
         .cb-note { background: #fff7df; color: #2d2100; }
+        .cb-embed { padding: 10px; }
+        .cb-frame { display: block; width: 100%; height: min(70vh, 640px); margin-top: 8px; border: 0; border-radius: 12px; background: #06182e; }
+        .cb-empty { color: #3d5361; }
         .cb-btn { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: #0b1b24; color: #fff; font-weight: 800; cursor: pointer; }
     </style>
 
     @if ($group)
         @if ($placement !== 'orders')
         @if ($nudge)
-            <div class="cb-card cb-note" role="status">
+            <div class="cb-card cb-note" role="status" data-activity="n-{{ $nudge->id }}">
                 <div class="cb-label">From your teacher</div>
                 <p class="cb-title">{{ $nudge->body }}</p>
                 <button type="button" class="cb-btn" wire:click="dismiss({{ $nudge->id }})">Got it</button>
@@ -34,7 +37,7 @@
         @endif
 
         @if ($practice)
-            <div class="cb-card is-live">
+            <div class="cb-card is-live" data-activity="p-{{ $practice->id }}">
                 <div class="cb-label">Your teacher sent you practice</div>
                 <p class="cb-title">{{ $practice->body }}</p>
                 <button type="button" class="cb-join" style="border:0;cursor:pointer;" wire:click="openPractice({{ $practice->id }})">Start ✏️</button>
@@ -42,7 +45,7 @@
         @endif
 
         @if ($question)
-            <div class="cb-card is-live" wire:key="q-{{ $question->id }}">
+            <div class="cb-card is-live" wire:key="q-{{ $question->id }}" data-activity="q-{{ $question->id }}">
                 <div class="cb-label">Question from your teacher</div>
                 <p class="cb-q">{{ $question->prompt }}</p>
                 @if ($result)
@@ -70,6 +73,25 @@
             </div>
         @endif
 
+        @endif
+
+        {{-- ZM-08/11: the activity panel beside the in-app class — sent practice runs here, in a
+             frame, so she never leaves the meeting. --}}
+        @if ($placement === 'room')
+            @if ($embeddedModuleId)
+                <div class="cb-card cb-embed" data-activity="m-{{ $embeddedModuleId }}" wire:key="embed-{{ $embeddedModuleId }}">
+                    <div class="cb-row" style="justify-content:space-between;">
+                        <div class="cb-label">Practice from your teacher</div>
+                        <button type="button" class="cb-btn" wire:click="closePractice">Close</button>
+                    </div>
+                    <iframe class="cb-frame" title="Practice from your teacher" src="{{ route('practice.enter', ['module' => $embeddedModuleId]) }}"></iframe>
+                </div>
+            @elseif (! $nudge && ! $practice && ! $question)
+                <div class="cb-card cb-empty">
+                    <div class="cb-label">Activities</div>
+                    <p class="cb-title">Questions and practice from your teacher appear here.</p>
+                </div>
+            @endif
         @endif
 
         @php

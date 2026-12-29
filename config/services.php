@@ -161,6 +161,13 @@ return [
         'production' => (bool) env('APNS_PRODUCTION', false),
     ],
 
+    // ZM-01..11: the Zoom Meeting SDK (General App "SmoothSeas Classes") that embeds the class
+    // meeting in the app. Without both values Join class opens the Zoom app as before.
+    'zoom' => [
+        'sdk_client_id' => env('ZOOM_SDK_CLIENT_ID'),
+        'sdk_client_secret' => env('ZOOM_SDK_CLIENT_SECRET'),
+    ],
+
     // Self-hosted push: Android via the FCM HTTP v1 API directly (no Firebase SDK/console).
     'fcm' => [
         'project_id' => env('FCM_PROJECT_ID'),

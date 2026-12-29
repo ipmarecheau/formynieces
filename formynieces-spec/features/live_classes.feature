@@ -132,7 +132,8 @@ Feature: Live classes — joining, the live teacher view, and live quiz mode
     @scenario:CL-17
     Scenario: The app is the only way into class
       Then the class meeting link never appears on any page of the child or parent app
-      And it is only opened through Join class, by a child of that class, during the join window
+      And the class is only opened through Join class, by a child of that class, during the join window
+      And when class runs inside the app (ZM-01), its meeting number and passcode reach only that child's class page, only during the join window
       And a paused child, a guardian or a child of another class cannot use Join class to open it
 
     @scenario:CL-13

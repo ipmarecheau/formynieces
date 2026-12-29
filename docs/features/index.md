@@ -2,7 +2,7 @@
 
 # Feature Status
 
-Generated from `formynieces-spec/features/*.feature`. **736 scenarios** across 71 features (443 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
+Generated from `formynieces-spec/features/*.feature`. **747 scenarios** across 72 features (443 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
 
 | Feature | Tier | Scenarios |
 |---|---|---:|
@@ -50,6 +50,7 @@ Generated from `formynieces-spec/features/*.feature`. **736 scenarios** across 7
 | Live classes — joining, the live teacher view, and live quiz mode | roadmap | 20 |
 | Question bank — import, authoring, and export | roadmap | 16 |
 | Homework — set in class, uploaded from the app, marked in the portal | roadmap | 12 |
+| Class inside the app — the Zoom meeting runs on a SmoothSeas page | roadmap | 11 |
 | Crews and XP — groups that persist after class, and simple weekly boards | roadmap | 10 |
 | Low-friction sign-up, return and notifications | roadmap | 10 |
 | Native app behaviour — the Kids and Parent apps behave like apps, not a browser | roadmap | 10 |

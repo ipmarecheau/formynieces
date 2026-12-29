@@ -59,6 +59,7 @@
 | `student_activity_log.feature` | @mvp | — (AL-01…03: one child's journey for admin) | admin |
 | `persona_agent.feature` | @mvp | — (PA-01…06: nightly stand-in users walk the app) | system |
 | `live_classes.feature` | @classes | CL-01…20 (one scenario @roadmap) | teacher, student, guardian |
+| `zoom_class.feature` | @classes | ZM-01…11: Zoom meeting inside the app (Meeting SDK) + activity panel | teacher, student |
 | `homework.feature` | @classes | HW-01…12 (one scenario @roadmap) | teacher, student, guardian |
 | `class_plans.feature` | @classes | CP-01…08: class plans, study loop, one to-do list | teacher, student, guardian |
 | `exam_drills.feature` | @classes | ED-01…04: fortnightly drills + gradebook | teacher, student, guardian |

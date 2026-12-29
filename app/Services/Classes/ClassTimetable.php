@@ -226,6 +226,28 @@ class ClassTimetable
         Setting::put("class_meeting_url_{$group}", (string) $url);
     }
 
+    /** ZM-07: the Zoom meeting number read from the class's meeting link, or null if it has none. */
+    public function meetingNumber(string $group): ?string
+    {
+        return ZoomMeetingSdk::meetingNumberFrom($this->meetingUrl($group));
+    }
+
+    /**
+     * ZM-07: the plain meeting passcode the teacher typed beside the link. The pwd= in a Zoom
+     * invite link is encrypted, and the web SDK cannot join with it.
+     */
+    public function meetingPasscode(string $group): ?string
+    {
+        $passcode = Setting::get("class_meeting_passcode_{$group}");
+
+        return $passcode !== null && $passcode !== '' ? (string) $passcode : null;
+    }
+
+    public function setMeetingPasscode(string $group, ?string $passcode): void
+    {
+        Setting::put("class_meeting_passcode_{$group}", (string) $passcode);
+    }
+
     /** "5:15 pm" in the timetable's own clock. */
     public function localTime(CarbonInterface $instant): string
     {

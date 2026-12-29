@@ -79,6 +79,7 @@
 | GET | `/brand` | brand |
 | GET | `/child-setup` | child.setup |
 | POST | `/child-setup` | child.store |
+| GET | `/class` | class.room |
 | GET | `/class/join` | class.join |
 | GET | `/confirm-password` | password.confirm |
 | POST | `/confirm-password` |  |
