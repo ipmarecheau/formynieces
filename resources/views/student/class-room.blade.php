@@ -37,6 +37,9 @@
         .cr-side { padding: 12px; overflow-y: auto; min-width: 0; }
 
         /* ZM-08: wide screens — the class and the activity panel side by side. */
+        /* ZM-05: once our Open in Zoom fallback shows, Zoom's own full-page error layer must not cover it. */
+        body[data-fallback] > .zoom-MuiModal-root, body[data-fallback] > .zoom-MuiPopover-root { display: none !important; }
+        body[data-fallback] #zoom-root { display: none !important; }
         @media (min-width: 900px) {
             .cr-main { grid-template-columns: minmax(0, 1fr) 380px; }
             .cr-side { border-left: 1px solid rgba(34,211,238,.2); max-height: calc(100dvh - 66px); }

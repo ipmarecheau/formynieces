@@ -47,8 +47,17 @@ if (root) {
     new MutationObserver(() => noticeActivities(true)).observe(panel, { childList: true, subtree: true });
 
     // ── ZM-05: anything that stops the meeting starting here offers the Zoom app instead.
+    // Zoom's own error box covers the whole page (tabs + Open in Zoom), so take the client down first.
+    let sdk = null;
     const showFallback = (reason) => {
         console.warn('[class] in-app meeting unavailable:', reason);
+        try {
+            sdk?.destroyClient();
+        } catch (error) {
+            // Nothing left to tear down.
+        }
+        document.body.dataset.fallback = '1'; // CSS hides Zoom's layers, even ones it adds after this
+        client = null;
         status.hidden = true;
         fallback.hidden = false;
     };
@@ -84,6 +93,7 @@ if (root) {
             return;
         }
 
+        sdk = ZoomMtgEmbedded;
         const support = ZoomMtgEmbedded.checkSystemRequirements?.();
         if (support && support.browserInfo && support.features && support.features.length === 0) {
             showFallback('browser not supported');
