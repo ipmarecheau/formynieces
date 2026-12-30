@@ -46,11 +46,11 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>SmoothSeas uses the camera so you can photograph school work and past papers to upload.</string>
+	<string>SmoothSeas uses the camera so your teacher can see you in live class, and so you can take photos of your school work.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>SmoothSeas lets you choose photos of school work and past papers to upload.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>SmoothSeas uses the microphone so you can record a voice note when you ask for help.</string>
+	<string>SmoothSeas uses the microphone so your teacher can hear you in live class, and so you can record a voice note when you ask for help.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
