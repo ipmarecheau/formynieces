@@ -3,6 +3,8 @@
 // other page pays for it. No Alpine here on purpose: the panel is a Livewire component, and
 // an x-data wrapper around wire:click content swallows the clicks (see the class-bar notes).
 
+import { nextVideoSize } from './class-room-fit';
+
 const root = document.getElementById('zoom-root');
 
 if (root) {
@@ -13,6 +15,7 @@ if (root) {
     const panel = document.querySelector('[data-class-panel="activity"]');
     const badge = document.querySelector('[data-class-badge]');
     const tabs = document.querySelectorAll('[data-class-tab]');
+    const tabBar = document.querySelector('.cr-tabs');
     const narrow = window.matchMedia('(max-width: 899.98px)');
 
     let client = null;
@@ -143,11 +146,67 @@ if (root) {
             }
         });
 
+        // ZM-08 (live audit): keep Zoom's whole view — her own tile and the Mute / Video / Leave bar
+        // included — above the fold and the tab bar. Zoom only takes a tile size, so measure and re-solve.
+        let size = videoSize();
+        let previous = null;
+        let fitting = false;
+        let fitAgain = false;
+        const room = () => {
+            const tabsHeight = narrow.matches && tabBar ? tabBar.offsetHeight : 0;
+
+            return Math.floor(window.innerHeight - tabsHeight - 12 - (root.getBoundingClientRect().top + window.scrollY));
+        };
+        const drawn = () => Math.max(0, ...[...root.children].map((child) => Math.max(child.scrollHeight, child.getBoundingClientRect().height)));
+        const fit = async () => {
+            if (fitting) {
+                fitAgain = true;
+                return;
+            }
+            fitting = true;
+            try {
+                for (let step = 0; step < 5 && client; step++) {
+                    await new Promise((resolve) => setTimeout(resolve, 600)); // let Zoom redraw before measuring
+                    const height = drawn();
+                    const next = height ? nextVideoSize(size, height, room(), stage.clientWidth - 24, previous) : null;
+                    if (!next) {
+                        break;
+                    }
+                    // Zoom refuses resizes while she waits to be let in ("on hold", 5004): keep the old size.
+                    // It returns a promise on some calls and nothing on others, and can throw outright.
+                    const applied = await new Promise((resolve) => resolve(client.updateVideoOptions({ viewSizes: { default: next } }))).then(() => true, () => false);
+                    if (!applied) {
+                        break;
+                    }
+                    previous = { height: size.height, drawn: height };
+                    size = next;
+                }
+            } finally {
+                fitting = false;
+            }
+            if (fitAgain) {
+                fitAgain = false;
+                fit();
+            }
+        };
+        const refit = () => {
+            previous = null; // the layout changed, so what we learned about Zoom's chrome no longer holds
+            fit();
+        };
+
         let resizeTimer;
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(() => client.updateVideoOptions({ viewSizes: { default: videoSize() } }), 200);
+            resizeTimer = setTimeout(refit, 200);
         });
+        let drawTimer;
+        new ResizeObserver(() => {
+            clearTimeout(drawTimer);
+            drawTimer = setTimeout(fit, 250);
+        }).observe(root);
+        client.on('user-added', refit);
+        client.on('user-removed', refit);
+        fit();
     };
 
     start();
