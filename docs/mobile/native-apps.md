@@ -111,7 +111,15 @@ cp app/build/outputs/apk/prod/release/app-prod-release.apk /opt/smoothseas-apps/
 - Without `keystore.properties`, a release build falls back to unsigned (won't install).
 
 Versions live in `android/app/build.gradle` (`versionCode` / `versionName`) and the iOS
-pbxproj (`CURRENT_PROJECT_VERSION` / `MARKETING_VERSION`). Current: **1.0.1 / build 2**.
+pbxproj (`CURRENT_PROJECT_VERSION` / `MARKETING_VERSION`). Current: **1.0.4** (Android
+`versionCode 5`; the iOS build number is the GitHub Actions run number). Released 2026-12-29.
+
+**Camera and microphone (ZM-06).** Both apps declare `CAMERA` and `RECORD_AUDIO` on Android,
+plus `NSCameraUsageDescription` and `NSMicrophoneUsageDescription` on iOS, so the
+[in-app Zoom class](../operations/live-classes-zoom.md) can use them. Capacitor's WebView asks
+for the runtime permission when the page first needs it. From 1.0.4 the Kids app's iOS reasons
+name live class in words a child understands. If the macOS runner for one app's signed job never
+starts, the job is cancelled at 15 minutes: re-run it with `gh run rerun <id> --failed`.
 
 ### iOS → TestFlight (GitHub Actions, no Mac needed)
 
