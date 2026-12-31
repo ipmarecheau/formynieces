@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * T&T SEA 2013 Mathematics (04234011/T&T SEA 2013) — Declarative Paper Spec
- * 46 Questions | 100 Marks | 16 Versions per Question (Original + 15 Drills)
+ * 46 Questions | 100 Marks | 61 Versions per Question (Original + 60 Drills)
  * Section I: Q1–Q20 (20 × 1m = 20m)
  * Section II: Q21–Q40 (2m or 3m each = 50m)
  * Section III: Q41–Q46 (6 × 5m = 30m)
@@ -37,6 +37,51 @@ export default {
         ['Three hundred and four thousand, and sixty-one', 304061],
         ['Eight hundred and six thousand, and twenty-nine', 806029],
         ['Five hundred and nine thousand, and thirty-three', 509033],
+        ['Six hundred and five thousand, and fifty-eight', 605058],
+        ['One hundred and ten thousand, and six', 110006],
+        ['Seven hundred and forty thousand, and sixty-five', 740065],
+        ['One hundred thousand, one hundred and five', 100105],
+        ['Nine hundred and seven thousand, six hundred and six', 907606],
+        ['Four hundred and two thousand, and fifty-eight', 402058],
+        ['Nine hundred and twenty thousand, and one', 920001],
+        ['Seven hundred and forty thousand, and forty-four', 740044],
+        ['Five hundred thousand, five hundred and seven', 500507],
+        ['Nine hundred and seven thousand, eight hundred and four', 907804],
+        ['Two hundred and two thousand, and fifteen', 202015],
+        ['Three hundred and fifty thousand, and four', 350004],
+        ['One hundred and sixty thousand, and ninety-two', 160092],
+        ['Five hundred thousand, two hundred and three', 500203],
+        ['Five hundred and two thousand, five hundred and five', 502505],
+        ['Six hundred and nine thousand, and fifty-nine', 609059],
+        ['Eight hundred and ninety thousand, and six', 890006],
+        ['Eight hundred and sixty thousand, and twenty-six', 860026],
+        ['Three hundred thousand, five hundred and five', 300505],
+        ['Five hundred and seven thousand, three hundred and eight', 507308],
+        ['Two hundred and eight thousand, and forty-three', 208043],
+        ['Eight hundred and twenty thousand, and one', 820001],
+        ['Six hundred and ninety thousand, and seventy-two', 690072],
+        ['Eight hundred thousand, three hundred and six', 800306],
+        ['Nine hundred and four thousand, five hundred and eight', 904508],
+        ['Eight hundred and seven thousand, and thirteen', 807013],
+        ['Seven hundred and ninety thousand, and one', 790001],
+        ['Eight hundred and eighty thousand, and seventy-eight', 880078],
+        ['Six hundred thousand, six hundred and six', 600606],
+        ['Seven hundred and five thousand, eight hundred and seven', 705807],
+        ['Eight hundred and six thousand, and twenty-five', 806025],
+        ['One hundred and seventy thousand, and three', 170003],
+        ['Eight hundred and eighty thousand, and ninety-four', 880094],
+        ['Seven hundred thousand, three hundred and eight', 700308],
+        ['Seven hundred and three thousand, eight hundred and two', 703802],
+        ['Five hundred and nine thousand, and thirty-two', 509032],
+        ['Nine hundred and seventy thousand, and five', 970005],
+        ['Three hundred and fifty thousand, and sixty-four', 350064],
+        ['Four hundred thousand, seven hundred and seven', 400707],
+        ['Nine hundred and three thousand, five hundred and two', 903502],
+        ['Seven hundred and seven thousand, and fifty-one', 707051],
+        ['Eight hundred and ninety thousand, and one', 890001],
+        ['Nine hundred and eighty thousand, and fifty-three', 980053],
+        ['Eight hundred thousand, seven hundred and three', 800703],
+        ['Four hundred and five thousand, four hundred and five', 405405],
       ],
       render([words, ans]) {
         const fmt = (n) => n.toLocaleString('en-US');
@@ -57,6 +102,14 @@ export default {
         [1704, 839], [1206, 478], [1803, 947], [1502, 685],
         [2408, 753], [2105, 648], [1906, 879], [1403, 567],
         [1604, 829], [2307, 864], [1702, 936], [1309, 754],
+        [3107, 499], [2209, 575], [3509, 973], [1307, 734], [3305, 843], [3509, 358],
+        [1807, 753], [2708, 585], [1202, 680], [2607, 984], [2102, 688], [3508, 533],
+        [1707, 839], [2602, 658], [3701, 397], [1204, 780], [1806, 428], [2408, 374],
+        [3302, 390], [3304, 831], [2809, 658], [2501, 689], [2501, 656], [2309, 951],
+        [3609, 851], [2205, 877], [2801, 955], [2605, 968], [3608, 924], [3603, 642],
+        [2208, 343], [2805, 621], [2402, 553], [2805, 345], [2206, 635], [2101, 878],
+        [3406, 735], [3305, 841], [3104, 533], [1704, 539], [3503, 766], [3702, 821],
+        [1204, 333], [3702, 455], [3102, 439],
       ],
       render([a, b]) {
         const ans = a - b;
@@ -79,16 +132,28 @@ export default {
       variants: [
         [25], [50], [75], [20], [40], [60], [80], [10],
         [30], [70], [90], [5], [15], [35], [45], [65],
+        [28], [64], [54], [6], [92], [46],
+        [24], [36], [52], [88], [4], [85],
+        [8], [84], [34], [86], [2], [94],
+        [66], [96], [42], [12], [74], [55],
+        [14], [78], [32], [72], [58], [22],
+        [38], [56], [95], [48], [16], [98],
+        [44], [82], [18], [62], [76], [12.5],
+        [37.5], [62.5], [87.5],
       ],
       render([pct]) {
         const gcd = (x, y) => (y === 0 ? x : gcd(y, x % y));
-        const g = gcd(pct, 100);
-        const n = pct / g, d = 100 / g;
+        const scale = Number.isInteger(pct) ? 1 : 10;
+        const numRaw = Math.round(pct * scale);
+        const denRaw = 100 * scale;
+        const g = gcd(numRaw, denRaw);
+        const n = numRaw / g, d = denRaw / g;
+        const stepStr = scale === 1 ? `${pct}/100` : `${pct}/100 = ${numRaw}/${denRaw}`;
         return {
           promptHtml: `<p class="q-text">Express ${pct}% as a fraction in its LOWEST terms.</p>`,
           diagramHtml: '',
           answer: [`${n}/${d}`, new RegExp(`^${n}\\s*/\\s*${d}$`)],
-          solutionHtml: `<b>Answer: ${n}/${d}</b> — ${pct}% = ${pct}/100 = <b>${n}/${d}</b> (dividing numerator and denominator by ${g}).`,
+          solutionHtml: `<b>Answer: ${n}/${d}</b> — ${pct}% = ${stepStr} = <b>${n}/${d}</b> (dividing numerator and denominator by ${g}).`,
         };
       },
     },
@@ -100,6 +165,14 @@ export default {
         [2, 3, 2, 6], [1, 3, 3, 4], [3, 4, 3, 4], [2, 5, 3, 5],
         [1, 2, 2, 5], [5, 6, 2, 6], [1, 4, 3, 4], [4, 5, 2, 5],
         [1, 3, 2, 6], [3, 5, 3, 5], [5, 8, 2, 8], [3, 8, 2, 8],
+        [3, 8, 4, 6], [3, 7, 4, 7], [1, 4, 3, 8], [2, 9, 3, 6], [1, 4, 4, 4], [1, 3, 3, 8],
+        [5, 6, 5, 6], [3, 4, 2, 10], [7, 10, 5, 6], [1, 5, 3, 10], [4, 9, 4, 9], [1, 6, 3, 4],
+        [1, 2, 4, 7], [5, 7, 4, 7], [5, 6, 2, 9], [1, 6, 5, 6], [7, 8, 4, 8], [7, 8, 2, 8],
+        [3, 8, 2, 4], [1, 2, 3, 4], [1, 2, 3, 10], [1, 12, 6, 6], [5, 6, 3, 4], [3, 4, 4, 8],
+        [2, 9, 4, 9], [1, 6, 4, 6], [1, 4, 4, 7], [5, 12, 4, 6], [9, 10, 2, 10], [1, 3, 4, 6],
+        [1, 4, 2, 8], [11, 12, 4, 6], [3, 10, 2, 10], [1, 2, 3, 8], [1, 8, 3, 8], [5, 6, 4, 9],
+        [3, 4, 4, 4], [4, 9, 3, 6], [1, 10, 5, 8], [4, 5, 4, 5], [5, 12, 3, 8], [1, 12, 3, 8],
+        [1, 6, 2, 9], [1, 4, 6, 6], [4, 9, 2, 9],
       ],
       render([num, den, rows, cols], S) {
         const total = rows * cols;
@@ -120,6 +193,14 @@ export default {
         [7.02, 0.04], [8.03, 0.02], [2.06, 0.05], [9.01, 0.03],
         [4.05, 0.04], [6.02, 0.05], [3.04, 0.07], [5.03, 0.06],
         [7.04, 0.03], [8.02, 0.04], [4.06, 0.05], [9.02, 0.03],
+        [9.19, 0.03], [9.17, 0.06], [6.06, 0.04], [8.06, 0.04], [9.12, 0.04], [3.18, 0.02],
+        [3.08, 0.03], [7.14, 0.09], [7.04, 0.06], [1.02, 0.05], [8.01, 0.06], [9.14, 0.05],
+        [9.14, 0.08], [9.11, 0.02], [8.04, 0.09], [4.06, 0.02], [1.18, 0.05], [5.01, 0.04],
+        [8.03, 0.06], [8.14, 0.02], [5.12, 0.02], [6.08, 0.05], [4.06, 0.08], [7.07, 0.09],
+        [1.01, 0.02], [3.06, 0.05], [2.03, 0.07], [5.07, 0.02], [7.01, 0.08], [1.17, 0.02],
+        [2.18, 0.08], [1.13, 0.02], [9.09, 0.05], [9.16, 0.08], [2.03, 0.08], [7.11, 0.06],
+        [8.12, 0.03], [2.02, 0.07], [2.11, 0.06], [9.04, 0.03], [7.03, 0.08], [5.02, 0.03],
+        [4.02, 0.05], [4.11, 0.08], [7.12, 0.04],
       ],
       render([a, b]) {
         const ans = Number((a * b).toFixed(4));
@@ -140,6 +221,14 @@ export default {
       variants: [
         [263], [438], [571], [849], [652], [319], [784], [925],
         [147], [368], [624], [485], [739], [856], [241], [592],
+        [344], [464], [957], [633], [843], [488],
+        [546], [484], [915], [429], [259], [374],
+        [118], [168], [962], [801], [629], [584],
+        [425], [329], [724], [693], [736], [339],
+        [335], [597], [204], [282], [895], [332],
+        [818], [544], [873], [964], [403], [161],
+        [938], [603], [563], [559], [781], [708],
+        [398], [548], [836],
       ],
       render([n]) {
         const ans = Math.round(n / 100) * 100;
@@ -160,6 +249,18 @@ export default {
         [1, 1, 4, 3, 2], [2, 1, 5, 2, 2], [1, 3, 5, 4, 2], [1, 1, 2, 3, 2],
         [1, 2, 3, 4, 2], [2, 1, 7, 2, 2], [1, 2, 5, 3, 2], [1, 3, 5, 5, 2],
         [2, 2, 5, 4, 2], [1, 1, 5, 4, 2], [1, 2, 2, 3, 2], [2, 1, 5, 4, 2],
+        [3, 2, 5, 7, 3], [3, 4, 8, 8, 1], [3, 4, 6, 6, 1], [3, 4, 10, 5, 3],
+        [2, 3, 9, 8, 1], [1, 4, 7, 6, 2], [4, 4, 10, 7, 3], [3, 4, 9, 9, 3],
+        [3, 2, 10, 6, 3], [4, 2, 8, 3, 3], [1, 3, 3, 5, 3], [1, 4, 5, 9, 3],
+        [3, 3, 9, 4, 3], [2, 1, 8, 3, 3], [3, 3, 10, 7, 2], [4, 3, 11, 8, 1],
+        [2, 3, 9, 7, 3], [1, 2, 7, 3, 2], [3, 3, 9, 8, 3], [4, 2, 11, 7, 2],
+        [4, 1, 8, 3, 1], [4, 1, 6, 5, 2], [4, 4, 8, 5, 1], [3, 3, 7, 8, 1],
+        [2, 4, 6, 7, 2], [2, 2, 9, 6, 3], [4, 3, 8, 4, 2], [3, 1, 9, 6, 1],
+        [2, 2, 9, 7, 2], [4, 4, 7, 5, 3], [4, 3, 7, 5, 3], [2, 3, 4, 6, 1],
+        [1, 4, 4, 6, 1], [1, 4, 8, 5, 3], [3, 3, 5, 7, 3], [4, 4, 8, 7, 2],
+        [4, 3, 7, 6, 3], [4, 3, 11, 6, 3], [3, 3, 5, 8, 2], [2, 3, 5, 8, 2],
+        [2, 1, 8, 4, 1], [4, 4, 8, 9, 3], [1, 2, 4, 6, 2], [4, 4, 6, 9, 2],
+        [3, 4, 8, 7, 3],
       ],
       render([n0, dn, d0, dd, missIdx], S) {
         const terms = [0, 1, 2, 3].map((i) => [n0 + i * dn, d0 + i * dd]);
@@ -186,6 +287,29 @@ export default {
         ['basketball', 20, 5, 3], ['hockey', 25, 6, 4], ['netball', 16, 6, 2], ['football', 40, 8, 2],
         ['cricket', 20, 3, 1], ['netball', 25, 5, 5], ['football', 16, 2, 2], ['basketball', 50, 12, 3],
         ['hockey', 20, 7, 2], ['volleyball', 25, 7, 3], ['cricket', 40, 6, 4], ['netball', 20, 6, 1],
+        ['basketball', 16, 5, 3], ['netball', 10, 1, 3],
+        ['badminton', 20, 8, 1], ['tennis', 50, 8, 10],
+        ['badminton', 10, 1, 2], ['hockey', 50, 6, 3],
+        ['volleyball', 20, 6, 5], ['rugby', 10, 2, 1],
+        ['hockey', 25, 3, 1], ['hockey', 25, 9, 7],
+        ['rugby', 25, 4, 4], ['volleyball', 20, 9, 4],
+        ['volleyball', 25, 7, 1], ['hockey', 10, 3, 1],
+        ['cricket', 20, 4, 2], ['hockey', 40, 4, 2],
+        ['basketball', 20, 1, 1], ['netball', 50, 10, 8],
+        ['netball', 10, 2, 1], ['volleyball', 50, 8, 14],
+        ['tennis', 10, 3, 3], ['netball', 50, 6, 15],
+        ['rugby', 40, 4, 10], ['basketball', 25, 10, 1],
+        ['basketball', 40, 3, 3], ['badminton', 10, 4, 1],
+        ['basketball', 10, 4, 1], ['volleyball', 20, 4, 1],
+        ['cricket', 25, 11, 5], ['badminton', 50, 14, 15],
+        ['volleyball', 20, 1, 6], ['volleyball', 40, 17, 1],
+        ['tennis', 10, 3, 1], ['tennis', 40, 18, 6],
+        ['badminton', 20, 9, 2], ['football', 10, 1, 2],
+        ['volleyball', 25, 3, 7], ['volleyball', 25, 4, 1],
+        ['basketball', 10, 1, 2], ['cricket', 20, 3, 3],
+        ['hockey', 25, 6, 7], ['tennis', 25, 3, 6],
+        ['badminton', 10, 3, 3], ['football', 25, 10, 3],
+        ['badminton', 50, 21, 7],
       ],
       render([sport, tot, lost, drew]) {
         const won = tot - lost - drew;
@@ -218,6 +342,51 @@ export default {
         ['Caleb', [25, 25, 25, 5, 25, 10, 25, 25]],
         ['Maya', [10, 5, 25, 10, 25, 5, 5, 25]],
         ['Andre', [25, 25, 10, 25, 10, 10, 5, 25]],
+        ['Dinesh', [25, 10, 5, 25, 25, 10, 5, 25]],
+        ['Sade', [25, 5, 25, 5, 10, 10, 5, 10]],
+        ['Max', [5, 10, 5, 10, 10, 25, 10, 10]],
+        ['Anika', [10, 10, 10, 25, 25, 5, 5, 5]],
+        ['Arianna', [10, 25, 5, 10, 25, 25, 10, 5]],
+        ['Jason', [10, 25, 10, 5, 25, 5, 10, 25]],
+        ['Brian', [25, 25, 10, 25, 5, 5, 10, 10]],
+        ['Sasha', [5, 10, 10, 5, 25, 5, 5, 5]],
+        ['Zara', [5, 5, 5, 10, 25, 5, 5, 10]],
+        ['Gavin', [5, 10, 25, 5, 10, 10, 5, 10]],
+        ['Elena', [25, 5, 5, 25, 25, 25, 10, 10]],
+        ['Eva', [5, 25, 25, 10, 25, 25, 10, 10]],
+        ['Sarah', [10, 25, 5, 25, 25, 5, 5, 25]],
+        ['Aiden', [10, 10, 25, 25, 10, 5, 25, 25]],
+        ['Isabella', [25, 25, 5, 10, 5, 5, 25, 5]],
+        ['Chloe', [5, 5, 5, 25, 10, 10, 25, 25]],
+        ['Sita', [25, 25, 5, 5, 10, 5, 25, 5]],
+        ['Avinash', [25, 25, 5, 5, 10, 25, 5, 10]],
+        ['Jared', [25, 25, 5, 10, 5, 25, 10, 25]],
+        ['Zane', [10, 25, 10, 10, 10, 10, 5, 10]],
+        ['Micah', [5, 10, 10, 25, 25, 5, 10, 5]],
+        ['Elijah', [10, 25, 5, 5, 25, 25, 10, 5]],
+        ['Gina', [25, 10, 10, 25, 5, 25, 10, 10]],
+        ['Kyle', [5, 10, 25, 5, 10, 10, 5, 5]],
+        ['Khloe', [10, 5, 10, 25, 25, 5, 25, 25]],
+        ['Amy', [5, 25, 5, 5, 10, 10, 10, 25]],
+        ['Ben', [5, 5, 10, 5, 25, 5, 25, 5]],
+        ['Allan', [25, 25, 25, 5, 5, 10, 25, 10]],
+        ['Devon', [10, 10, 10, 5, 25, 5, 10, 10]],
+        ['Jeremiah', [10, 25, 25, 10, 25, 25, 5, 25]],
+        ['Ryan', [10, 10, 5, 10, 10, 25, 5, 5]],
+        ['Ken', [5, 25, 5, 10, 10, 10, 25, 5]],
+        ['Olivia', [10, 10, 10, 10, 10, 10, 25, 5]],
+        ['Nia', [5, 10, 25, 10, 10, 25, 5, 5]],
+        ['Aaliyah', [5, 25, 5, 10, 25, 5, 10, 5]],
+        ['Arjun', [10, 10, 25, 25, 10, 5, 25, 10]],
+        ['Kaitlyn', [25, 25, 25, 10, 25, 5, 10, 5]],
+        ['Camille', [25, 10, 25, 5, 10, 5, 25, 10]],
+        ['Nisha', [25, 10, 5, 5, 10, 25, 25, 5]],
+        ['Rhea', [10, 25, 5, 25, 5, 10, 10, 25]],
+        ['Ravi', [25, 5, 10, 10, 10, 25, 25, 10]],
+        ['Vishal', [10, 10, 25, 5, 10, 5, 5, 5]],
+        ['Sam', [10, 5, 5, 10, 10, 10, 10, 25]],
+        ['Tanya', [5, 10, 10, 10, 10, 10, 25, 10]],
+        ['Akil', [10, 10, 25, 5, 10, 5, 25, 5]],
       ],
       render([name, coins]) {
         const cents = coins.reduce((a, b) => a + b, 0);
@@ -258,6 +427,14 @@ export default {
       variants: [
         [5.08], [3.05], [7.24], [2.09], [6.15], [4.03], [8.52], [1.07],
         [9.04], [3.62], [5.45], [2.06], [7.03], [4.85], [6.09], [8.14],
+        [13.31], [13.52], [12.15], [6.49], [6.13], [13.39],
+        [8.33], [10.74], [4.57], [9.32], [6.14], [5.61],
+        [13.61], [7.15], [5.18], [14.13], [7.69], [13.14],
+        [12.12], [5.51], [2.86], [10.14], [3.82], [7.08],
+        [13.41], [8.56], [7.56], [9.52], [7.09], [13.68],
+        [5.77], [2.73], [5.63], [1.54], [8.13], [8.62],
+        [4.63], [11.79], [12.79], [14.02], [9.87], [9.34],
+        [13.95], [3.43], [3.92],
       ],
       render([km]) {
         const m = Math.round(km * 1000);
@@ -281,6 +458,29 @@ export default {
         ['Kiran', 4, 'four', 8, 10, 20], ['Leah', 5, 'five', 9, 5, 15],
         ['Malik', 3, 'three', 7, 40, 20], ['Nadia', 6, 'six', 8, 20, 15],
         ['Omar', 4, 'four', 10, 5, 15], ['Paula', 5, 'five', 8, 45, 12],
+        ['Ken', 3, 'three', 8, 35, 8], ['Dina', 7, 'seven', 7, 40, 18],
+        ['Brent', 3, 'three', 6, 45, 20], ['Jeremiah', 7, 'seven', 9, 50, 12],
+        ['Jordan', 5, 'five', 8, 30, 20], ['Anika', 3, 'three', 7, 35, 12],
+        ['Luke', 8, 'eight', 8, 5, 15], ['Daniella', 3, 'three', 6, 10, 18],
+        ['Sita', 6, 'six', 6, 10, 8], ['Zachary', 8, 'eight', 6, 40, 12],
+        ['Rohan', 7, 'seven', 6, 15, 8], ['Nia', 7, 'seven', 6, 35, 6],
+        ['Daniel', 7, 'seven', 8, 20, 6], ['Isabella', 8, 'eight', 7, 30, 20],
+        ['Alyssa', 4, 'four', 8, 10, 8], ['Sean', 3, 'three', 9, 40, 15],
+        ['Tyler', 5, 'five', 9, 30, 18], ['Leo', 8, 'eight', 8, 20, 8],
+        ['Meera', 6, 'six', 8, 55, 18], ['Jason', 4, 'four', 9, 20, 18],
+        ['Kiran', 3, 'three', 10, 50, 12], ['Raj', 7, 'seven', 6, 35, 10],
+        ['Pia', 4, 'four', 10, 50, 14], ['Zoe', 4, 'four', 8, 40, 8],
+        ['Kera', 4, 'four', 8, 15, 12], ['Victoria', 3, 'three', 9, 35, 10],
+        ['Tanya', 6, 'six', 7, 45, 9], ['Gina', 6, 'six', 7, 20, 12],
+        ['Arjun', 3, 'three', 8, 0, 8], ['Brianna', 3, 'three', 8, 40, 8],
+        ['Tariq', 8, 'eight', 6, 10, 8], ['Samuel', 5, 'five', 10, 5, 12],
+        ['Veda', 4, 'four', 6, 15, 10], ['Brandon', 6, 'six', 8, 15, 15],
+        ['Amara', 4, 'four', 6, 30, 10], ['Xavier', 3, 'three', 8, 15, 9],
+        ['Carl', 4, 'four', 9, 35, 18], ['Rhea', 4, 'four', 7, 10, 10],
+        ['Amina', 7, 'seven', 8, 50, 10], ['Amy', 4, 'four', 10, 55, 9],
+        ['Marcus', 4, 'four', 9, 20, 20], ['Cora', 4, 'four', 6, 15, 18],
+        ['Carla', 7, 'seven', 7, 55, 9], ['Aiden', 4, 'four', 6, 0, 12],
+        ['Maya', 3, 'three', 10, 15, 14],
       ],
       render([name, laps, lapsW, sh, sm, lapM]) {
         const totMin = laps * lapM;
@@ -310,6 +510,29 @@ export default {
         ['flour', 4.5, 'oats', 4125], ['apples', 2.4, 'oranges', 1975],
         ['potatoes', 5.2, 'carrots', 4860], ['rice', 3.8, 'flour', 3495],
         ['sugar', 4.4, 'corn meal', 3965], ['beans', 2.7, 'rice', 2380],
+        ['oats', 2.4, 'cereal', 2235], ['sugar', 2.5, 'salt', 2405],
+        ['flour', 3.9, 'corn meal', 3630], ['apples', 1.7, 'pears', 1505],
+        ['sugar', 5.9, 'salt', 5485], ['oats', 5.5, 'cereal', 5050],
+        ['cocoa', 7.5, 'coffee', 7295], ['dasheen', 5.2, 'yams', 4895],
+        ['oats', 3.2, 'cereal', 3125], ['corn', 2.4, 'barley', 2245],
+        ['sugar', 2.5, 'salt', 2205], ['flour', 5.9, 'corn meal', 5365],
+        ['apples', 4.3, 'pears', 4025], ['beans', 7, 'lentils', 6620],
+        ['rice', 5.4, 'sugar', 5325], ['beans', 5.7, 'lentils', 5615],
+        ['apples', 5.6, 'pears', 5255], ['apples', 4.8, 'pears', 4355],
+        ['potatoes', 2.6, 'onions', 2065], ['beans', 4.4, 'lentils', 3960],
+        ['oranges', 5.9, 'limes', 5685], ['rice', 6.1, 'sugar', 5570],
+        ['sugar', 5.3, 'salt', 5030], ['pasta', 7.2, 'noodles', 7080],
+        ['potatoes', 5.7, 'onions', 5205], ['pasta', 1.5, 'noodles', 1335],
+        ['dasheen', 5.3, 'yams', 5065], ['peas', 4.4, 'chickpeas', 4215],
+        ['pasta', 3.2, 'noodles', 2910], ['cassava', 4.2, 'sweet potatoes', 3955],
+        ['beans', 7.5, 'lentils', 7165], ['peas', 3, 'chickpeas', 2580],
+        ['potatoes', 3.5, 'onions', 3080], ['oats', 2.1, 'cereal', 1805],
+        ['potatoes', 6.7, 'onions', 6220], ['peas', 1.8, 'chickpeas', 1585],
+        ['beans', 3.9, 'lentils', 3620], ['cassava', 5.2, 'sweet potatoes', 5120],
+        ['oats', 7.9, 'cereal', 7445], ['carrots', 3.9, 'tomatoes', 3795],
+        ['carrots', 4.4, 'tomatoes', 4055], ['apples', 4.9, 'pears', 4655],
+        ['peas', 7.3, 'chickpeas', 6920], ['apples', 3.4, 'pears', 2915],
+        ['sugar', 2.9, 'salt', 2515],
       ],
       render([i1, kg1, i2, g2]) {
         const g1 = Math.round(kg1 * 1000);
@@ -330,6 +553,18 @@ export default {
         ['string', 25, 3], ['ribbon', 15, 3], ['tape', 30, 3], ['wire', 20, 5],
         ['string', 50, 3.5], ['ribbon', 25, 4.5], ['rope', 40, 3.2], ['wire', 10, 1.8],
         ['string', 30, 4.5], ['ribbon', 25, 5], ['tape', 20, 4.2], ['wire', 50, 6],
+        ['cloth', 20, 3.6], ['lace', 30, 2.4], ['cord', 60, 4.2], ['lace', 60, 10.8],
+        ['tape', 10, 1.9], ['hose', 50, 7], ['twine', 60, 2.4], ['twine', 10, 2.1],
+        ['cord', 80, 5.6], ['twine', 40, 4.8], ['twine', 15, 2.7], ['tape', 30, 6],
+        ['ribbon', 15, 2.4], ['string', 12, 2.4], ['cloth', 20, 2.2], ['wire', 80, 9.6],
+        ['string', 10, 1.3], ['tape', 10, 2.4], ['twine', 15, 2.1], ['hose', 20, 4.4],
+        ['tape', 15, 1.8], ['string', 15, 1.2], ['wire', 40, 7.6], ['wire', 60, 11.4],
+        ['cloth', 40, 6.4], ['twine', 25, 6], ['cloth', 20, 2.4], ['string', 40, 8.4],
+        ['wire', 60, 9], ['wire', 25, 4], ['cloth', 30, 5.1], ['string', 30, 4.8],
+        ['tape', 30, 5.7], ['cord', 50, 10.5], ['lace', 20, 1.2], ['ribbon', 50, 4.5],
+        ['string', 10, 2], ['wire', 15, 3.3], ['twine', 25, 2.5], ['tape', 40, 2.4],
+        ['cord', 80, 7.2], ['twine', 20, 4.6], ['string', 30, 3.6], ['string', 50, 6.5],
+        ['cloth', 50, 2.5],
       ],
       render([item, pieceCm, totalM]) {
         const totalCm = Math.round(totalM * 100);
@@ -350,6 +585,18 @@ export default {
         [9, 2, 25, 'slow'], [5, 7, 20, 'slow'], [3, 9, 25, 'slow'], [10, 6, 35, 'slow'],
         [6, 10, 20, 'fast'], [8, 11, 25, 'fast'], [11, 9, 15, 'fast'], [2, 8, 30, 'fast'],
         [4, 7, 25, 'fast'], [7, 3, 20, 'fast'], [9, 12, 15, 'fast'], [5, 10, 35, 'slow'],
+        [8, 1, 10, 'fast'], [4, 2, 40, 'slow'], [5, 12, 10, 'slow'], [7, 6, 15, 'fast'],
+        [4, 1, 45, 'fast'], [1, 7, 35, 'fast'], [7, 5, 45, 'slow'], [6, 7, 45, 'fast'],
+        [6, 10, 15, 'fast'], [9, 4, 45, 'slow'], [3, 6, 10, 'slow'], [8, 11, 50, 'fast'],
+        [6, 9, 15, 'fast'], [9, 7, 40, 'fast'], [2, 4, 10, 'fast'], [2, 5, 50, 'fast'],
+        [7, 11, 45, 'slow'], [12, 11, 10, 'fast'], [11, 3, 40, 'slow'], [8, 7, 20, 'fast'],
+        [7, 5, 35, 'slow'], [4, 5, 25, 'slow'], [10, 5, 20, 'fast'], [5, 6, 15, 'slow'],
+        [9, 12, 30, 'fast'], [3, 2, 15, 'slow'], [9, 10, 20, 'slow'], [10, 4, 30, 'fast'],
+        [12, 9, 35, 'slow'], [3, 12, 25, 'slow'], [10, 5, 50, 'slow'], [1, 11, 30, 'slow'],
+        [7, 11, 30, 'fast'], [2, 3, 45, 'slow'], [6, 2, 40, 'slow'], [10, 3, 35, 'fast'],
+        [1, 2, 40, 'fast'], [4, 5, 20, 'slow'], [8, 10, 15, 'slow'], [8, 6, 10, 'slow'],
+        [6, 11, 25, 'slow'], [3, 2, 40, 'slow'], [12, 1, 25, 'slow'], [2, 8, 20, 'fast'],
+        [4, 10, 20, 'slow'],
       ],
       render([hr, startNum, diffMin, mode], S) {
         const shownMin = (startNum % 12) * 5;
@@ -376,6 +623,29 @@ export default {
         ['Gina', 2, 6, 3, 2, 4, 20], ['Sara', 2, 3, 6, 4, 4, 14],
         ['Veda', 3, 5, 2, 3, 6, 19], ['Tessa', 2, 4, 4, 2, 6, 20],
         ['Mina', 4, 6, 3, 2, 8, 20], ['Cora', 2, 3, 5, 4, 4, 18],
+        ['Nia', 2, 4, 3, 4, 6, 20], ['Susan', 3, 6, 4, 2, 9, 20],
+        ['Amara', 2, 5, 3, 5, 4, 20], ['Kayla', 3, 5, 5, 10, 6, 50],
+        ['Elena', 5, 10, 3, 2, 20, 50], ['Shania', 3, 2, 6, 4, 6, 20],
+        ['Sofia', 5, 10, 4, 2, 20, 50], ['Camille', 4, 10, 6, 10, 20, 100],
+        ['Sita', 2, 4, 3, 2, 6, 50], ['Sophia', 5, 8, 3, 2, 5, 20],
+        ['Daniella', 2, 8, 6, 5, 10, 50], ['Nora', 5, 6, 3, 10, 25, 100],
+        ['Madison', 2, 10, 4, 10, 6, 50], ['Sasha', 3, 5, 3, 5, 9, 20],
+        ['Mia', 3, 10, 2, 10, 3, 50], ['Shania', 2, 5, 4, 6, 4, 100],
+        ['Emma', 4, 2, 6, 8, 4, 10], ['Jasmine', 4, 2, 5, 10, 20, 20],
+        ['Carla', 2, 6, 3, 2, 4, 50], ['Lisa', 4, 10, 3, 10, 12, 100],
+        ['Nadia', 3, 8, 5, 2, 12, 50], ['Priya', 3, 4, 2, 8, 9, 100],
+        ['Aaliyah', 3, 5, 4, 8, 12, 100], ['Tia', 3, 10, 6, 10, 9, 100],
+        ['Zara', 2, 5, 4, 5, 2, 10], ['Shania', 3, 6, 4, 5, 15, 50],
+        ['Nia', 2, 8, 3, 10, 10, 100], ['Mina', 3, 10, 3, 10, 9, 100],
+        ['Emily', 3, 4, 3, 6, 3, 10], ['Isabella', 4, 10, 2, 5, 8, 100],
+        ['Nisha', 2, 8, 4, 3, 2, 20], ['Madison', 3, 2, 3, 2, 6, 20],
+        ['Eva', 2, 8, 5, 2, 2, 10], ['Carla', 2, 5, 6, 10, 8, 50],
+        ['Kayla', 5, 10, 6, 10, 25, 100], ['Sasha', 2, 10, 6, 2, 6, 50],
+        ['Tia', 4, 10, 6, 8, 4, 50], ['Zara', 5, 8, 4, 2, 20, 50],
+        ['Camille', 4, 6, 5, 4, 12, 50], ['Madison', 5, 10, 3, 6, 10, 50],
+        ['Abigail', 3, 4, 2, 3, 12, 100], ['Tia', 4, 6, 3, 2, 8, 50],
+        ['Gabrielle', 2, 6, 2, 8, 4, 100], ['Veda', 3, 10, 6, 5, 3, 50],
+        ['Fay', 5, 10, 5, 4, 15, 50],
       ],
       render([name, aB, aP, pB, pP, aBought, bill]) {
         const aCost = (aBought / aB) * aP;
@@ -430,9 +700,54 @@ export default {
         ['triangular prism', ['cylinder', 'tri_prism', 'cone']],
         ['cone', ['pyramid', 'cuboid', 'cone']],
         ['cylinder', ['cuboid', 'cylinder', 'tri_prism']],
+        ['cuboid', ['cone', 'tri_prism', 'cuboid']],
+        ['sphere', ['cone', 'pyramid', 'sphere']],
+        ['pyramid', ['cube', 'cuboid', 'pyramid']],
+        ['triangular prism', ['tri_prism', 'cuboid', 'cylinder']],
+        ['sphere', ['cone', 'cylinder', 'sphere']],
+        ['sphere', ['sphere', 'cube', 'pyramid']],
+        ['pyramid', ['cube', 'cylinder', 'pyramid']],
+        ['cube', ['cylinder', 'cube', 'tri_prism']],
+        ['cube', ['tri_prism', 'sphere', 'cube']],
+        ['cube', ['pyramid', 'cube', 'cuboid']],
+        ['cube', ['cone', 'cube', 'cuboid']],
+        ['triangular prism', ['cube', 'tri_prism', 'pyramid']],
+        ['pyramid', ['pyramid', 'cuboid', 'tri_prism']],
+        ['cylinder', ['cube', 'cylinder', 'sphere']],
+        ['triangular prism', ['cube', 'cone', 'tri_prism']],
+        ['cylinder', ['cube', 'pyramid', 'cylinder']],
+        ['cylinder', ['cylinder', 'cuboid', 'pyramid']],
+        ['cone', ['sphere', 'cube', 'cone']],
+        ['cuboid', ['sphere', 'tri_prism', 'cuboid']],
+        ['sphere', ['sphere', 'cube', 'cylinder']],
+        ['cube', ['cube', 'sphere', 'cuboid']],
+        ['cone', ['cone', 'cuboid', 'cube']],
+        ['cone', ['sphere', 'cone', 'pyramid']],
+        ['triangular prism', ['tri_prism', 'sphere', 'cone']],
+        ['sphere', ['cylinder', 'sphere', 'pyramid']],
+        ['cuboid', ['pyramid', 'cube', 'cuboid']],
+        ['pyramid', ['cuboid', 'cylinder', 'pyramid']],
+        ['pyramid', ['sphere', 'pyramid', 'tri_prism']],
+        ['pyramid', ['cone', 'tri_prism', 'pyramid']],
+        ['pyramid', ['tri_prism', 'pyramid', 'cube']],
+        ['pyramid', ['cube', 'pyramid', 'sphere']],
+        ['cylinder', ['cylinder', 'sphere', 'cone']],
+        ['cylinder', ['cone', 'tri_prism', 'cylinder']],
+        ['cylinder', ['cylinder', 'cube', 'cuboid']],
+        ['pyramid', ['cuboid', 'pyramid', 'sphere']],
+        ['sphere', ['cube', 'sphere', 'cone']],
+        ['cone', ['cylinder', 'cube', 'cone']],
+        ['cube', ['cube', 'cylinder', 'cuboid']],
+        ['cone', ['sphere', 'cylinder', 'cone']],
+        ['sphere', ['tri_prism', 'sphere', 'cone']],
+        ['sphere', ['cone', 'sphere', 'cuboid']],
+        ['cube', ['cube', 'cylinder', 'cone']],
+        ['cube', ['cube', 'cone', 'tri_prism']],
+        ['cube', ['cone', 'cuboid', 'cube']],
+        ['triangular prism', ['tri_prism', 'cylinder', 'pyramid']],
       ],
       render([target, list]) {
-        const keyMap = { cube: 'cube', tri_prism: 'triangular prism', pyramid: 'pyramid', cylinder: 'cylinder', cone: 'cone', cuboid: 'cuboid' };
+        const keyMap = { cube: 'cube', tri_prism: 'triangular prism', pyramid: 'pyramid', cylinder: 'cylinder', cone: 'cone', cuboid: 'cuboid', sphere: 'sphere' };
         const labels = ['A', 'B', 'C'];
         const ansIdx = list.findIndex((k) => keyMap[k] === target);
         const ans = labels[ansIdx];
@@ -475,6 +790,11 @@ export default {
               <line x1="98" y1="22" x2="98" y2="64" stroke="#111" stroke-width="1.3"/>
               <ellipse cx="64" cy="22" rx="34" ry="11" fill="#fff" stroke="#111" stroke-width="1.3"/>`;
           }
+          if (k === 'sphere') {
+            return `<circle cx="64" cy="44" r="32" fill="#e5e7eb" stroke="#111" stroke-width="1.3"/>
+              <path d="M32 44 A32 10 0 0 0 96 44" fill="none" stroke="#111" stroke-width="1.2"/>
+              <path d="M32 44 A32 10 0 0 1 96 44" fill="none" stroke="#111" stroke-width="1" stroke-dasharray="4,3"/>`;
+          }
           return `<ellipse cx="64" cy="64" rx="34" ry="11" fill="#b8b8b8" stroke="#111" stroke-width="1.2"/>
             <line x1="64" y1="10" x2="30" y2="64" stroke="#111" stroke-width="1.3"/>
             <line x1="64" y1="10" x2="98" y2="64" stroke="#111" stroke-width="1.3"/>`;
@@ -496,27 +816,58 @@ export default {
       variants: [
         [36], [28], [42], [55], [32], [48], [25], [64],
         [38], [52], [22], [61], [44], [35], [58], [29],
+        [45], [66], [67], [70], [21], [50],
+        [40], [34], [47], [26], [72], [54],
+        [37], [57], [49], [65], [20], [59],
+        [30], [41], [46], [68], [56], [71, 47, 'p'],
+        [51, 44, 'x'], [57, 72, 'y'], [73, 64, 'm'], [35, 72, 'k'], [67, 42, 'w'], [80, 44, 'n'],
+        [69, 39, 'p'], [64, 53, 'x'], [78, 38, 'y'], [38, 69, 'm'], [46, 74, 'k'], [51, 62, 'w'],
+        [47, 49, 'n'], [57, 48, 'p'], [61, 48, 'x'], [77, 38, 'y'], [72, 57, 'm'], [47, 54, 'k'],
+        [60, 41, 'w'], [80, 47, 'n'], [48, 61, 'p'],
       ],
-      render([a]) {
-        const p = 90 - a;
+      render([a, b, varLbl]) {
+        const lbl = varLbl || 'p';
         const cx = 140, cy = 128, r = 98;
-        const rad = ((90 - a) * Math.PI) / 180;
-        const rx = cx + r * Math.cos(rad), ry = cy - r * Math.sin(rad);
-        const midA = ((90 - a / 2) * Math.PI) / 180;
-        const midP = (((90 - a) / 2) * Math.PI) / 180;
+        if (b === undefined) {
+          const p = 90 - a;
+          const rad = ((90 - a) * Math.PI) / 180;
+          const rx = cx + r * Math.cos(rad), ry = cy - r * Math.sin(rad);
+          const midA = ((90 - a / 2) * Math.PI) / 180;
+          const midP = (((90 - a) / 2) * Math.PI) / 180;
+          const svg = `<svg viewBox="0 0 280 145" width="265" height="138" aria-label="Angles on a straight line">
+            <line x1="22" y1="${cy}" x2="258" y2="${cy}" stroke="#111" stroke-width="1.5"/>
+            <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r}" stroke="#111" stroke-width="1.5"/>
+            <line x1="${cx}" y1="${cy}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#111" stroke-width="1.5"/>
+            <rect x="${cx - 12}" y="${cy - 12}" width="12" height="12" fill="none" stroke="#111" stroke-width="1.2"/>
+            <text x="${(cx + 36 * Math.cos(midA)).toFixed(1)}" y="${(cy - 36 * Math.sin(midA)).toFixed(1)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="13.5" font-weight="700">${a}&deg;</text>
+            <text x="${(cx + 42 * Math.cos(midP)).toFixed(1)}" y="${(cy - 42 * Math.sin(midP) + 4).toFixed(1)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${lbl}&deg;</text>
+          </svg>`;
+          return {
+            promptHtml: `<p class="q-text">The diagram shows three angles.</p>`,
+            diagramHtml: `${svg}<p class="q-text" style="margin-top:6px;">Calculate the value of <i>${lbl}</i>.</p>`,
+            answer: p,
+            solutionHtml: `<b>Answer: ${p} degrees</b> — Angles on a straight line sum to 180&deg;. Since the left angle is 90&deg;, <i>${lbl}</i> = 90&deg; &minus; ${a}&deg; = <b>${p}&deg;</b>.`,
+          };
+        }
+        const p = 180 - a - b;
+        const rad1 = ((180 - b) * Math.PI) / 180;
+        const rad2 = (p * Math.PI) / 180;
+        const midB = ((180 - b / 2) * Math.PI) / 180;
+        const midA = ((p + a / 2) * Math.PI) / 180;
+        const midP = ((p / 2) * Math.PI) / 180;
         const svg = `<svg viewBox="0 0 280 145" width="265" height="138" aria-label="Angles on a straight line">
           <line x1="22" y1="${cy}" x2="258" y2="${cy}" stroke="#111" stroke-width="1.5"/>
-          <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r}" stroke="#111" stroke-width="1.5"/>
-          <line x1="${cx}" y1="${cy}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#111" stroke-width="1.5"/>
-          <rect x="${cx - 12}" y="${cy - 12}" width="12" height="12" fill="none" stroke="#111" stroke-width="1.2"/>
-          <text x="${(cx + 36 * Math.cos(midA)).toFixed(1)}" y="${(cy - 36 * Math.sin(midA)).toFixed(1)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="13.5" font-weight="700">${a}&deg;</text>
-          <text x="${(cx + 42 * Math.cos(midP)).toFixed(1)}" y="${(cy - 42 * Math.sin(midP) + 4).toFixed(1)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">p&deg;</text>
+          <line x1="${cx}" y1="${cy}" x2="${(cx + r * Math.cos(rad1)).toFixed(1)}" y2="${(cy - r * Math.sin(rad1)).toFixed(1)}" stroke="#111" stroke-width="1.5"/>
+          <line x1="${cx}" y1="${cy}" x2="${(cx + r * Math.cos(rad2)).toFixed(1)}" y2="${(cy - r * Math.sin(rad2)).toFixed(1)}" stroke="#111" stroke-width="1.5"/>
+          <text x="${(cx + 42 * Math.cos(midB)).toFixed(1)}" y="${(cy - 42 * Math.sin(midB) + 4).toFixed(1)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="13.5" font-weight="700">${b}&deg;</text>
+          <text x="${(cx + 40 * Math.cos(midA)).toFixed(1)}" y="${(cy - 40 * Math.sin(midA) + 4).toFixed(1)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="13.5" font-weight="700">${a}&deg;</text>
+          <text x="${(cx + 42 * Math.cos(midP)).toFixed(1)}" y="${(cy - 42 * Math.sin(midP) + 4).toFixed(1)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${lbl}&deg;</text>
         </svg>`;
         return {
-          promptHtml: `<p class="q-text">The diagram shows three angles.</p>`,
-          diagramHtml: `${svg}<p class="q-text" style="margin-top:6px;">Calculate the value of <i>p</i>.</p>`,
+          promptHtml: `<p class="q-text">The diagram shows three angles on a straight line.</p>`,
+          diagramHtml: `${svg}<p class="q-text" style="margin-top:6px;">Calculate the value of <i>${lbl}</i>.</p>`,
           answer: p,
-          solutionHtml: `<b>Answer: ${p} degrees</b> — Angles on a straight line sum to 180&deg;. Since the left angle is 90&deg;, <i>p</i> = 90&deg; &minus; ${a}&deg; = <b>${p}&deg;</b>.`,
+          solutionHtml: `<b>Answer: ${p} degrees</b> — Angles on a straight line sum to 180&deg;. <i>${lbl}</i> = 180&deg; &minus; (${b}&deg; + ${a}&deg;) = 180&deg; &minus; ${a + b}&deg; = <b>${p}&deg;</b>.`,
         };
       },
     },
@@ -528,6 +879,14 @@ export default {
         [11, 6, 2], [14, 5, 3], [7, 4, 2], [15, 6, 4],
         [10, 6, 3], [12, 4, 2], [9, 5, 3], [8, 6, 2],
         [13, 4, 3], [11, 5, 2], [16, 4, 3], [10, 7, 2],
+        [14, 8, 2], [16, 9, 4], [15, 8, 3], [16, 9, 2], [13, 10, 6], [16, 6, 3],
+        [17, 9, 3], [9, 4, 2], [14, 8, 4], [11, 5, 3], [14, 7, 3], [11, 8, 5],
+        [17, 10, 4], [17, 6, 4], [10, 5, 3], [16, 10, 4], [11, 8, 2], [11, 9, 3],
+        [15, 10, 5], [15, 6, 2], [15, 7, 4], [14, 11, 6], [17, 7, 5], [19, 8, 2],
+        [19, 10, 3], [12, 10, 5], [18, 12, 5], [19, 10, 6], [16, 12, 6], [22, 13, 6],
+        [20, 10, 3], [21, 10, 5], [11, 6, 4], [18, 11, 4], [15, 8, 6], [17, 6, 2],
+        [18, 7, 5], [13, 8, 3], [12, 10, 4], [10, 8, 5], [9, 7, 2], [21, 11, 4],
+        [10, 5, 2], [18, 8, 4], [14, 7, 5],
       ],
       render([L, W, H]) {
         const ans = L * W;
@@ -574,6 +933,29 @@ export default {
         ['Suresh', [6, 18, 14, 25, 12]], ['Trevor', [19, 22, 16, 30, 18]],
         ['Liam', [12, 16, 21, 27, 19]], ['Brent', [9, 17, 25, 21, 13]],
         ['Colin', [15, 20, 28, 24, 18]], ['Omari', [11, 19, 16, 26, 23]],
+        ['Mark', [36, 28, 11, 18, 37]], ['Justin', [20, 39, 22, 13, 11]],
+        ['Kael', [24, 36, 39, 22, 44]], ['Kevon', [10, 9, 36, 35, 35]],
+        ['Jonathan', [28, 33, 19, 38, 47]], ['Ethan', [37, 8, 18, 34, 28]],
+        ['Elijah', [23, 30, 12, 15, 35]], ['Ben', [14, 37, 39, 36, 9]],
+        ['Nikhil', [15, 8, 33, 40, 34]], ['Matthew', [33, 17, 18, 15, 7]],
+        ['Devon', [18, 9, 41, 17, 45]], ['Sean', [14, 20, 9, 32, 15]],
+        ['Isaiah', [30, 39, 33, 12, 21]], ['Sam', [41, 32, 18, 27, 12]],
+        ['Isaac', [39, 27, 23, 41, 40]], ['Carl', [8, 29, 21, 15, 12]],
+        ['Darius', [35, 34, 19, 27, 20]], ['Jared', [16, 35, 18, 40, 6]],
+        ['Xavier', [35, 38, 32, 39, 21]], ['Neil', [9, 34, 24, 38, 45]],
+        ['Omari', [10, 34, 20, 18, 43]], ['Leo', [31, 33, 15, 26, 10]],
+        ['Caleb', [15, 29, 27, 22, 32]], ['Gabriel', [18, 25, 40, 26, 16]],
+        ['Akil', [13, 32, 13, 10, 12]], ['Vishal', [28, 17, 41, 40, 14]],
+        ['Suresh', [15, 39, 8, 19, 34]], ['Rohan', [24, 35, 39, 21, 46]],
+        ['Avinash', [24, 30, 15, 8, 48]], ['Jaden', [33, 8, 17, 33, 19]],
+        ['Dinesh', [28, 25, 17, 22, 43]], ['Kieran', [20, 26, 30, 39, 20]],
+        ['Trevor', [34, 28, 10, 18, 15]], ['Brian', [25, 8, 30, 12, 20]],
+        ['Jordan', [10, 20, 15, 24, 26]], ['Colin', [20, 39, 16, 12, 48]],
+        ['Samuel', [14, 23, 39, 19, 15]], ['Dylan', [34, 15, 40, 17, 9]],
+        ['Jayden', [24, 36, 10, 23, 32]], ['Mark', [15, 25, 23, 16, 11]],
+        ['Justin', [31, 20, 27, 40, 42]], ['Kevon', [21, 8, 40, 34, 32]],
+        ['Jonathan', [34, 10, 33, 29, 29]], ['Ethan', [34, 35, 17, 17, 22]],
+        ['Elijah', [17, 24, 23, 14, 22]],
       ],
       render([name, sc]) {
         const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
@@ -600,6 +982,29 @@ export default {
         [6, [2, 2.5, 3], 54], [6, [3, 2, 1.5], 48], [6, [2.5, 3, 2], 57], [4, [4, 2.5, 2], 44],
         [8, [2, 2.5, 1.5], 60], [8, [3, 1.5, 2], 64], [4, [3.5, 2, 2.5], 42], [6, [2, 3, 2.5], 51],
         [4, [2.5, 2.5, 3], 38], [4, [3, 3, 2.5], 46], [6, [3, 2.5, 2], 60], [8, [2.5, 2, 2], 68],
+        [12, [2.5, 3, 2.5], 144], [8, [4, 1.5, 3.5], 84],
+        [8, [2, 4, 1.5], 92], [6, [3, 3, 2.5], 63],
+        [12, [3.5, 4.5, 3.5], 168], [12, [4.5, 2.5, 3.5], 162],
+        [10, [4, 2, 3.5], 130], [4, [1.5, 3.5, 3.5], 42],
+        [4, [3.5, 3, 3], 44], [10, [4.5, 2.5, 4], 150],
+        [10, [4, 4, 1.5], 120], [4, [3, 3, 2.5], 50],
+        [8, [3, 4.5, 4.5], 124], [8, [4, 4.5, 3.5], 108],
+        [12, [2, 3.5, 4], 150], [6, [3, 2.5, 2.5], 57],
+        [12, [4.5, 4, 3.5], 162], [12, [1.5, 4.5, 1.5], 132],
+        [4, [3.5, 3, 3.5], 56], [8, [2, 4.5, 2], 96],
+        [8, [2.5, 2, 4.5], 84], [8, [1.5, 4.5, 1.5], 72],
+        [8, [1.5, 3, 1.5], 80], [6, [4, 4.5, 4.5], 93],
+        [6, [3.5, 2.5, 1.5], 69], [4, [2, 3.5, 4], 54],
+        [10, [4.5, 3.5, 3], 140], [6, [2.5, 2.5, 1.5], 51],
+        [8, [1.5, 1.5, 2], 60], [10, [4.5, 4, 1.5], 120],
+        [12, [3.5, 2, 3], 138], [8, [4.5, 4, 2], 108],
+        [4, [4, 4.5, 3], 52], [6, [2, 2, 4], 69],
+        [8, [4.5, 3.5, 2.5], 104], [12, [2.5, 2.5, 4], 132],
+        [12, [3, 4.5, 2.5], 168], [4, [3, 1.5, 2], 42],
+        [6, [1.5, 1.5, 2], 42], [4, [3, 1.5, 3], 36],
+        [8, [2.5, 2.5, 2], 72], [6, [4, 2.5, 2.5], 78],
+        [6, [2, 4.5, 2.5], 72], [6, [3.5, 4.5, 1.5], 75],
+        [8, [2, 1.5, 2.5], 72],
       ],
       render([unit, [aI, bI, dI], total]) {
         const half = unit / 2;
@@ -655,6 +1060,29 @@ export default {
         ['Joel', 3, 'triples', 'adds', 7, 46], ['Priya', 2, 'doubles', 'subtracts', 9, 25],
         ['Marcus', 3, 'triples', 'subtracts', 8, 31], ['Zara', 2, 'doubles', 'adds', 15, 43],
         ['Aiden', 4, 'quadruples', 'subtracts', 7, 29], ['Keisha', 3, 'triples', 'adds', 12, 57],
+        ['Ravi', 3, 'triples', 'adds', 11, 98], ['Sara', 2, 'doubles', 'subtracts', 16, 32],
+        ['Jeremiah', 2, 'doubles', 'adds', 10, 64], ['Jasmine', 2, 'doubles', 'adds', 16, 60],
+        ['Pia', 3, 'triples', 'adds', 9, 63], ['Jayden', 2, 'doubles', 'adds', 22, 84],
+        ['Maya', 4, 'quadruples', 'adds', 4, 120], ['Alyssa', 2, 'doubles', 'subtracts', 4, 24],
+        ['Mina', 3, 'triples', 'subtracts', 4, 47], ['Kieran', 2, 'doubles', 'adds', 5, 51],
+        ['Anjali', 2, 'doubles', 'adds', 12, 48], ['Shane', 3, 'triples', 'subtracts', 23, 34],
+        ['Tyler', 3, 'triples', 'adds', 18, 87], ['Isaac', 2, 'doubles', 'adds', 9, 61],
+        ['Amina', 3, 'triples', 'subtracts', 14, 67], ['Jada', 4, 'quadruples', 'subtracts', 22, 86],
+        ['Eric', 4, 'quadruples', 'adds', 4, 92], ['Zane', 4, 'quadruples', 'subtracts', 8, 76],
+        ['Aiden', 3, 'triples', 'adds', 9, 39], ['Fay', 3, 'triples', 'subtracts', 16, 38],
+        ['Eva', 4, 'quadruples', 'adds', 17, 113], ['Sita', 3, 'triples', 'adds', 15, 36],
+        ['Olivia', 4, 'quadruples', 'adds', 12, 72], ['Lisa', 3, 'triples', 'adds', 21, 78],
+        ['Amy', 3, 'triples', 'adds', 15, 60], ['Victoria', 3, 'triples', 'subtracts', 12, 48],
+        ['Eli', 3, 'triples', 'subtracts', 21, 15], ['Caleb', 2, 'doubles', 'adds', 16, 38],
+        ['Veda', 2, 'doubles', 'subtracts', 10, 14], ['Brian', 4, 'quadruples', 'subtracts', 15, 53],
+        ['Sam', 3, 'triples', 'adds', 23, 71], ['Kayla', 2, 'doubles', 'adds', 10, 40],
+        ['Arianna', 2, 'doubles', 'adds', 22, 48], ['Nia', 3, 'triples', 'subtracts', 22, 29],
+        ['Carl', 3, 'triples', 'subtracts', 5, 73], ['Alana', 2, 'doubles', 'adds', 8, 28],
+        ['Camille', 2, 'doubles', 'adds', 10, 60], ['Amara', 4, 'quadruples', 'subtracts', 7, 85],
+        ['Anthony', 3, 'triples', 'adds', 8, 65], ['Gabriel', 4, 'quadruples', 'subtracts', 7, 105],
+        ['Nisha', 4, 'quadruples', 'adds', 14, 110], ['Luke', 3, 'triples', 'subtracts', 23, 25],
+        ['Arjun', 3, 'triples', 'adds', 22, 100], ['Lucas', 2, 'doubles', 'adds', 21, 57],
+        ['Abigail', 4, 'quadruples', 'subtracts', 4, 116],
       ],
       render([name, mult, mWord, op, val, res]) {
         const step = op === 'adds' ? res - val : res + val;
@@ -675,6 +1103,18 @@ export default {
         ['Amina', 30, 10], ['Jordan', 80, 15], ['Nadia', 40, 25], ['Caleb', 50, 12],
         ['Priya', 60, 20], ['Liam', 80, 25], ['Kera', 25, 20], ['Shane', 70, 10],
         ['Zara', 90, 20], ['Devon', 40, 30], ['Maya', 50, 16], ['Andre', 80, 35],
+        ['Jaden', 90, 50], ['Caleb', 150, 50], ['Jack', 60, 15], ['Isaac', 200, 60],
+        ['Darius', 160, 20], ['Abigail', 160, 60], ['Zane', 40, 20], ['Asha', 150, 30],
+        ['Kael', 100, 12], ['Eli', 80, 20], ['Ben', 60, 35], ['Marcus', 100, 50],
+        ['Vikram', 20, 40], ['Sara', 20, 30], ['Paul', 200, 20], ['Luke', 25, 40],
+        ['Neil', 40, 50], ['Ethan', 120, 20], ['Brent', 120, 60], ['Vishal', 100, 5],
+        ['Khloe', 30, 30], ['Christian', 80, 30], ['Veda', 80, 50], ['Nia', 60, 30],
+        ['Dominic', 60, 40], ['Ryan', 30, 20], ['Kaitlyn', 20, 5], ['Avinash', 100, 15],
+        ['Kera', 200, 35], ['Lina', 20, 60], ['Joel', 160, 45], ['Jasmine', 40, 45],
+        ['Alyssa', 75, 20], ['Sarah', 30, 40], ['Hannah', 150, 20], ['Dina', 90, 60],
+        ['Jason', 200, 30], ['Arianna', 20, 50], ['Tanya', 200, 12], ['Mark', 20, 35],
+        ['Omar', 75, 12], ['Dinesh', 30, 60], ['Aaron', 200, 40], ['Shane', 200, 10],
+        ['Krystal', 50, 60],
       ],
       render([name, pts, pct]) {
         const lost = (pts * pct) / 100;
@@ -695,6 +1135,18 @@ export default {
         ['Sam', 28, 6, 3, 5], ['Omar', 32, 8, 3, 4], ['Kyle', 22, 4, 1, 4], ['Joel', 35, 7, 2, 5],
         ['Neil', 26, 6, 2, 3], ['Adam', 30, 5, 2, 5], ['Paul', 25, 7, 4, 4], ['Eric', 40, 9, 4, 5],
         ['Ryan', 28, 6, 1, 4], ['Sean', 34, 8, 2, 4], ['Mark', 27, 5, 2, 4], ['Carl', 36, 7, 3, 6],
+        ['Brian', 20, 9, 5, 3], ['Daniel', 45, 6, 1, 7], ['Brandon', 27, 9, 6, 6], ['Omar', 36, 7, 4, 7],
+        ['Zane', 40, 7, 3, 6], ['Andre', 21, 4, 1, 3], ['Max', 39, 10, 6, 7], ['Samuel', 37, 5, 1, 5],
+        ['Rohan', 35, 5, 1, 5], ['Jaden', 28, 10, 8, 5], ['Varun', 35, 9, 7, 6], ['Isaiah', 29, 8, 3, 3],
+        ['Jared', 46, 6, 2, 8], ['Aiden', 33, 7, 2, 5], ['Mark', 25, 8, 5, 4], ['Kieran', 15, 7, 5, 3],
+        ['Jalen', 26, 4, 2, 8], ['Lucas', 52, 8, 1, 5], ['Ryan', 18, 5, 3, 6], ['Jonathan', 33, 7, 5, 7],
+        ['Matthew', 15, 4, 2, 5], ['Vikram', 45, 7, 1, 6], ['Trevor', 40, 9, 3, 5], ['Ken', 31, 5, 1, 6],
+        ['Devon', 33, 9, 7, 8], ['Darius', 26, 4, 2, 5], ['Gavin', 22, 5, 2, 3], ['Colin', 56, 8, 1, 6],
+        ['Anthony', 43, 8, 1, 4], ['Omari', 53, 10, 1, 5], ['Josiah', 35, 7, 5, 8], ['Akil', 33, 5, 2, 7],
+        ['Kevon', 13, 6, 4, 3], ['Tariq', 51, 7, 1, 6], ['Vishal', 29, 7, 5, 4], ['Ben', 33, 10, 6, 4],
+        ['Kiran', 51, 9, 3, 7], ['Ian', 28, 6, 4, 7], ['Sean', 31, 6, 3, 6], ['Liam', 30, 5, 2, 6],
+        ['Malik', 26, 5, 2, 5], ['Jack', 28, 4, 2, 6], ['Xavier', 47, 10, 4, 5], ['Damian', 22, 4, 2, 7],
+        ['Aaron', 39, 9, 5, 6],
       ],
       render([name, h, up, down, times]) {
         const net = up - down;
@@ -717,6 +1169,29 @@ export default {
         ['Uncle', 7, 5, 6, 4, 1, 3], ['Dad', 6, 4, 5, 2, 1, 2], ['Mum', 8, 7, 10, 5, 1, 4],
         ['Dad', 4, 5, 6, 2, 1, 2], ['Grandpa', 9, 3, 4, 6, 1, 5], ['Uncle', 5, 7, 8, 3, 1, 4],
         ['Dad', 7, 2, 3, 3, 1, 5],
+        ['Mum', 12, 1, 8, 6, 1, 2], ['Dad', 9, 5, 6, 6, 1, 10],
+        ['Mum', 8, 1, 2, 7, 1, 3], ['Kevon', 10, 7, 8, 5, 3, 4],
+        ['Aunt', 9, 1, 2, 6, 1, 12], ['Nisha', 8, 2, 3, 2, 1, 2],
+        ['Mum', 6, 2, 3, 2, 1, 4], ['Aunt', 11, 1, 10, 5, 1, 2],
+        ['Mr Ali', 7, 1, 2, 2, 1, 3], ['Grandma', 8, 1, 3, 4, 1, 6],
+        ['Nisha', 7, 1, 4, 5, 3, 5], ['Nisha', 8, 5, 6, 4, 1, 3],
+        ['Kevon', 8, 1, 6, 7, 1, 8], ['Mr Ali', 11, 1, 4, 5, 1, 10],
+        ['Grandma', 7, 1, 2, 5, 1, 4], ['Mum', 5, 1, 2, 2, 4, 5],
+        ['Mrs Singh', 6, 5, 8, 4, 3, 4], ['Nisha', 12, 1, 4, 7, 1, 5],
+        ['Mrs Singh', 9, 5, 6, 3, 1, 10], ['Mrs Singh', 8, 1, 10, 4, 3, 5],
+        ['Grandpa', 5, 1, 2, 3, 1, 6], ['Kevon', 7, 2, 3, 3, 2, 5],
+        ['Mrs Singh', 8, 2, 3, 3, 1, 2], ['Uncle', 9, 4, 5, 6, 2, 3],
+        ['Dad', 8, 1, 2, 2, 1, 3], ['Grandpa', 10, 1, 4, 7, 3, 10],
+        ['Dad', 5, 7, 8, 4, 2, 3], ['Kevon', 8, 1, 5, 2, 1, 3],
+        ['Dad', 10, 1, 8, 7, 1, 3], ['Mum', 10, 2, 3, 4, 4, 5],
+        ['Mr Ali', 10, 1, 8, 4, 3, 4], ['Aunt', 9, 1, 2, 6, 5, 6],
+        ['Grandma', 8, 2, 3, 3, 4, 5], ['Grandpa', 11, 5, 6, 7, 1, 2],
+        ['Kevon', 8, 2, 3, 2, 3, 4], ['Uncle', 8, 1, 4, 6, 3, 5],
+        ['Mum', 7, 1, 5, 3, 2, 3], ['Kevon', 7, 1, 2, 2, 2, 3],
+        ['Aunt', 10, 1, 2, 6, 5, 6], ['Aunt', 12, 3, 4, 6, 1, 2],
+        ['Aunt', 8, 1, 2, 7, 1, 4], ['Uncle', 11, 9, 10, 7, 4, 5],
+        ['Uncle', 8, 1, 3, 6, 3, 8], ['Aunt', 11, 1, 2, 7, 1, 5],
+        ['Uncle', 12, 1, 4, 7, 2, 3],
       ],
       render([who, w1, n1, d1, w2, n2, d2], S) {
         const gcd = (x, y) => (y === 0 ? x : gcd(y, x % y));
@@ -742,6 +1217,18 @@ export default {
         ['Mr Joseph', 0.25, 5.5], ['Mrs Persad', 0.18, 5.4], ['Mr Thomas', 0.28, 7], ['Ms Charles', 0.16, 4.8],
         ['Mr Maharaj', 0.22, 6.6], ['Mrs Baptiste', 0.35, 7], ['Mr Gomez', 0.12, 4.2], ['Ms James', 0.24, 8.4],
         ['Mr Lewis', 0.30, 7.5], ['Mrs Paul', 0.14, 4.2], ['Mr Peters', 0.45, 9], ['Ms Francis', 0.15, 6],
+        ['Mr James', 0.5, 13], ['Mrs Grant', 0.18, 7.2], ['Ms George', 0.25, 10], ['Mr Noel', 0.2, 6.2],
+        ['Mrs Thomas', 0.3, 12], ['Mrs Maharaj', 0.35, 9.1], ['Mrs Ali', 0.35, 14], ['Mrs Hosein', 0.4, 10.4],
+        ['Mr Jones', 0.3, 6.6], ['Mr Williams', 0.15, 3.6], ['Mr Adams', 0.2, 3.8], ['Mr Singh', 0.35, 4.2],
+        ['Ms Bernard', 0.4, 7.2], ['Mr Francis', 0.35, 7.7], ['Ms George', 0.45, 13.5], ['Mrs Edwards', 0.3, 12.3],
+        ['Ms Harry', 0.4, 11.6], ['Mrs Charles', 0.2, 6.6], ['Mrs Persad', 0.5, 11.5], ['Ms Nelson', 0.22, 7.7],
+        ['Ms George', 0.35, 11.2], ['Mrs Ramcharan', 0.25, 9], ['Mr Baptiste', 0.15, 5.4], ['Mrs Edwards', 0.14, 3.5],
+        ['Ms Davis', 0.2, 5.4], ['Mrs Thomas', 0.36, 10.8], ['Mrs Maharaj', 0.4, 9.6], ['Mr Gomez', 0.4, 13.6],
+        ['Mrs Seepersad', 0.5, 15], ['Mr Jones', 0.15, 5.1], ['Ms Nelson', 0.24, 4.8], ['Mr Singh', 0.35, 6.3],
+        ['Ms Smith', 0.2, 8.2], ['Ms Richards', 0.25, 9.5], ['Mr James', 0.16, 6.4], ['Mrs Ramcharan', 0.3, 6],
+        ['Mr Noel', 0.3, 7.2], ['Mr Paul', 0.14, 6.3], ['Mrs Thomas', 0.3, 9.6], ['Mr Young', 0.3, 4.8],
+        ['Mr Gomez', 0.35, 9.8], ['Mr Mohammed', 0.3, 6.3], ['Ms Smith', 0.42, 10.5], ['Mr James', 0.25, 8],
+        ['Mrs Grant', 0.3, 10.2],
       ],
       render([name, rate, target]) {
         const wks = Math.round(target / rate);
@@ -766,6 +1253,18 @@ export default {
         ['Priya', 20, 4, 2], ['Sasha', 40, 10, 2], ['Maya', 50, 12, 2], ['Zara', 25, 6, 2],
         ['Keisha', 40, 6, 3], ['Amara', 50, 8, 3], ['Rhea', 20, 5, 2], ['Lina', 32, 8, 2],
         ['Nadia', 40, 5, 3], ['Hannah', 25, 4, 3], ['Elena', 50, 15, 2], ['Carla', 20, 6, 2],
+        ['Amina', 50, 5, 3], ['Chloe', 20, 3, 3], ['Victoria', 40, 6, 2], ['Arianna', 80, 10, 2],
+        ['Madison', 25, 3, 3], ['Jasmine', 60, 9, 3], ['Mina', 50, 13, 2], ['Faith', 20, 3, 2],
+        ['Gina', 100, 20, 2], ['Alyssa', 100, 14, 2], ['Olivia', 80, 4, 3], ['Daniella', 100, 20, 3],
+        ['Sade', 25, 7, 2], ['Dina', 100, 26, 2], ['Shania', 20, 4, 3], ['Kayla', 100, 11, 3],
+        ['Gabrielle', 100, 6, 3], ['Anika', 100, 8, 3], ['Rhea', 100, 19, 2], ['Maya', 100, 28, 2],
+        ['Elena', 80, 22, 2], ['Lina', 50, 7, 2], ['Zara', 40, 3, 3], ['Emily', 100, 18, 3],
+        ['Camille', 80, 24, 2], ['Farah', 40, 12, 2], ['Aaliyah', 80, 8, 3], ['Rani', 40, 4, 3],
+        ['Paula', 32, 4, 3], ['Susan', 40, 11, 2], ['Sita', 60, 9, 2], ['Eva', 80, 12, 3],
+        ['Zoe', 60, 3, 3], ['Amy', 50, 10, 3], ['Brianna', 100, 32, 2], ['Sarah', 50, 11, 3],
+        ['Nisha', 100, 3, 3], ['Amina', 50, 6, 3], ['Nia', 100, 13, 2], ['Jada', 60, 6, 3],
+        ['Ava', 100, 29, 2], ['Faith', 25, 5, 3], ['Isabella', 40, 7, 3], ['Jordana', 80, 18, 2],
+        ['Dina', 100, 25, 2],
       ],
       render([name, tot, apples, mult]) {
         const oranges = apples * mult;
@@ -803,6 +1302,14 @@ export default {
         [2, 8, 5, 9], [7, 4, 3, 6], [9, 1, 6, 5], [8, 2, 7, 3],
         [4, 9, 2, 7], [5, 8, 1, 6], [3, 6, 9, 4], [7, 2, 5, 8],
         [1, 8, 9, 4], [6, 5, 2, 9], [3, 4, 7, 8], [9, 6, 1, 2],
+        [1, 3, 6, 7], [1, 4, 2, 5], [7, 9, 5, 4], [2, 7, 5, 4], [6, 2, 4, 3], [1, 4, 3, 8],
+        [6, 8, 7, 1], [2, 6, 1, 7], [5, 3, 4, 1], [5, 2, 1, 6], [2, 8, 1, 5], [5, 3, 4, 2],
+        [9, 8, 6, 2], [2, 8, 1, 4], [1, 8, 9, 6], [7, 8, 9, 6], [4, 2, 9, 3], [4, 1, 8, 6],
+        [4, 5, 8, 1], [4, 9, 5, 6], [1, 6, 3, 9], [2, 3, 9, 5], [2, 6, 3, 1], [7, 5, 6, 2],
+        [4, 1, 6, 3], [2, 6, 1, 4], [4, 1, 7, 8], [4, 1, 3, 7], [3, 8, 6, 1], [2, 9, 4, 6],
+        [8, 3, 6, 7], [9, 3, 7, 2], [4, 2, 3, 8], [3, 7, 2, 6], [8, 1, 7, 2], [2, 5, 9, 1],
+        [6, 4, 5, 2], [1, 5, 9, 4], [4, 7, 5, 1], [8, 7, 9, 1], [1, 2, 4, 9], [1, 7, 3, 2],
+        [2, 3, 6, 5], [9, 8, 5, 7], [3, 7, 9, 6],
       ],
       render(digits) {
         const asc = [...digits].sort((a, b) => a - b);
@@ -834,6 +1341,18 @@ export default {
         [15, 2, 1, 2], [12, 2, 2, 5], [18, 4, 1, 2], [15, 3, 3, 4],
         [21, 3, 1, 2], [16, 2, 2, 3], [20, 3, 1, 3], [14, 2, 4, 5],
         [18, 3, 3, 5], [25, 4, 1, 6], [11, 2, 3, 4], [24, 3, 3, 5],
+        [12, 3, 1, 2], [33, 3, 1, 3], [31, 1, 1, 4], [37, 1, 1, 3],
+        [11, 3, 1, 2], [20, 1, 2, 5], [18, 3, 1, 5], [34, 2, 1, 2],
+        [29, 1, 1, 3], [24, 2, 1, 2], [13, 2, 1, 4], [40, 4, 2, 3],
+        [30, 2, 5, 8], [19, 3, 1, 3], [19, 2, 1, 4], [20, 1, 1, 6],
+        [34, 1, 2, 3], [22, 2, 1, 3], [32, 1, 2, 3], [30, 1, 3, 5],
+        [10, 5, 5, 8], [40, 2, 2, 5], [9, 3, 1, 2], [18, 3, 1, 3],
+        [33, 1, 1, 2], [33, 2, 2, 5], [17, 1, 1, 3], [36, 2, 1, 2],
+        [27, 3, 1, 3], [16, 3, 1, 2], [40, 3, 1, 3], [29, 2, 2, 3],
+        [14, 2, 2, 3], [9, 4, 1, 5], [40, 1, 3, 5], [6, 2, 2, 5],
+        [14, 2, 1, 4], [35, 1, 1, 5], [21, 2, 1, 2], [38, 3, 1, 2],
+        [37, 1, 3, 4], [40, 1, 2, 3], [17, 3, 1, 3], [29, 4, 1, 2],
+        [17, 2, 1, 3],
       ],
       render([prod, w, n, d], S) {
         const gcd = (x, y) => (y === 0 ? x : gcd(y, x % y));
@@ -863,6 +1382,29 @@ export default {
         ['Jay', 3, 65, 2, 1.35, 10], ['Kay', 2, 55, 1, 1.60, 5],
         ['Eli', 4, 75, 2, 1.80, 10], ['Fay', 3, 90, 1, 1.85, 10],
         ['Ian', 2, 80, 2, 1.45, 5], ['Pia', 4, 65, 1, 2.10, 10],
+        ['Sara', 3, 50, 1, 1.85, 5], ['Tanya', 2, 80, 2, 2.35, 10],
+        ['Naomi', 2, 95, 2, 1.2, 10], ['David', 2, 75, 3, 2.35, 20],
+        ['Abigail', 5, 70, 2, 3.65, 20], ['Tessa', 5, 85, 2, 3.4, 50],
+        ['Ravi', 4, 45, 1, 2.15, 5], ['Vishal', 2, 70, 2, 3.75, 20],
+        ['Fay', 3, 90, 4, 1.4, 50], ['Shane', 4, 75, 1, 2.45, 10],
+        ['Emily', 2, 75, 1, 1.55, 10], ['Hannah', 2, 55, 1, 1.55, 10],
+        ['Marcus', 6, 65, 4, 1.75, 20], ['Avinash', 6, 55, 1, 2.25, 10],
+        ['Daniella', 5, 80, 4, 3.5, 50], ['Amina', 5, 60, 1, 1.6, 5],
+        ['Brianna', 3, 65, 2, 1.15, 5], ['Sofia', 2, 45, 2, 1.25, 5],
+        ['Ian', 3, 75, 1, 2.45, 10], ['Nathan', 2, 55, 2, 1.9, 10],
+        ['Micah', 3, 50, 2, 3.25, 50], ['Leah', 4, 50, 3, 3.6, 20],
+        ['Sarah', 3, 60, 1, 1.95, 10], ['Darius', 3, 75, 1, 1.65, 10],
+        ['Priya', 4, 45, 2, 2.15, 10], ['Jonathan', 4, 45, 3, 2.05, 20],
+        ['Zachary', 6, 50, 1, 1.5, 5], ['Gabriel', 6, 80, 1, 2.05, 10],
+        ['Zara', 3, 55, 2, 1.65, 10], ['Chloe', 4, 85, 2, 2.25, 10],
+        ['Sade', 4, 95, 1, 3, 20], ['Brandon', 6, 60, 2, 2.05, 10],
+        ['Jordana', 6, 95, 1, 2.15, 10], ['Victoria', 5, 75, 4, 2.95, 20],
+        ['Alana', 2, 90, 1, 1.1, 5], ['Jasmine', 6, 95, 4, 3.4, 20],
+        ['Anjali', 2, 95, 2, 1.3, 10], ['Dinesh', 4, 55, 2, 1.3, 10],
+        ['Rohan', 5, 90, 4, 2.55, 20], ['Krystal', 6, 75, 4, 2.85, 20],
+        ['Aaron', 2, 60, 4, 2.75, 50], ['Trevor', 3, 75, 4, 2.75, 50],
+        ['Zoe', 4, 65, 2, 1.4, 10], ['Neil', 2, 55, 1, 2.35, 10],
+        ['Mark', 4, 50, 1, 1.6, 10],
       ],
       render([name, ns, sc, nd, dd, note]) {
         const sCost = Number(((ns * sc) / 100).toFixed(2));
@@ -889,26 +1431,39 @@ export default {
         ['melon', 1.4], ['pumpkin', 3.2], ['cassava', 2.8], ['yam', 3.6],
         ['cabbage', 1.6], ['breadfruit', 2.4], ['pineapple', 1.2], ['pumpkin', 3.8],
         ['mango bag', 0.8], ['papaya', 0.6], ['coconut', 0.4], ['dasheen', 0.2],
+        ['pumpkin', 3.6, 5], ['watermelon', 3.8, 8], ['pawpaw', 8.6, 10], ['squash', 2.6, 6],
+        ['melon', 5.6, 6], ['cassava', 1.2, 5], ['yam', 9.8, 10], ['cabbage', 0.6, 5],
+        ['breadfruit', 5.8, 8], ['pineapple', 1.4, 5], ['dasheen', 0.6, 6], ['papaya', 6.2, 10],
+        ['coconut', 4.8, 8], ['plantains', 3.4, 6], ['christophene', 7.4, 10], ['sweet potato', 9.4, 10],
+        ['bag of rice', 4.4, 5], ['bag of flour', 2.2, 5], ['sack of onions', 9.6, 10], ['bag of sugar', 3.2, 6],
+        ['bunch of figs', 3.2, 5], ['bag of apples', 7.6, 8], ['bag of oranges', 3.4, 8], ['ham', 4.2, 8],
+        ['turkey', 3.2, 8], ['watermelon', 7.8, 8], ['jackfruit', 2.4, 6], ['soursop', 1.4, 6],
+        ['bag of potatoes', 3.6, 6], ['bag of carrots', 2.4, 5], ['eddoes', 6.6, 10], ['melongene', 7.4, 8],
+        ['pumpkin', 4.6, 8], ['watermelon', 2.8, 5], ['pawpaw', 5.2, 10], ['squash', 0.8, 5],
+        ['melon', 3.4, 5], ['cassava', 4.2, 5], ['yam', 2.6, 5], ['cabbage', 6.4, 10],
+        ['breadfruit', 7.8, 10], ['pineapple', 6.2, 8], ['dasheen', 6.6, 8], ['papaya', 3.6, 8],
+        ['coconut', 1.8, 5],
       ],
-      render([item, kg]) {
+      render([item, kg, maxKg = 4]) {
         const whole = Math.floor(kg);
         const ticksPast = Math.round((kg - whole) * 5);
         const grams = Math.round(kg * 1000);
+        const totalTicks = maxKg * 5;
         const drawScale = (cx, withItem, pointerKg) => {
           const r = 46, cy = 84;
           let tks = '';
-          for (let i = 0; i < 20; i++) {
-            const ang = (i / 20) * 2 * Math.PI - Math.PI / 2;
+          for (let i = 0; i < totalTicks; i++) {
+            const ang = (i / totalTicks) * 2 * Math.PI - Math.PI / 2;
             const maj = i % 5 === 0;
             const r1 = maj ? r - 7 : r - 4;
             tks += `<line x1="${(cx + r1 * Math.cos(ang)).toFixed(1)}" y1="${(cy + r1 * Math.sin(ang)).toFixed(1)}" x2="${(cx + r * Math.cos(ang)).toFixed(1)}" y2="${(cy + r * Math.sin(ang)).toFixed(1)}" stroke="#111" stroke-width="${maj ? 1.4 : 0.9}"/>`;
             if (maj) {
-              tks += `<text x="${(cx + (r - 14) * Math.cos(ang)).toFixed(1)}" y="${(cy + (r - 14) * Math.sin(ang) + 4).toFixed(1)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="11.5" font-weight="700">${i / 5}</text>`;
+              tks += `<text x="${(cx + (r - 14) * Math.cos(ang)).toFixed(1)}" y="${(cy + (r - 14) * Math.sin(ang) + 4).toFixed(1)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="${maxKg >= 8 ? 10 : 11.5}" font-weight="700">${i / 5}</text>`;
             }
           }
           let ptr = '';
           if (pointerKg !== null) {
-            const pAng = (pointerKg / 4) * 2 * Math.PI - Math.PI / 2;
+            const pAng = (pointerKg / maxKg) * 2 * Math.PI - Math.PI / 2;
             const col = pointerKg === 0 ? '#111' : '#dc2626';
             ptr = `<line x1="${cx}" y1="${cy}" x2="${(cx + 31 * Math.cos(pAng)).toFixed(1)}" y2="${(cy + 31 * Math.sin(pAng)).toFixed(1)}" stroke="${col}" stroke-width="2"/>`;
           }
@@ -948,6 +1503,29 @@ export default {
         [6, 'six', 75, 790], [4, 'four', 95, 700], [5, 'five', 80, 685], [6, 'six', 55, 610],
         [4, 'four', 110, 820], [8, 'eight', 60, 840], [5, 'five', 90, 775], [6, 'six', 85, 860],
         [4, 'four', 75, 590], [5, 'five', 70, 640], [6, 'six', 90, 920], [4, 'four', 65, 480],
+        [7, 'seven', 105, 1135], [7, 'seven', 120, 1420],
+        [5, 'five', 115, 1170], [7, 'seven', 70, 925],
+        [9, 'nine', 80, 950], [10, 'ten', 115, 1475],
+        [9, 'nine', 45, 740], [8, 'eight', 130, 1620],
+        [8, 'eight', 125, 1435], [3, 'three', 45, 665],
+        [3, 'three', 90, 785], [3, 'three', 95, 520],
+        [10, 'ten', 90, 1340], [10, 'ten', 125, 1740],
+        [10, 'ten', 55, 1130], [4, 'four', 70, 725],
+        [10, 'ten', 115, 1415], [4, 'four', 50, 385],
+        [5, 'five', 75, 785], [4, 'four', 100, 685],
+        [7, 'seven', 115, 1280], [9, 'nine', 120, 1680],
+        [10, 'ten', 100, 1550], [7, 'seven', 70, 780],
+        [6, 'six', 130, 975], [8, 'eight', 50, 865],
+        [9, 'nine', 75, 910], [3, 'three', 95, 600],
+        [5, 'five', 80, 600], [8, 'eight', 85, 970],
+        [5, 'five', 70, 580], [8, 'eight', 60, 960],
+        [6, 'six', 80, 930], [3, 'three', 50, 495],
+        [3, 'three', 45, 640], [4, 'four', 85, 575],
+        [7, 'seven', 50, 745], [6, 'six', 90, 1115],
+        [5, 'five', 75, 575], [4, 'four', 115, 1070],
+        [7, 'seven', 50, 875], [8, 'eight', 65, 865],
+        [4, 'four', 60, 450], [5, 'five', 120, 795],
+        [6, 'six', 50, 670],
       ],
       render([nC, nW, cCost, tot]) {
         const chairsTot = nC * cCost;
@@ -976,10 +1554,55 @@ export default {
         ['Mia', 7, 'seven', 5, 'five', 20, 1, 1, 2], ['Leo', 6, 'six', 4, 'four', 24, 1, 1, 4],
         ['Ria', 8, 'eight', 5, 'five', 18, 1, 1, 2], ['Max', 5, 'five', 5, 'five', 20, 1, 3, 4],
         ['Zoe', 8, 'eight', 4, 'four', 24, 1, 1, 2], ['Ben', 7, 'seven', 5, 'five', 16, 1, 1, 4],
+        ['Joshua', 5, 'five', 6, 'six', 30, 1, 2, 3],
+        ['Micah', 5, 'five', 4, 'four', 20, 1, 2, 5],
+        ['Joel', 5, 'five', 4, 'four', 30, 1, 2, 3],
+        ['Andre', 8, 'eight', 5, 'five', 40, 1, 2, 5],
+        ['Aiden', 6, 'six', 4, 'four', 22, 1, 1, 2],
+        ['Emily', 9, 'nine', 4, 'four', 40, 1, 1, 4],
+        ['Brent', 7, 'seven', 4, 'four', 21, 1, 1, 3],
+        ['Devon', 7, 'seven', 5, 'five', 21, 1, 1, 3],
+        ['Gabrielle', 8, 'eight', 4, 'four', 35, 1, 1, 5],
+        ['Mia', 9, 'nine', 6, 'six', 28, 1, 3, 4],
+        ['Victoria', 8, 'eight', 6, 'six', 16, 1, 1, 2],
+        ['Lucas', 8, 'eight', 4, 'four', 15, 1, 1, 5],
+        ['Sasha', 5, 'five', 6, 'six', 30, 1, 2, 5],
+        ['Rani', 9, 'nine', 4, 'four', 33, 1, 2, 3],
+        ['Christian', 9, 'nine', 5, 'five', 16, 1, 1, 4],
+        ['Jonathan', 8, 'eight', 4, 'four', 18, 1, 1, 2],
+        ['Dylan', 9, 'nine', 5, 'five', 24, 1, 2, 3],
+        ['Jaden', 5, 'five', 5, 'five', 36, 1, 1, 4],
+        ['Brianna', 5, 'five', 6, 'six', 27, 1, 1, 3],
+        ['Matthew', 7, 'seven', 6, 'six', 21, 1, 1, 3],
+        ['Nikhil', 9, 'nine', 5, 'five', 27, 1, 2, 3],
+        ['Max', 8, 'eight', 5, 'five', 12, 1, 1, 3],
+        ['Khloe', 9, 'nine', 5, 'five', 15, 1, 2, 5],
+        ['Chloe', 5, 'five', 5, 'five', 30, 1, 1, 5],
+        ['Tariq', 7, 'seven', 4, 'four', 20, 1, 2, 5],
+        ['Hannah', 6, 'six', 5, 'five', 30, 1, 2, 5],
+        ['Nora', 9, 'nine', 6, 'six', 25, 1, 2, 5],
+        ['Lisa', 6, 'six', 4, 'four', 25, 1, 2, 5],
+        ['Sade', 7, 'seven', 5, 'five', 15, 1, 1, 5],
+        ['Anika', 9, 'nine', 5, 'five', 24, 1, 3, 4],
+        ['Josiah', 5, 'five', 6, 'six', 35, 1, 2, 5],
+        ['Gina', 9, 'nine', 6, 'six', 18, 1, 1, 3],
+        ['Shania', 6, 'six', 4, 'four', 12, 1, 2, 3],
+        ['Alana', 8, 'eight', 6, 'six', 20, 1, 1, 2],
+        ['Faith', 8, 'eight', 5, 'five', 28, 1, 1, 4],
+        ['Susan', 9, 'nine', 6, 'six', 20, 1, 1, 4],
+        ['Jordana', 7, 'seven', 4, 'four', 15, 1, 1, 5],
+        ['Tia', 9, 'nine', 4, 'four', 35, 1, 1, 5],
+        ['Gavin', 9, 'nine', 5, 'five', 12, 1, 2, 3],
+        ['Kael', 8, 'eight', 4, 'four', 22, 1, 1, 2],
+        ['Akil', 6, 'six', 6, 'six', 30, 1, 2, 3],
+        ['Maya', 6, 'six', 5, 'five', 16, 1, 1, 2],
+        ['Tessa', 6, 'six', 5, 'five', 27, 1, 1, 3],
+        ['Sarah', 6, 'six', 5, 'five', 28, 1, 3, 4],
+        ['Isaiah', 9, 'nine', 5, 'five', 16, 1, 3, 4],
       ],
       render([name, hrs, hrsW, days, daysW, rate, mw, mn, md], S) {
         const pay = hrs * days * rate;
-        const satRate = rate * (mw + mn / md);
+        const satRate = Number(((rate * (mw * md + mn)) / md).toFixed(2));
         return {
           promptHtml: `<p class="q-text">${name} works for ${hrsW} hours each day and is paid $${rate} per hour.</p>
             <p class="q-text" style="margin-left:14px;">(a) If ${name} works for ${daysW} days, calculate the total amount paid. <i>(2 marks)</i></p>
@@ -1015,6 +1638,51 @@ export default {
         ['phone', 1800, 15, 'Andre', 1440, false],
         ['dryer', 2200, 15, 'Keisha', 1650, false],
         ['speaker', 400, 15, 'Caleb', 340, false],
+        ['bicycle', 600, 20, 'Josiah', 360, false],
+        ['projector', 2400, 10, 'Avinash', 2160, false],
+        ['treadmill', 3000, 12, 'Paul', 1950, false],
+        ['microwave', 1200, 20, 'Eric', 1080, false],
+        ['guitar', 900, 10, 'Kieran', 675, false],
+        ['freezer', 3200, 20, 'Xavier', 2240, false],
+        ['freezer', 2000, 10, 'Kevon', 1700, false],
+        ['freezer', 600, 10, 'Akil', 420, false],
+        ['treadmill', 3200, 10, 'Carl', 2720, false],
+        ['stove', 1000, 10, 'Arjun', 600, false],
+        ['speaker', 1500, 12, 'Kael', 1050, false],
+        ['bicycle', 1200, 10, 'Isaac', 900, false],
+        ['blender', 2400, 12.5, 'Varun', 1560, false],
+        ['freezer', 3600, 10, 'Dylan', 2340, false],
+        ['treadmill', 4000, 12.5, 'Devon', 2600, false],
+        ['washing machine', 1800, 12, 'Nikhil', 1440, false],
+        ['fan', 1200, 20, 'Ethan', 840, false],
+        ['fan', 3000, 20, 'Vishal', 2400, false],
+        ['air conditioner', 3000, 20, 'Vikram', 2550, false],
+        ['blender', 800, 15, 'Brandon', 480, false],
+        ['air conditioner', 3000, 12, 'Brian', 2250, false],
+        ['lawnmower', 5000, 12, 'Anthony', 4250, false],
+        ['mattress', 1600, 10, 'Justin', 1440, false],
+        ['dining set', 2000, 10, 'Suresh', 1800, false],
+        ['fan', 3600, 10, 'Micah', 2160, false],
+        ['mattress', 3600, 15, 'Daniel', 2700, false],
+        ['stove', 2400, 10, 'Ryan', 2040, false],
+        ['microwave', 1600, 12.5, 'Kiran', 1440, false],
+        ['tablet', 1500, 12, 'Allan', 1350, false],
+        ['freezer', 4000, 20, 'Jason', 3600, false],
+        ['freezer', 800, 10, 'Jalen', 480, false],
+        ['blender', 1200, 12.5, 'Tyler', 1080, false],
+        ['blender', 2400, 10, 'Zachary', 1680, false],
+        ['microwave', 1200, 10, 'Joel', 1020, false],
+        ['dryer', 5000, 10, 'Colin', 4000, false],
+        ['printer', 4000, 12, 'Gabriel', 3400, false],
+        ['keyboard', 3200, 12, 'Jonathan', 2400, false],
+        ['mattress', 3600, 15, 'Zane', 2340, false],
+        ['microwave', 400, 12, 'Noah', 280, false],
+        ['projector', 2400, 20, 'Darius', 1800, false],
+        ['television', 5000, 15, 'Malik', 3750, false],
+        ['desk', 800, 12, 'Andre', 640, false],
+        ['guitar', 3200, 12.5, 'Jeremiah', 2240, false],
+        ['sewing machine', 2000, 20, 'Sean', 1700, false],
+        ['dining set', 4000, 10, 'Elijah', 3200, false],
       ],
       render([item, cp, vatPct, buyer, sp, isOrig]) {
         const vat = Math.round((cp * vatPct) / 100);
@@ -1049,6 +1717,14 @@ export default {
       variants: [
         [11, 3], [9, 4], [12, 5], [8, 3], [10, 4], [14, 3], [7, 5], [13, 4],
         [15, 3], [6, 4], [11, 5], [12, 3], [9, 6], [10, 7], [8, 5], [16, 4],
+        [20, 3], [17, 4], [22, 6], [19, 6], [22, 8], [13, 11],
+        [21, 2], [17, 12], [20, 7], [7, 2], [7, 4], [24, 6],
+        [15, 2], [8, 4], [6, 5], [10, 3], [23, 6], [22, 11],
+        [7, 3], [19, 9], [15, 10], [7, 6], [24, 8], [20, 2],
+        [5, 4], [14, 6], [8, 2], [23, 7], [15, 8], [16, 3],
+        [6, 3], [16, 10], [16, 12], [8, 7], [12, 11], [18, 2],
+        [9, 8], [10, 6], [25, 4], [5, 3], [25, 3], [25, 10],
+        [16, 11], [19, 8], [15, 11],
       ],
       render([s, ext]) {
         const area = s * s, perim = 4 * s, newArea = (s + ext) * s;
@@ -1082,6 +1758,18 @@ export default {
         [15, 9, 16.00], [16, 12, 14.00], [10, 6, 12.80], [18, 12, 17.50],
         [12, 9, 10.50], [16, 8, 13.50], [20, 12, 16.80], [14, 10, 18.00],
         [18, 6, 15.20], [15, 6, 14.70], [16, 4, 11.25], [12, 4, 13.60],
+        [27, 12, 18.85], [12, 10, 39.05], [15, 5, 13.2], [12, 10, 31.9],
+        [27, 12, 59.15], [30, 25, 19.25], [30, 5, 17.15], [18, 6, 8.4],
+        [15, 9, 31.2], [16, 10, 31.2], [28, 16, 30.25], [30, 6, 9.6],
+        [12, 9, 32.55], [18, 8, 41.6], [28, 12, 27], [18, 10, 52.5],
+        [18, 6, 21], [14, 6, 15], [21, 12, 17.05], [25, 5, 24.6],
+        [18, 12, 18.25], [21, 15, 45.6], [24, 20, 44], [20, 5, 16.75],
+        [16, 6, 26.95], [15, 6, 13.65], [28, 8, 36.9], [6, 4, 24],
+        [16, 4, 25], [30, 25, 46.75], [18, 8, 13], [18, 15, 36.85],
+        [12, 10, 17.6], [12, 4, 6.8], [30, 18, 31.6], [12, 4, 7.2],
+        [9, 6, 16.25], [15, 6, 18.9], [18, 12, 12], [16, 6, 11],
+        [21, 15, 18.6], [24, 6, 22], [12, 4, 8], [24, 9, 29.15],
+        [30, 6, 6],
       ],
       render([pAge, rAge, total]) {
         const gcd = (x, y) => (y === 0 ? x : gcd(y, x % y));
@@ -1128,9 +1816,33 @@ export default {
         ['Pentagonal Prism', 'Edges', 15, 10, 7],
         ['Pentagonal Pyramid', 'Edges', 10, 6, 6],
         ['Hexagonal Prism', 'Edges', 18, 12, 8],
+        ['Cuboid', 'Vertices', 12, 8, 6], ['Cuboid', 'Faces', 12, 8, 6],
+        ['Pentagonal Prism', 'Vertices', 15, 10, 7], ['Pentagonal Prism', 'Faces', 15, 10, 7],
+        ['Pentagonal Pyramid', 'Vertices', 10, 6, 6], ['Pentagonal Pyramid', 'Faces', 10, 6, 6],
+        ['Hexagonal Prism', 'Vertices', 18, 12, 8], ['Hexagonal Prism', 'Faces', 18, 12, 8],
+        ['Hexagonal Pyramid', 'Edges', 12, 7, 7], ['Hexagonal Pyramid', 'Vertices', 12, 7, 7],
+        ['Hexagonal Pyramid', 'Faces', 12, 7, 7], ['Octagonal Prism', 'Edges', 24, 16, 10],
+        ['Octagonal Prism', 'Vertices', 24, 16, 10], ['Octagonal Prism', 'Faces', 24, 16, 10],
+        ['Octagonal Pyramid', 'Edges', 16, 9, 9], ['Octagonal Pyramid', 'Vertices', 16, 9, 9],
+        ['Octagonal Pyramid', 'Faces', 16, 9, 9], ['Hexagonal Pyramid', 'Extra', 12, 7, 7, 'Edges + Vertices', 19],
+        ['Pentagonal Prism', 'Extra', 15, 10, 7, 'Faces of 3 Solids', 21], ['Triangular-based Pyramid', 'Extra', 6, 4, 4, 'Edges of 2 Solids', 12],
+        ['Triangular Prism', 'Extra', 9, 6, 5, 'Rectangular Faces', 3], ['Octagonal Prism', 'Extra', 24, 16, 10, 'Faces of 2 Solids', 20],
+        ['Cuboid', 'Extra', 12, 8, 6, 'Edges of 2 Solids', 24], ['Hexagonal Pyramid', 'Extra', 12, 7, 7, 'Edges of 2 Solids', 24],
+        ['Octagonal Pyramid', 'Extra', 16, 9, 9, 'Edges of 2 Solids', 32], ['Hexagonal Prism', 'Extra', 18, 12, 8, 'Vertices of 2 Solids', 24],
+        ['Cube', 'Extra', 12, 8, 6, 'Edges + Vertices', 20], ['Triangular-based Pyramid', 'Extra', 6, 4, 4, 'Edges + Vertices', 10],
+        ['Octagonal Prism', 'Extra', 24, 16, 10, 'Edges of 2 Solids', 48], ['Cube', 'Extra', 12, 8, 6, 'Faces of 2 Solids', 12],
+        ['Triangular-based Pyramid', 'Extra', 6, 4, 4, 'Faces of 2 Solids', 8], ['Pentagonal Prism', 'Extra', 15, 10, 7, 'Faces of 2 Solids', 14],
+        ['Octagonal Pyramid', 'Extra', 16, 9, 9, 'Edges + Vertices', 25], ['Hexagonal Prism', 'Extra', 18, 12, 8, 'Edges + Vertices', 30],
+        ['Cuboid', 'Extra', 12, 8, 6, 'Edges + Vertices', 20], ['Octagonal Pyramid', 'Extra', 16, 9, 9, 'Faces of 2 Solids', 18],
+        ['Octagonal Pyramid', 'Extra', 16, 9, 9, 'Triangular Faces', 8], ['Square-based Pyramid', 'Extra', 8, 5, 5, 'Edges + Vertices', 13],
+        ['Pentagonal Prism', 'Extra', 15, 10, 7, 'Vertices of 2 Solids', 20], ['Hexagonal Prism', 'Extra', 18, 12, 8, 'Rectangular Faces', 6],
+        ['Cuboid', 'Extra', 12, 8, 6, 'Faces of 3 Solids', 18], ['Hexagonal Pyramid', 'Extra', 12, 7, 7, 'Vertices of 2 Solids', 14],
+        ['Octagonal Pyramid', 'Extra', 16, 9, 9, 'Vertices of 2 Solids', 18], ['Octagonal Prism', 'Extra', 24, 16, 10, 'Faces of 3 Solids', 30],
+        ['Pentagonal Prism', 'Extra', 15, 10, 7, 'Edges of 2 Solids', 30],
       ],
-      render([shape, blankCol, E, V, F]) {
-        const ans = blankCol === 'Edges' ? E : blankCol === 'Vertices' ? V : F;
+      render([shape, blankCol, E, V, F, extraCol, extraVal]) {
+        const hasExtra = Boolean(extraCol);
+        const ans = hasExtra ? extraVal : blankCol === 'Edges' ? E : blankCol === 'Vertices' ? V : F;
         const netHint = shape === 'Cube'
           ? `<svg viewBox="0 0 180 120" width="140" height="94" style="margin-top:4px;">
                <rect x="44" y="10" width="32" height="32" fill="#f8fafc" stroke="#111" stroke-width="1.3"/>
@@ -1143,22 +1855,29 @@ export default {
           : shape.includes('Pyramid')
           ? `A central base polygon surrounded by triangular faces meeting at each base edge (${F} faces total).`
           : `A strip of rectangular lateral faces flanked by two congruent end-base faces (${F} faces total).`;
-        return {
-          promptHtml: `<p class="q-text">(a) Draw (or describe) a net of a <b>${shape.toLowerCase()}</b> in the space provided. <i>(1 mark — self-check)</i></p>
-            <div style="border:1px dashed #94a3b8;height:52px;margin:6px 0 12px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:12.5px;">Sketch / describe net of a ${shape.toLowerCase()} (then verify in Solutions)</div>
-            <p class="q-text">(b) Complete the table below. <i>(1 mark)</i></p>
-            <table class="exam-table" style="width:76%;">
-              <tr><th>Shape</th><th>Edges</th><th>Vertices</th><th>Faces</th></tr>
-              <tr>
+        const tblHead = hasExtra
+          ? `<tr><th>Shape</th><th>Edges</th><th>Vertices</th><th>Faces</th><th>${extraCol}</th></tr>`
+          : `<tr><th>Shape</th><th>Edges</th><th>Vertices</th><th>Faces</th></tr>`;
+        const tblRow = hasExtra
+          ? `<tr><td>${shape}</td><td>${E}</td><td>${V}</td><td>${F}</td><td>____</td></tr>`
+          : `<tr>
                 <td>${shape}</td>
                 <td>${blankCol === 'Edges' ? '____' : E}</td>
                 <td>${blankCol === 'Vertices' ? '____' : V}</td>
                 <td>${blankCol === 'Faces' ? '____' : F}</td>
-              </tr>
+              </tr>`;
+        const ansLabel = hasExtra ? extraCol : blankCol;
+        return {
+          promptHtml: `<p class="q-text">(a) Draw (or describe) a net of a <b>${shape.toLowerCase()}</b> in the space provided. <i>(1 mark — self-check)</i></p>
+            <div style="border:1px dashed #94a3b8;height:52px;margin:6px 0 12px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:12.5px;">Sketch / describe net of a ${shape.toLowerCase()} (then verify in Solutions)</div>
+            <p class="q-text">(b) Complete the table below. <i>(1 mark)</i></p>
+            <table class="exam-table" style="width:${hasExtra ? '88%' : '76%'};">
+              ${tblHead}
+              ${tblRow}
             </table>`,
           diagramHtml: '',
           answer: { a: null, b: ans },
-          solutionHtml: `<b>Answer: (a) Net of ${shape}</b> (e.g., ${netHint})<br><b>(b) ${blankCol} = ${ans}</b> — A ${shape} has ${E} edges, ${V} vertices, and ${F} faces.`,
+          solutionHtml: `<b>Answer: (a) Net of ${shape}</b> (e.g., ${netHint})<br><b>(b) ${ansLabel} = ${ans}</b> — A ${shape} has ${E} edges, ${V} vertices, and ${F} faces${hasExtra ? `, giving <b>${extraCol} = ${ans}</b>` : ''}.`,
         };
       },
     },
@@ -1172,6 +1891,14 @@ export default {
       variants: [
         [11, 7], [12, 3], [12, 2], [12, 5], [10, 7], [11, 4], [9, 6], [12, 8],
         [1, 5], [2, 11], [10, 2], [8, 3], [12, 1], [3, 8], [11, 2], [9, 4],
+        [3, 6], [5, 6], [9, 5], [2, 7], [5, 7], [2, 5],
+        [12, 10], [1, 4], [10, 1], [9, 12], [9, 1], [8, 6],
+        [4, 7], [3, 4], [8, 9], [4, 1], [6, 11], [2, 6],
+        [8, 7], [5, 9], [11, 12], [3, 7], [11, 9], [5, 3],
+        [9, 7], [10, 6], [9, 10], [7, 11], [8, 1], [4, 3],
+        [9, 11], [10, 11], [12, 7], [1, 3], [8, 12], [2, 3],
+        [8, 11], [10, 3], [1, 6], [6, 9], [4, 9], [1, 9],
+        [3, 11], [7, 8], [8, 10],
       ],
       render([h1, h2]) {
         const steps = ((h2 - h1) % 12 + 12) % 12 || 12;
@@ -1235,6 +1962,51 @@ export default {
         [[6,1],[10,3],[8,5],[10,8],[7,8],[6,9]],
         [[6,2],[9,3],[8,5],[10,7],[7,7],[6,9]],
         [[6,1],[8,3],[10,3],[9,6],[7,8],[6,8]],
+        [[6, 2], [8, 2], [9, 4], [7, 6], [8, 7], [6, 8]],
+        [[6, 2], [7, 4], [7, 5], [8, 6], [9, 8], [6, 8]],
+        [[6, 2], [8, 3], [10, 6], [7, 6], [8, 7], [6, 7]],
+        [[6, 1], [7, 3], [10, 5], [8, 6], [10, 8], [6, 9]],
+        [[6, 1], [10, 3], [7, 6], [7, 7], [9, 8], [6, 9]],
+        [[6, 1], [7, 3], [9, 4], [7, 6], [9, 7], [6, 8]],
+        [[6, 1], [9, 2], [11, 4], [7, 5], [9, 7], [6, 7]],
+        [[6, 2], [7, 4], [11, 5], [9, 6], [10, 7], [6, 8]],
+        [[6, 2], [10, 2], [8, 3], [9, 5], [8, 7], [6, 7]],
+        [[6, 2], [8, 2], [11, 5], [8, 7], [8, 8], [6, 9]],
+        [[6, 2], [9, 4], [8, 5], [9, 6], [7, 8], [6, 8]],
+        [[6, 2], [8, 4], [9, 7], [7, 7], [10, 8], [6, 8]],
+        [[6, 2], [7, 2], [9, 4], [8, 6], [8, 7], [6, 7]],
+        [[6, 1], [7, 2], [8, 5], [7, 6], [8, 7], [6, 7]],
+        [[6, 1], [9, 2], [7, 3], [10, 5], [8, 6], [6, 6]],
+        [[6, 1], [10, 2], [8, 4], [10, 6], [7, 7], [6, 8]],
+        [[6, 1], [9, 2], [7, 4], [8, 6], [8, 7], [6, 8]],
+        [[6, 2], [8, 2], [10, 5], [9, 6], [8, 8], [6, 8]],
+        [[6, 2], [9, 3], [8, 6], [10, 7], [7, 8], [6, 9]],
+        [[6, 1], [10, 3], [7, 5], [8, 7], [7, 9], [6, 9]],
+        [[6, 1], [8, 1], [7, 2], [10, 4], [7, 6], [6, 6]],
+        [[6, 2], [7, 2], [8, 5], [8, 6], [7, 7], [6, 7]],
+        [[6, 1], [10, 3], [11, 6], [9, 7], [10, 9], [6, 9]],
+        [[6, 2], [7, 2], [9, 5], [7, 5], [8, 6], [6, 7]],
+        [[6, 2], [9, 4], [11, 6], [10, 8], [7, 9], [6, 9]],
+        [[6, 1], [7, 1], [11, 4], [8, 6], [9, 8], [6, 8]],
+        [[6, 2], [7, 4], [10, 5], [7, 7], [10, 8], [6, 9]],
+        [[6, 2], [8, 2], [10, 5], [8, 5], [8, 6], [6, 7]],
+        [[6, 2], [7, 3], [9, 6], [10, 6], [10, 8], [6, 8]],
+        [[6, 1], [9, 2], [11, 4], [10, 5], [10, 6], [6, 6]],
+        [[6, 2], [9, 4], [10, 6], [9, 6], [8, 7], [6, 7]],
+        [[6, 1], [10, 3], [10, 4], [8, 6], [10, 8], [6, 8]],
+        [[6, 2], [10, 2], [8, 4], [8, 6], [7, 8], [6, 8]],
+        [[6, 2], [10, 3], [11, 5], [7, 7], [8, 8], [6, 9]],
+        [[6, 2], [7, 4], [11, 6], [10, 8], [8, 9], [6, 9]],
+        [[6, 1], [9, 2], [11, 4], [7, 6], [7, 8], [6, 9]],
+        [[6, 2], [10, 2], [7, 4], [9, 5], [10, 6], [6, 7]],
+        [[6, 1], [7, 2], [8, 5], [9, 6], [7, 7], [6, 8]],
+        [[6, 1], [7, 3], [10, 5], [7, 7], [9, 9], [6, 9]],
+        [[6, 2], [7, 4], [10, 5], [8, 5], [10, 6], [6, 7]],
+        [[6, 1], [9, 2], [8, 3], [10, 5], [9, 7], [6, 7]],
+        [[6, 1], [7, 1], [7, 2], [10, 3], [7, 5], [6, 6]],
+        [[6, 1], [7, 1], [11, 4], [9, 4], [8, 5], [6, 6]],
+        [[6, 2], [9, 2], [7, 5], [7, 7], [9, 8], [6, 8]],
+        [[6, 2], [7, 4], [7, 7], [10, 8], [10, 9], [6, 9]],
       ],
       render(rightPts) {
         const leftPts = rightPts.map(([c, r]) => [12 - c, r]);
@@ -1290,56 +2062,116 @@ export default {
         ['trap', ['L', 'M', 'N'], false, 'right-angled', 'equilateral'],
         ['rect', ['E', 'F', 'G'], true, 'equilateral', 'right-angled'],
         ['trap', ['R', 'S', 'T'], true, 'equilateral', 'right-angled'],
+        ['rect', ['K', 'M', 'P'], 2, 'isosceles', 'right-angled'],
+        ['para', ['D', 'E', 'F'], 2, 'isosceles', 'equilateral'],
+        ['trap', ['A', 'B', 'C'], 3, 'equilateral', 'right-angled'],
+        ['rect', ['M', 'Q', 'T'], false, 'equilateral', 'isosceles'],
+        ['para', ['M', 'N', 'P'], 2, 'equilateral', 'right-angled'],
+        ['trap', ['G', 'H', 'K'], 3, 'right-angled', 'equilateral'],
+        ['rect', ['H', 'J', 'L'], false, 'equilateral', 'right-angled'],
+        ['para', ['P', 'Q', 'R'], false, 'equilateral', 'isosceles'],
+        ['trap', ['P', 'Q', 'R'], 3, 'right-angled', 'equilateral'],
+        ['rect', ['L', 'P', 'S'], 3, 'isosceles', 'equilateral'],
+        ['para', ['C', 'D', 'E'], true, 'isosceles', 'right-angled'],
+        ['trap', ['J', 'K', 'M'], false, 'equilateral', 'right-angled'],
+        ['rect', ['N', 'P', 'R'], 3, 'right-angled', 'equilateral'],
+        ['para', ['E', 'G', 'J'], false, 'isosceles', 'equilateral'],
+        ['trap', ['G', 'H', 'K'], false, 'right-angled', 'equilateral'],
+        ['rect', ['M', 'N', 'P'], 3, 'equilateral', 'right-angled'],
+        ['para', ['C', 'D', 'E'], 3, 'equilateral', 'right-angled'],
+        ['trap', ['K', 'M', 'P'], 2, 'equilateral', 'right-angled'],
+        ['rect', ['W', 'X', 'Y'], true, 'equilateral', 'right-angled'],
+        ['para', ['C', 'F', 'K'], false, 'equilateral', 'right-angled'],
+        ['trap', ['E', 'G', 'J'], true, 'equilateral', 'right-angled'],
+        ['rect', ['N', 'P', 'R'], false, 'isosceles', 'right-angled'],
+        ['para', ['B', 'E', 'H'], 2, 'right-angled', 'equilateral'],
+        ['trap', ['R', 'S', 'T'], 3, 'right-angled', 'equilateral'],
+        ['rect', ['J', 'K', 'M'], true, 'equilateral', 'right-angled'],
+        ['para', ['J', 'K', 'M'], false, 'isosceles', 'right-angled'],
+        ['trap', ['J', 'K', 'M'], true, 'equilateral', 'right-angled'],
+        ['rect', ['G', 'H', 'K'], 2, 'isosceles', 'equilateral'],
+        ['para', ['P', 'R', 'T'], 3, 'right-angled', 'equilateral'],
+        ['trap', ['A', 'B', 'C'], false, 'equilateral', 'right-angled'],
+        ['rect', ['R', 'S', 'T'], false, 'right-angled', 'equilateral'],
+        ['para', ['B', 'E', 'H'], true, 'right-angled', 'isosceles'],
+        ['trap', ['L', 'M', 'N'], 2, 'equilateral', 'right-angled'],
+        ['rect', ['M', 'Q', 'T'], 2, 'equilateral', 'right-angled'],
+        ['para', ['B', 'D', 'F'], false, 'isosceles', 'equilateral'],
+        ['trap', ['J', 'K', 'M'], 2, 'right-angled', 'equilateral'],
+        ['rect', ['B', 'C', 'D'], 3, 'isosceles', 'right-angled'],
+        ['para', ['A', 'C', 'E'], true, 'right-angled', 'isosceles'],
+        ['trap', ['L', 'M', 'N'], 3, 'right-angled', 'equilateral'],
+        ['rect', ['U', 'V', 'W'], true, 'isosceles', 'right-angled'],
+        ['para', ['A', 'D', 'G'], false, 'isosceles', 'equilateral'],
+        ['trap', ['B', 'D', 'F'], 2, 'right-angled', 'equilateral'],
+        ['rect', ['H', 'J', 'L'], 2, 'isosceles', 'right-angled'],
+        ['para', ['W', 'X', 'Y'], false, 'right-angled', 'isosceles'],
+        ['trap', ['L', 'M', 'N'], 2, 'right-angled', 'equilateral'],
       ],
       render([kind, [nR, nM, nE], flip, ask1, ask2]) {
-        // nR = right-angled triangle, nM = middle (isosceles in rect), nE = equilateral triangle
+        // nR = right-angled triangle, nM = middle (isosceles in rect & para), nE = equilateral triangle
         const mapTri = { 'right-angled': nR, equilateral: nE, isosceles: nM };
         const a1 = mapTri[ask1], a2 = mapTri[ask2];
-        const quadAns = kind === 'rect' ? ['rectangle'] : ['trapezium', 'trapezoid', 'right trapezium'];
+        const quadAns = kind === 'rect'
+          ? ['rectangle']
+          : kind === 'para'
+          ? ['parallelogram']
+          : ['trapezium', 'trapezoid', 'right trapezium'];
+        const flipX = flip === true || flip === 1 || flip === 3;
+        const flipY = flip === 2 || flip === 3;
+        const tx = (x) => (flipX ? 260 - x : x);
+        const ty = (y) => (flipY ? 140 - y : y);
+        const tyTxt = (y) => (flipY ? 148 - y : y);
+        const tick = (p1, p2) => {
+          const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+          const dx = p2[0] - p1[0], dy = p2[1] - p1[1], len = Math.hypot(dx, dy);
+          const ux = -dy / len, uy = dx / len, vx = dx / len, vy = dy / len;
+          return `<line x1="${(mx - 2 * vx - 5 * ux).toFixed(1)}" y1="${(my - 2 * vy - 5 * uy).toFixed(1)}" x2="${(mx - 2 * vx + 5 * ux).toFixed(1)}" y2="${(my - 2 * vy + 5 * uy).toFixed(1)}" stroke="#111" stroke-width="1.3"/>
+            <line x1="${(mx + 2 * vx - 5 * ux).toFixed(1)}" y1="${(my + 2 * vy - 5 * uy).toFixed(1)}" x2="${(mx + 2 * vx + 5 * ux).toFixed(1)}" y2="${(my + 2 * vy + 5 * uy).toFixed(1)}" stroke="#111" stroke-width="1.3"/>`;
+        };
+        const rBox = (C, P, Q, sz = 11) => {
+          const lp = Math.hypot(P[0] - C[0], P[1] - C[1]);
+          const lq = Math.hypot(Q[0] - C[0], Q[1] - C[1]);
+          const ux = ((P[0] - C[0]) / lp) * sz, uy = ((P[1] - C[1]) / lp) * sz;
+          const vx = ((Q[0] - C[0]) / lq) * sz, vy = ((Q[1] - C[1]) / lq) * sz;
+          return `<polyline points="${(C[0] + ux).toFixed(1)},${(C[1] + uy).toFixed(1)} ${(C[0] + ux + vx).toFixed(1)},${(C[1] + uy + vy).toFixed(1)} ${(C[0] + vx).toFixed(1)},${(C[1] + vy).toFixed(1)}" fill="none" stroke="#111" stroke-width="1.2"/>`;
+        };
         let svg = '';
-        const tx = (x) => (flip ? 260 - x : x);
         if (kind === 'rect') {
-          // Exact 1 : sqrt(3) rectangle: height 100, width 173.2 -> x from 44 to 217, y from 20 to 120
-          // Equilateral Y on left: (44,20), (44,120), (44+86.6, 70)=(130.6,70)
-          const pTL = [tx(44), 20], pTR = [tx(217), 20], pBL = [tx(44), 120], pBR = [tx(217), 120], pMid = [tx(130.6), 70];
-          const tick = (p1, p2) => {
-            const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
-            const dx = p2[0] - p1[0], dy = p2[1] - p1[1], len = Math.hypot(dx, dy);
-            const ux = -dy / len, uy = dx / len, vx = dx / len, vy = dy / len;
-            return `<line x1="${(mx - 2 * vx - 5 * ux).toFixed(1)}" y1="${(my - 2 * vy - 5 * uy).toFixed(1)}" x2="${(mx - 2 * vx + 5 * ux).toFixed(1)}" y2="${(my - 2 * vy + 5 * uy).toFixed(1)}" stroke="#111" stroke-width="1.3"/>
-              <line x1="${(mx + 2 * vx - 5 * ux).toFixed(1)}" y1="${(my + 2 * vy - 5 * uy).toFixed(1)}" x2="${(mx + 2 * vx + 5 * ux).toFixed(1)}" y2="${(my + 2 * vy + 5 * uy).toFixed(1)}" stroke="#111" stroke-width="1.3"/>`;
-          };
-          const rxBox = flip ? pBR[0] : pBR[0] - 12;
+          const pTL = [tx(44), ty(20)], pTR = [tx(217), ty(20)], pBL = [tx(44), ty(120)], pBR = [tx(217), ty(120)], pMid = [tx(130.6), ty(70)];
           svg = `<svg viewBox="0 0 260 140" width="248" height="134" aria-label="Three triangles forming a rectangle">
             <polygon points="${pTL} ${pTR} ${pBR} ${pBL}" fill="#fff" stroke="#111" stroke-width="1.4"/>
             <line x1="${pBL[0]}" y1="${pBL[1]}" x2="${pTR[0]}" y2="${pTR[1]}" stroke="#111" stroke-width="1.4"/>
             <line x1="${pTL[0]}" y1="${pTL[1]}" x2="${pMid[0]}" y2="${pMid[1]}" stroke="#111" stroke-width="1.4"/>
-            <rect x="${rxBox}" y="108" width="12" height="12" fill="none" stroke="#111" stroke-width="1.2"/>
+            ${rBox(pBR, pBL, pTR, 12)}
             ${tick(pTL, pBL)}${tick(pTL, pMid)}${tick(pBL, pMid)}
-            <text x="${tx(72)}" y="74" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nE}</text>
-            <text x="${tx(132)}" y="46" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nM}</text>
-            <text x="${tx(166)}" y="96" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nR}</text>
+            <text x="${tx(72)}" y="${tyTxt(74)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nE}</text>
+            <text x="${tx(132)}" y="${tyTxt(46)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nM}</text>
+            <text x="${tx(166)}" y="${tyTxt(96)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nR}</text>
+          </svg>`;
+        } else if (kind === 'para') {
+          const pBL = [tx(24), ty(110)], pBM = [tx(104), ty(110)], pBR = [tx(184), ty(110)], pTL = [tx(64), ty(40.7)], pTR = [tx(224), ty(40.7)];
+          svg = `<svg viewBox="0 0 260 140" width="248" height="134" aria-label="Three triangles forming a parallelogram">
+            <polygon points="${pBL} ${pBR} ${pTR} ${pTL}" fill="#fff" stroke="#111" stroke-width="1.4"/>
+            <line x1="${pTL[0]}" y1="${pTL[1]}" x2="${pBM[0]}" y2="${pBM[1]}" stroke="#111" stroke-width="1.4"/>
+            <line x1="${pBM[0]}" y1="${pBM[1]}" x2="${pTR[0]}" y2="${pTR[1]}" stroke="#111" stroke-width="1.4"/>
+            ${rBox(pBM, pTL, pTR, 10)}
+            ${tick(pBL, pBM)}${tick(pBL, pTL)}${tick(pBM, pTL)}${tick(pBM, pBR)}${tick(pBR, pTR)}
+            <text x="${tx(64)}" y="${tyTxt(91)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nE}</text>
+            <text x="${tx(131)}" y="${tyTxt(68)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nR}</text>
+            <text x="${tx(171)}" y="${tyTxt(91)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nM}</text>
           </svg>`;
         } else {
-          // Exact right trapezium: bottom (34,120) to (226,120), equilateral base (34,120)-(130,120) apex (82,37), top (82,37)-(226,37), right edge vertical
-          const pBL = [tx(34), 120], pBM = [tx(130), 120], pBR = [tx(226), 120], pTL = [tx(82), 37], pTR = [tx(226), 37];
-          const tick = (p1, p2) => {
-            const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
-            const dx = p2[0] - p1[0], dy = p2[1] - p1[1], len = Math.hypot(dx, dy);
-            const ux = -dy / len, uy = dx / len, vx = dx / len, vy = dy / len;
-            return `<line x1="${(mx - 2 * vx - 5 * ux).toFixed(1)}" y1="${(my - 2 * vy - 5 * uy).toFixed(1)}" x2="${(mx - 2 * vx + 5 * ux).toFixed(1)}" y2="${(my - 2 * vy + 5 * uy).toFixed(1)}" stroke="#111" stroke-width="1.3"/>
-              <line x1="${(mx + 2 * vx - 5 * ux).toFixed(1)}" y1="${(my + 2 * vy - 5 * uy).toFixed(1)}" x2="${(mx + 2 * vx + 5 * ux).toFixed(1)}" y2="${(my + 2 * vy + 5 * uy).toFixed(1)}" stroke="#111" stroke-width="1.3"/>`;
-          };
-          const rxBox = flip ? pBR[0] : pBR[0] - 12;
+          const pBL = [tx(34), ty(120)], pBM = [tx(130), ty(120)], pBR = [tx(226), ty(120)], pTL = [tx(82), ty(37)], pTR = [tx(226), ty(37)];
           svg = `<svg viewBox="0 0 260 140" width="248" height="134" aria-label="Three triangles forming a trapezium">
             <polygon points="${pBL} ${pBR} ${pTR} ${pTL}" fill="#fff" stroke="#111" stroke-width="1.4"/>
             <line x1="${pTL[0]}" y1="${pTL[1]}" x2="${pBM[0]}" y2="${pBM[1]}" stroke="#111" stroke-width="1.4"/>
             <line x1="${pBM[0]}" y1="${pBM[1]}" x2="${pTR[0]}" y2="${pTR[1]}" stroke="#111" stroke-width="1.4"/>
-            <rect x="${rxBox}" y="108" width="12" height="12" fill="none" stroke="#111" stroke-width="1.2"/>
+            ${rBox(pBR, pBM, pTR, 12)}
             ${tick(pBL, pBM)}${tick(pBL, pTL)}${tick(pBM, pTL)}
-            <text x="${tx(82)}" y="96" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nE}</text>
-            <text x="${tx(144)}" y="68" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nM}</text>
-            <text x="${tx(192)}" y="98" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nR}</text>
+            <text x="${tx(82)}" y="${tyTxt(96)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nE}</text>
+            <text x="${tx(144)}" y="${tyTxt(68)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nM}</text>
+            <text x="${tx(192)}" y="${tyTxt(98)}" text-anchor="middle" font-family="Times New Roman,serif" font-size="14" font-style="italic" font-weight="700">${nR}</text>
           </svg>`;
         }
         return {
@@ -1372,6 +2204,51 @@ export default {
         [900, ['Books', 'Notebooks', 'Pencils', 'Pens'], [120, 76, 100]],
         [540, ['Books', 'Rulers', 'Pencils', 'Pens'], [110, 70, 100]],
         [450, ['Books', 'Rulers', 'Pencils', 'Pens'], [136, 64, 88]],
+        [1440, ['Books', 'Rulers', 'Markers', 'Pens'], [106, 79, 70]],
+        [540, ['Books', 'Bags', 'Rulers', 'Notebooks'], [144, 53, 67]],
+        [360, ['Books', 'Paper', 'Crayons', 'Markers'], [141, 70, 84]],
+        [360, ['Notebooks', 'Glue', 'Pencils', 'Pens'], [139, 79, 74]],
+        [360, ['Books', 'Bags', 'Rulers', 'Notebooks'], [118, 73, 78]],
+        [900, ['Books', 'Glue', 'Pencils', 'Crayons'], [113, 87, 96]],
+        [720, ['Books', 'Rulers', 'Pencils', 'Pens'], [109, 89, 64]],
+        [540, ['Books', 'Folders', 'Erasers', 'Pens'], [138, 64, 82]],
+        [1440, ['Textbooks', 'Rulers', 'Pencils', 'Geometry Sets'], [140, 79, 68]],
+        [1200, ['Books', 'Rulers', 'Markers', 'Pens'], [108, 68, 97]],
+        [1440, ['Books', 'Rulers', 'Markers', 'Pens'], [141, 56, 104]],
+        [1440, ['Books', 'Glue', 'Pencils', 'Crayons'], [116, 77, 71]],
+        [1440, ['Books', 'Rulers', 'Markers', 'Pens'], [126, 55, 61]],
+        [600, ['Books', 'Paper', 'Pencils', 'Pens'], [122, 64, 87]],
+        [900, ['Books', 'Charts', 'Markers', 'Pencils'], [100, 77, 91]],
+        [1440, ['Books', 'Paper', 'Crayons', 'Markers'], [123, 84, 72]],
+        [480, ['Books', 'Rulers', 'Pencils', 'Pens'], [129, 74, 85]],
+        [1200, ['Books', 'Rulers', 'Pencils', 'Pens'], [111, 55, 122]],
+        [720, ['Books', 'Folders', 'Erasers', 'Pens'], [103, 63, 71]],
+        [1440, ['Notebooks', 'Glue', 'Pencils', 'Pens'], [96, 68, 86]],
+        [1440, ['Books', 'Rulers', 'Markers', 'Pens'], [130, 71, 111]],
+        [450, ['Books', 'Glue', 'Pencils', 'Crayons'], [129, 81, 98]],
+        [450, ['Books', 'Paper', 'Crayons', 'Markers'], [112, 50, 102]],
+        [540, ['Textbooks', 'Rulers', 'Pencils', 'Geometry Sets'], [145, 64, 67]],
+        [450, ['Books', 'Rulers', 'Pencils', 'Pens'], [151, 67, 74]],
+        [900, ['Books', 'Glue', 'Pencils', 'Crayons'], [97, 51, 102]],
+        [480, ['Notebooks', 'Glue', 'Pencils', 'Pens'], [98, 86, 110]],
+        [600, ['Books', 'Paper', 'Crayons', 'Markers'], [120, 55, 95]],
+        [900, ['Notebooks', 'Glue', 'Pencils', 'Pens'], [127, 78, 93]],
+        [720, ['Books', 'Bags', 'Rulers', 'Notebooks'], [151, 75, 85]],
+        [450, ['Books', 'Bags', 'Rulers', 'Notebooks'], [134, 60, 118]],
+        [360, ['Books', 'Rulers', 'Markers', 'Pens'], [105, 77, 86]],
+        [720, ['Books', 'Paper', 'Crayons', 'Markers'], [104, 77, 98]],
+        [900, ['Books', 'Bags', 'Rulers', 'Notebooks'], [106, 58, 114]],
+        [360, ['Books', 'Rulers', 'Pencils', 'Pens'], [124, 77, 85]],
+        [1200, ['Notebooks', 'Glue', 'Pencils', 'Pens'], [137, 60, 88]],
+        [720, ['Books', 'Glue', 'Pencils', 'Crayons'], [119, 72, 65]],
+        [360, ['Books', 'Charts', 'Markers', 'Pencils'], [108, 65, 119]],
+        [360, ['Books', 'Bags', 'Rulers', 'Notebooks'], [131, 53, 86]],
+        [360, ['Books', 'Paper', 'Pencils', 'Pens'], [120, 72, 108]],
+        [1080, ['Books', 'Folders', 'Erasers', 'Pens'], [136, 50, 77]],
+        [1440, ['Notebooks', 'Glue', 'Pencils', 'Pens'], [118, 62, 113]],
+        [360, ['Books', 'Charts', 'Markers', 'Pencils'], [120, 75, 79]],
+        [1440, ['Books', 'Folders', 'Erasers', 'Pens'], [107, 60, 63]],
+        [1200, ['Books', 'Glue', 'Pencils', 'Crayons'], [97, 82, 85]],
       ],
       render([budget, items, angs]) {
         const sum3 = angs[0] + angs[1] + angs[2];
@@ -1422,6 +2299,29 @@ export default {
         ['Mr Charles', 300, 55, 35, 120], ['Ms Thomas', 400, 70, 15, 80],
         ['Mr James', 200, 60, 25, 40], ['Mrs Gomez', 500, 62, 26, 100],
         ['Mr Joseph', 300, 50, 30, 75], ['Ms Peters', 450, 60, 20, 90],
+        ['Mr Mohammed', 200, 40, 30, 40], ['Mrs Joseph', 600, 65, 20, 140],
+        ['Mr Francis', 500, 75, 15, 140], ['Mrs Sammy', 500, 60, 30, 240],
+        ['Mr Baptiste', 400, 65, 15, 140], ['Mr Khan', 500, 75, 15, 50],
+        ['Mrs Ali', 500, 40, 35, 160], ['Ms Smith', 500, 55, 35, 80],
+        ['Mr Green', 600, 65, 25, 160], ['Ms Pierre', 300, 55, 25, 240],
+        ['Mr Taylor', 500, 60, 30, 40], ['Mr Young', 800, 60, 30, 40],
+        ['Mr Clarke', 800, 45, 20, 200], ['Ms Bernard', 800, 40, 30, 60],
+        ['Mrs Edwards', 300, 50, 35, 240], ['Mr Jones', 600, 55, 35, 90],
+        ['Mrs Persad', 400, 75, 15, 140], ['Mr Paul', 300, 60, 15, 240],
+        ['Mr Gomez', 500, 45, 35, 180], ['Mr Peters', 800, 50, 35, 120],
+        ['Mr Ram', 800, 60, 25, 180], ['Mr Baptiste', 600, 60, 30, 50],
+        ['Mrs Ali', 600, 65, 25, 40], ['Mr Lewis', 400, 60, 30, 200],
+        ['Ms Harry', 450, 40, 30, 50], ['Ms Davis', 600, 45, 30, 200],
+        ['Mrs Charles', 500, 55, 30, 200], ['Mr James', 200, 40, 35, 180],
+        ['Mr Henry', 600, 55, 15, 50], ['Mr Clarke', 600, 55, 15, 60],
+        ['Ms Bernard', 800, 70, 15, 120], ['Ms Nelson', 500, 55, 30, 60],
+        ['Ms Phillip', 800, 60, 15, 140], ['Ms King', 500, 70, 20, 60],
+        ['Mr Brown', 600, 65, 15, 140], ['Mr Deonarine', 300, 50, 15, 100],
+        ['Mr Paul', 400, 60, 15, 60], ['Ms John', 600, 40, 30, 50],
+        ['Mr Gomez', 200, 60, 30, 60], ['Mr Peters', 600, 55, 15, 200],
+        ['Mr Adams', 400, 55, 30, 120], ['Mrs Grant', 800, 55, 35, 90],
+        ['Mrs Joseph', 600, 45, 20, 160], ['Mr Francis', 300, 50, 30, 200],
+        ['Mr Baptiste', 800, 65, 15, 120],
       ],
       render([name, tot, pRipe, pGreen, cost]) {
         const ripe = Math.round((tot * pRipe) / 100);
@@ -1453,6 +2353,14 @@ export default {
         [216, 9], [240, 8], [252, 7], [264, 11],
         [288, 8], [300, 10], [180, 6], [216, 6],
         [156, 4], [204, 4], [228, 4], [324, 9],
+        [720, 10], [120, 10], [216, 8], [528, 11], [588, 14], [240, 16],
+        [504, 14], [252, 12], [684, 12], [360, 8], [576, 16], [360, 10],
+        [648, 12], [240, 4], [672, 16], [324, 12], [312, 13], [216, 12],
+        [396, 12], [288, 16], [264, 8], [192, 16], [384, 8], [396, 11],
+        [288, 12], [216, 4], [360, 12], [240, 5], [528, 16], [312, 8],
+        [468, 12], [540, 9], [540, 15], [720, 15], [528, 8], [120, 4],
+        [168, 4], [420, 7], [540, 10], [600, 10], [624, 13], [276, 4],
+        [408, 8], [132, 11], [612, 12],
       ],
       render([tot, cls]) {
         const boys = tot / 3, girls = 2 * boys;
@@ -1481,6 +2389,18 @@ export default {
         ['Sam', 2, 160, 3], ['Priya', 1.5, 140, 3], ['Kiran', 2.5, 180, 5], ['Nisha', 3, 240, 4],
         ['Liam', 2, 175, 4], ['Zara', 2.5, 160, 6], ['Asha', 3, 250, 5], ['Joel', 2, 125, 5],
         ['Maya', 1.5, 120, 4], ['Omar', 2.5, 220, 3], ['Keisha', 3, 190, 5], ['Andre', 2, 210, 3],
+        ['Eli', 5, 280, 8], ['Fay', 2.5, 200, 5], ['Ava', 1.5, 120, 3], ['Micah', 3, 210, 3],
+        ['Jack', 4.5, 250, 3], ['Nia', 2.5, 225, 4], ['Kera', 3.5, 120, 8], ['Ian', 3, 275, 5],
+        ['Isaiah', 4, 180, 6], ['Tariq', 4, 190, 9], ['Jordan', 5, 175, 3], ['Victoria', 2, 225, 6],
+        ['Zoe', 1.5, 125, 5], ['Nadia', 2, 120, 4], ['Josiah', 4, 280, 7], ['Malik', 4, 210, 5],
+        ['Naomi', 5, 300, 3], ['Devon', 2, 120, 3], ['Brandon', 3, 180, 6], ['Allan', 1.5, 300, 2],
+        ['Tia', 4.5, 190, 4], ['Leah', 1.5, 125, 6], ['Lisa', 3.5, 210, 2], ['Cora', 2, 240, 4],
+        ['Kiran', 1.5, 240, 4], ['Jada', 4, 120, 6], ['Lina', 5, 150, 7], ['Keisha', 5, 210, 5],
+        ['Amy', 1.5, 140, 5], ['Nikhil', 4.5, 140, 3], ['Ethan', 1.5, 225, 3], ['Ravi', 5, 210, 6],
+        ['Anika', 4.5, 160, 7], ['Brian', 5, 220, 3], ['Abigail', 1.5, 200, 2], ['Sasha', 3.5, 240, 6],
+        ['Nora', 4, 180, 4], ['Zachary', 1.5, 250, 3], ['Alana', 3.5, 150, 2], ['Marcus', 5, 190, 6],
+        ['Madison', 3.5, 200, 3], ['Rhea', 4.5, 280, 7], ['Alyssa', 4, 150, 7], ['Jaden', 3, 175, 6],
+        ['Isabella', 2.5, 150, 8],
       ],
       render([name, bottleL, glassMl, filled]) {
         const totMl = Math.round(bottleL * 1000);
@@ -1540,6 +2460,29 @@ export default {
         [5.00, 2.25, 1.75, [2, 2, 1], [1, 3, 1]],
         [6.50, 2.50, 1.75, [2, 1, 2], [1, 3, 1]],
         [5.75, 2.50, 1.75, [2, 2, 1], [1, 3, 1]],
+        [7.5, 3, 1.25, [2, 1, 3], [1, 3, 2]], [5.5, 2.5, 1.25, [2, 1, 3], [1, 3, 2]],
+        [6.75, 3, 2, [2, 2, 2], [1, 4, 1]], [6.25, 3.25, 1.75, [2, 1, 2], [1, 2, 2]],
+        [5.25, 2.25, 1.25, [3, 1, 1], [2, 2, 2]], [7.25, 3.25, 1.25, [2, 2, 2], [1, 4, 1]],
+        [7, 3, 2, [3, 1, 1], [2, 2, 2]], [7.5, 3, 2, [2, 2, 1], [1, 3, 2]],
+        [6.25, 2.75, 1.75, [2, 1, 3], [1, 3, 2]], [4.75, 2.75, 2, [2, 2, 1], [1, 3, 1]],
+        [7.25, 3.25, 1.5, [2, 1, 3], [1, 3, 2]], [7.5, 3.25, 1.25, [2, 1, 2], [1, 3, 1]],
+        [6.5, 2.75, 1.25, [2, 1, 2], [1, 3, 1]], [5.75, 2.75, 1.5, [2, 1, 2], [1, 3, 1]],
+        [5.5, 2.75, 2, [3, 1, 2], [2, 3, 1]], [6, 2.75, 1.25, [2, 2, 2], [1, 4, 1]],
+        [4.5, 2, 1.25, [2, 2, 1], [1, 3, 2]], [5.25, 2.5, 1.5, [2, 1, 3], [1, 3, 2]],
+        [5, 2.25, 1.25, [2, 1, 3], [1, 3, 2]], [6.5, 3.25, 1.5, [2, 1, 3], [1, 3, 2]],
+        [6.25, 2.5, 1.25, [2, 2, 2], [1, 4, 1]], [6.25, 2, 1.25, [3, 1, 2], [2, 3, 1]],
+        [7.5, 3, 1.5, [3, 1, 2], [2, 3, 1]], [7.5, 2.5, 1.25, [2, 1, 2], [1, 2, 2]],
+        [6.5, 2.75, 2, [2, 2, 2], [1, 4, 1]], [6.25, 2, 1.25, [2, 1, 2], [1, 2, 2]],
+        [5.75, 2.5, 2, [2, 1, 3], [1, 3, 2]], [7, 2.75, 1.25, [3, 1, 2], [2, 3, 1]],
+        [6.5, 2.75, 2, [2, 1, 3], [1, 3, 2]], [5, 2, 1.25, [2, 2, 2], [1, 4, 1]],
+        [7.25, 2.75, 1.5, [2, 1, 3], [1, 3, 2]], [5.5, 2.25, 1.5, [3, 1, 2], [2, 3, 1]],
+        [6, 2.25, 1.5, [3, 1, 2], [2, 3, 1]], [6.75, 2, 1.25, [2, 1, 3], [1, 3, 2]],
+        [6.75, 2.5, 2, [3, 1, 2], [2, 3, 1]], [7.5, 2.75, 1.75, [2, 2, 1], [1, 3, 1]],
+        [6, 2.25, 1.25, [2, 1, 2], [1, 3, 1]], [5.75, 2.5, 1.25, [2, 1, 2], [1, 2, 2]],
+        [7.5, 2.25, 1.25, [2, 2, 2], [1, 4, 1]], [5.75, 2.25, 1.75, [2, 1, 2], [1, 2, 2]],
+        [5.5, 2.25, 1.25, [2, 2, 2], [1, 4, 1]], [7.25, 2.25, 1.5, [3, 1, 2], [2, 3, 1]],
+        [6, 2.5, 1.5, [2, 1, 2], [1, 2, 2]], [6.25, 2.5, 1.75, [2, 2, 2], [1, 4, 1]],
+        [7.25, 2.5, 1.75, [2, 2, 1], [1, 3, 1]],
       ],
       render([pH, pD, pA, qSean, qSade]) {
         const sean = Number((qSean[0] * pH + qSean[1] * pD + qSean[2] * pA).toFixed(2));
@@ -1584,6 +2527,18 @@ export default {
         [60, 'P', 'Q', true],  [50, 'X', 'Y', false], [65, 'R', 'S', false], [45, 'M', 'N', true],
         [72, 'K', 'L', false], [60, 'M', 'N', false], [40, 'X', 'Y', false], [75, 'P', 'Q', false],
         [52, 'R', 'S', true],  [60, 'K', 'L', true],  [68, 'U', 'V', false], [45, 'R', 'S', false],
+        [60, 'H', 'J', true], [60, 'S', 'T', true], [60, 'K', 'L', false], [60, 'V', 'W', true],
+        [60, 'G', 'H', false], [60, 'K', 'M', false], [45, 'R', 'S', true], [45, 'J', 'K', false],
+        [45, 'P', 'Q', false], [45, 'L', 'N', false], [45, 'K', 'M', true], [64, 'W', 'Y', false],
+        [67, 'W', 'Y', false], [64, 'X', 'Z', true], [57, 'G', 'H', false], [73, 'K', 'M', true],
+        [67, 'L', 'N', false], [74, 'U', 'W', true], [59, 'G', 'H', false], [75, 'K', 'M', false],
+        [55, 'M', 'N', false], [68, 'X', 'Y', true], [50, 'G', 'H', false], [55, 'R', 'S', true],
+        [60, 'R', 'S', true], [63, 'W', 'Y', false], [64, 'U', 'W', true], [50, 'W', 'Y', false],
+        [71, 'P', 'R', false], [62, 'G', 'H', true], [56, 'X', 'Z', false], [62, 'W', 'Y', true],
+        [61, 'W', 'Z', true], [74, 'U', 'W', false], [55, 'P', 'R', true], [71, 'U', 'V', true],
+        [62, 'G', 'N', true], [63, 'P', 'Q', true], [59, 'W', 'Y', true], [64, 'S', 'T', false],
+        [57, 'K', 'M', true], [71, 'Q', 'S', false], [73, 'R', 'S', true], [69, 'X', 'Z', true],
+        [59, 'R', 'S', true],
       ],
       render([ang, lx1, lx2, flipRot]) {
         const lineName = `${lx1}${lx2}`;
@@ -1671,6 +2626,51 @@ export default {
         [['Zoe','Ryan','Nisha','Shane','Tanya','Kyle'], [89, 77, 84, 77, 65, 82], 0],
         [['Aiden','Brent','Colin','Darius','Justin','Omari'], [90, 78, 85, 78, 67, 82], 0],
         [['Meera','Jordan','Suresh','Trevor','Kevon','Shania'], [79, 65, 73, 65, 60, 72], 0],
+        [['Kieran', 'Kael', 'Sara', 'Brianna', 'Omari', 'Aiden'], [54, 71, 104, 88, 86, 71], 0],
+        [['Jasmine', 'Alyssa', 'Ian', 'Sarah', 'Nadia', 'Jack'], [85, 51, 77, 66, 66, 87], 2],
+        [['Kieran', 'Daniella', 'Meera', 'Ethan', 'Sophia', 'Omar'], [86, 75, 50, 76, 58, 75], 1],
+        [['Zane', 'Neil', 'Carl', 'Rhea', 'Elijah', 'Ben'], [51, 83, 86, 73, 80, 83], 0],
+        [['Malik', 'Isaac', 'Emma', 'Susan', 'Paula', 'Kael'], [61, 97, 92, 97, 55, 54], 0],
+        [['Paula', 'Varun', 'Alana', 'Dinesh', 'Kieran', 'Faith'], [74, 101, 74, 77, 89, 59], 5],
+        [['Amy', 'Abigail', 'Ria', 'Leo', 'David', 'Lucas'], [85, 59, 57, 104, 85, 60], 0],
+        [['Damian', 'Isaac', 'Joel', 'Dina', 'Matthew', 'Camille'], [78, 61, 96, 78, 67, 52], 4],
+        [['Brandon', 'Ken', 'Zachary', 'Veda', 'Darius', 'Marcus'], [54, 83, 60, 60, 63, 94], 5],
+        [['Sita', 'Leo', 'Caleb', 'Sasha', 'Jalen', 'Ravi'], [104, 67, 56, 67, 96, 90], 5],
+        [['Elena', 'Jordan', 'Marcus', 'Devon', 'Ben', 'Pia'], [105, 73, 75, 75, 84, 92], 4],
+        [['Pia', 'Rohan', 'Max', 'Damian', 'Meera', 'Tariq'], [72, 73, 77, 80, 75, 73], 3],
+        [['Sophia', 'Suresh', 'Fay', 'Dylan', 'Gabriel', 'Matthew'], [60, 93, 93, 75, 70, 59], 0],
+        [['Dina', 'Isaiah', 'Xavier', 'Luke', 'Amy', 'Jaden'], [86, 93, 93, 66, 99, 79], 0],
+        [['Allan', 'Keisha', 'Neil', 'Arjun', 'Veda', 'Sade'], [101, 91, 68, 83, 91, 64], 3],
+        [['Khloe', 'Amy', 'Malik', 'Rhea', 'Samuel', 'Daniel'], [81, 74, 75, 99, 99, 106], 4],
+        [['Chloe', 'Lisa', 'Ethan', 'Tyler', 'Arjun', 'Brian'], [55, 73, 76, 93, 93, 78], 5],
+        [['Kiran', 'Asha', 'Sofia', 'Avinash', 'Tia', 'Priya'], [95, 97, 98, 53, 87, 98], 3],
+        [['Camille', 'Gabrielle', 'Emily', 'Eva', 'Alyssa', 'Sade'], [74, 52, 68, 70, 68, 112], 0],
+        [['Eric', 'Tia', 'Liam', 'Max', 'Kael', 'Aiden'], [70, 77, 67, 79, 67, 60], 5],
+        [['Sade', 'Jason', 'Amara', 'Nia', 'Jack', 'Arjun'], [99, 89, 56, 85, 85, 60], 0],
+        [['Anjali', 'Kaitlyn', 'Akil', 'Amara', 'Aaliyah', 'Sade'], [65, 65, 53, 71, 70, 96], 4],
+        [['Dominic', 'Cora', 'Xavier', 'Susan', 'Joshua', 'Dylan'], [53, 93, 76, 96, 62, 76], 3],
+        [['Anika', 'Priya', 'Darius', 'Brianna', 'Mark', 'Jalen'], [52, 89, 50, 92, 92, 99], 5],
+        [['Colin', 'Keisha', 'Jack', 'Susan', 'Faith', 'Kaitlyn'], [95, 83, 67, 83, 77, 99], 5],
+        [['Vikram', 'Brianna', 'Gabriel', 'Samuel', 'Daniella', 'Liam'], [95, 80, 96, 81, 80, 114], 3],
+        [['Brian', 'Arjun', 'Amina', 'Camille', 'Jonathan', 'Kyle'], [59, 59, 99, 103, 90, 70], 4],
+        [['Krystal', 'Sarah', 'Jonathan', 'Sophia', 'Arjun', 'Amara'], [95, 51, 56, 60, 60, 104], 2],
+        [['Gina', 'Ria', 'Hannah', 'Lina', 'Liam', 'Max'], [86, 93, 89, 94, 89, 77], 1],
+        [['Darius', 'Olivia', 'Kaitlyn', 'Omari', 'Amy', 'Asha'], [60, 94, 94, 79, 68, 115], 0],
+        [['Suresh', 'Eli', 'Sasha', 'Nia', 'Amy', 'Micah'], [94, 94, 50, 81, 68, 69], 3],
+        [['Amara', 'Nathan', 'Rhea', 'Amy', 'Arianna', 'Tessa'], [62, 87, 105, 59, 69, 62], 4],
+        [['Jack', 'Leah', 'Damian', 'Cora', 'Ravi', 'Micah'], [96, 74, 106, 74, 55, 81], 2],
+        [['Nora', 'Alana', 'Tia', 'Raj', 'Ethan', 'Devon'], [91, 91, 97, 85, 86, 108], 5],
+        [['Sara', 'Sita', 'Joel', 'Maya', 'Susan', 'Zachary'], [98, 100, 98, 65, 80, 57], 2],
+        [['Keisha', 'Ben', 'Jack', 'Mia', 'Paula', 'Brian'], [73, 73, 61, 105, 82, 98], 4],
+        [['Kayla', 'Meera', 'Eric', 'Justin', 'Gabrielle', 'Sasha'], [73, 97, 81, 81, 66, 100], 0],
+        [['Nadia', 'Malik', 'Lucas', 'Arjun', 'Madison', 'Veda'], [57, 88, 95, 75, 75, 48], 1],
+        [['Isaac', 'Eric', 'Vikram', 'Isabella', 'Marcus', 'Alana'], [70, 91, 78, 91, 95, 85], 5],
+        [['Avinash', 'Liam', 'Lucas', 'Ravi', 'Ethan', 'Ryan'], [65, 59, 102, 94, 94, 60], 1],
+        [['Tyler', 'Raj', 'Akil', 'Arianna', 'Anthony', 'Cora'], [93, 77, 93, 88, 104, 79], 5],
+        [['Jordan', 'Samuel', 'Jalen', 'Shane', 'Amy', 'Rani'], [87, 65, 73, 72, 81, 72], 1],
+        [['Sarah', 'Aaron', 'Nora', 'Aiden', 'Lina', 'Jaden'], [72, 69, 54, 74, 69, 106], 2],
+        [['Varun', 'Sade', 'Faith', 'Malik', 'Kael', 'Farah'], [71, 66, 100, 54, 71, 112], 3],
+        [['Dinesh', 'Leah', 'Micah', 'Kael', 'Samuel', 'Suresh'], [65, 96, 70, 64, 65, 66], 1],
       ],
       render([names, hts, leaveIdx]) {
         const counts = {};

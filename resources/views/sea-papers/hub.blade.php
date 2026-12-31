@@ -49,7 +49,7 @@
         <img src="{{ asset('images/voyage/companion/smooth-chart.webp') }}" alt="Smooth the turtle">
         <div>
             <h1>Real SEA papers</h1>
-            <p>{{ $papers->count() }} papers · 16 versions of every question</p>
+            <p>{{ $papers->count() }} papers · {{ $versionCount }} versions of every question</p>
         </div>
     </div>
 

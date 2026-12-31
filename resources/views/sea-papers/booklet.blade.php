@@ -117,7 +117,7 @@
             @if (! $isExam || $review)
               <div class="q-meta-bar no-compare">
                 <span class="q-syl-pill syl-{{ $objective?->strand }}" title="{{ $objective?->text }}">{{ $objective?->strand }} &bull; Obj #{{ $objective?->id }}</span>
-                <div class="q-drill-bar"><span class="qd-lbl {{ $version->version > 0 ? 'is-drill' : '' }}">{{ $version->isOriginal() ? ($q->paper->year.' Orig') : ($q->paper->year.' Q'.$q->number.' · Drill '.$version->version.'/15') }}</span></div>
+                <div class="q-drill-bar"><span class="qd-lbl {{ $version->version > 0 ? 'is-drill' : '' }}">{{ $version->isOriginal() ? ($q->paper->year.' Orig') : ($q->paper->year.' Q'.$q->number.' · Drill '.$version->version.'/'.$drillCount) }}</span></div>
               </div>
             @endif
             <div class="q-row">

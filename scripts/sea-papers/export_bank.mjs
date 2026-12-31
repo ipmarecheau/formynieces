@@ -46,9 +46,14 @@ function renderSource(fn) {
 async function exportPaper(dir, S) {
   const mod = await import(pathToFileURL(path.join(ROOT, 'papers', dir, 'spec.js')).href);
   const paper = mod.default;
+  // Every question carries the same number of versions: 0 = the original, 1..N = drills.
+  const variantCount = paper.questions[0]?.variants?.length || 0;
+  if (variantCount < 16) {
+    throw new Error(`${paper.code}: expected at least 16 variants per question, got ${variantCount}`);
+  }
   const questions = paper.questions.map((q) => {
-    if (!Array.isArray(q.variants) || q.variants.length !== 16) {
-      throw new Error(`${paper.code} Q${q.number}: expected 16 variants`);
+    if (!Array.isArray(q.variants) || q.variants.length !== variantCount) {
+      throw new Error(`${paper.code} Q${q.number}: expected ${variantCount} variants, got ${q.variants?.length}`);
     }
     const versions = q.variants.map((params, version) => {
       const out = q.render(params, S);
@@ -103,7 +108,8 @@ for (const dir of dirs) {
   const file = path.join(OUT, `${dir}.json.gz`);
   fs.writeFileSync(file, zlib.gzipSync(JSON.stringify(data), { level: 9 }));
   const n = data.questions.length;
-  total += n * 16;
-  console.log(`${dir}: ${n} questions × 16 = ${n * 16} versions → ${path.relative(process.cwd(), file)} (${fs.statSync(file).size.toLocaleString()} bytes)`);
+  const v = data.questions[0]?.versions.length ?? 0;
+  total += n * v;
+  console.log(`${dir}: ${n} questions × ${v} = ${n * v} versions → ${path.relative(process.cwd(), file)} (${fs.statSync(file).size.toLocaleString()} bytes)`);
 }
 console.log(`Exported ${total} versions from ${dirs.length} papers.`);

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * PB-01 — one rendered version of a past-paper question: version 0 is the original exam question,
- * 1–15 are the repo's verified drill versions. The HTML is exactly what the repo's render() produced.
+ * 1..N (60 in the current bank) are the repo's verified drill versions. The HTML is exactly what the repo's render() produced.
  * The answer and worked solution never leave the server before an attempt is marked (PB-08).
  */
 class PastPaperQuestionVersion extends Model

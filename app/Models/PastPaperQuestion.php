@@ -39,7 +39,7 @@ class PastPaperQuestion extends Model
         return $this->belongsTo(self::class, 'seed_question_id');
     }
 
-    /** PB-01: the original (version 0) and its 15 drill versions. */
+    /** PB-01: the original (version 0) and its drill versions (1..N, 60 in the current bank). */
     public function versions(): HasMany
     {
         return $this->hasMany(PastPaperQuestionVersion::class)->orderBy('version');

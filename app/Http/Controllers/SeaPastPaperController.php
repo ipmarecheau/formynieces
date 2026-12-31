@@ -90,6 +90,7 @@ class SeaPastPaperController extends Controller
                 'unlock' => $readiness->nextUnlock($studentId),
             ],
             'tide' => $tide,
+            'versionCount' => $this->pool->drillCount() + 1,
             'recent' => PastPaperAttempt::query()->where('student_id', $studentId)->submitted()
                 ->with('paper', 'module', 'objective')->latest('submitted_at')->take(5)->get(),
         ]);
@@ -180,6 +181,7 @@ class SeaPastPaperController extends Controller
             'review' => $attempt->isSubmitted(),
             'title' => $this->titleFor($attempt),
             'code' => $attempt->paper?->exam_code ?? 'SmoothSeas · Real SEA questions',
+            'drillCount' => $this->pool->drillCount(),
         ]);
     }
 

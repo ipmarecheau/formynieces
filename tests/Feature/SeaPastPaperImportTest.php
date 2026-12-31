@@ -22,15 +22,15 @@ beforeEach(function () {
     $this->modules = seaMathModules();
 });
 
-it('imports all 20 papers, 923 questions and 14,768 versions', function () {
+it('imports all 20 papers, 923 questions and 56,303 versions', function () {
     $result = importSeaBank([]);
 
     expect($result['papers'])->toBe(20)
         ->and($result['questions'])->toBe(923)
-        ->and($result['versions'])->toBe(14768)
+        ->and($result['versions'])->toBe(56303)
         ->and(PastPaper::seaReplica()->count())->toBe(20)
         ->and(PastPaperQuestion::where('provenance', PastPaper::SEA_REPLICA)->count())->toBe(923)
-        ->and(PastPaperQuestionVersion::count())->toBe(14768);
+        ->and(PastPaperQuestionVersion::count())->toBe(56303);
 })->group('scenario:PB-01');
 
 it("keeps the repo's own HTML, answer and worked solution for every version", function () {
@@ -47,7 +47,7 @@ it("keeps the repo's own HTML, answer and worked solution for every version", fu
         ->and($q1->section)->toBe(1)
         ->and($q1->answer_type)->toBe('number')
         ->and($q1->render_source)->toContain('render(digits)')
-        ->and($q1->versions()->count())->toBe(16)
+        ->and($q1->versions()->count())->toBe(61)
         ->and($original->params)->toBe([3, 0, 6, 2, 4, 3])
         ->and($original->prompt_html)->toBe('<p class="q-text">Write the numeral represented below.</p>')
         ->and($original->diagram_html)->toContain('aria-label="Six-rod abacus"')
@@ -121,10 +121,32 @@ it('re-imports without duplicates and keeps attempts and admin mapping edits', f
 
     expect(PastPaper::seaReplica()->count())->toBe(1)
         ->and(PastPaperQuestion::count())->toBe(45)
-        ->and(PastPaperQuestionVersion::count())->toBe(720)
+        ->and(PastPaperQuestionVersion::count())->toBe(2745)
         ->and($attempt->items()->first()->version->is($version))->toBeTrue()
         ->and($version->fresh()->steps_status)->toBe('verified')
         ->and(SeaObjective::find(58)->modules->pluck('code')->all())->toBe(['MATH-016']);
+})->group('scenario:PB-04');
+
+it('upgrades an old 16-version bank to 61 versions without touching what she has done', function () {
+    importSeaBank([2019]);
+    // The bank as it was before the repo grew from 15 to 60 drills.
+    PastPaperQuestionVersion::where('version', '>', 15)->delete();
+    $student = User::factory()->create(['role' => 'student']);
+    $version = PastPaperQuestionVersion::where('version', 7)->firstOrFail();
+    $attempt = PastPaperAttempt::create([
+        'student_id' => $student->id, 'mode' => 'drill', 'started_at' => now(),
+    ]);
+    $attempt->items()->create(['past_paper_question_version_id' => $version->id, 'position' => 1, 'max_marks' => 1, 'response' => '12']);
+    $version->update(['solution_steps' => [['id' => 's1']], 'steps_status' => 'verified']);
+    expect(PastPaperQuestionVersion::count())->toBe(720);
+
+    importSeaBank([2019]);
+
+    $question = $version->question;
+    expect(PastPaperQuestionVersion::count())->toBe(2745)
+        ->and($question->versions()->pluck('version')->all())->toBe(range(0, 60))
+        ->and($attempt->items()->first()->version->is($version))->toBeTrue()
+        ->and($version->fresh()->steps_status)->toBe('verified');
 })->group('scenario:PB-04');
 
 it('keeps the SEA replica papers out of the printable paper composer', function () {

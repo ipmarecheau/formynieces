@@ -3,8 +3,8 @@
  * T&T SEA Interactive Past Paper — Minimalist Standalone Exam Runtime (DRY)
  *
  * Powers every compiled self-contained SEA Mathematics HTML past paper:
- *  - Original Exam + 15 Distinct Non-Repeating Drill Sets (16 total versions)
- *  - Per-question Fisher-Yates shuffle deck (all 15 drills seen before any repeat)
+ *  - Original Exam + N Distinct Non-Repeating Drill Sets (default: 60 drills = 61 versions)
+ *  - Per-question Fisher-Yates shuffle deck (all drills seen before any repeat)
  *  - Official T&T MOE SEA Syllabus Objective badges & interactive modal
  *  - Auto-grading for numbers, fractions, mixed numbers, text, pairs, multi-field,
  *    interactive symmetry grids, and open-ended rubric self-check
@@ -68,17 +68,19 @@
     return parseNum(s);
   }
 
-  /** Draws the next non-repeating drill index (1..15) using a Fisher-Yates bag */
+  /** Draws the next non-repeating drill index (1..drills) using a Fisher-Yates bag */
   function nextFromDeck(qid) {
+    const q = PAPER.questions.find((x) => x.id === qid);
+    const drillCount = Math.max(1, (q?.variants?.length || 16) - 1);
     let deck = shuffleDecks[qid];
     if (!deck || deck.length === 0) {
-      deck = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
+      deck = Array.from({ length: drillCount }, (_, i) => i + 1);
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
       }
       // Avoid immediately repeating the currently displayed variant across refill boundary
-      if (deck[deck.length - 1] === activeVariant[qid]) {
+      if (deck.length > 1 && deck[deck.length - 1] === activeVariant[qid]) {
         [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
       }
       shuffleDecks[qid] = deck;
@@ -87,17 +89,20 @@
   }
 
   // --------------------------------------------------------------------------
-  // Render a Single Question (for Original or any Drill Variant 1..15)
+  // Render a Single Question (for Original or any Drill Variant 1..N)
   // --------------------------------------------------------------------------
   function getVariantData(q, vIdx) {
-    const idx = ((vIdx % 16) + 16) % 16;
+    const total = q.variants.length;
+    const idx = ((vIdx % total) + total) % total;
     const raw = q.variants[idx];
     // Each question's `render(v, SVG_LIB)` returns { promptHtml, diagramHtml, answer, solutionHtml }
     return q.render(raw, SVG_LIB);
   }
 
   function renderQuestion(q, vIdx, clearInput = true) {
-    const idx = ((vIdx % 16) + 16) % 16;
+    const total = q.variants.length;
+    const drillCount = total - 1;
+    const idx = ((vIdx % total) + total) % total;
     activeVariant[q.id] = idx;
     const data = getVariantData(q, idx);
     const block = document.getElementById(q.id);
@@ -113,7 +118,7 @@
     // Update per-question drill badge
     const lbl = block.querySelector('.qd-lbl');
     if (lbl) {
-      lbl.textContent = idx === 0 ? `${PAPER.year} Orig` : `Drill ${idx}/15`;
+      lbl.textContent = idx === 0 ? `${PAPER.year} Orig` : `Drill ${idx}/${drillCount}`;
       lbl.classList.toggle('is-drill', idx > 0);
     }
 
@@ -377,7 +382,8 @@
   document.getElementById('btn-shuffle-paper')?.addEventListener('click', () => {
     const sel = document.getElementById('drill-set-select');
     const cur = parseInt(sel.value, 10);
-    applyPaperSet(cur >= 15 ? 1 : cur + 1);
+    const maxDrills = Math.max(1, (PAPER.questions[0]?.variants?.length || 16) - 1);
+    applyPaperSet(cur >= maxDrills ? 1 : cur + 1);
   });
   document.getElementById('btn-random-mix')?.addEventListener('click', () => {
     document.getElementById('drill-set-select').value = '0';

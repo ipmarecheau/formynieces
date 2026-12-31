@@ -37,7 +37,8 @@ it('lists every paper newest first with her best score', function () {
         ->assertOk()
         ->assertSeeInOrder(['2019', '2018'])
         ->assertSeeText('Best 75%')
-        ->assertSee('data-testid="best-2018"', false);
+        ->assertSee('data-testid="best-2018"', false)
+        ->assertSeeText('61 versions of every question');
 })->group('scenario:PB-05');
 
 it('opens the original paper as the real booklet with a 75-minute clock', function () {
@@ -71,16 +72,16 @@ it('serves the repo stylesheet unchanged', function () {
 })->group('scenario:PB-06');
 
 it('gives a fresh version of drill versions she has not seen', function () {
-    // She has already seen versions 1..14 of every question; only 15 is unseen.
+    // She has already seen versions 1..59 of every question; only 60 is unseen.
     $seenAttempt = PastPaperAttempt::create(['student_id' => $this->student->id, 'mode' => 'drill', 'started_at' => now()]);
-    $seen = PastPaperQuestionVersion::whereBetween('version', [1, 14])->get();
+    $seen = PastPaperQuestionVersion::whereBetween('version', [1, 59])->get();
     $seen->values()->each(fn ($v, $i) => $seenAttempt->items()->create(['past_paper_question_version_id' => $v->id, 'position' => $i + 1, 'max_marks' => 1]));
 
     $this->actingAs($this->student)->post(route('student.past-papers.start', $this->paper), ['strategy' => 'fresh']);
 
     $attempt = PastPaperAttempt::where('mode', 'exam')->firstOrFail();
     expect($attempt->version_strategy)->toBe('fresh')
-        ->and($attempt->items()->with('version')->get()->pluck('version.version')->unique()->all())->toBe([15]);
+        ->and($attempt->items()->with('version')->get()->pluck('version.version')->unique()->all())->toBe([60]);
 })->group('scenario:PB-07');
 
 it('keeps answers and worked solutions out of the page until it is handed in', function () {
@@ -209,7 +210,9 @@ it('drills five real questions from one of her topics', function () {
     expect($items)->toHaveCount(min(5, $poolIds->count()))
         ->and($items->every(fn ($i) => $poolIds->contains($i->version->past_paper_question_id)))->toBeTrue();
     $this->actingAs($this->student)->get(route('student.past-papers.attempt', $attempt))
-        ->assertOk()->assertSee('class="exam-page"', false)->assertSee('Check answer');
+        ->assertOk()->assertSee('class="exam-page"', false)->assertSee('Check answer')
+        ->assertSee('/60</span>', false)
+        ->assertDontSee('/15</span>', false);
 })->group('scenario:PB-13');
 
 it('drills one MOE objective', function () {

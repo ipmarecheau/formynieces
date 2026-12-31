@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * PB-07/13/14/15/20 — which real SEA questions belong to a module or an objective, and which of
- * their 16 versions a child has not seen yet.
+ * their versions (the original plus every drill) a child has not seen yet.
  */
 class SeaQuestionPool
 {
@@ -41,6 +41,14 @@ class SeaQuestionPool
     public function forObjective(int $objectiveId): Builder
     {
         return $this->questions()->whereHas('objectives', fn (Builder $q) => $q->where('sea_objectives.id', $objectiveId));
+    }
+
+    /** How many drill versions each imported question carries (versions 1..N); 0 before an import. */
+    public function drillCount(): int
+    {
+        return (int) PastPaperQuestionVersion::query()
+            ->whereIn('past_paper_question_id', $this->questions()->select('id'))
+            ->max('version');
     }
 
     /** @return Collection<int, int> ids of every version this child has been shown, in any mode */

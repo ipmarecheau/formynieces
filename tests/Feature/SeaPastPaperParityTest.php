@@ -17,7 +17,7 @@ beforeEach(function () {
 
 dataset('sea years', [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2025]);
 
-it('gives every question 16 versions, a level, objectives and a worked solution', function (int $year) {
+it('gives every question 61 versions, a level, objectives and a worked solution', function (int $year) {
     importSeaBank([$year]);
     $paper = PastPaper::where('year', $year)->firstOrFail();
 
@@ -27,7 +27,7 @@ it('gives every question 16 versions, a level, objectives and a worked solution'
         ->and($paper->duration_minutes)->toBe(75)
         ->and($paper->total_marks)->toBe($questions->sum('marks'));
     $questions->each(function (PastPaperQuestion $q) use ($year) {
-        expect($q->versions_count)->toBe(16, "{$year} Q{$q->number} versions")
+        expect($q->versions_count)->toBe(61, "{$year} Q{$q->number} versions")
             ->and($q->objectives_count)->toBeGreaterThan(0, "{$year} Q{$q->number} objectives")
             ->and($q->syllabus_module_id)->not->toBeNull()
             ->and(filled($q->render_source))->toBeTrue();

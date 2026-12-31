@@ -142,8 +142,13 @@ export async function buildPaperHtml(specPath, outPath) {
     throw new Error(`Invalid paper spec at ${specPath}`);
   }
 
-  // Validate syllabus objective IDs at compile time!
+  // Validate syllabus objective IDs and uniform variant counts at compile time!
   const usedSyl = {};
+  const variantCount = paper.questions[0]?.variants?.length || 0;
+  if (variantCount < 16) {
+    throw new Error(`${paper.code}: expected at least 16 variants per question, got ${variantCount}`);
+  }
+  const drillCount = variantCount - 1;
   for (const q of paper.questions) {
     if (!Array.isArray(q.syllabusObj) || q.syllabusObj.length === 0) {
       throw new Error(`${paper.code} Q${q.number}: missing syllabusObj[]`);
@@ -152,8 +157,8 @@ export async function buildPaperHtml(specPath, outPath) {
       if (!SYL_MAP[id]) throw new Error(`${paper.code} Q${q.number}: invalid MOE syllabus objective #${id}`);
       usedSyl[id] = SYL_MAP[id];
     }
-    if (!Array.isArray(q.variants) || q.variants.length !== 16) {
-      throw new Error(`${paper.code} Q${q.number}: expected 16 variants (0=Original + 1..15 Drills), got ${q.variants?.length}`);
+    if (!Array.isArray(q.variants) || q.variants.length !== variantCount) {
+      throw new Error(`${paper.code} Q${q.number}: expected ${variantCount} variants (0=Original + 1..${drillCount} Drills), got ${q.variants?.length}`);
     }
   }
 
@@ -175,7 +180,7 @@ export async function buildPaperHtml(specPath, outPath) {
             <div class="q-drill-bar">
               <button type="button" class="qd-btn" data-qprev="${q.id}" title="Previous drill">&lsaquo;</button>
               <span class="qd-lbl">${paper.year} Orig</span>
-              <button type="button" class="qd-btn" data-qnext="${q.id}" title="Next drill (1–15)">&rsaquo;</button>
+              <button type="button" class="qd-btn" data-qnext="${q.id}" title="Next drill (1–${drillCount})">&rsaquo;</button>
               <button type="button" class="qd-btn" data-qshuf="${q.id}" title="Non-repeating shuffle deck">&#8635;</button>
             </div>
           </div>
@@ -216,14 +221,14 @@ export async function buildPaperHtml(specPath, outPath) {
   </section>`;
   }).join('\n');
 
-  const drillOpts = Array.from({ length: 15 }, (_, i) => `      <option value="${i + 1}">Drill Set ${i + 1} / 15</option>`).join('\n');
+  const drillOpts = Array.from({ length: drillCount }, (_, i) => `      <option value="${i + 1}">Drill Set ${i + 1} / ${drillCount}</option>`).join('\n');
 
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>${paper.title} — Interactive Past Paper &amp; 15-Set Drill</title>
+<title>${paper.title} — Interactive Past Paper &amp; ${drillCount}-Set Drill</title>
 <style>
 ${SHARED_CSS}
 </style>
@@ -297,10 +302,10 @@ window.__SEA_SYLLABUS__ = ${JSON.stringify(usedSyl, null, 2)};
 // 2. Shared Vector SVG Diagram Library (DRY)
 ${SHARED_SVG}
 
-// 3. Paper Definition (${paper.title} — ${paper.questions.length} Questions × 16 Versions)
+// 3. Paper Definition (${paper.title} — ${paper.questions.length} Questions × ${variantCount} Versions)
 window.__SEA_PAPER__ = ${serializeJS(paper, 2, 0)};
 
-// 4. Standalone Interactive Exam & Non-Repeating 15-Set Shuffle Runtime
+// 4. Standalone Interactive Exam & Non-Repeating ${drillCount}-Set Shuffle Runtime
 ${SHARED_RUNTIME}
 </script>
 </body>
@@ -309,7 +314,7 @@ ${SHARED_RUNTIME}
 
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, html, 'utf8');
-  console.log(`Built ${path.relative(ROOT, outPath)} (${html.length.toLocaleString()} bytes | ${paper.questions.length} Qs × 16 = ${paper.questions.length * 16} instances | ${pages.length} pages)`);
+  console.log(`Built ${path.relative(ROOT, outPath)} (${html.length.toLocaleString()} bytes | ${paper.questions.length} Qs × ${variantCount} = ${(paper.questions.length * variantCount).toLocaleString()} instances | ${pages.length} pages)`);
 }
 
 // CLI execution

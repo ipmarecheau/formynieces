@@ -3,7 +3,7 @@ Feature: SEA past paper simulator — real papers, every version, drills, guided
   # Built 2026-12-30 from Isaac's AntigravityPastPapers repo (vendored in resources/sea-papers).
   #
   # 20 real SEA Mathematics papers (2001–2019, 2025): 923 questions, each with its original plus
-  # 15 verified drill versions (14,768 in all). Every version is rendered by the repo's own
+  # 60 verified drill versions (56,303 in all; the repo grew from 15 to 60 drills on 2026-12-31). Every version is rendered by the repo's own
   # render(v, SVG_LIB) code, so the booklet looks exactly like the original, and every question is
   # tied to the official MOE SEA objectives (#1–#189), which map onto our syllabus modules.
   #
@@ -22,7 +22,7 @@ Feature: SEA past paper simulator — real papers, every version, drills, guided
     @scenario:PB-01
     Scenario: Every paper and every version is imported exactly as the repo renders it
       When the bank is imported
-      Then there are 20 papers, 923 questions and 14,768 question versions
+      Then there are 20 papers, 923 questions and 56,303 question versions
       And each version keeps the repo's own prompt, diagram, answer and worked solution HTML
       And each question keeps its section, marks, answer type, units and the source of its render logic
 
