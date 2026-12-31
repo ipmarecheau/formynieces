@@ -28,6 +28,10 @@
     .me-choice-text { display: flex; flex-direction: column; }
     .me-choice-text b { font-family: 'Fredoka One', cursive; font-size: 17px; color: #e6f2fb; }
     .me-choice-text small { font-size: 14px; color: rgba(186,214,235,0.85); margin-top: 2px; }
+    .me-exam { background: #fbf7ec; color: #0f1e2c; border-radius: 18px; padding: 14px; margin: 14px 0; text-align: center; }
+    .me-exam-head { font-weight: 900; font-size: 1.1rem; color: #0b5d7a; }
+    .me-exam-lead { font-weight: 700; margin: 4px 0 12px; color: #3b4c5a; }
+    .me-exam-ready { text-align: center; font-weight: 900; color: #fcd34d; margin: 10px 0 14px; }
     .me-ghost { display: block; margin: 12px auto 0; min-height: 48px; max-width: 300px; text-align: center; border: 2px solid rgba(103,232,249,0.45); border-radius: 999px; padding: 12px 26px; color: #e6f2fb; font-family: 'Fredoka One', cursive; font-size: 15px; text-decoration: none; }
     .me-calm { font-size: 15px; font-weight: 700; color: #86efac; text-align: center; margin: 0 0 14px; }
     button.me-choice { width: 100%; text-align: left; font: inherit; cursor: pointer; }
@@ -100,7 +104,24 @@
                 <p class="me-head">You've mastered this! ⭐</p>
                 <p class="me-lead">You've got <b>{{ $topic }}</b> locked in. Come back in <b>{{ $daysToDue }}</b> {{ $daysToDue === 1 ? 'day' : 'days' }} to keep it sharp — no need to do anything until then.</p>
             @endif
-            <a href="{{ $backHref }}" class="me-start">Back to the island →</a>
+            {{-- PB-20..23: the exam-grade check — real SEA questions once the level is conquered. --}}
+            @if ($examCheck['status'] === \App\Services\PastPapers\ExamReadiness::DUE)
+                <div class="me-exam" data-testid="exam-check-due">
+                    <p class="me-exam-head">📝 {{ $examCheck['missed'] ? 'Try the exam check again' : 'Exam check' }}</p>
+                    <p class="me-exam-lead">{{ $examCheck['missed'] ? 'Fresh real SEA questions. Your star is safe.' : '3 real SEA questions. Get 2 to be exam-ready.' }}</p>
+                    @if ($examCheck['open_attempt_id'])
+                        <a class="me-start" href="{{ route('student.past-papers.attempt', $examCheck['open_attempt_id']) }}">Carry on →</a>
+                    @else
+                        <form method="POST" action="{{ route('practice.exam-check', $moduleId) }}">@csrf<button type="submit" class="me-start">Start the exam check →</button></form>
+                    @endif
+                </div>
+                <a href="{{ $backHref }}" class="me-ghost">Back to the island</a>
+            @else
+                @if ($examCheck['status'] === \App\Services\PastPapers\ExamReadiness::READY)
+                    <p class="me-exam-ready" data-testid="exam-ready">🏅 Exam-ready until {{ $examCheck['ready_until']->format('j M') }}</p>
+                @endif
+                <a href="{{ $backHref }}" class="me-start">Back to the island →</a>
+            @endif
 
         @elseif ($phase === 'maintenance_due')
             <img class="me-smooth" src="{{ asset('images/voyage/companion/smooth-cheer.webp') }}" alt="Smooth the turtle">

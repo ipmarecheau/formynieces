@@ -12,6 +12,7 @@ use App\Models\SyllabusModule;
 use App\Models\WeeklyTarget;
 use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Pacing\IslandLock;
+use App\Services\PastPapers\ExamReadiness;
 use App\Services\Practice\CompetencyCheck;
 use App\Services\Practice\LearningGate;
 use App\Services\Practice\Remediation;
@@ -437,6 +438,9 @@ class ModuleEntry extends Component
 
     public function render()
     {
-        return view('livewire.module-entry');
+        return view('livewire.module-entry', [
+            // PB-20..23: the level's exam-grade check (real SEA questions).
+            'examCheck' => app(ExamReadiness::class)->forModule((int) auth()->id(), $this->moduleId),
+        ]);
     }
 }

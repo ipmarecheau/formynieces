@@ -35,6 +35,7 @@
         <p class="spm-sub">⭐ {{ number_format($myXp) }} XP earned so far</p>
         <a class="spm-link" href="{{ route('student.crew') }}">🏆 My XP &amp; crew boards</a>
         <a class="spm-link" href="{{ route('student.homework') }}">📚 My homework</a>
+        <a class="spm-link" href="{{ route('student.past-papers') }}" data-testid="past-papers-link">📝 Real SEA papers</a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="spm-out">Log out</button>

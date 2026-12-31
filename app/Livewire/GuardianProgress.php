@@ -14,6 +14,7 @@ use App\Services\Guardian\ChildIntake;
 use App\Services\Guardian\ChildProgressReport;
 use App\Services\Pacing\PaceCalculator;
 use App\Services\Pacing\SprintPlanner;
+use App\Services\PastPapers\SeaProgressReport;
 use App\Services\Practice\HonestProgress;
 use App\Support\PacingConfig;
 use DomainException;
@@ -78,6 +79,7 @@ class GuardianProgress extends Component
             'sprintsOn' => $sprintsOn,
             // PU-05: the pace card opens on the tab that answers the parent's question right now.
             'examTrend' => $child ? app(HonestProgress::class)->forStudent($child) : null,   // HM-01/02, moved from Home
+            'seaProgress' => $child ? app(SeaProgressReport::class)->forStudent($child->id) : null,   // PB-24
             'paceTab' => $this->showPlans || ($journey?->plan_mode ?? StudentJourney::PLAN_STANDARD) !== StudentJourney::PLAN_STANDARD ? 'plan' : 'pace',
             'sprintFinished' => $journey?->sprint_completed_at !== null && $journey->sprint_completed_at->gt(now()->subDays(14)),
         ]);

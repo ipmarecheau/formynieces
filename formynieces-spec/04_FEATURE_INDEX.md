@@ -44,6 +44,7 @@
 | `admin_content.feature` | mixed | modules @mvp · anchors, monitor @v1.1 | admin |
 | `question_bank.feature` | @v1.1 | — | admin |
 | `past_paper_bank.feature` | @roadmap | PP-01/04/09/11/13/14/15/16/19/22-25 slices built: approved composition, portable JSON export/backup, deterministic arithmetic variants held for QC, printable PDF, traceable code, upload storage, OCR handoff with confidence review, guardian confirmation, deterministic grading, topic snapshots and practice trends. Full document OCR and richer learning signals remain next. | guardian, student, admin, system |
+| `sea_past_paper_simulator.feature` | @mvp | 20 real SEA Math papers × 16 versions (14,768) imported from the AntigravityPastPapers repo with its own HTML; MOE objectives → modules; timed exam simulator, drills by topic/objective, guided step-by-step solutions, exam-grade mastery check + maintenance, guardian/admin progress (PB-01…25) | student, guardian, admin, system |
 | `writing_bank.feature` | @v1.1 | import/populate @v1.1 (WB-01/02 built) · serving, grading deferred (WB-03/04) | admin, student |
 | `essay_word_bank.feature` | @retired | (retired 2026-12-10, never built: daily writing is AI-marked from writing_bank prompts) curated, syllabus-aligned essay + word banks (EW-01…05) — durable successor to the LLM-carried reading pool | admin, system |
 | `progression.feature` | @retired | (retired 2026-12-10, never built: XP is motivation only; crews_and_xp weekly boards (XP-10…13) replace leagues and multipliers) XP, multipliers, weekly leagues | student |

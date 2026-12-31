@@ -34,6 +34,8 @@ class StudentProgress extends Model
         'last_help_at',
         'confirmed_at',
         'topped_up_at',
+        'exam_ready_at',
+        'exam_check_missed_at',
     ];
 
     protected $casts = [
@@ -49,6 +51,8 @@ class StudentProgress extends Model
         'last_help_at' => 'datetime',
         'confirmed_at' => 'datetime',
         'topped_up_at' => 'datetime',
+        'exam_ready_at' => 'datetime', // PB-21
+        'exam_check_missed_at' => 'datetime', // PB-22
     ];
 
     /** Statuses that are a level she conquered, whatever polish it is due. */

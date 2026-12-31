@@ -359,6 +359,33 @@
             </section>
         </div>
 
+        {{-- PB-24: real SEA questions — accuracy by strand, full sittings against the clock, exam-ready levels. --}}
+        @if ($seaProgress)
+            <div class="p-band">
+                <section class="p-card" aria-labelledby="sea-real" data-testid="sea-progress">
+                    <h2 id="sea-real"><span class="p-ic violet"><x-guardian.icon name="paper" :size="16" /></span>Real SEA questions</h2>
+                    @if ($seaProgress['percent'] !== null)
+                        <p><span class="p-big" data-testid="sea-accuracy">{{ $seaProgress['percent'] }}%</span> <span class="p-mini">right · {{ $seaProgress['answered'] }} answered</span></p>
+                        @foreach ($seaProgress['strands'] as $strand)
+                            <div class="p-sub" data-testid="sea-strand"><span>{{ $strand['strand'] }}</span><b>{{ $strand['percent'] }}%</b></div>
+                            <div class="p-bar"><i style="width: {{ $strand['percent'] }}%"></i></div>
+                        @endforeach
+                    @endif
+                    @if ($seaProgress['sittings'])
+                        <div class="p-stat" data-testid="sea-sittings">
+                            @foreach ($seaProgress['sittings'] as $sitting)
+                                <div><b>{{ $sitting['percent'] ?? 0 }}%</b><span class="p-mini">{{ $sitting['year'] }}{{ $sitting['fresh'] ? ' fresh' : '' }} · {{ $sitting['minutes'] }}/{{ $sitting['limit'] }} min</span></div>
+                            @endforeach
+                        </div>
+                    @endif
+                    @if ($seaProgress['ready'])
+                        <p class="p-mini" data-testid="sea-ready">🏅 Exam-ready: {{ implode(', ', $seaProgress['ready']) }}</p>
+                    @endif
+                    <details class="p-info"><summary><x-guardian.icon name="info" :size="18" /><span class="sr-only">How we work this out</span></summary><p class="p-muted">Real SEA Mathematics questions from 2001–2025, sat in the app: full timed papers, topic drills and the exam check at the end of each level. Written explanations are self-checked and left out.</p></details>
+                </section>
+            </div>
+        @endif
+
         {{-- Exam-style questions (HM-01/02) and writing — two short cards on a sand band. --}}
         <div class="p-band sand p-pair">
             @if ($examTrend)

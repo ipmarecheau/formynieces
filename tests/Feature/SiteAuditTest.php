@@ -6,6 +6,7 @@ use App\Models\HomeworkAssignment;
 use App\Models\HomeworkPage;
 use App\Models\Lesson;
 use App\Models\PaperSitting;
+use App\Models\PastPaperAttempt;
 use App\Models\PracticeQuestion;
 use App\Models\SupportTicket;
 use App\Models\SyllabusModule;
@@ -68,6 +69,7 @@ function auditUrl(Route $route, User $child): ?string
         'article' => Article::query()->value('slug'),
         'drill' => $firstId(ExamDrill::class),
         'sitting' => $firstId(PaperSitting::class),
+        'attempt' => $firstId(PastPaperAttempt::class),
         'assignment' => $firstId(HomeworkAssignment::class),
         'page' => $firstId(HomeworkPage::class),
         'lesson' => $firstId(Lesson::class),
@@ -105,6 +107,7 @@ function auditFixtures(User $child): void
     DB::table('support_tickets')->insert(['user_id' => $child->id, 'role' => 'student', 'kind' => 'issue', 'message' => 'Audit ticket', 'created_at' => $now, 'updated_at' => $now]);
     $paperId = DB::table('past_papers')->insertGetId(['title' => 'Audit paper', 'subject' => 'Math', 'is_published' => true, 'created_at' => $now, 'updated_at' => $now]);
     $paperQuestionId = DB::table('past_paper_questions')->insertGetId(['past_paper_id' => $paperId, 'syllabus_module_id' => $moduleId, 'number' => 1, 'prompt' => 'What is 2 + 2?', 'options' => json_encode(['3', '4', '5', '6']), 'correct_answer' => '4', 'created_at' => $now, 'updated_at' => $now]);
+    DB::table('past_paper_attempts')->insert(['student_id' => $child->id, 'mode' => 'drill', 'version_strategy' => 'fresh', 'started_at' => $now, 'created_at' => $now, 'updated_at' => $now]); // PB-06
     DB::table('paper_sittings')->insert(['student_id' => $child->id, 'past_paper_id' => $paperId, 'paper_code' => 'AUDIT-1', 'subject' => 'Math', 'question_ids' => json_encode([$paperQuestionId]), 'issued_at' => $now->toDateString(), 'created_at' => $now, 'updated_at' => $now]);
 }
 

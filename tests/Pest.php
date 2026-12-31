@@ -1,8 +1,11 @@
 <?php
 
 use App\Models\Lesson;
+use App\Models\SyllabusModule;
+use App\Services\PastPapers\SeaBankImporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Livewire\Features\SupportTesting\Testable;
 use Tests\TestCase;
 
@@ -64,4 +67,38 @@ function lessonCheckAnswer(Testable $component, int $index): int
     $order = $block['optionOrder'] ?? null;
 
     return is_array($order) ? (int) array_search((int) $authored['answer'], $order, true) : (int) $authored['answer'];
+}
+
+/**
+ * PB: the 51 Math syllabus modules the SEA objective map points at (MATH-001..051), with the
+ * topics the past-paper specs name. Returns them keyed by code.
+ *
+ * @return Collection<string, SyllabusModule>
+ */
+function seaMathModules(): Collection
+{
+    $topics = [
+        13 => 'Fractions: Addition and Subtraction',
+        15 => 'Fractions: Fractions of a Collection',
+        27 => 'Number: Multi-step Real-life Problem (Whole Numbers and Money)',
+    ];
+
+    return collect(range(1, 51))->mapWithKeys(fn (int $n): array => [
+        sprintf('MATH-%03d', $n) => SyllabusModule::factory()->create([
+            'code' => sprintf('MATH-%03d', $n),
+            'topic' => $topics[$n] ?? "Math module {$n}",
+            'sequence_order' => $n,
+        ]),
+    ]);
+}
+
+/**
+ * PB: imports the SEA bank for the given years (2019 by default — one paper keeps tests quick).
+ *
+ * @param  list<int>  $years
+ * @return array{papers: int, questions: int, versions: int, objectives: int, mapped: int}
+ */
+function importSeaBank(array $years = [2019]): array
+{
+    return app(SeaBankImporter::class)->import($years);
 }

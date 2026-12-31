@@ -16,6 +16,7 @@ use App\Http\Controllers\PastPaperController;
 use App\Http\Controllers\PastPaperDraftController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\QaController;
+use App\Http\Controllers\SeaPastPaperController;
 use App\Http\Controllers\SupportTicketController;
 use App\Http\Controllers\VoyageController;
 use App\Http\Middleware\EnsureParentOnboarded;
@@ -233,6 +234,18 @@ Route::middleware('auth')->group(function () {
 
         // CW-02 / XP-11: the child's crew, crew chat and this week's boards.
         Route::get('/crew', CrewRoom::class)->name('student.crew');
+
+        // PB-05..19: real SEA past papers — the exam simulator, drills, exam checks, guided solutions.
+        Route::get('/past-papers', [SeaPastPaperController::class, 'index'])->name('student.past-papers');
+        Route::post('/past-papers/drill', [SeaPastPaperController::class, 'drill'])->name('student.past-papers.drill');
+        Route::post('/past-papers/{paper}/start', [SeaPastPaperController::class, 'start'])->name('student.past-papers.start');
+        Route::get('/past-papers/attempts/{attempt}', [SeaPastPaperController::class, 'show'])->name('student.past-papers.attempt');
+        Route::post('/past-papers/attempts/{attempt}/answers', [SeaPastPaperController::class, 'save'])->name('student.past-papers.save');
+        Route::post('/past-papers/attempts/{attempt}/submit', [SeaPastPaperController::class, 'submit'])->name('student.past-papers.submit');
+        Route::post('/past-papers/attempts/{attempt}/items/{position}/check', [SeaPastPaperController::class, 'checkItem'])->name('student.past-papers.check-item');
+        Route::post('/past-papers/attempts/{attempt}/items/{position}/guide', [SeaPastPaperController::class, 'guide'])->name('student.past-papers.guide');
+        Route::post('/past-papers/attempts/{attempt}/items/{position}/guide/reply', [SeaPastPaperController::class, 'guideReply'])->name('student.past-papers.guide-reply');
+        Route::post('/practice/{module}/exam-check', [SeaPastPaperController::class, 'check'])->name('practice.exam-check');
 
         // HW-02: the child's homework — upload pages, hand in, see marks.
         Route::get('/homework', HomeworkPanel::class)->name('student.homework');

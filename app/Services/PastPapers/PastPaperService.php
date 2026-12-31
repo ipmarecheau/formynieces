@@ -7,8 +7,8 @@ use App\Models\PaperSitting;
 use App\Models\PastPaper;
 use App\Models\PastPaperQuestion;
 use App\Models\User;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class PastPaperService
 {
@@ -22,6 +22,8 @@ class PastPaperService
         $paper = PastPaper::query()
             ->where('subject', $subject)
             ->where('is_published', true)
+            // PB-01: the SEA replica papers are sat online in the simulator, not composed for print.
+            ->where(fn ($query) => $query->whereNull('provenance')->orWhere('provenance', '!=', PastPaper::SEA_REPLICA))
             ->with(['publishedQuestions' => fn ($q) => $q->whereIn('syllabus_module_id', $covered)->with('module')])
             ->firstOrFail();
 

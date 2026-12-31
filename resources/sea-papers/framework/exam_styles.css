@@ -1,0 +1,252 @@
+/* ============================================================================
+ * T&T SEA Interactive Past Paper — Shared Exam Stylesheet (DRY)
+ * Designed to compile cleanly into any standalone self-contained HTML exam.
+ * Preserves authentic CXC/MOE exam paper layout while layering unobtrusive
+ * interactive inputs, 15-variant shuffle pills, syllabus links, and print CSS.
+ * ============================================================================ */
+
+:root {
+  --paper-w: 794px;
+  --paper-h: 1123px;
+  --ink: #111111;
+  --accent: #1d4ed8;
+  --ok: #15803d;
+  --err: #b91c1c;
+  --warn: #b45309;
+  --ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0 16px 64px;
+  background: #d8dce3;
+  font-family: "Times New Roman", Times, "Liberation Serif", Georgia, serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Compare Mode (?compare=1) strips all UI chrome for 1:1 Playwright PDF audits */
+body.compare-mode { padding: 0; background: #ffffff; }
+body.compare-mode .toolbar,
+body.compare-mode .score-banner,
+body.compare-mode .syllabus-modal,
+body.compare-mode .no-compare { display: none !important; }
+body.compare-mode .exam-page { margin: 0 !important; box-shadow: none !important; }
+
+/* ----------------------------------------------------------------------------
+ * Sticky Interactive Toolbar (Exam Controls + 15-Set Drill Shuffler + Syllabus)
+ * ---------------------------------------------------------------------------- */
+.toolbar {
+  position: sticky; top: 0; z-index: 1000;
+  margin: 0 -16px 20px;
+  background: rgba(15, 23, 42, 0.96);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 8px 16px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  font-family: var(--ui-font); font-size: 12.5px;
+}
+.tb-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tb-brand { font-weight: 700; color: #fff; letter-spacing: 0.01em; }
+.tb-pill {
+  background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
+  border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+  transition: background 0.15s; text-decoration: none;
+}
+.tb-pill:hover { background: #334155; }
+.tb-pill.primary { background: #2563eb; border-color: #3b82f6; color: #fff; font-weight: 600; }
+.tb-pill.primary:hover { background: #1d4ed8; }
+.tb-pill.teal { background: #0f766e; border-color: #14b8a6; color: #fff; font-weight: 600; }
+.tb-pill.teal:hover { background: #0d9488; }
+.tb-pill.success { background: #15803d; border-color: #22c55e; color: #fff; font-weight: 600; }
+.tb-pill.danger { background: #7f1d1d; border-color: #b91c1c; color: #fecaca; }
+.tb-select {
+  background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+  border-radius: 6px; padding: 5px 8px; font-size: 12px;
+}
+.timer-display {
+  font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13.5px;
+  color: #93c5fd; min-width: 48px; text-align: center;
+}
+.progress-chip {
+  background: #0f172a; border: 1px solid #334155; border-radius: 999px;
+  padding: 3px 10px; font-size: 11.5px; color: #cbd5e1;
+}
+
+/* Score Banner & Syllabus Mastery Summary */
+.score-banner {
+  max-width: var(--paper-w); margin: 0 auto 18px;
+  background: #fff; border: 1px solid #cbd5e1; border-left: 5px solid #2563eb;
+  border-radius: 8px; padding: 14px 18px; font-family: var(--ui-font); font-size: 13.5px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); display: none;
+}
+.score-banner.visible { display: block; }
+.score-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px; margin-top: 10px;
+}
+.score-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; }
+.score-card .sc-lbl { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
+.score-card .sc-val { font-size: 18px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+
+/* ----------------------------------------------------------------------------
+ * Authentic A4 Exam Page & Question Blocks
+ * ---------------------------------------------------------------------------- */
+.exam-page {
+  width: var(--paper-w); min-height: var(--paper-h);
+  margin: 0 auto 26px; background: #ffffff;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.16);
+  position: relative;
+}
+.page-inner {
+  width: 100%; min-height: var(--paper-h);
+  padding: 54px 68px 42px; display: flex; flex-direction: column;
+}
+.section-heading {
+  text-align: center; font-size: 18.5px; font-weight: 700;
+  letter-spacing: 0.03em; margin: -14px 0 16px;
+}
+.exam-box {
+  border: 1.4px solid var(--ink); flex: 1;
+  display: flex; flex-direction: column; position: relative; background: #fff;
+}
+
+.q-block {
+  padding: 20px 20px 14px 16px; display: flex; flex-direction: column;
+  position: relative; flex: 1;
+}
+.q-div { border-top: 1px solid #444; }
+.q-row { display: flex; align-items: flex-start; gap: 10px; flex: 1; }
+body:not(.compare-mode) .q-block > .q-row { padding-top: 10px; }
+.q-num { font-weight: 700; font-size: 15.5px; min-width: 28px; flex-shrink: 0; line-height: 1.45; }
+.q-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.q-text { margin: 0 0 8px; font-size: 15.5px; line-height: 1.48; }
+.q-diagram { display: flex; flex-direction: column; align-items: center; margin: 12px 0; }
+
+/* Per-question Top-Right Controls: Official SEA Syllabus Link + 15-Variant Shuffle Deck */
+.q-meta-bar {
+  position: absolute; top: 3px; right: 7px;
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--ui-font); font-size: 10.5px; z-index: 5;
+}
+.q-syl-pill {
+  border: 1px solid #cbd5e1; border-radius: 999px; padding: 1px 7px;
+  background: #f8fafc; color: #334155; font-weight: 700; cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.q-syl-pill:hover { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+.syl-Number { border-color: #bfdbfe; background: #eff6ff; color: #1e40af; }
+.syl-Measurement { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+.syl-Geometry { border-color: #ddd6fe; background: #f5f3ff; color: #5b21b6; }
+.syl-Statistics { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+
+.q-drill-bar {
+  display: inline-flex; align-items: center; gap: 1px;
+  background: rgba(248, 250, 252, 0.95); border: 1px solid #cbd5e1;
+  border-radius: 999px; padding: 1px 4px; color: #475569;
+}
+.q-drill-bar:hover { border-color: #2563eb; }
+.qd-btn {
+  border: none; background: transparent; color: #334155; cursor: pointer;
+  font-size: 13px; line-height: 1; padding: 1px 4px; border-radius: 999px; font-weight: 700;
+}
+.qd-btn:hover { background: #dbeafe; color: #1d4ed8; }
+.qd-lbl { padding: 0 4px; font-weight: 700; white-space: nowrap; }
+.qd-lbl.is-drill { color: #1d4ed8; }
+
+/* Math Typography: Stacked Fractions, Mixed Numbers, Square Roots, Tables */
+.frac {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 2px; line-height: 1.05; font-size: 0.88em;
+}
+.frac .num { border-bottom: 1.1px solid var(--ink); padding: 0 3px 1px; }
+.frac .den { padding: 1px 3px 0; }
+.mixed { display: inline-flex; align-items: center; vertical-align: middle; gap: 1px; }
+.sqrt { display: inline-flex; align-items: baseline; }
+.sqrt .rad { font-size: 1.25em; line-height: 1; margin-right: -1px; }
+.sqrt .rad-bar { border-top: 1.25px solid var(--ink); padding: 1px 3px 0 2px; line-height: 1.1; }
+
+.exam-table { border-collapse: collapse; margin: 12px auto; font-size: 14.5px; }
+.exam-table th, .exam-table td { border: 1.2px solid var(--ink); text-align: center; padding: 7px 10px; }
+.exam-table th { font-weight: 700; }
+.u-digit { text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
+.num-box {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  max-width: 245px; margin: 14px auto; border: 1.25px solid var(--ink);
+  padding: 12px 18px; row-gap: 12px; text-align: center; font-size: 16.5px; font-weight: 700;
+}
+
+/* Interactive Answer Inputs Styled Directly on Printed Exam Lines */
+.ans-area { margin-top: auto; padding-top: 14px; }
+.ans-row {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 8px; margin-top: 8px; font-size: 15.5px; flex-wrap: wrap;
+}
+.ans-left { display: flex; align-items: baseline; gap: 6px; flex: 1; flex-wrap: wrap; }
+.ans-input {
+  border: none; border-bottom: 1.1px solid var(--ink); background: transparent;
+  font-family: "Times New Roman", Times, Georgia, serif; font-size: 15.5px;
+  color: var(--accent); padding: 1px 6px 2px; outline: none; min-width: 110px;
+}
+.ans-input.w-sm { width: 120px; text-align: center; }
+.ans-input.w-med { width: 240px; }
+.ans-input.w-long { width: 300px; }
+.ans-input.full-line { width: 100%; display: block; margin-top: 12px; }
+.ans-input:hover { background: rgba(37, 99, 235, 0.05); }
+.ans-input:focus { background: rgba(37, 99, 235, 0.09); border-bottom: 1.8px solid var(--accent); }
+.marks { font-weight: 700; font-size: 14.5px; white-space: nowrap; }
+
+.input-correct { color: var(--ok) !important; border-bottom-color: var(--ok) !important; }
+.input-wrong { color: var(--err) !important; border-bottom-color: var(--err) !important; }
+.grade-badge { font-family: var(--ui-font); font-size: 12px; font-weight: 700; margin-left: 6px; white-space: nowrap; }
+.grade-badge.ok { color: var(--ok); }
+.grade-badge.err { color: var(--err); }
+.grade-badge.info { color: var(--warn); }
+
+/* Worked Solution Drawer */
+.solution-drawer {
+  display: none; margin-top: 8px; padding: 8px 12px;
+  background: #f0fdf4; border: 1px solid #86efac; border-left: 3.5px solid #16a34a;
+  border-radius: 4px; font-family: var(--ui-font); font-size: 12.5px; line-height: 1.48; color: #14532d;
+}
+body.show-solutions .solution-drawer { display: block; }
+
+/* Page Footer */
+.page-footer { margin-top: 14px; flex-shrink: 0; }
+.footer-double-rule { border-top: 2.5px solid var(--ink); border-bottom: 1px solid var(--ink); height: 5px; margin-bottom: 5px; }
+.footer-meta { display: flex; justify-content: space-between; font-size: 13.5px; }
+.go-next { text-align: right; font-weight: 700; font-size: 13.5px; margin-top: 8px; }
+.end-of-test { text-align: center; margin-top: 26px; font-weight: 700; line-height: 1.6; }
+
+/* Syllabus Modal */
+.syllabus-modal {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+  display: none; align-items: center; justify-content: center; z-index: 2000; padding: 16px;
+  font-family: var(--ui-font);
+}
+.syllabus-modal.open { display: flex; }
+.syl-dialog {
+  background: #fff; border-radius: 12px; max-width: 680px; width: 100%;
+  max-height: 82vh; display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+.syl-dialog-hdr {
+  padding: 12px 16px; background: #0f172a; color: #fff;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.syl-dialog-body { padding: 16px; overflow-y: auto; font-size: 13px; line-height: 1.5; }
+.syl-obj-card {
+  border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;
+  margin-bottom: 8px; background: #f8fafc;
+}
+
+/* Print Styles — prints whichever Drill Set (Original or 1–15) is active cleanly! */
+@media print {
+  body { padding: 0; background: #fff; }
+  .toolbar, .score-banner, .syllabus-modal, .q-meta-bar, .grade-badge, .no-compare { display: none !important; }
+  .exam-page { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
+  .exam-page:last-of-type { page-break-after: auto; }
+}
