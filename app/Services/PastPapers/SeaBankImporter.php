@@ -208,48 +208,47 @@ class SeaBankImporter
         return [count($data['questions']), $versions];
     }
 
-    /** @param list<array<string, mixed>> $versions */
+    /**
+     * Rows are written as raw JSON, the same on first import and on update: a written-answer
+     * version has no fixed answer, stored as the JSON text "null" (the column is NOT NULL), which
+     * the model's array cast would turn into SQL NULL.
+     *
+     * @param  list<array<string, mixed>>  $versions
+     */
     private function importVersions(PastPaperQuestion $question, array $versions): int
     {
         $existing = $question->versions()->get()->keyBy('version');
-
-        if ($existing->isEmpty()) {
-            $now = now();
-            PastPaperQuestionVersion::insert(array_map(fn (array $v): array => [
-                'past_paper_question_id' => $question->id,
-                'version' => $v['version'],
-                'params' => json_encode($v['params']),
-                'prompt_html' => $v['prompt_html'],
-                'diagram_html' => $v['diagram_html'],
-                'answer' => json_encode($v['answer']),
-                'sample_text' => $v['sample_text'] === null ? null : json_encode($v['sample_text']),
-                'solution_html' => $v['solution_html'],
-                'created_at' => $now,
-                'updated_at' => $now,
-            ], $versions));
-
-            return count($versions);
-        }
+        $now = now();
+        $row = fn (array $v): array => [
+            'params' => json_encode($v['params']),
+            'prompt_html' => $v['prompt_html'],
+            'diagram_html' => $v['diagram_html'],
+            'answer' => json_encode($v['answer']),
+            'sample_text' => $v['sample_text'] === null ? null : json_encode($v['sample_text']),
+            'solution_html' => $v['solution_html'],
+            'updated_at' => $now,
+        ];
+        $new = [];
 
         foreach ($versions as $v) {
             $current = $existing->get($v['version']);
-            $paramsChanged = $current === null || $current->params !== $v['params'];
-            $attributes = [
-                'params' => $v['params'],
-                'prompt_html' => $v['prompt_html'],
-                'diagram_html' => $v['diagram_html'],
-                'answer' => $v['answer'],
-                'sample_text' => $v['sample_text'],
-                'solution_html' => $v['solution_html'],
-            ];
-            if ($paramsChanged) {
-                $attributes += ['solution_steps' => null, 'steps_status' => null];
+
+            if ($current === null) {
+                $new[] = $row($v) + ['past_paper_question_id' => $question->id, 'version' => $v['version'], 'created_at' => $now];
+
+                continue;
             }
 
-            PastPaperQuestionVersion::updateOrCreate(
-                ['past_paper_question_id' => $question->id, 'version' => $v['version']],
-                $attributes,
-            );
+            // A version's verified guided steps are kept unless its numbers changed.
+            $attributes = $row($v);
+            if ($current->params !== $v['params']) {
+                $attributes += ['solution_steps' => null, 'steps_status' => null];
+            }
+            DB::table('past_paper_question_versions')->where('id', $current->id)->update($attributes);
+        }
+
+        if ($new !== []) {
+            PastPaperQuestionVersion::insert($new);
         }
 
         return count($versions);

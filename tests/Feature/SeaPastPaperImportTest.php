@@ -149,6 +149,17 @@ it('upgrades an old 16-version bank to 61 versions without touching what she has
         ->and($version->fresh()->steps_status)->toBe('verified');
 })->group('scenario:PB-04');
 
+it('re-imports a paper whose written-answer questions have no fixed answer', function () {
+    importSeaBank([2001]);
+    $version = PastPaperQuestionVersion::whereHas('question', fn ($q) => $q->where('spec_key', 'q36'))->where('version', 0)->firstOrFail();
+    expect($version->answer)->toBeNull();
+
+    importSeaBank([2001]);
+
+    expect(PastPaperQuestionVersion::count())->toBe(2684)
+        ->and($version->fresh()->answer)->toBeNull();
+})->group('scenario:PB-04');
+
 it('keeps the SEA replica papers out of the printable paper composer', function () {
     importSeaBank([2019]);
     $guardian = User::factory()->create(['role' => 'guardian']);
