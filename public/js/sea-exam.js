@@ -216,7 +216,7 @@
       if (document.querySelectorAll('[data-check]').length === 0) {
         const done = document.createElement('div');
         done.className = 'sea-hand-in-foot';
-        done.innerHTML = `<a class="sea-btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;" href="${CFG.reloadUrl}">See my drill results</a>`;
+        done.innerHTML = `<a class="sea-btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;" href="${CFG.reloadUrl}">See my results</a>`;
         document.getElementById('exam-container').appendChild(done);
       }
     } catch (err) {

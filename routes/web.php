@@ -238,6 +238,8 @@ Route::middleware('auth')->group(function () {
         // PB-05..19: real SEA past papers — the exam simulator, drills, exam checks, guided solutions.
         Route::get('/past-papers', [SeaPastPaperController::class, 'index'])->name('student.past-papers');
         Route::post('/past-papers/drill', [SeaPastPaperController::class, 'drill'])->name('student.past-papers.drill');
+        Route::post('/past-papers/tide', [SeaPastPaperController::class, 'tide'])->name('student.past-papers.tide');   // RQ-16
+        Route::get('/mission/real-questions', [SeaPastPaperController::class, 'mission'])->name('student.mission.sea');   // RQ-14
         Route::post('/past-papers/{paper}/start', [SeaPastPaperController::class, 'start'])->name('student.past-papers.start');
         Route::get('/past-papers/attempts/{attempt}', [SeaPastPaperController::class, 'show'])->name('student.past-papers.attempt');
         Route::post('/past-papers/attempts/{attempt}/answers', [SeaPastPaperController::class, 'save'])->name('student.past-papers.save');

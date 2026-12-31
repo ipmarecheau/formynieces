@@ -13,6 +13,7 @@ use App\Models\SeaObjective;
 use App\Models\SyllabusModule;
 use App\Models\User;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -34,6 +35,12 @@ class SeaAttemptService
     /** PB-20: the exam check runs at twice real SEA pace (75 min / 100 marks = 45 s a mark). */
     public const CHECK_SECONDS_PER_MARK = 90;
 
+    /** RQ-16: questions in the weekly mixed tide. */
+    public const TIDE_SIZE = 10;
+
+    /** RQ-16: the tide is timed like the exam check — 90 seconds a mark. */
+    public const TIDE_SECONDS_PER_MARK = 90;
+
     /** A single save never credits more than this many seconds to one question (idle tabs). */
     private const MAX_SECONDS_PER_SAVE = 300;
 
@@ -41,6 +48,7 @@ class SeaAttemptService
         private SeaQuestionPool $pool,
         private SeaAnswerMarker $marker,
         private ExamReadiness $readiness,
+        private ObjectiveSchedule $schedule,
     ) {}
 
     /** PB-06/07: start (or resume) a timed sitting of a whole paper. */
@@ -80,12 +88,9 @@ class SeaAttemptService
     public function startDrill(User $student, ?SyllabusModule $module, ?SeaObjective $objective): PastPaperAttempt
     {
         $query = $objective ? $this->pool->forObjective($objective->id) : $this->pool->forModule((int) $module?->id);
+        $this->onlyReady($query, $student->id, 'topic');
         $seen = $this->pool->seenVersionIds($student->id);
         $questions = $this->pool->pickQuestions($query, self::DRILL_SIZE, $seen);
-
-        if ($questions->isEmpty()) {
-            throw new DomainException('There are no past-paper questions for this topic yet.');
-        }
 
         return $this->create($student, [
             'mode' => PastPaperAttempt::MODE_DRILL,
@@ -114,11 +119,8 @@ class SeaAttemptService
 
         $seen = $this->pool->seenVersionIds($student->id);
         $query = $this->pool->forModule($module->id)->where('answer_type', '!=', 'open_rubric');
+        $this->onlyReady($query, $student->id, 'level');   // RQ-04
         $questions = $this->pool->pickQuestions($query, self::CHECK_SIZE, $seen);
-
-        if ($questions->isEmpty()) {
-            throw new DomainException('There are no past-paper questions for this level yet.');
-        }
 
         return $this->create($student, [
             'mode' => PastPaperAttempt::MODE_CHECK,
@@ -126,6 +128,91 @@ class SeaAttemptService
             'version_strategy' => PastPaperAttempt::STRATEGY_FRESH,
             'time_limit_seconds' => max(180, (int) $questions->sum('marks') * self::CHECK_SECONDS_PER_MARK),
         ], $questions->map(fn (PastPaperQuestion $q) => $this->pool->pickVersion($q, $seen)));
+    }
+
+    /**
+     * RQ-14: today's mission real questions — picked for her by SeaReviewPicker, checked one at a time.
+     *
+     * @param  list<int>  $questionIds
+     */
+    public function startMission(User $student, array $questionIds): PastPaperAttempt
+    {
+        $seen = $this->pool->seenVersionIds($student->id);
+        $questions = PastPaperQuestion::query()->whereIn('id', $questionIds)->with('versions')->get()
+            ->sortBy(fn (PastPaperQuestion $q): int|false => array_search($q->id, $questionIds, true));
+
+        if ($questions->isEmpty()) {
+            throw new DomainException('There are no real questions in today\'s mission.');
+        }
+
+        return $this->create($student, [
+            'mode' => PastPaperAttempt::MODE_MISSION,
+            'version_strategy' => PastPaperAttempt::STRATEGY_FRESH,
+        ], $questions->values()->map(fn (PastPaperQuestion $q) => $this->pool->pickVersion($q, $seen)));
+    }
+
+    /** RQ-16: this week's mixed tide — 10 ready real questions mixed across levels, timed. One a week. */
+    public function startTide(User $student): PastPaperAttempt
+    {
+        $thisWeek = $this->tideThisWeek($student->id);
+        if ($thisWeek && ! $thisWeek->isSubmitted() && $thisWeek->isOutOfTime()) {
+            $this->submit($thisWeek);
+        }
+        if ($thisWeek && ! $thisWeek->fresh()->isSubmitted()) {
+            return $thisWeek;
+        }
+        if ($thisWeek) {
+            throw new DomainException('This week\'s tide is done. The next one opens on Monday.');
+        }
+
+        $ids = app(SeaReviewPicker::class)->pick($student->id, self::TIDE_SIZE);
+        if ($ids === []) {
+            throw new DomainException('Conquer a Math level first — then real SEA questions join your tide.');
+        }
+
+        $seen = $this->pool->seenVersionIds($student->id);
+        $questions = PastPaperQuestion::query()->whereIn('id', $ids)->with('versions')->get()
+            ->sortBy(fn (PastPaperQuestion $q): int|false => array_search($q->id, $ids, true))->values();
+
+        return $this->create($student, [
+            'mode' => PastPaperAttempt::MODE_TIDE,
+            'version_strategy' => PastPaperAttempt::STRATEGY_FRESH,
+            'time_limit_seconds' => max(300, (int) $questions->sum('marks') * self::TIDE_SECONDS_PER_MARK),
+        ], $questions->map(fn (PastPaperQuestion $q) => $this->pool->pickVersion($q, $seen)));
+    }
+
+    /** RQ-16: the tide she started this week (Monday to Sunday), if any. */
+    public function tideThisWeek(int $studentId): ?PastPaperAttempt
+    {
+        return PastPaperAttempt::query()
+            ->where('student_id', $studentId)
+            ->where('mode', PastPaperAttempt::MODE_TIDE)
+            ->where('started_at', '>=', now()->startOfWeek())
+            ->latest('id')
+            ->first();
+    }
+
+    /**
+     * RQ-03/04: keep only questions she is ready for; with none, say which level is needed first.
+     *
+     * @param  Builder<PastPaperQuestion>  $query
+     */
+    private function onlyReady(Builder $query, int $studentId, string $what): void
+    {
+        $readiness = app(SeaReadiness::class);
+        $all = (clone $query)->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        if ($all === []) {
+            throw new DomainException("There are no past-paper questions for this {$what} yet.");
+        }
+
+        $status = $readiness->statusOf($studentId, $all);
+        if ($status['ready'] === 0) {
+            throw new DomainException($status['needs']
+                ? "These real questions need {$status['needs']->topic} first."
+                : "There are no past-paper questions for this {$what} yet.");
+        }
+
+        $query->whereIn('id', $readiness->readyQuestionIds($studentId));
     }
 
     /**
@@ -164,7 +251,7 @@ class SeaAttemptService
      */
     public function checkItem(PastPaperAttempt $attempt, int $position): array
     {
-        if ($attempt->mode !== PastPaperAttempt::MODE_DRILL) {
+        if (! $attempt->marksOneAtATime()) {
             throw new DomainException('Only drill questions are marked one at a time.');
         }
 
@@ -172,6 +259,8 @@ class SeaAttemptService
         if ($item->checked_at === null) {
             $this->markItem($item);
             $item->update(['checked_at' => now()]);
+            $this->schedule->sync($attempt->student_id);
+            $this->schedule->record($item, $attempt->student_id);   // RQ-11
         }
 
         if ($attempt->items()->whereNull('checked_at')->doesntExist()) {
@@ -206,6 +295,8 @@ class SeaAttemptService
             return $attempt;
         }
 
+        $this->schedule->sync($attempt->student_id);
+
         return DB::transaction(function () use ($attempt): PastPaperAttempt {
             $items = $attempt->items()->with('version.question.objectives')->get();
             $score = $auto = $open = 0;
@@ -215,6 +306,7 @@ class SeaAttemptService
                 $question = $item->version->question;
                 $strand = $question->objectives->first()->strand ?? 'Number';
                 $result = $item->checked_at !== null ? $item->is_correct : $this->markItem($item);
+                $this->schedule->record($item, $attempt->student_id);   // RQ-11: once per answer
 
                 if ($result === null) {
                     $open += $item->max_marks;

@@ -8,12 +8,21 @@
 @php
     use App\Models\PastPaperAttempt;
     $isExam = $attempt->mode === PastPaperAttempt::MODE_EXAM;
-    $isDrill = $attempt->mode === PastPaperAttempt::MODE_DRILL;
+    $isDrill = $attempt->marksOneAtATime();   // drills and mission questions are checked one at a time
     $isCheck = $attempt->mode === PastPaperAttempt::MODE_CHECK;
     $total = collect($pages)->sum(fn ($p) => $p['items']->count());
     $answered = collect($pages)->sum(fn ($p) => $p['items']->filter(fn ($i) => $i->response !== null && $i->response !== '' && $i->response !== [])->count());
     $minutes = intdiv((int) $attempt->seconds_used, 60);
-    $exitUrl = $isCheck && $attempt->module ? route('practice.enter', $attempt->module) : route('student.past-papers');
+    $exitUrl = match (true) {
+        $isCheck && $attempt->module !== null => route('practice.enter', $attempt->module),
+        $attempt->mode === PastPaperAttempt::MODE_MISSION => route('student.mission'),
+        default => route('student.past-papers'),
+    };
+    $exitLabel = match (true) {
+        $isCheck => 'Back to the level',
+        $attempt->mode === PastPaperAttempt::MODE_MISSION => "Today's mission",
+        default => 'All Papers',
+    };
     $items = collect($pages)->flatMap(fn ($p) => $p['items']);
     $bootstrap = [
         'mode' => $attempt->mode,
@@ -43,7 +52,7 @@
 
 <header class="toolbar" role="toolbar" aria-label="Exam controls">
   <div class="tb-group">
-    <a class="tb-pill" href="{{ $exitUrl }}" data-testid="exit">&larr; {{ $isCheck ? 'Back to the level' : 'All Papers' }}</a>
+    <a class="tb-pill" href="{{ $exitUrl }}" data-testid="exit">&larr; {{ $exitLabel }}</a>
     <span class="tb-brand">{{ $title }}</span>
     <span class="progress-chip" id="progress-chip">{{ $answered }} / {{ $total }} answered</span>
   </div>

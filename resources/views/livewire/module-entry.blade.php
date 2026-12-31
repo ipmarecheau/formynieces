@@ -97,6 +97,10 @@
                 {{-- LL-60/61: Learned — the no-help re-check in two days makes it Mastered. --}}
                 <p class="me-head" data-testid="level-learned">You've learned this! ⭐</p>
                 <p class="me-lead">You've got <b>{{ $topic }}</b>. In <b>{{ $daysToDue }}</b> {{ $daysToDue === 1 ? 'day' : 'days' }}, three tricky questions with no help will make it <b>Mastered</b> — sail on until then!</p>
+            @elseif ($reviewedByObjectives)
+                {{-- RQ-06: the objective schedule replaces the 14-day re-check. --}}
+                <p class="me-head">You've mastered this! ⭐</p>
+                <p class="me-lead" data-testid="reviewed-by-objectives">You've got <b>{{ $topic }}</b> locked in. Real SEA questions in your daily missions keep it fresh — no re-check to remember.</p>
             @elseif ($daysToDue === null)
                 <p class="me-head">You've mastered this! ⭐</p>
                 <p class="me-lead">You've conquered <b>{{ $topic }}</b>. There's nothing to do here — sail on to your next level!</p>

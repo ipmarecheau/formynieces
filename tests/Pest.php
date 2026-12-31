@@ -1,8 +1,13 @@
 <?php
 
 use App\Models\Lesson;
+use App\Models\PastPaperAttemptItem;
+use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
+use App\Models\User;
+use App\Services\PastPapers\SeaAnswerMarker;
 use App\Services\PastPapers\SeaBankImporter;
+use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -101,4 +106,28 @@ function seaMathModules(): Collection
 function importSeaBank(array $years = [2019]): array
 {
     return app(SeaBankImporter::class)->import($years);
+}
+
+/**
+ * RQ: give the child a conquered (confirmed Mastered) star on the given modules — every module by default —
+ * so the real questions that test their objectives are ready for her.
+ *
+ * @param  iterable<SyllabusModule>  $modules
+ */
+function conquerSeaLevels(User $student, iterable $modules, ?CarbonInterface $at = null): void
+{
+    foreach ($modules as $module) {
+        StudentProgress::updateOrCreate(
+            ['student_id' => $student->id, 'module_id' => $module->id],
+            ['status' => 'mastered', 'mastered_at' => $at ?? now(), 'confirmed_at' => $at ?? now(), 'score' => 100],
+        );
+    }
+}
+
+/** PB/RQ: a correct response for an SEA attempt item, typed the way a child would. */
+function seaCorrect(PastPaperAttemptItem $item): mixed
+{
+    $v = $item->version;
+
+    return app(SeaAnswerMarker::class)->correctResponse($v->question->answer_type, $v->answer, $v->sample_text);
 }

@@ -58,6 +58,9 @@ class ModuleEntry extends Component
     /** Days until the mastered level's re-mastery comes due (maintained phase only). */
     public ?int $daysToDue = 0;
 
+    /** RQ-06: this Mastered level is kept fresh by real SEA questions on the objective schedule. */
+    public bool $reviewedByObjectives = false;
+
     /** True when the check being run is a maintenance re-check (3× D5), not a test-out. */
     public bool $isMaintenance = false;
 
@@ -186,7 +189,12 @@ class ModuleEntry extends Component
             $this->isLearned = $progress->isLearned();
             $due = $progress->reviewDueAt();
 
-            if (now()->lt($due)) {
+            if ($due === null) {
+                // RQ-06: no clock review — real SEA questions in her missions keep it fresh.
+                $this->phase = 'maintained';
+                $this->daysToDue = null;
+                $this->reviewedByObjectives = true;
+            } elseif (now()->lt($due)) {
                 $this->phase = 'maintained';
                 $this->daysToDue = max(1, (int) ceil(now()->diffInDays($due)));
             } else {

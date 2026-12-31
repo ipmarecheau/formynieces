@@ -4,6 +4,7 @@ namespace App\Services\Practice;
 
 use App\Models\DailyPlan;
 use App\Models\ModuleStageCompletion;
+use App\Models\PastPaperAttempt;
 use App\Models\PracticeAttempt;
 use App\Models\PracticeQuestion;
 use App\Models\StudentJourney;
@@ -13,6 +14,8 @@ use App\Models\User;
 use App\Services\Motivation\DailyPlanComposer;
 use App\Services\Motivation\TodaysOrders;
 use App\Services\Pacing\PaceCalculator;
+use App\Services\PastPapers\SeaAttemptService;
+use App\Services\PastPapers\SeaReviewPicker;
 use App\Support\PacingConfig;
 use Illuminate\Support\Carbon;
 
@@ -108,6 +111,17 @@ class DailyMission
             ];
         }
 
+        $seaMix = $mission['sea_mix'] ?? [];
+        if ($seaMix !== []) {
+            $parts[] = [
+                'key' => 'mix',
+                'label' => 'Real SEA questions',
+                'detail' => count($seaMix).' real SEA questions to keep your levels fresh',
+                'done' => (bool) PastPaperAttempt::find($mission['sea_attempt'] ?? 0)?->isSubmitted(),
+                'url' => route('student.mission.sea'),
+            ];
+        }
+
         $mix = $mission['mix'] ?? [];
         if ($mix !== []) {
             $parts[] = [
@@ -153,6 +167,28 @@ class DailyMission
         $plan->save();
 
         return $mission;
+    }
+
+    /**
+     * RQ-14: today's real-question attempt — started on first open and kept on the mission all day.
+     */
+    public function seaAttempt(User $student, ?Carbon $on = null): ?PastPaperAttempt
+    {
+        $plan = $this->planFor($student, $on ?? Carbon::today());
+        $mission = $plan->mission;
+        if (($mission['sea_mix'] ?? []) === []) {
+            return null;
+        }
+
+        $attempt = PastPaperAttempt::query()->where('student_id', $student->id)->find($mission['sea_attempt'] ?? 0);
+        if ($attempt === null) {
+            $attempt = app(SeaAttemptService::class)->startMission($student, $mission['sea_mix']);
+            $mission['sea_attempt'] = $attempt->id;
+            $plan->mission = $mission;
+            $plan->save();
+        }
+
+        return $attempt;
     }
 
     /** DM-02: she took the due re-check today, pass or miss. */
@@ -213,7 +249,7 @@ class DailyMission
         return $plan;
     }
 
-    /** @return array{recheck:?int, level:?int, mix:list<int>, mix_answers:array<string,bool>} */
+    /** @return array{recheck:?int, level:?int, mix:list<int>, mix_answers:array<string,bool>, sea_mix:list<int>, sea_attempt:?int} */
     private function compose(User $student, Carbon $on): array
     {
         // Audit v2 #9: a review that lapsed past its grace (mastered_review) is due too — it comes back
@@ -222,17 +258,21 @@ class DailyMission
             ->whereIn('status', StudentProgress::CONQUERED_STATUSES)
             ->whereNotNull('mastered_at')
             ->get()
-            ->filter(fn (StudentProgress $progress): bool => $progress->status === 'mastered_review' || $progress->reviewDueAt()->lte(now()))
-            ->sortBy(fn (StudentProgress $progress): int => $progress->reviewDueAt()->getTimestamp())
+            ->filter(fn (StudentProgress $progress): bool => $progress->status === 'mastered_review' || ($progress->reviewDueAt()?->lte(now()) ?? false))
+            ->sortBy(fn (StudentProgress $progress): int => $progress->reviewDueAt()?->getTimestamp() ?? 0)
             ->first()?->module_id;
 
         $level = $this->orders->nextLesson($student, $on)['id'] ?? null;
+        // RQ-14: the exam mix is real SEA questions picked by the objective schedule; the bank mix is the fallback.
+        $real = app(SeaReviewPicker::class)->pick($student->id, $this->mixSizeFor($student->id));
 
         return [
             'recheck' => $recheck,
             'level' => $level,
-            'mix' => $this->examMix($student->id, array_filter([$recheck, $level])),
+            'mix' => $real === [] ? $this->examMix($student->id, array_filter([$recheck, $level])) : [],
             'mix_answers' => [],
+            'sea_mix' => $real,
+            'sea_attempt' => null,
         ];
     }
 

@@ -19,6 +19,12 @@ class PastPaperAttempt extends Model
 
     public const MODE_CHECK = 'check';
 
+    /** RQ-14: today's mission real questions, checked one at a time. */
+    public const MODE_MISSION = 'mission';
+
+    /** RQ-16: the weekly mixed tide, timed and handed in like a paper. */
+    public const MODE_TIDE = 'tide';
+
     public const STRATEGY_ORIGINAL = 'original';
 
     public const STRATEGY_FRESH = 'fresh';
@@ -74,6 +80,12 @@ class PastPaperAttempt extends Model
     public function isSubmitted(): bool
     {
         return $this->submitted_at !== null;
+    }
+
+    /** PB-16/RQ-14: drills and mission questions are marked one question at a time. */
+    public function marksOneAtATime(): bool
+    {
+        return in_array($this->mode, [self::MODE_DRILL, self::MODE_MISSION], true);
     }
 
     /** Seconds left on the clock, or null for an untimed attempt. */

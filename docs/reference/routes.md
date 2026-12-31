@@ -154,6 +154,7 @@
 | POST | `/logout` | logout |
 | GET | `/manifest.webmanifest` | manifest |
 | GET | `/mission` | student.mission |
+| GET | `/mission/real-questions` | student.mission.sea |
 | GET | `/morning-tide` | student.morning-tide |
 | GET | `/my-map` | student.map |
 | GET | `/onboard` | student.onboard |
@@ -167,6 +168,7 @@
 | POST | `/past-papers/attempts/{attempt}/items/{position}/guide/reply` | student.past-papers.guide-reply |
 | POST | `/past-papers/attempts/{attempt}/submit` | student.past-papers.submit |
 | POST | `/past-papers/drill` | student.past-papers.drill |
+| POST | `/past-papers/tide` | student.past-papers.tide |
 | POST | `/past-papers/{paper}/start` | student.past-papers.start |
 | GET | `/practice/{module}` | practice.walk |
 | GET | `/practice/{module}/enter` | practice.enter |

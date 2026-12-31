@@ -36,6 +36,7 @@ class StudentProgress extends Model
         'topped_up_at',
         'exam_ready_at',
         'exam_check_missed_at',
+        'objective_review_since',
     ];
 
     protected $casts = [
@@ -53,6 +54,7 @@ class StudentProgress extends Model
         'topped_up_at' => 'datetime',
         'exam_ready_at' => 'datetime', // PB-21
         'exam_check_missed_at' => 'datetime', // PB-22
+        'objective_review_since' => 'datetime', // RQ-06
     ];
 
     /** Statuses that are a level she conquered, whatever polish it is due. */
@@ -79,9 +81,25 @@ class StudentProgress extends Model
         return in_array($this->status, self::CONQUERED_STATUSES, true) || $this->isToppingUp();
     }
 
-    /** When the next re-check comes due: two days after Learned, two weeks after Mastered (LL-61). */
+    /**
+     * RQ-06: a Mastered level whose objectives are on her real-question review schedule has no clock
+     * review — the objective schedule replaces the 14-day re-check (Isaac, 2026-12-30).
+     */
+    public function isReviewedByObjectives(): bool
+    {
+        return $this->objective_review_since !== null && ! $this->isLearned();
+    }
+
+    /**
+     * When the next re-check comes due: two days after Learned, two weeks after Mastered (LL-61).
+     * Null for a level reviewed by its objectives (RQ-06): no clock re-check, no decay by the clock.
+     */
     public function reviewDueAt(): ?Carbon
     {
+        if ($this->isReviewedByObjectives()) {
+            return null;
+        }
+
         return $this->mastered_at?->copy()->addDays($this->isLearned() ? self::RECHECK_DAYS : self::MAINTENANCE_DAYS);
     }
 
@@ -103,6 +121,9 @@ class StudentProgress extends Model
         }
 
         $due = $this->reviewDueAt();
+        if ($due === null) {
+            return false;
+        }
         $graceEnd = $due->copy()->addDays(self::GRACE_DAYS);
 
         return now()->gte($due) && now()->lt($graceEnd);
@@ -119,7 +140,11 @@ class StudentProgress extends Model
         }
 
         $asOf ??= now();
-        $graceEnd = $this->reviewDueAt()->addDays(self::GRACE_DAYS);
+        $due = $this->reviewDueAt();
+        if ($due === null) {
+            return false;
+        }
+        $graceEnd = $due->addDays(self::GRACE_DAYS);
 
         return $asOf->gte($graceEnd);
     }

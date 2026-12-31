@@ -2,7 +2,7 @@
 
 # Feature Status
 
-Generated from `formynieces-spec/features/*.feature`. **855 scenarios** across 80 features (443 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
+Generated from `formynieces-spec/features/*.feature`. **872 scenarios** across 81 features (443 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
 
 | Feature | Tier | Scenarios |
 |---|---|---:|
@@ -51,6 +51,7 @@ Generated from `formynieces-spec/features/*.feature`. **855 scenarios** across 8
 | Live classes — joining, the live teacher view, and live quiz mode | roadmap | 20 |
 | A teacher-first admin portal in SmoothSeas colours | roadmap | 18 |
 | Pace-tailored weekly plan | roadmap | 17 |
+| Real-question review — readiness, an adaptive objective schedule and interleaved mixes | roadmap | 17 |
 | Question bank — import, authoring, and export | roadmap | 16 |
 | SEA Sprint — a shorter, focused plan | roadmap | 15 |
 | Homework — set in class, uploaded from the app, marked in the portal | roadmap | 12 |

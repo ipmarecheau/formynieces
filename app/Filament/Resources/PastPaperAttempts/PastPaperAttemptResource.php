@@ -43,7 +43,7 @@ class PastPaperAttemptResource extends Resource
 
     protected static ?string $slug = 'sea-paper-results';
 
-    public const MODE_LABELS = ['exam' => 'Full paper', 'drill' => 'Drill', 'check' => 'Exam check'];
+    public const MODE_LABELS = ['exam' => 'Full paper', 'drill' => 'Drill', 'check' => 'Exam check', 'mission' => 'Mission', 'tide' => 'Weekly tide'];
 
     public static function table(Table $table): Table
     {

@@ -2,15 +2,14 @@
 
 use App\Models\PastPaper;
 use App\Models\PastPaperAttempt;
-use App\Models\PastPaperAttemptItem;
 use App\Models\PastPaperQuestionVersion;
 use App\Models\SeaObjective;
 use App\Models\StudentProgress;
 use App\Models\User;
 use App\Services\PastPapers\ExamReadiness;
-use App\Services\PastPapers\SeaAnswerMarker;
 use App\Services\PastPapers\SeaAttemptService;
 use App\Services\PastPapers\SeaQuestionPool;
+use App\Services\PastPapers\SeaReadiness;
 use Illuminate\Support\Carbon;
 
 /*
@@ -25,14 +24,6 @@ beforeEach(function () {
     $this->guardian = User::factory()->create(['role' => 'guardian']);
     $this->student = User::factory()->create(['role' => 'student', 'parent_id' => $this->guardian->id]);
 });
-
-/** A correct response for an attempt item, typed the way a child would. */
-function seaCorrect(PastPaperAttemptItem $item): mixed
-{
-    $v = $item->version;
-
-    return app(SeaAnswerMarker::class)->correctResponse($v->question->answer_type, $v->answer, $v->sample_text);
-}
 
 it('lists every paper newest first with her best score', function () {
     importSeaBank([2018]);
@@ -206,6 +197,7 @@ it('reports written explanations as self-checked, outside the auto score', funct
 })->group('scenario:PB-12');
 
 it('drills five real questions from one of her topics', function () {
+    conquerSeaLevels($this->student, $this->modules);   // RQ-03: drills serve ready questions
     $module = $this->modules['MATH-013'];
 
     $this->actingAs($this->student)->post(route('student.past-papers.drill'), ['module_id' => $module->id])->assertRedirect();
@@ -221,6 +213,7 @@ it('drills five real questions from one of her topics', function () {
 })->group('scenario:PB-13');
 
 it('drills one MOE objective', function () {
+    conquerSeaLevels($this->student, $this->modules);   // RQ-03: drills serve ready questions
     importSeaBank([]);
     $objective = SeaObjective::find(58);
 
@@ -235,6 +228,7 @@ it('drills one MOE objective', function () {
 })->group('scenario:PB-14');
 
 it('serves versions she has not seen first in a drill', function () {
+    conquerSeaLevels($this->student, $this->modules);   // RQ-03: drills serve ready questions
     $module = $this->modules['MATH-013'];
     $first = app(SeaAttemptService::class)->startDrill($this->student, $module, null);
     $seenIds = $first->items()->pluck('past_paper_question_version_id');
@@ -245,6 +239,7 @@ it('serves versions she has not seen first in a drill', function () {
 })->group('scenario:PB-15');
 
 it('marks a drill question at once and reveals its worked solution', function () {
+    conquerSeaLevels($this->student, $this->modules);   // RQ-03: drills serve ready questions
     $attempt = app(SeaAttemptService::class)->startDrill($this->student, $this->modules['MATH-013'], null);
     $item = $attempt->items()->with('version.question')->first();
 
@@ -269,7 +264,9 @@ it('offers an exam check of 3 unseen real questions once a level is mastered', f
     $this->actingAs($this->student)->post(route('practice.exam-check', $module))->assertRedirect();
     $attempt = PastPaperAttempt::where('mode', 'check')->firstOrFail();
 
-    expect($attempt->items()->count())->toBe(min(3, app(SeaQuestionPool::class)->forModule($module->id)->count()))
+    $ids = app(SeaQuestionPool::class)->forModule($module->id)->where('answer_type', '!=', 'open_rubric')->pluck('id')->all();
+    // RQ-04: only questions whose every objective is taught by a level she has conquered.
+    expect($attempt->items()->count())->toBe(min(3, app(SeaReadiness::class)->statusOf($this->student->id, $ids)['ready']))
         ->and($attempt->time_limit_seconds)->toBeGreaterThan(0);
 })->group('scenario:PB-20');
 

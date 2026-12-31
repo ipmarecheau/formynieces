@@ -6,10 +6,13 @@ use App\Models\PastPaper;
 use App\Models\PastPaperAttempt;
 use App\Models\SeaObjective;
 use App\Models\SyllabusModule;
+use App\Services\PastPapers\ObjectiveSchedule;
 use App\Services\PastPapers\SeaAttemptService;
 use App\Services\PastPapers\SeaBooklet;
 use App\Services\PastPapers\SeaGuidedSolution;
 use App\Services\PastPapers\SeaQuestionPool;
+use App\Services\PastPapers\SeaReadiness;
+use App\Services\Practice\DailyMission;
 use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -42,6 +45,28 @@ class SeaPastPaperController extends Controller
         $moduleIds = $this->pool->questions()->whereNotNull('syllabus_module_id')->distinct()->pluck('syllabus_module_id')
             ->merge(DB::table('sea_objective_module')->pluck('syllabus_module_id'))->unique();
 
+        // RQ-02/03/16/17: readiness for every topic and objective, her review schedule and this week's tide.
+        $readiness = app(SeaReadiness::class);
+        $schedule = app(ObjectiveSchedule::class);
+        $schedule->sync($studentId);
+        $questionObjectives = $readiness->questionObjectives();
+        $objectiveModules = $readiness->objectiveModules();
+        $byModule = [];
+        $byObjective = [];
+        foreach ($this->pool->questions()->pluck('syllabus_module_id', 'id') as $questionId => $filedUnder) {
+            $modules = $filedUnder ? [(int) $filedUnder => true] : [];
+            foreach ($questionObjectives[$questionId] ?? [] as $objectiveId) {
+                $byObjective[$objectiveId][] = (int) $questionId;
+                foreach ($objectiveModules[$objectiveId] ?? [] as $moduleId) {
+                    $modules[$moduleId] = true;
+                }
+            }
+            foreach (array_keys($modules) as $moduleId) {
+                $byModule[$moduleId][] = (int) $questionId;
+            }
+        }
+        $tide = $this->attempts->tideThisWeek($studentId);
+
         return view('sea-papers.hub', [
             'papers' => $papers->map(function (PastPaper $paper) use ($sittings): array {
                 $mine = $sittings->get($paper->id, collect());
@@ -58,6 +83,13 @@ class SeaPastPaperController extends Controller
             }),
             'modules' => SyllabusModule::query()->whereIn('id', $moduleIds)->where('subject', 'Math')->orderBy('sequence_order')->get(),
             'objectives' => SeaObjective::query()->has('questions')->orderBy('id')->get()->groupBy('strand'),
+            'moduleStatus' => collect($byModule)->map(fn (array $ids): array => $readiness->statusOf($studentId, $ids))->all(),
+            'objectiveStatus' => collect($byObjective)->map(fn (array $ids): array => $readiness->statusOf($studentId, $ids))->all(),
+            'review' => $schedule->summary($studentId) + [
+                'ready' => count($readiness->readyQuestionIds($studentId)),
+                'unlock' => $readiness->nextUnlock($studentId),
+            ],
+            'tide' => $tide,
             'recent' => PastPaperAttempt::query()->where('student_id', $studentId)->submitted()
                 ->with('paper', 'module', 'objective')->latest('submitted_at')->take(5)->get(),
         ]);
@@ -105,6 +137,28 @@ class SeaPastPaperController extends Controller
             $attempt = $this->attempts->startCheck($request->user(), $module);
         } catch (DomainException $e) {
             return redirect()->route('practice.enter', $module)->with('status', $e->getMessage());
+        }
+
+        return redirect()->route('student.past-papers.attempt', $attempt);
+    }
+
+    /** RQ-14: today's mission real questions, in the booklet. */
+    public function mission(Request $request, DailyMission $mission): RedirectResponse
+    {
+        $attempt = $mission->seaAttempt($request->user());
+
+        return $attempt
+            ? redirect()->route('student.past-papers.attempt', $attempt)
+            : redirect()->route('student.mission');
+    }
+
+    /** RQ-16: start (or carry on) this week's timed mixed tide. */
+    public function tide(Request $request): RedirectResponse
+    {
+        try {
+            $attempt = $this->attempts->startTide($request->user());
+        } catch (DomainException $e) {
+            return redirect()->route('student.past-papers')->with('status', $e->getMessage());
         }
 
         return redirect()->route('student.past-papers.attempt', $attempt);
@@ -203,6 +257,8 @@ class SeaPastPaperController extends Controller
         return match ($attempt->mode) {
             PastPaperAttempt::MODE_EXAM => $attempt->paper->title.($attempt->version_strategy === PastPaperAttempt::STRATEGY_FRESH ? ' — fresh version' : ''),
             PastPaperAttempt::MODE_CHECK => 'Exam check — '.$attempt->module?->topic,
+            PastPaperAttempt::MODE_MISSION => "Today's real SEA questions",
+            PastPaperAttempt::MODE_TIDE => 'Weekly mixed tide — '.$attempt->started_at->format('j M'),
             default => 'Drill — '.($attempt->objective ? 'MOE #'.$attempt->objective->id.' '.$attempt->objective->text : $attempt->module?->topic),
         };
     }

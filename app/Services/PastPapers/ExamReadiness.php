@@ -35,7 +35,9 @@ class ExamReadiness
      */
     public function forModule(int $studentId, int $moduleId): array
     {
-        $count = $this->pool->forModule($moduleId)->where('answer_type', '!=', 'open_rubric')->count();
+        $ids = $this->pool->forModule($moduleId)->where('answer_type', '!=', 'open_rubric')->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        // RQ-04: only questions she is ready for — every objective they test taught by a level she has conquered.
+        $count = app(SeaReadiness::class)->statusOf($studentId, $ids)['ready'];
         $progress = StudentProgress::query()->where('student_id', $studentId)->where('module_id', $moduleId)->first();
         $openAttempt = PastPaperAttempt::query()
             ->where('student_id', $studentId)
@@ -45,8 +47,9 @@ class ExamReadiness
             ->value('id');
 
         $status = match (true) {
-            $count === 0 => self::NONE,
+            $ids === [] => self::NONE,
             $progress === null || ! $progress->keepsStar() => self::LOCKED,
+            $count === 0 => self::NONE,
             $this->isReady($progress) => self::READY,
             default => self::DUE,
         };

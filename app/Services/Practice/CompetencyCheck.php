@@ -10,6 +10,7 @@ use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Services\Motivation\StreakService;
 use App\Services\Pacing\SprintPlanner;
+use App\Services\PastPapers\ObjectiveSchedule;
 use App\Services\Push\Notifications\MilestoneNotifier;
 use Illuminate\Support\Collection;
 
@@ -138,6 +139,7 @@ class CompetencyCheck
 
         if ($passed) {
             $this->master($studentId, $moduleId, confirmed: true);   // LL-61: proven twice — Mastered
+            app(ObjectiveSchedule::class)->restartLevel($studentId, $moduleId);   // RQ-09: a passed polish restarts its objectives
         } else {
             $this->topUp($studentId, $moduleId);                      // LL-62
         }

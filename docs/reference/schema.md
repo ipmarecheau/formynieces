@@ -126,6 +126,10 @@
 
 `id`, `student_id`, `module_id`, `stage`, `completed_at`, `created_at`, `updated_at`
 
+### `objective_reviews`
+
+`id`, `student_id`, `sea_objective_id`, `box`, `due_at`, `last_seen_at`, `last_correct`, `right_count`, `miss_count`, `misses_in_row`, `created_at`, `updated_at`
+
 ### `onboarding_calls`
 
 `id`, `parent_name`, `email`, `phone`, `child_standard`, `notes`, `call_date`, `call_time`, `status`, `created_at`, `updated_at`
@@ -144,7 +148,7 @@
 
 ### `past_paper_attempt_items`
 
-`id`, `past_paper_attempt_id`, `past_paper_question_version_id`, `position`, `response`, `is_correct`, `marks_awarded`, `max_marks`, `seconds_spent`, `answered_at`, `checked_at`, `created_at`, `updated_at`
+`id`, `past_paper_attempt_id`, `past_paper_question_version_id`, `position`, `response`, `is_correct`, `marks_awarded`, `max_marks`, `seconds_spent`, `answered_at`, `checked_at`, `created_at`, `updated_at`, `scheduled_at`
 
 ### `past_paper_attempts`
 
@@ -240,7 +244,7 @@
 
 ### `student_progress`
 
-`id`, `student_id`, `module_id`, `status`, `score`, `created_at`, `updated_at`, `previous_score`, `current_rung`, `current_streak`, `streak_question_ids`, `mastered_at`, `help_rounds`, `parked_until`, `reopen_step`, `stuck_noted_at`, `last_help_at`, `confirmed_at`, `topped_up_at`, `exam_ready_at`, `exam_check_missed_at`
+`id`, `student_id`, `module_id`, `status`, `score`, `created_at`, `updated_at`, `previous_score`, `current_rung`, `current_streak`, `streak_question_ids`, `mastered_at`, `help_rounds`, `parked_until`, `reopen_step`, `stuck_noted_at`, `last_help_at`, `confirmed_at`, `topped_up_at`, `exam_ready_at`, `exam_check_missed_at`, `objective_review_since`
 
 ### `student_question_exposures`
 
