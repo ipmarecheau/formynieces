@@ -10,14 +10,22 @@
         .ac-table td { padding:10px; border-bottom:1px solid var(--line); color:var(--ink); }
         .ac-table tr:last-child td { border-bottom:0; }
         .ac-danger { border-color:#f0c9c2; }
+        /* Fix pass: each part is an icon row; its form opens on tap (no raw forms on first view). */
+        .ac-sec { padding:4px 16px; }
+        .ac-sec > summary { display:flex; align-items:center; gap:12px; min-height:56px; cursor:pointer; list-style:none; }
+        .ac-sec > summary::-webkit-details-marker { display:none; }
+        .ac-sec > summary .ic { width:36px; height:36px; border-radius:12px; flex:none; background:var(--sea-tint); color:var(--sea); display:flex; align-items:center; justify-content:center; }
+        .ac-sec > summary .t { flex:1; font-weight:800; font-size:16px; color:var(--ink); }
+        .ac-sec > summary .t small { display:block; font-size:14px; font-weight:600; color:var(--ink-faint); }
+        .ac-sec[open] { padding-bottom:16px; }
         .ac-danger h2 { color:#a3190f; }
         .ac-cols { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:start; }
         @media (max-width:900px) { .ac-cols { grid-template-columns:minmax(0,1fr); } }
         @media (max-width:600px) { .ac-table thead { display:none; } .ac-table tr { display:grid; padding:8px 0; border-bottom:1px solid var(--line); } .ac-table td { border:0; padding:2px 0; } }
     </style>
 
-    <h1 class="g-page-h">Settings</h1>
-    <p class="g-page-sub">Your children's learning, logins, and your account.</p>
+    <a href="{{ route('guardian.family') }}" class="g-btn g-btn-quiet" style="margin-left:-6px;">← Family</a>
+    <h1 class="g-page-h">Your account</h1>
 
     @if ($flash)
         <div class="g-flash" role="status">{{ $flash }}</div>
@@ -25,30 +33,30 @@
 
     <div class="ac-cols">
         <div>
-            {{-- PH-05: the chosen child's learning controls, with state and confirmations. --}}
-            <livewire:guardian-learning-controls :child-id="$childId" :key="'glc-'.($childId ?? 0)" />
+            {{-- PU-10: how the parent hears from us — channels, how often, quiet hours. --}}
+            <details wire:ignore.self class="g-card ac-sec" id="updates" style="scroll-margin-top:80px;">
+                <summary><span class="ic"><x-guardian.icon name="bell" :size="18" /></span><span class="t">Updates<small>{{ \App\Models\GuardianProfile::DIGEST_FREQUENCIES[$frequency] ?? '' }}</small></span></summary>
+                <div class="g-btns" role="group" aria-label="Channels" style="margin:10px 0 12px;">
+                    @foreach (\App\Models\GuardianProfile::offeredChannels() as $key => $label)
+                        <button type="button" class="g-btn {{ in_array($key, $channels, true) ? '' : 'g-btn-out' }}" aria-pressed="{{ in_array($key, $channels, true) ? 'true' : 'false' }}" wire:click="toggleChannel('{{ $key }}')">{{ $label }}</button>
+                    @endforeach
+                </div>
+                @error('channels') <p class="g-err">{{ $message }}</p> @enderror
+                <div class="g-field">
+                    <label for="ac-freq">How often</label>
+                    <select id="ac-freq" wire:model="frequency">
+                        @foreach (\App\Models\GuardianProfile::DIGEST_FREQUENCIES as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach
+                    </select>
+                </div>
+                <div class="ac-cols" style="gap:10px;">
+                    <div class="g-field"><label for="ac-qs">Quiet from</label><input id="ac-qs" type="time" wire:model="quietStart"></div>
+                    <div class="g-field"><label for="ac-qe">Quiet until</label><input id="ac-qe" type="time" wire:model="quietEnd"></div>
+                </div>
+                <button type="button" class="g-btn" wire:click="saveUpdates">Save updates</button>
+            </details>
 
-            <section class="g-card" aria-labelledby="fam-h">
-                <h2 id="fam-h">Children</h2>
-                <a href="{{ route('guardian.family') }}" class="g-row">
-                    <x-guardian.icon name="home" />
-                    <span class="g-row-t">Children's details and the other parent<span class="g-row-s">Names, school, SEA year, invite a co-parent</span></span>
-                    <x-guardian.icon name="arrow" :size="18" />
-                </a>
-                <a href="{{ route('guardian.children') }}" class="g-row">
-                    <x-guardian.icon name="key" />
-                    <span class="g-row-t">Logins and passwords<span class="g-row-s">See or reset a child's password</span></span>
-                    <x-guardian.icon name="arrow" :size="18" />
-                </a>
-                <a href="{{ route('child.setup') }}" class="g-row">
-                    <x-guardian.icon name="plus" />
-                    <span class="g-row-t">Add a child</span>
-                    <x-guardian.icon name="arrow" :size="18" />
-                </a>
-            </section>
-
-            <section class="g-card" aria-labelledby="bill-h">
-                <h2 id="bill-h">Billing</h2>
+            <details wire:ignore.self class="g-card ac-sec" id="billing" style="scroll-margin-top:80px;">
+                <summary><span class="ic"><x-guardian.icon name="card" :size="18" /></span><span class="t">Billing</span></summary>
                 <div class="ac-rows">
                     <div class="ac-row"><span class="k">Plan</span><span class="v">{{ $billing['plan'] }}</span></div>
                     <div class="ac-row"><span class="k">Status</span><span class="v"><span class="g-badge {{ $billing['tone'] }}">{{ $billing['status'] }}</span></span></div>
@@ -77,12 +85,12 @@
                         </tbody>
                     </table>
                 @endif
-            </section>
+            </details>
         </div>
 
         <div>
-            <section class="g-card" aria-labelledby="prof-h">
-                <h2 id="prof-h">Profile</h2>
+            <details wire:ignore.self class="g-card ac-sec" id="profile" style="scroll-margin-top:80px;">
+                <summary><span class="ic"><x-guardian.icon name="user" :size="18" /></span><span class="t">Profile<small>{{ $name }}</small></span></summary>
                 <p class="g-muted" style="margin-bottom:14px;">Changing your email asks you to confirm the new address.</p>
                 <form wire:submit="updateProfile">
                     <div class="g-field">
@@ -105,10 +113,10 @@
                     </div>
                     <button type="submit" class="g-btn">Save profile</button>
                 </form>
-            </section>
+            </details>
 
-            <section class="g-card" aria-labelledby="pw-h">
-                <h2 id="pw-h">Password</h2>
+            <details wire:ignore.self class="g-card ac-sec" id="password" style="scroll-margin-top:80px;">
+                <summary><span class="ic"><x-guardian.icon name="lock" :size="18" /></span><span class="t">Password</span></summary>
                 @if ($isSocial)
                     <p class="g-p" style="margin-bottom:14px;">You signed in with {{ ucfirst($user->social_provider) }}, so there's no SmoothSeas password yet. We can email you a link to set one.</p>
                     <button type="button" class="g-btn g-btn-out" wire:click="sendPasswordLink">Email me a link to set a password</button>
@@ -131,18 +139,18 @@
                         <button type="submit" class="g-btn">Update password</button>
                     </form>
                 @endif
-            </section>
+            </details>
 
-            <section class="g-card" aria-labelledby="out-h">
-                <h2 id="out-h">Signed in</h2>
+            <details wire:ignore.self class="g-card ac-sec" id="signed-in" style="scroll-margin-top:80px;">
+                <summary><span class="ic"><x-guardian.icon name="logout" :size="18" /></span><span class="t">Signed in</span></summary>
                 <p class="g-muted" style="overflow-wrap:anywhere;">Signed in as {{ $user->email }}</p>
                 {{-- Audit r2 N14: Log out lives here, not in the phone's top bar. --}}
                 <form method="POST" action="{{ route('logout') }}" style="margin-top:10px;">@csrf<button type="submit" class="g-btn g-btn-out"><x-guardian.icon name="logout" :size="18" /> Log out</button></form>
-            </section>
+            </details>
 
-            <section class="g-card ac-danger" aria-labelledby="del-h">
-                <h2 id="del-h">Delete account</h2>
-                <p class="g-muted" style="margin-bottom:14px;">This permanently deletes your account and every linked child{{ $childNames ? ' ('.implode(', ', $childNames).')' : '' }}, with all their progress. It can't be undone. To take a break instead, pause learning above.</p>
+            <details wire:ignore.self class="g-card ac-sec ac-danger" id="delete" style="scroll-margin-top:80px;">
+                <summary><span class="ic"><x-guardian.icon name="trash" :size="18" /></span><span class="t">Delete account</span></summary>
+                <p class="g-muted" style="margin-bottom:14px;">This permanently deletes your account and every linked child{{ $childNames ? ' ('.implode(', ', $childNames).')' : '' }}, with all their progress. It can't be undone. To take a break instead, pause learning on Progress.</p>
                 {{-- Audit r2 N4: the confirmation sits on the form, where Livewire honours it for wire:submit. --}}
                 <form wire:submit="deleteAccount"
                       wire:confirm="Permanently delete your account and every linked child{{ $childNames ? ' ('.implode(', ', $childNames).')' : '' }}, with all their progress? This can't be undone.">
@@ -161,7 +169,14 @@
                     @endif
                     <button type="submit" class="g-btn g-btn-danger"><x-guardian.icon name="trash" :size="18" /> Delete my account</button>
                 </form>
-            </section>
+            </details>
         </div>
     </div>
+    {{-- Family's rows link to #profile / #updates / #billing: open that part. --}}
+    <script>
+        (function () {
+            var part = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+            if (part && part.tagName === 'DETAILS') { part.open = true; part.scrollIntoView({ block: 'start' }); }
+        })();
+    </script>
 </div>

@@ -6,6 +6,7 @@ use App\Notifications\VerifyEmailWithCode;
 use Carbon\CarbonInterface;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -64,6 +65,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'world_revealed_at', // OV-06: the world reveal played
         'guardian_email', // CS-01: where a self-signed-up child's confirmation email went
         'pending_since', // CS-01: set while a self-signed-up child awaits their grown-up
+        'guardian_intake', // PW-04: what the grown-up told the parent wizard about this child
     ];
 
     protected $hidden = [
@@ -96,6 +98,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'leaderboard_opt_out' => 'boolean', // XP-13
             'crew_chat_opt_out' => 'boolean', // CW-04
             'seen_guides' => 'array',
+            'guardian_intake' => 'array', // PW-04
             'first_bill_at' => 'datetime',
             'is_test' => 'boolean',
         ];
@@ -108,6 +111,18 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function scopeReal(Builder $query): Builder
     {
         return $query->where('is_test', false);
+    }
+
+    /**
+     * TD-12 — children a teacher should see in her class: real accounts, not paused by their
+     * grown-up and not still waiting for a grown-up to confirm a self sign-up. Today, Live class,
+     * the Gradebook and class cancellations all count through this one rule.
+     */
+    public function scopeInClass(Builder $query): Builder
+    {
+        return $query->where('is_test', false)
+            ->whereNull('paused_at')
+            ->whereNull('pending_since');
     }
 
     /**
@@ -192,6 +207,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
         if (! $this->hasVerifiedEmail()) {
             $this->markEmailAsVerified();
+            event(new Verified($this));
         }
 
         return true;
@@ -210,7 +226,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
      */
     public function homeAfterVerification(): string
     {
-        return $this->students()->exists() ? route('guardian.dashboard') : route('child.setup');
+        return $this->students()->exists() ? route('guardian.dashboard') : route('parent.onboard');
     }
 
     /**
@@ -401,6 +417,29 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function weeklyTargets(): HasMany
     {
         return $this->hasMany(WeeklyTarget::class, 'student_id');
+    }
+
+    /** PW-01: the grown-up's own profile (relationship, updates, wizard progress). */
+    public function guardianProfile(): HasOne
+    {
+        return $this->hasOne(GuardianProfile::class);
+    }
+
+    /**
+     * PW-02: a guardian who started the parent wizard but hasn't finished its required screens (name,
+     * who they are, a child's first name and Standard) goes back to it; so does a brand-new guardian
+     * with no child yet. Parents who had a child before the wizard existed are never forced — they
+     * get the short catch-up from Home (PW-09).
+     */
+    public function needsParentOnboarding(): bool
+    {
+        if (! $this->isGuardian()) {
+            return false;
+        }
+
+        $profile = $this->guardianProfile;
+
+        return $profile !== null ? $profile->onboarded_at === null : ! $this->students()->exists();
     }
 
     public function studentJourney(): HasOne

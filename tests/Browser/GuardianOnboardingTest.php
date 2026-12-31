@@ -12,8 +12,10 @@ it('registers a guardian with an 18+ attestation', function () {
         ->type('#password', 'password123')
         ->click('#submit');
 
-    // FR-08: straight on to adding a child; the emailed code is entered afterwards.
-    $page->assertPathContains('child-setup');
+    // PW-02: straight into the parent wizard (which adds the child, FR-08); the emailed
+    // code is entered afterwards.
+    $page->assertPathContains('parent-setup')
+        ->assertSee('What should we call you?');
 
     $this->assertAuthenticated();
 
@@ -23,6 +25,26 @@ it('registers a guardian with an 18+ attestation', function () {
         ->and($user->role)->toBe('guardian')
         ->and($user->age_attested_at)->not->toBeNull()
         ->and($user->hasVerifiedEmail())->toBeFalse();
+
+    // The wizard's required screens: her name, who she is, how many, then the child.
+    $page->type('#pw-name', 'Keisha')
+        ->click('Next')
+        ->assertSee('Who are you to your child?')
+        ->click('Mum')
+        ->click('Next')
+        ->assertSee('How many children sit SEA?')
+        ->click('.pw-cards.three .pw-card:first-child')
+        ->assertSee('First name')
+        ->type('#pw-child', 'Amara')
+        ->click('.pw-cards.three .pw-card:last-child')
+        ->assertSee('SEA in')
+        ->click('Next')
+        ->assertSee('What matters most for Amara?')  // on to the optional screens
+        ->assertNoJavascriptErrors();
+
+    // The child is made and linked, and the parent counts as onboarded.
+    expect($user->fresh()->students()->where('name', 'Amara')->exists())->toBeTrue()
+        ->and($user->fresh()->needsParentOnboarding())->toBeFalse();
 });
 
 it('lets an unverified guardian add their first child before verifying (FR-08)', function () {

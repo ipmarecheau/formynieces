@@ -8,6 +8,7 @@ use App\Livewire\FamilyProfileWizard;
 use App\Livewire\GuardianAccount;
 use App\Livewire\GuardianClassCard;
 use App\Livewire\GuardianDashboard;
+use App\Livewire\GuardianFamily;
 use App\Livewire\GuardianLearningControls;
 use App\Livewire\HomeworkPanel;
 use App\Livewire\LessonWalk;
@@ -232,7 +233,9 @@ it('leads a new child\'s Home with the sign-in steps and the login, not zeros', 
     Livewire::actingAs($guardian)->test(GuardianDashboard::class)
         ->assertSeeText('Help Amy sign in')
         ->assertSeeText('Placement check')
-        ->assertSeeText("Amy's login", false)
+        // Fix pass: the login is one tap away (the logins page), not a whole card repeated on Home.
+        ->assertSee(route('guardian.children'), false)
+        ->assertDontSeeText("Amy's login", false)
         ->assertDontSeeText('days active')
         ->assertDontSeeText('Topics mastered');
 })->group('audit-r2-parent');
@@ -293,7 +296,11 @@ it('links "Set the SEA year" straight to the field', function () {
     StudentJourney::create(['student_id' => $child->id, 'journey_start' => '2025-09-01', 'exam_date' => Carbon::today()->subDays(30)->toDateString()]);
 
     Livewire::actingAs($guardian)->test(GuardianDashboard::class)
-        ->assertSeeHtml(route('guardian.family').'#child-'.$child->id.'-target_sea_year');
+        // Fix pass: the field now lives in Family's edit sheet, opened by ?edit={id}.
+        ->assertSeeHtml(route('guardian.family', ['edit' => $child->id]).'#child-'.$child->id.'-target_sea_year');
+
+    Livewire::actingAs($guardian)->withQueryParams(['edit' => $child->id])->test(GuardianFamily::class)
+        ->assertSeeHtml('id="child-'.$child->id.'-target_sea_year"');
 })->group('audit-r2-parent');
 
 it('accepts the phone number exactly as the placeholder shows it', function () {

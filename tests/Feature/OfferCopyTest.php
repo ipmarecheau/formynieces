@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\GuardianProfile;
 use App\Models\User;
 
 /**
@@ -13,7 +14,9 @@ function oldOfferPhrases(): array
 }
 
 it('shows parents billing without launch-period or price wording', function () {
-    $this->actingAs(User::factory()->create(['role' => 'guardian']));
+    $guardian = User::factory()->create(['role' => 'guardian']);
+    GuardianProfile::factory()->onboarded()->create(['user_id' => $guardian->id]);   // /account waits for the wizard
+    $this->actingAs($guardian);
 
     $html = $this->get(route('guardian.account'))->assertOk()->getContent();
 

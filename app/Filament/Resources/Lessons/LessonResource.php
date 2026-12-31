@@ -2,20 +2,29 @@
 
 namespace App\Filament\Resources\Lessons;
 
+use App\Filament\NavigationGroup;
 use App\Filament\Resources\Lessons\Pages\CreateLesson;
 use App\Filament\Resources\Lessons\Pages\EditLesson;
 use App\Filament\Resources\Lessons\Pages\ListLessons;
 use App\Filament\Resources\Lessons\Schemas\LessonForm;
 use App\Filament\Resources\Lessons\Tables\LessonsTable;
+use App\Filament\Support\SentenceCaseLabels;
 use App\Models\Lesson;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class LessonResource extends Resource
 {
+    use SentenceCaseLabels;
+
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Content;
+
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $model = Lesson::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;

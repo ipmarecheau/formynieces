@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\PushDeliveries;
 
+use App\Filament\NavigationGroup;
 use App\Filament\Resources\PushDeliveries\Pages\ListPushDeliveries;
 use App\Filament\Resources\PushDeliveries\Tables\PushDeliveriesTable;
+use App\Filament\Support\SentenceCaseLabels;
 use App\Models\PushDelivery;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,11 +19,15 @@ use UnitEnum;
  */
 class PushDeliveriesResource extends Resource
 {
+    use SentenceCaseLabels;
+
     protected static ?string $model = PushDelivery::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBellAlert;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Website';
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::System;
+
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $navigationLabel = 'Push log';
 

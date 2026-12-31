@@ -68,7 +68,7 @@ it('reports the target as completed when every current-week module row is done',
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
         ->assertViewHas('report', fn ($r) => $r['week']['topics_done'] === 2 && $r['week']['topics_total'] === 2)
-        ->assertSeeText('Topics · all done');
+        ->assertSeeText('2/2');   // PU-03: the topics tile (was "Topics · all done")
 })->group('scenario:GD-01');
 
 it('surfaces the pace-warning flag from the student journey', function () {
@@ -97,8 +97,8 @@ it('renders the four honest answers on the guardian dashboard screen', function 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
         ->assertSeeText('This week')        // the target
-        ->assertSeeText('Topics · 0 of 1 done')
-        ->assertSeeText('Topics mastered')  // position
+        ->assertSeeText('0/1')              // PU-03: the topics tile
+        ->assertSeeText('Road to SEA')      // position (was the "Topics mastered" card)
         ->assertSeeText('See ');            // the one next action
 })->group('scenario:GD-01');
 
@@ -109,7 +109,8 @@ it('heads the dashboard with the child name and the week it covers', function ()
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
         ->assertSeeText(explode(' ', $student->name)[0])   // names the child (first name, audit r2 N15)
-        ->assertSeeText(now()->format('l j M'));            // and today's date, with the Mon–Sun week strip under it
+        ->assertSeeText('This week')                        // PU-03: the week is the three tiles…
+        ->assertSeeText(now()->startOfWeek()->format('j M').'–'.now()->endOfWeek()->format('j M'));   // …dated Mon–Sun (L6)
 })->group('scenario:GD-07');
 
 it('lets a guardian with more than one student switch between them', function () {
@@ -130,8 +131,8 @@ it('labels the pace figures so they cannot be misread', function () {
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertSeeText('Topics mastered')  // the count is labelled, in parent words
-        ->assertSeeText('days active')
+        ->assertSeeText('topics')           // PU-03: each number carries its label, in parent words
+        ->assertSeeText('days')
         ->assertDontSeeText('modules');
 })->group('scenario:GD-11');
 

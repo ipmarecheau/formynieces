@@ -2,14 +2,20 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Services\Crews\XpLedger;
 use App\Services\Motivation\StreakEconomyService;
+use App\Services\Onboarding\GuardianChildCreator;
+use App\Services\Pacing\PaceCalculator;
+use App\Services\Pacing\SprintPlanner;
 use App\Services\Push\PushTransportRegistry;
 use App\Services\Push\Transports\ApnsTransport;
 use App\Services\Push\Transports\FcmTransport;
 use App\Services\Verification\PhoneVerifier;
 use App\Services\Verification\StubPhoneVerifier;
 use App\Services\Verification\TwilioPhoneVerifier;
+use App\Support\PacingConfig;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +29,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // AP-01 / PC: the pacing overrides and pace readings are read once per request (scoped).
+        $this->app->scoped(PacingConfig::class);
+        $this->app->scoped(PaceCalculator::class);
+        $this->app->scoped(SprintPlanner::class);
+
         // Phone verification driver: Twilio Verify when fully configured,
         // otherwise the stub so dev/test exercise the flow with no live keys.
         $this->app->singleton(PhoneVerifier::class, function () {
@@ -64,6 +75,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Register the community Socialite driver (Microsoft covers Hotmail/Outlook/Live).
         // Google and Facebook are built into Socialite core.
+        // H1: child login mails held while the parent's email was unverified go out once it is.
+        Event::listen(Verified::class, fn (Verified $event) => $event->user instanceof User
+            ? GuardianChildCreator::sendHeldLoginMails($event->user) : null);
+
         Event::listen(function (SocialiteWasCalled $event) {
             $event->extendSocialite('microsoft', Provider::class);
         });

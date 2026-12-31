@@ -2,17 +2,23 @@
 
 namespace App\Livewire;
 
+use App\Models\GuardianProfile;
+use App\Models\User;
 use App\Notifications\CoParentInvitation;
+use App\Services\Pacing\AdventureMapBuilder;
 use App\Services\Pacing\ExamDateResolver;
+use App\Support\VoyageIslands;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * The Family area of the Parent Portal: manage each child's details (essential
- * fields plus optional metadata — birth year, current school) and invite the
- * other parent as a co-parent (GF-01..06).
+ * The Family tab (GF-01..06, PU-04): each child's details (essential fields plus optional metadata —
+ * birth year, current school), the other parent, and links to the parent's own account — profile,
+ * updates and billing — which used to sit under Settings.
  */
 class GuardianFamily extends Component
 {
@@ -31,6 +37,35 @@ class GuardianFamily extends Component
 
     public ?string $flash = null;
 
+    /** Fix pass: the child being edited — a bottom sheet; deep-linkable as ?edit={id} (Home's "Set the SEA year"). */
+    #[Url(as: 'edit')]
+    public ?int $editing = null;
+
+    /** Polish pass: a ?edit= deep link (Home's "Set the SEA year") opens the sheet on the SEA year field. */
+    public bool $focusSeaYear = false;
+
+    /** Fix pass: the "invite the other parent" sheet. */
+    public bool $inviting = false;
+
+    public function edit(int $childId): void
+    {
+        $this->focusSeaYear = false;
+        $this->editing = Auth::user()->students()->whereKey($childId)->exists() ? $childId : null;
+    }
+
+    public function invite(): void
+    {
+        $this->inviting = true;
+    }
+
+    public function closeSheet(): void
+    {
+        $this->focusSeaYear = false;
+        $this->editing = null;
+        $this->inviting = false;
+        $this->resetValidation();
+    }
+
     public function mount(): void
     {
         foreach (Auth::user()->students()->orderBy('name')->get() as $child) {
@@ -41,6 +76,8 @@ class GuardianFamily extends Component
                 'target_sea_year' => $child->target_sea_year ? (string) $child->target_sea_year : '',
             ];
         }
+
+        $this->focusSeaYear = $this->editing !== null && isset($this->children[$this->editing]);
     }
 
     /**
@@ -73,6 +110,7 @@ class GuardianFamily extends Component
             $journey->update(['exam_date' => app(ExamDateResolver::class)->resolve((int) $child->target_sea_year)->toDateString()]);
         }
 
+        $this->editing = null;
         $this->flash = "{$child->name}'s details saved.";
     }
 
@@ -94,7 +132,8 @@ class GuardianFamily extends Component
         $validated = $this->validate([
             'coName' => ['required', 'string', 'max:255'],
             'coEmail' => ['required', 'email', 'max:255'],
-            'coRelationship' => ['nullable', 'string', 'max:60'],
+            // PW-01: the same vocabulary as the guardian's own profile (older free text stays readable).
+            'coRelationship' => ['nullable', 'string', Rule::in(array_keys(GuardianProfile::RELATIONSHIPS))],
         ]);
 
         $coParent = $guardian->coParents()->create([
@@ -108,7 +147,7 @@ class GuardianFamily extends Component
         Notification::route('mail', $coParent->email)
             ->notify(new CoParentInvitation($guardian, $coParent->name));
 
-        $this->reset('coName', 'coEmail', 'coRelationship');
+        $this->reset('coName', 'coEmail', 'coRelationship', 'inviting');
         $this->flash = "Invitation sent to {$coParent->name}.";
     }
 
@@ -123,10 +162,33 @@ class GuardianFamily extends Component
     {
         $guardian = Auth::user();
 
+        $students = $guardian->students()->orderBy('name')->get();
+        if ($this->editing !== null && ! $students->contains('id', $this->editing)) {
+            $this->editing = null;
+        }
+
         return view('livewire.guardian-family', [
             'guardian' => $guardian,
-            'students' => $guardian->students()->orderBy('name')->get(),
+            'students' => $students,
+            'cards' => $students->mapWithKeys(fn (User $child): array => [$child->id => $this->card($child)])->all(),
             'coParent' => $guardian->coParents()->latest()->first(),
         ]);
+    }
+
+    /**
+     * A child's card: islands conquered of 13 for the ring, the Standard and SEA year chips.
+     *
+     * @return array{conquered: int, total: int, standard: ?int, sea: ?int}
+     */
+    private function card(User $child): array
+    {
+        $islands = $child->studentJourney !== null ? app(AdventureMapBuilder::class)->buildVoyage($child) : [];
+
+        return [
+            'conquered' => collect($islands)->where('state', 'mastered')->count(),
+            'total' => VoyageIslands::COUNT,
+            'standard' => isset($child->guardian_intake['standard']) ? (int) $child->guardian_intake['standard'] : null,
+            'sea' => $child->target_sea_year ? (int) $child->target_sea_year : null,
+        ];
     }
 }

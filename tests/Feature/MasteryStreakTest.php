@@ -53,20 +53,3 @@ it('extends the mastery streak when a module is mastered on a consecutive day', 
     $streak = StudentStreak::where('student_id', $student->id)->where('type', 'mastery')->first();
     expect($streak->count)->toBe(3);
 })->group('scenario:ML-05');
-
-it('shows the mastery streak on the student dashboard', function () {
-    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
-
-    $student = ml05Student();
-    StudentStreak::create([
-        'student_id' => $student->id,
-        'type' => 'mastery',
-        'count' => 3,
-        'last_activity_date' => Carbon::today()->toDateString(),
-    ]);
-
-    $this->actingAs($student)
-        ->get('/my-map')
-        ->assertOk()
-        ->assertSeeText('3 day mastery streak');
-})->group('scenario:ML-05');

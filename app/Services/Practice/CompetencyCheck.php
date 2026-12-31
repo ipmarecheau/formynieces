@@ -9,6 +9,7 @@ use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Services\Motivation\StreakService;
+use App\Services\Pacing\SprintPlanner;
 use App\Services\Push\Notifications\MilestoneNotifier;
 use Illuminate\Support\Collection;
 
@@ -200,6 +201,7 @@ class CompetencyCheck
 
         if (! $wasMastered) {
             $this->streaks->recordActivity($studentId, 'mastery');
+            app(SprintPlanner::class)->afterMastery($studentId);   // L-1
         }
 
         // Audit v2 #13: a test-out is a level learned too — her grown-up hears about it like a practice climb.

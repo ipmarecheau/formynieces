@@ -7,6 +7,7 @@ use App\Models\PracticeQuestion;
 use App\Models\StudentProgress;
 use App\Models\User;
 use App\Services\Motivation\StreakService;
+use App\Services\Pacing\SprintPlanner;
 use App\Services\Push\Notifications\MilestoneNotifier;
 use Illuminate\Support\Facades\DB;
 
@@ -153,6 +154,7 @@ class RecordPracticeAttempt
         // mastered in this call.
         if ($progress->status === 'mastered' && ! $wasMasteredBefore) {
             $this->streaks->recordActivity($studentId, 'mastery');
+            app(SprintPlanner::class)->afterMastery($studentId);   // L-1
 
             // PN-05: celebrate the milestone with the parent on their own device — once. Re-climbing after
             // a top-up is the same level learned again, not news (audit v2 #13).

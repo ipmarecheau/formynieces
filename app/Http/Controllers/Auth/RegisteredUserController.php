@@ -93,10 +93,10 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        // FR-08: straight on to adding a child; the emailed code is entered afterwards.
-        // A phone that needs checking still goes to verification first.
+        // PW-02: straight on to the parent wizard (who you are, your child, then their login); the
+        // emailed code is entered afterwards (FR-08). A phone that needs checking goes first.
         return $user->needsPhoneVerification()
             ? redirect(route('verification.notice'))
-            : redirect(route('child.setup'));
+            : redirect(route('parent.onboard', ['step' => 'name']));
     }
 }

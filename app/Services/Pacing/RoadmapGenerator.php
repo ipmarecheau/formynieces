@@ -8,6 +8,7 @@ use App\Models\StudentJourney;
 use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
 use App\Models\User;
+use App\Services\Guardian\ChildIntake;
 
 /**
  * Generates a student's pacing roadmap.
@@ -44,6 +45,8 @@ final class RoadmapGenerator
             [
                 'journey_start' => today(),
                 'exam_date' => $this->examDateResolver->resolve((int) $student->target_sea_year),
+                // PW-06: the study time the grown-up gave in the parent wizard (null = pacing default).
+                'daily_minutes' => app(ChildIntake::class)->plannedMinutes($student),
             ],
         );
 

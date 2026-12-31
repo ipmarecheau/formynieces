@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\OnboardingCalls\Tables;
 
+use App\Filament\Support\PersonColumn;
 use App\Models\OnboardingCall;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
@@ -16,38 +17,40 @@ class OnboardingCallsTable
             ->columns([
                 TextColumn::make('call_date')
                     ->label('Day')
-                    ->date('D j M Y')
+                    ->date('D j M')
+                    ->description(fn (OnboardingCall $record): string => $record->call_time->format('g:ia').' TT', position: 'below')
                     ->sortable(),
-                TextColumn::make('call_time')
-                    ->label('Time (TT)')
-                    ->state(fn (OnboardingCall $record): string => $record->call_time->format('g:ia')),
-                TextColumn::make('parent_name')
+                PersonColumn::make('parent_name')
                     ->label('Parent')
+                    ->wrap()
+                    ->tooltip(fn (OnboardingCall $record): ?string => $record->notes)
                     ->searchable(),
-                TextColumn::make('email')
-                    ->searchable()
-                    ->copyable(),
+                // TD-16: email and phone share one cell so the table fits a laptop.
                 TextColumn::make('phone')
-                    ->copyable(),
+                    ->label('Contact')
+                    ->copyable()
+                    ->wrap()
+                    ->description(fn (OnboardingCall $record): ?string => $record->email, position: 'below')
+                    ->searchable(['phone', 'email']),
                 TextColumn::make('child_standard')
-                    ->label('Standard')
+                    ->visibleFrom('md')
+                    ->label('Std')
                     ->placeholder('—'),
+                // TD-15: every status reads in plain words with a colour, legacy "booked" included.
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'confirmed' => 'info',
-                        'completed' => 'success',
-                        'cancelled' => 'danger',
-                        default => 'warning',
-                    }),
+                    ->formatStateUsing(fn (?string $state): string => OnboardingCall::statusLabel($state))
+                    ->color(fn (?string $state): string => OnboardingCall::statusColor($state)),
                 TextColumn::make('notes')
-                    ->limit(50)
+                    ->limit(40)
+                    ->wrap()
                     ->placeholder('—')
-                    ->tooltip(fn (OnboardingCall $record): ?string => $record->notes),
+                    ->tooltip(fn (OnboardingCall $record): ?string => $record->notes)
+                    ->visibleFrom('2xl'),
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->options(array_combine(OnboardingCall::STATUSES, OnboardingCall::STATUSES)),
+                    ->options(collect(OnboardingCall::STATUS_BADGES)->map(fn (array $badge): string => $badge[0])->all()),
             ])
             ->actions([
                 EditAction::make(),

@@ -148,8 +148,10 @@ it('takes a new parent straight to adding a child, with one password field, and 
 
     $this->post(route('register'), [
         'email' => 'newparent@example.com', 'password' => 'Sturdy-pass-2026', 'age_attestation' => '1', 'terms' => '1',
-    ])->assertRedirect(route('child.setup'));
+    ])->assertRedirect(route('parent.onboard', ['step' => 'name']));
 
+    // PW-02: the parent wizard opens before the email is verified, as the child setup does.
+    $this->get(route('parent.onboard'))->assertOk();
     $this->get(route('child.setup'))->assertOk();
     $this->post(route('child.store'), ['name' => 'Cal Ali', 'target_sea_year' => now()->year + 1])->assertRedirect(route('child.setup'));
     $this->get(route('child.setup'))->assertOk()->assertSee('Confirm my email');

@@ -26,10 +26,12 @@ it('edits child metadata and invites a co-parent end to end, front and back in s
         ->assertSee('The other parent')
         ->assertSee('Amara');
 
-    // Edit the child's optional metadata and save.
-    $page->fill("#child-{$child->id}-birth_year", '2016')
+    // Edit the child's optional metadata in the edit sheet and save.
+    $page->click('.fm-acts button.g-btn-out')
+        ->assertSee('Edit Amara')
+        ->fill("#child-{$child->id}-birth_year", '2016')
         ->fill("#child-{$child->id}-current_school", "St. Mary's Government")
-        ->click('Save Amara')
+        ->click('.fm-sheet button[type=submit]')
         ->assertSee('details saved');
 
     // Back end reflects the front-end save.
@@ -37,15 +39,16 @@ it('edits child metadata and invites a co-parent end to end, front and back in s
         ->birth_year->toBe(2016)
         ->current_school->toBe("St. Mary's Government");
 
-    // Invite the other parent.
-    $page->fill('#co-name', 'Marcus Thomas')
+    // Invite the other parent from the invite sheet.
+    $page->click('Invite the other parent')
+        ->fill('#co-name', 'Marcus Thomas')
         ->fill('#co-email', 'marcus@example.test')
-        ->fill('#co-relationship', 'Father')
+        ->select('#co-relationship', 'father')
         ->click('Send invitation')
-        ->assertSee('Marcus Thomas')
-        ->assertSee('marcus@example.test');
+        ->assertSee('Invitation sent to Marcus Thomas')
+        ->assertSee('Invited');
 
     // Back end has the invitation.
-    expect(CoParent::where('guardian_id', $guardian->id)->where('email', 'marcus@example.test')->exists())
+    expect(CoParent::where('guardian_id', $guardian->id)->where('email', 'marcus@example.test')->where('relationship', 'father')->exists())
         ->toBeTrue();
 })->group('scenario:GF-04');

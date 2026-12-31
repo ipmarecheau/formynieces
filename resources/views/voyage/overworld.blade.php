@@ -172,6 +172,25 @@
         .is-current .vy-badge { border-color: #fde68a; box-shadow: 0 0 20px rgba(253,230,138,0.9); animation: vy-pulse 1.8s ease-in-out infinite; }
         .is-locked .vy-badge { filter: grayscale(0.7) brightness(0.7); border-color: rgba(255,255,255,0.25); }
 
+        /* IR-01..04: the island progress ring sits just outside the badge and scales with it (no
+           hover needed, readable on a phone). Gold pennant on a conquered island; a small wave when
+           a level is due a polish. Decorative only — the legend carries the plain count. */
+        .vy-badge { position: relative; }
+        .vy-ring { position: absolute; inset: -7px; pointer-events: none; }
+        .vy-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+        .vy-ring circle { fill: none; stroke-width: 3.5; }
+        .vy-ring-track { stroke: rgba(255,255,255,0.22); }
+        .vy-ring-fill { stroke: #5eead4; stroke-linecap: round; }
+        .vy-ring.is-full .vy-ring-fill { stroke: #fbbf24; }
+        .vy-pennant { position: absolute; top: -42%; right: -22%; width: 46%; height: 58%; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6)); }
+        .vy-pennant svg { width: 100%; height: 100%; }
+        .vy-pennant-pole { stroke: #fef3c7; stroke-width: 1.6; stroke-linecap: round; }
+        .vy-pennant-flag { fill: #fbbf24; }
+        .vy-wave { position: absolute; bottom: -18%; left: -26%; width: 50%; height: 26%; min-width: 14px; min-height: 8px; pointer-events: none;
+            border-radius: 999px; background: rgba(9, 14, 34, 0.85); display: grid; place-items: center; }
+        .vy-wave svg { width: 80%; height: 80%; }
+        .vy-wave path { fill: none; stroke: #7dd3fc; stroke-width: 2.4; stroke-linecap: round; }
+
         @keyframes vy-pulse {
             0%, 100% { transform: scale(1); }
             50% { transform: scale(1.1); }
@@ -189,15 +208,29 @@
         .vy-count-done { background: rgba(52, 211, 153, 0.35); color: #bbf7d0; }
         .is-locked .vy-label, .is-locked .vy-count { opacity: 0.6; }
 
+        /* IR UX fix: the boat moors just off the island's upper-left, so the progress ring, the pennant
+           (upper-right) and the wave (lower-left) on the island she is sailing stay readable. */
         .vy-boat {
-            position: absolute; transform: translate(-50%, -140%);
+            position: absolute; transform: translate(-155%, -85%);
             font-size: 5cqw;
             filter: drop-shadow(0 3px 6px rgba(0,0,0,0.5));
             pointer-events: none;
         }
+        /* U-2: near the map's left edge the boat moors on the island's lower-right instead, so it is
+           never clipped and still clears the ring, the pennant (upper-right) and the wave (lower-left). */
+        .vy-boat.is-flipped { transform: translate(55%, -10%); }
+        /* U-1: on an island in this week's plan the chip sits on top, so the gold pennant moves below-right of
+           the badge where it stays in view. */
+        .vy-island.is-thisweek .vy-pennant { top: auto; bottom: -34%; right: -30%; }
+        /* PU-12: on a conquered current-week island the gold flag sits against the gold chip — a navy
+           outline (and a darker pole) keeps it readable there. */
+        .vy-island.is-thisweek .vy-pennant-flag { stroke: #0c2440; stroke-width: 1.4; stroke-linejoin: round; paint-order: stroke; }
+        .vy-island.is-thisweek .vy-pennant-pole { stroke: #0c2440; stroke-width: 2.2; }
         /* SH-02 this-week banner scales with the map too — Orders re-audit 2: never below 12px on a
            phone, and it sits above the neighbouring island's number. */
         .vy-thisweek { font-size: max(12px, 2cqw); z-index: 2; }
+        .vy-thisweek.is-edge-left { left: 0; transform: none; }
+        .vy-thisweek.is-edge-right { left: auto; right: 0; transform: none; }
         .vy-num { font-size: max(12px, min(2.6cqw, 15px)); }
 
         /* AM-10: map on one side, messaging + legend on the other. Fills the
@@ -415,16 +448,29 @@
                                style="left: {{ $island['x'] }}%; top: {{ $island['y'] }}%;"
                                data-island-slug="{{ $island['slug'] }}"
                                title="{{ $loop->iteration }}. {{ $island['name'] }}">
-                                <span class="vy-badge">{{ $island['state'] === 'locked' ? '🔒' : $island['icon'] }}</span>
+                                {{-- IR-01..04: earned-progress ring, gold pennant when conquered, a wave for a polish due. No numbers. --}}
+                                <span class="vy-badge">
+                                    {{ $island['state'] === 'locked' ? '🔒' : $island['icon'] }}
+                                    @if ($island['ring'] ?? null)
+                                        <span class="vy-ring{{ $island['ring']['full'] ? ' is-full' : '' }}" data-ring="{{ $island['ring']['done'] }}/{{ $island['ring']['total'] }}" aria-hidden="true"><svg viewBox="0 0 40 40"><circle class="vy-ring-track" cx="20" cy="20" r="18" /><circle class="vy-ring-fill" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="{{ round($island['ring']['fraction'] * 100, 1) }} 100" /></svg></span>
+                                        @if ($island['ring']['full'])
+                                            <span class="vy-pennant" aria-hidden="true"><svg viewBox="0 0 16 20"><path class="vy-pennant-pole" d="M2 1v18" /><path class="vy-pennant-flag" d="M3 2l11 4.5L3 11z" /></svg></span>
+                                        @endif
+                                        @if ($island['ring']['wave'])
+                                            <span class="vy-wave" aria-hidden="true"><svg viewBox="0 0 24 12"><path d="M1 8c3-5 5-5 8 0s5 5 8 0 4-4 6-2" /></svg></span>
+                                        @endif
+                                    @endif
+                                </span>
                                 <span class="vy-num">{{ $loop->iteration }}</span>
                                 @if($island['this_week'] ?? false)
-                                    <span class="vy-thisweek">This week</span>
+                                    {{-- Near the map's edge the ribbon hangs inward so it is never clipped. --}}
+                                    <span class="vy-thisweek{{ $island['x'] < 18 ? ' is-edge-left' : ($island['x'] > 82 ? ' is-edge-right' : '') }}">This week</span>
                                 @endif
                             </a>
                         @endforeach
 
                         @if(isset($points[$currentIndex]))
-                            <x-my-boat class="vy-boat" style="left: {{ $islands[$currentIndex]['x'] }}%; top: {{ $islands[$currentIndex]['y'] }}%;" />
+                            <x-my-boat class="vy-boat{{ $islands[$currentIndex]['x'] < 12 ? ' is-flipped' : '' }}" style="left: {{ $islands[$currentIndex]['x'] }}%; top: {{ $islands[$currentIndex]['y'] }}%;" />
                         @endif
                     </div>
                 </x-map-viewport>

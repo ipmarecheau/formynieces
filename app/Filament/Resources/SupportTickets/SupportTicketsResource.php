@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\SupportTickets;
 
+use App\Filament\NavigationGroup;
 use App\Filament\Resources\SupportTickets\Pages\ListSupportTickets;
 use App\Filament\Resources\SupportTickets\Tables\SupportTicketsTable;
+use App\Filament\Support\SentenceCaseLabels;
 use App\Models\SupportTicket;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,13 +19,17 @@ use UnitEnum;
  */
 class SupportTicketsResource extends Resource
 {
+    use SentenceCaseLabels;
+
     protected static ?string $model = SupportTicket::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLifebuoy;
 
     protected static ?string $navigationLabel = 'Help inbox';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Website';
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Families;
+
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'help ticket';
 
@@ -39,6 +45,11 @@ class SupportTicketsResource extends Resource
     public static function getNavigationBadgeColor(): ?string
     {
         return 'danger';
+    }
+
+    public static function getNavigationBadgeTooltip(): string
+    {
+        return 'Open help tickets';
     }
 
     public static function table(Table $table): Table

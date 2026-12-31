@@ -52,7 +52,7 @@ it('the student welcome greets and sets sail, with no joining perks', function (
     $page = visit('/welcome');
 
     $page->assertNoJavascriptErrors()
-        ->assertSee('Welcome aboard')
+        ->assertSee('Ahoy, Amara')       // /welcome now lands on the Voyage greeting
         ->assertDontSee('joining gift')
         ->assertDontSee('Freeze all streaks')
         ->assertDontSee('Lifebuoy');
@@ -75,11 +75,11 @@ it('the guardian dashboard has controls but no reward economy or trial/upgrade c
     ]);
     $this->actingAs($guardian);
 
-    // The controls live in Settings (PH-05); the old ?section=rewards redirects there.
-    $page = visit('/account');
+    // PU redesign: the controls live on Progress under "Pause or retake".
+    $page = visit('/guardian/progress');
 
     $page->assertNoJavascriptErrors()
-        ->assertSee('Learning is on'); // honest-layer controls remain
+        ->assertSee('Pause or retake'); // honest-layer controls remain
 
     foreach (offerRemovalForbiddenTerms() as $term) {
         $page->assertDontSee($term);

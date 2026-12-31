@@ -80,8 +80,9 @@ it('shows the four bucket labels and an honest writing line', function () {
     Livewire::actingAs($c['guardian'])
         ->test(GuardianProgress::class)
         ->assertSeeText('Mastered')
-        ->assertSeeText('Probably known — being checked')   // PH-03: parent words for "in review"
-        ->assertSeeText('Working on')
+        ->assertSeeText('confirming')    // PU-06: "being checked" → "confirming" (parent words for "in review")
+        ->assertDontSeeText('being checked')
+        ->assertSeeText('working')       // PU-05: counted in "Where they need help"
         ->assertSeeText('Not started yet')
         ->assertSeeText('Writing')
         ->assertSeeText('No marked essays yet');
@@ -101,7 +102,8 @@ it('leads with actionable buckets, summarises mastery, and collapses upcoming', 
 
     Livewire::actingAs($c['guardian'])
         ->test(GuardianProgress::class)
-        ->assertSeeTextInOrder(['Working on', 'Not started yet'])   // actionable buckets lead, not-started last
+        // PU-05: "Where they need help" leads; not-started is last, folded under "What they've mastered".
+        ->assertSeeTextInOrder(['Where they need help', 'What they', 'Not started yet'])
         ->assertSee('1 of 4 mastered')                               // per-subject mastered/total summary (Math)
-        ->assertSee('<details class="p-more p-bucket">', false);    // the long lists fold behind a control
+        ->assertSee('<details class="p-more">', false);             // the long lists fold behind a control
 })->group('scenario:GD-08');

@@ -52,6 +52,8 @@
 | `guardian_account.feature` | @mvp | — (GA-01…06: details, password, billing) | guardian |
 | `guardian_family.feature` | @mvp | — (GF-01…07: add/manage children) | guardian |
 | `parent_home.feature` | @mvp | — (PH-01…07: parent app redesign: four tabs, child chips, one report for every number, honest new-child state, Settings with learning controls) | guardian |
+| `parent_onboarding_wizard.feature` | @guardian | PW-01…10: parent wizard after sign-up (name, relationship, child + Standard required; goals/worries/rhythm/updates optional), resume, Finish setup, catch-up for existing parents | guardian |
+| `parent_home_redesign.feature` | @guardian | PU-01…12: Voyage-styled Home/Progress/Family, Needs you + bottom sheets, word budgets, personalisation, AI tags, notification routing, pace one-story parity, pennant contrast | guardian |
 | `parent_notifications.feature` | @mvp | — (PD-01/02: end-of-day and gone-inactive summary; renumbered from PN-01/02 to end a clash with push) | guardian |
 | `push_notifications.feature` | @mvp | — (PN-01…08: self-hosted APNs/FCM push, token pruning) | guardian, student, system |
 | `local_reminders.feature` | @mvp | — (LR-01…08: on-device reminders for the day's voyage) | student |
@@ -60,6 +62,11 @@
 | `persona_agent.feature` | @mvp | — (PA-01…06: nightly stand-in users walk the app) | system |
 | `live_classes.feature` | @classes | CL-01…20 (one scenario @roadmap) | teacher, student, guardian |
 | `zoom_class.feature` | @classes | ZM-01…11: Zoom meeting inside the app (Meeting SDK) + activity panel | teacher, student |
+| `island_progress_ring.feature` | @student | IR-01…05: earned-progress ring, gold pennant and polish wave on overworld islands | student |
+| `pace_tailored_briefing.feature` | @guardian @student | PC-01…17: pace calculator — needed vs actual pace, tailored weekly cap, guardian-only pace-gap flag | guardian, student, system |
+| `sea_sprint.feature` | @guardian @student | SS-01…15 (SS-14: 3-month sprint closes once the 1-month window opens): SEA Sprint plan modes (3-month / 1-month), yield × weakness ranking, sprint route, readiness forecast | guardian, student |
+| `admin_teacher_pacing.feature` | @admin @classes | AP-01…03 + CV-01…03: pacing knobs, cap report and Student plans roster (admin); Voyage & plan controls in the Gradebook (teacher) | admin, teacher |
+| `admin_portal.feature` | @admin @classes | TD-01…10: teacher-first admin portal — SmoothSeas theme (dark mode, Smooth login), sidebar grouped by job with badges, "Today" dashboard (greeting + next class, needs you, class snapshot, week's minutes), Gradebook student cards at 390px, phone-friendly tables with honest empty states, phone-first Live class | admin, teacher |
 | `homework.feature` | @classes | HW-01…12 (one scenario @roadmap) | teacher, student, guardian |
 | `class_plans.feature` | @classes | CP-01…08: class plans, study loop, one to-do list | teacher, student, guardian |
 | `exam_drills.feature` | @classes | ED-01…04: fortnightly drills + gradebook | teacher, student, guardian |

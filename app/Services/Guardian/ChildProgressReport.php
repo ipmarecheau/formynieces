@@ -7,6 +7,7 @@ namespace App\Services\Guardian;
 use App\Models\DiagnosticSession;
 use App\Models\PracticeAttempt;
 use App\Models\StudentGuidedTime;
+use App\Models\StudentJourney;
 use App\Models\StudentProgress;
 use App\Models\StudentStreak;
 use App\Models\SyllabusModule;
@@ -14,7 +15,9 @@ use App\Models\User;
 use App\Models\WeeklyTarget;
 use App\Models\WritingSubmission;
 use App\Services\ExamAgentService;
+use App\Services\Pacing\CapResolver;
 use App\Services\Pacing\ExamDateResolver;
+use App\Services\Pacing\PaceCalculator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -44,7 +47,7 @@ class ChildProgressReport
     /** The bucket labels, in the order a parent can act on them. */
     public const BUCKET_LABELS = [
         'working' => 'Working on',
-        'checking' => 'Probably known — being checked',
+        'checking' => 'Probably known — confirming',
         'mastered' => 'Mastered',
         'not_started' => 'Not started yet',
     ];
@@ -63,7 +66,8 @@ class ChildProgressReport
      *   next_topic: ?string, exam: array{date: ?Carbon, label: ?string, days: ?int, passed: bool},
      *   pace: array{topics_behind: int, weeks_behind: int, plan: array<int, array{subject: string, per_week: int}>},
      *   writing: ?array{count: int, average: float, latest_at: Carbon, did_well: array<int, string>, try_next: ?string},
-     *   paused_since: ?Carbon, has_evidence: bool, updated_at: ?Carbon, analysis: array<string, mixed>
+     *   paused_since: ?Carbon, has_evidence: bool, updated_at: ?Carbon, analysis: array<string, mixed>,
+     *   quiet: ?string
      * }
      */
     public function for(User $child): array
@@ -89,9 +93,15 @@ class ChildProgressReport
             'has_evidence' => ($analysis['has_journey'] ?? false) && $answers >= self::EVIDENCE_MIN_ANSWERS,
             'updated_at' => $journey?->pace_recalculated_at,
             'analysis' => $analysis,
+            // PC-10: with the pace-tailored plan on for this child, ONE pace story — PaceCalculator's —
+            // drives the hero, the catch-up line and the Progress card. Null = the older term-calendar story.
+            'tailored' => $this->tailoredStory($child),
         ];
 
         $report['stage'] = $this->stage($child, $report);
+        // Polish pass: an on-course plan with nothing done for a week is never praised — 'new' (never
+        // practised) or 'lapsed' (nothing in the last 7 days); null when the child has been working.
+        $report['quiet'] = $report['stage'] === 'on_track' ? $this->quietness($child) : null;
         // The weekly note only speaks about an active plan — never a paused, unstarted or past-exam one.
         $report['has_evidence'] = $report['has_evidence'] && in_array($report['stage'], ['on_track', 'slightly_behind', 'behind'], true);
 
@@ -154,7 +164,8 @@ class ChildProgressReport
         $attempts = PracticeAttempt::where('student_id', $child->id)->where('created_at', '>=', $start)->get(['is_correct', 'created_at']);
         $time = StudentGuidedTime::where('student_id', $child->id)->where('day', '>=', $start->toDateString())->where('active_seconds', '>', 0)->get(['day', 'active_seconds']);
 
-        $days = $attempts->map(fn ($a): string => Carbon::parse($a->created_at)->toDateString())
+        // toBase(): with no attempts the mapped Eloquent collection would try getKey() on the merged dates.
+        $days = $attempts->toBase()->map(fn ($a): string => Carbon::parse($a->created_at)->toDateString())
             ->merge($time->map(fn ($t): string => Carbon::parse($t->day)->toDateString()))
             ->unique();
 
@@ -326,6 +337,10 @@ class ChildProgressReport
             return 'exam_passed';
         }
 
+        if ($report['tailored'] !== null) {
+            return $report['tailored']['gap'] ? 'behind' : 'on_track';
+        }
+
         $behind = $report['pace']['topics_behind'];
 
         return match (true) {
@@ -333,6 +348,30 @@ class ChildProgressReport
             $behind <= 3 => 'slightly_behind',
             default => 'behind',
         };
+    }
+
+    /**
+     * Polish pass: 'new' when the child has never practised, 'lapsed' when nothing was done in the
+     * last 7 days (no answers, no guided time, no topic progress or placement result, no weekly topic
+     * finished), else null.
+     */
+    private function quietness(User $child): ?string
+    {
+        $since = now()->subDays(7);
+
+        $recent = PracticeAttempt::where('student_id', $child->id)->where('created_at', '>=', $since)->exists()
+            || StudentGuidedTime::where('student_id', $child->id)->where('day', '>=', $since->toDateString())->where('active_seconds', '>', 0)->exists()
+            || StudentProgress::where('student_id', $child->id)->where('updated_at', '>=', $since)->exists()
+            || WeeklyTarget::where('student_id', $child->id)->where('is_completed', true)->where('updated_at', '>=', $since)->exists();
+
+        if ($recent) {
+            return null;
+        }
+
+        $ever = PracticeAttempt::where('student_id', $child->id)->exists()
+            || StudentGuidedTime::where('student_id', $child->id)->where('active_seconds', '>', 0)->exists();
+
+        return $ever ? 'lapsed' : 'new';
     }
 
     /**
@@ -384,7 +423,11 @@ class ChildProgressReport
                 'action' => ['label' => 'Set the SEA year', 'kind' => 'family'],
             ],
             'on_track' => [
-                'headline' => "{$name} is on track",
+                'headline' => match ($r['quiet']) {
+                    'new' => "{$name} is ready to start",
+                    'lapsed' => "{$name} had a quiet week",
+                    default => "{$name} is on track",
+                },
                 'detail' => $effort,
                 'action' => ['label' => 'See progress', 'kind' => 'progress'],
             ],
@@ -396,7 +439,13 @@ class ChildProgressReport
             default => [
                 'headline' => "{$name} is behind the plan",
                 'detail' => $this->catchUpLine($r).' '.$effort,
-                'action' => ['label' => 'See the catch-up plan', 'kind' => 'progress'],
+                // G-1: "See your options" only while the options are on Progress; once answered, the
+                // story says what was chosen and the button just opens Progress.
+                'action' => ['label' => match (true) {
+                    $r['tailored'] === null => 'See the catch-up plan',
+                    $r['tailored']['show_gap'] => 'See your options',
+                    default => 'See progress',
+                }, 'kind' => 'progress'],
             ],
         };
     }
@@ -421,6 +470,17 @@ class ChildProgressReport
     /** Behind, framed as feasible weekly steps — never a bare deficit. */
     private function catchUpLine(array $r): string
     {
+        if ($r['tailored'] !== null) {
+            $t = $r['tailored'];
+
+            // G-1: answered (snoozed) — say what was chosen and the honest outlook.
+            if ($t['gap'] && ! $t['show_gap'] && $t['choice'] !== null) {
+                return self::choiceWords($t['choice'], $t['choice_at']).' '.self::outlookLine($t);
+            }
+
+            return 'The plan needs about '.self::paceWords($t['needed']).' topics a week; lately it has been about '.self::paceWords($t['actual']).'.';
+        }
+
         $plan = $r['pace']['plan'];
 
         if ($plan === []) {
@@ -430,5 +490,116 @@ class ChildProgressReport
         $steps = implode(' and ', array_map(fn (array $p): string => "{$p['per_week']} {$p['subject']}", $plan));
 
         return "About {$steps} topics a week closes the gap — start with {$plan[0]['subject']}.";
+    }
+
+    /**
+     * PC-10: the tailored pace story for the grown-up, or null when the tailored plan is off for her.
+     *
+     * @return array{per_week: int, left: int, covered: int, needed: float, actual: float, gap: bool, show_gap: bool, enough_history: bool, mode: string, in_exam_window: bool, daily_minutes: int, choice: ?string, choice_at: ?Carbon}|null
+     */
+    private function tailoredStory(User $child): ?array
+    {
+        $caps = app(CapResolver::class);
+
+        if (! $caps->usesTailoredPace($child)) {
+            return null;
+        }
+
+        $pace = app(PaceCalculator::class)->calculate($child);
+        $journey = $child->studentJourney;
+
+        $teaching = max(0, (int) ($pace['teaching_weeks'] ?? 0));
+
+        return [
+            'per_week' => (int) $caps->tailoredCap($child),
+            // G-1: what her recent pace covers before the exam, of what is left.
+            'left' => (int) $pace['unmastered'],
+            'covered' => (int) min($pace['unmastered'], floor(max((float) $pace['actual_pace'], 0.0) * $teaching)),
+            'needed' => (float) $pace['needed_pace'],
+            'actual' => (float) $pace['actual_pace'],
+            'gap' => (bool) $pace['gap'],
+            'show_gap' => (bool) $pace['show_gap'],
+            'enough_history' => (bool) $pace['enough_history'],
+            'mode' => (string) $pace['mode'],
+            'in_exam_window' => (bool) $pace['in_exam_window'],
+            'daily_minutes' => (int) $pace['daily_minutes'],
+            'choice' => $journey?->pace_gap_choice,
+            'choice_at' => $journey?->pace_gap_choice_at,
+        ];
+    }
+
+    /** G-1: "You chose to add study time on 4 Jan." */
+    public static function choiceWords(?string $choice, ?Carbon $at): string
+    {
+        $what = match ($choice) {
+            StudentJourney::GAP_MORE_TIME => 'to add study time',
+            StudentJourney::GAP_NARROW_FOCUS => 'to sprint the big topics',
+            StudentJourney::GAP_ACCEPT_PARTIAL => 'to focus on what fits',
+            default => 'how to handle the pace',
+        };
+
+        return 'You chose '.$what.($at ? ' on '.$at->format('j M') : '').'.';
+    }
+
+    /**
+     * G-1: "At this pace, about 18 of the 40 topics left fit before SEA." Polish pass: when the pace
+     * covers next to nothing, encouragement and the pace that would do it instead of "about 0 of 86".
+     *
+     * @param  array{left: int, covered: int, needed?: float}  $tailored
+     */
+    public static function outlookLine(array $tailored): string
+    {
+        if (self::barelyCovers($tailored['covered'], $tailored['left'])) {
+            return self::startLine((float) ($tailored['needed'] ?? 0));
+        }
+
+        return "At this pace, about {$tailored['covered']} of the {$tailored['left']} topics left fit before SEA.";
+    }
+
+    /** Polish pass: under a twentieth of what is left is too little to state as an outlook. */
+    public static function barelyCovers(int $covered, int $left): bool
+    {
+        return $left > 0 && $covered * 20 < $left;
+    }
+
+    /** Polish pass: "Start practising to get on track — about 3 a week does it." */
+    public static function startLine(float $perWeek): string
+    {
+        return $perWeek > 0
+            ? 'Start practising to get on track — about '.max(1, (int) ceil($perWeek)).' a week does it.'
+            : 'Start practising to get on track — a little each week does it.';
+    }
+
+    /**
+     * P2: the headline in a gentler voice for a family that asked for confidence or worries about SEA —
+     * the same on Home and Progress.
+     *
+     * @param  array<string, mixed>  $report
+     */
+    public static function headlineFor(array $report, bool $soft): string
+    {
+        $name = $report['first_name'];
+
+        return $soft ? match ($report['stage']) {
+            'slightly_behind' => "{$name} is finding their stride",
+            'behind' => "{$name} needs a little boost",
+            default => $report['headline'],
+        } : $report['headline'];
+    }
+
+    /** P4: a pace a parent can read at a glance — whole topics, "under 1" rather than "0.7". */
+    public static function friendlyPace(float $pace): string
+    {
+        return match (true) {
+            $pace <= 0 => '0',
+            $pace < 1 => 'under 1',
+            default => (string) (int) round($pace),
+        };
+    }
+
+    /** "4", "2.5" — a pace for a sentence, at most one decimal. */
+    public static function paceWords(float $pace): string
+    {
+        return rtrim(rtrim(number_format($pace, 1), '0'), '.');
     }
 }

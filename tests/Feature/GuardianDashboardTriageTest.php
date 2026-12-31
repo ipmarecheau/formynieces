@@ -42,8 +42,7 @@ it('presents Math-first triage as weekly steps when the student is 4+ weeks behi
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
         ->assertSeeText('Aaliyah is behind the plan')
-        ->assertSeeText('topics a week closes the gap')
-        ->assertSeeText('start with Maths');
+        ->assertSeeText('See the catch-up plan');   // PU-03: one button; the steps live on Progress (below)
 
     // … and Progress holds the full catch-up plan.
     Livewire::actingAs($guardian)

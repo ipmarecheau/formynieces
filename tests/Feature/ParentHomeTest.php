@@ -56,9 +56,9 @@ it('leads Home with one status sentence, this week, and one action', function ()
     Livewire::actingAs($guardian)->test(GuardianDashboard::class)
         ->assertSeeText('Maya is on track')
         ->assertSeeText('This week')
-        ->assertSeeText('days active')
+        ->assertSeeText('days')          // PU-03: the days tile
         ->assertSeeText('See progress')
-        ->assertSeeText('Topics · all done');
+        ->assertSeeText('1/1');          // PU-03: the topics tile (was "Topics · all done")
 })->group('scenario:PH-01');
 
 it('gives the parent app four tabs, with Class holding the live class and practice papers', function () {
@@ -68,7 +68,8 @@ it('gives the parent app four tabs, with Class holding the live class and practi
     $this->actingAs($guardian)->get(route('guardian.dashboard'))
         ->assertOk()
         ->assertSee(route('guardian.class'))
-        ->assertSeeText('Settings')
+        ->assertSeeText('Family')        // PU-04: Family replaced Settings in the nav
+        ->assertDontSeeText('Settings')
         ->assertDontSeeText('Guardian Bridge');
 
     Livewire::actingAs($guardian)->test(GuardianClass::class)
@@ -93,17 +94,22 @@ it('remembers the chosen child across every tab', function () {
     $this->get(route('guardian.dashboard'))->assertSeeText('Zoe is');
     $this->get(route('guardian.progress'))->assertSee("Zoe's progress", false);
     $this->get(route('guardian.class'))->assertSee("Zoe's class", false);
-    $this->get(route('guardian.account'))->assertSee("Zoe's learning", false);
+    // PU-04: pause and retake (the learning controls) moved from Settings to the child's Progress.
+    $this->get(route('guardian.progress'))->assertSee("Zoe's learning", false);
 })->group('scenario:PH-02');
 
-it('shows child chips only when there is more than one child', function () {
+it('shows child chips even for one child, with an add chip', function () {
+    // PU-01 (2026-12-30) reverses "chips only for two or more": every family sees its child chip(s)
+    // with a status dot, plus "+".
     $guardian = phGuardian();
     phActiveChild($guardian, 'Alana Brown');
 
-    $this->actingAs($guardian)->get(route('guardian.dashboard'))->assertDontSee('Choose a child', false);
+    $this->actingAs($guardian)->get(route('guardian.dashboard'))
+        ->assertSee('Choose a child', false)
+        ->assertSee('aria-label="Add a child"', false);
 
     phActiveChild($guardian, 'Zoe Brown');
-    $this->get(route('guardian.dashboard'))->assertSee('Choose a child', false);
+    $this->get(route('guardian.dashboard'))->assertSeeText('Zoe');
 })->group('scenario:PH-02');
 
 it('refuses to choose a child who belongs to another parent', function () {
@@ -131,14 +137,14 @@ it('shows the same mastery count on Home and Progress, never counting inferred t
     $guardian = phGuardian();
     phActiveChild($guardian);
 
+    // PU-03/PU-06: Home's Road to SEA and Progress's ring agree; "being checked" now reads "confirming".
     $this->actingAs($guardian)->get(route('guardian.dashboard'))
-        ->assertSeeText('Topics mastered')
-        ->assertSeeText('2 of 3')
-        ->assertSeeText('1 being checked');
+        ->assertSeeText('2 of 3 topics');
 
     $this->get(route('guardian.progress'))
         ->assertSeeText('2 of 3')
-        ->assertSeeText('Probably known — being checked');
+        ->assertSeeText('1 confirming')
+        ->assertDontSeeText('being checked');
 })->group('scenario:PH-03');
 
 // ── PH-04 ────────────────────────────────────────────────────────────────
@@ -292,7 +298,8 @@ it('uses the AA text colours in the parent layout', function () {
     phActiveChild($guardian);
 
     $this->actingAs($guardian)->get(route('guardian.dashboard'))
-        ->assertSee('--ink-faint:#55697d', false) // audit r2 Harbour palette, still ≥ 5:1
+        // PU-11 (2026-12-30): the Voyage palette — #4d6580 is 5.4:1 on the sea-tinted ground, 6.0:1 on white.
+        ->assertSee('--ink-faint:#4d6580', false)
         ->assertSee('--warn:#9a4d0d', false)
         ->assertDontSee('--ink-faint:#6b8199', false);
 })->group('scenario:PH-07');

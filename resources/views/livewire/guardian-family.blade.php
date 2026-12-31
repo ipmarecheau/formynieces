@@ -33,151 +33,160 @@
         .fm-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; font-size:13px; font-weight:800; background:var(--amber-tint,#fdf0d5); color:#6b4400; }
         .fm-empty { font-size:14px; color:var(--ink-faint); font-style:italic; }
 
-        /* Family tree illustration */
-        .fm-tree { overflow-x:auto; padding:8px 0 4px; margin-bottom:16px; }
-        .fm-tree-inner { min-width:max-content; margin:0 auto; text-align:center; }
-        .fm-parents { display:inline-flex; align-items:center; gap:16px; }
-        .fm-amp { color:var(--ink-faint); font-weight:800; font-size:16px; }
-        .fm-node { border:1.5px solid var(--line); border-radius:12px; padding:9px 14px; background:var(--paper-2); min-width:118px; box-shadow:var(--shadow-sm); }
-        .fm-node .role { display:block; font-size:13px; font-weight:800; color:var(--teal-deep); }
-        .fm-node .nm { display:block; font-weight:800; color:var(--ink); font-size:14px; margin-top:2px; }
-        .fm-node .meta { display:block; font-size:13px; color:var(--ink-faint); margin-top:1px; }
-        .fm-node.is-guardian { border-color:var(--teal); }
-        .fm-node.is-child { border-color:var(--amber); }
-        .fm-node.is-placeholder { border-style:dashed; background:transparent; }
-        .fm-node.is-placeholder .nm { color:var(--ink-faint); font-weight:700; }
-        @media (max-width:640px) {
-            /* Let names wrap so both parents always fit across a phone. */
-            .fm-tree-inner { min-width:0; }
-            .fm-parents, .fm-branch { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
-            .fm-parents { flex-wrap:nowrap; }
-            .fm-node { min-width:0; padding:9px 10px; overflow-wrap:anywhere; }
-            .fm-parents .fm-node { flex:1 1 0; }
-            .fm-node .role { letter-spacing:.02em; }
-        }
-        .fm-trunk { width:2px; height:20px; background:var(--line); margin:2px auto 0; }
-        .fm-branch { position:relative; display:inline-flex; gap:16px; padding-top:20px; }
-        .fm-branch::before { content:''; position:absolute; top:0; left:24px; right:24px; height:2px; background:var(--line); }
-        .fm-branch.solo::before { display:none; }
-        .fm-kid { position:relative; }
-        .fm-kid::before { content:''; position:absolute; top:-20px; left:50%; width:2px; height:20px; background:var(--line); transform:translateX(-50%); }
+        /* PU-04: Family — each child as a compact card, the other parent, and your account. */
+        .fm-kid-h { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+        .fm-av { width:44px; height:44px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-family:'Fredoka',sans-serif; font-weight:600; font-size:20px; }
+        .fm-av.c0 { background:#fde68a; color:#4a3300; } .fm-av.c1 { background:#a5f3fc; color:#0c2440; } .fm-av.c2 { background:#fbcfe8; color:#5b1238; }
+        .fm-kid-h b { font-family:'Fredoka',sans-serif; font-size:19px; font-weight:600; color:var(--ink); }
+        .fm-field select { width:100%; min-height:48px; font-family:'Nunito',sans-serif; font-size:16px; color:var(--ink); background:var(--paper-2); border:1px solid var(--line); border-radius:11px; padding:10px 13px; }
+        .fm-more > summary { display:flex; align-items:center; min-height:44px; cursor:pointer; color:var(--sea); font-weight:800; font-size:15px; list-style:none; }
+        .fm-more > summary::-webkit-details-marker { display:none; }
+        .fm-rows a { display:flex; align-items:center; gap:12px; min-height:56px; border-top:1px solid var(--line); text-decoration:none; color:var(--ink); font-weight:800; font-size:16px; }
+        .fm-rows a:first-child { border-top:0; }
+        .fm-rows .ic { width:36px; height:36px; border-radius:12px; flex:none; background:var(--sea-tint); color:var(--sea); display:flex; align-items:center; justify-content:center; }
+        .fm-rows small { display:block; font-size:14px; font-weight:600; color:var(--ink-faint); }
+        /* Fix pass: Family in the Voyage's look — visual cards, chips, sheets. */
+        .fm-sec { font-family:'Fredoka',sans-serif; font-size:19px; font-weight:600; color:var(--ink); margin:20px 4px 10px; }
+        .fm-kids { display:flex; flex-direction:column; gap:10px; }
+        .fm-kid { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; background:var(--paper-2); border-radius:22px; padding:14px; box-shadow:var(--shadow-sm); }
+        .fm-kid .fm-av { width:52px; height:52px; font-size:22px; }
+        .fm-kid-b b { font-family:'Fredoka',sans-serif; font-size:19px; font-weight:600; color:var(--ink); }
+        .fm-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+        .fm-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:999px; font-size:13px; font-weight:800; background:var(--sea-tint); color:var(--sea-deep); }
+        .fm-chip.gold { background:#fef3c7; color:#6b4400; }
+        .fm-ring { position:relative; width:48px; height:48px; }
+        .fm-ring svg { width:48px; height:48px; }
+        .fm-ring em { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-style:normal; font-family:'Fredoka',sans-serif; font-weight:600; font-size:17px; color:var(--ink); }
+        .fm-isles { display:flex; flex-direction:column; align-items:center; gap:2px; }
+        .fm-isles small { font-size:12px; font-weight:800; color:var(--ink-faint); }
+        .fm-acts { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:8px; }
+        .fm-acts .g-btn { min-height:44px; padding:0 16px; font-size:15px; }
+        .fm-add { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:56px; border-radius:22px; border:2px dashed #9cc3db; background:transparent; color:var(--sea-deep); font-family:'Nunito',sans-serif; font-weight:800; font-size:16px; text-decoration:none; cursor:pointer; }
+        .fm-rows { background:var(--paper-2); border-radius:22px; padding:4px 16px; box-shadow:var(--shadow-sm); }
+        .fm-sheet-bg { position:fixed; inset:0; z-index:300; background:rgba(6,24,46,.55); display:flex; align-items:flex-end; justify-content:center; }
+        .fm-sheet { width:100%; max-width:520px; max-height:90vh; overflow:auto; background:var(--paper-2); border-radius:26px 26px 0 0; padding:18px 18px calc(22px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:12px; }
+        .fm-sheet h2 { font-family:'Fredoka',sans-serif; font-size:22px; font-weight:600; margin:0; }
+        .fm-sheet .g-btn { width:100%; }
     </style>
 
-    <a href="{{ route('guardian.account') }}" class="g-btn g-btn-quiet" style="margin-left:-6px;">← Settings</a>
-    <div class="fm-head">
-        <h1 class="fm-h1">Family</h1>
-        <p class="fm-sub">Your children's details and the other parent.</p>
-    </div>
+    <h1 class="g-page-h">Family</h1>
 
     @if ($flash)
         <div class="fm-flash" role="status">{{ $flash }}</div>
     @endif
 
-    {{-- Family tree illustration --}}
-    <div class="fm-card">
-        <div class="fm-tree">
-            <div class="fm-tree-inner">
-                <div class="fm-parents">
-                    <div class="fm-node is-guardian">
-                        <span class="role">You</span>
-                        <span class="nm">{{ $guardian->name }}</span>
-                    </div>
-                    <span class="fm-amp">&amp;</span>
-                    @if ($coParent)
-                        <div class="fm-node is-guardian">
-                            <span class="role">{{ $coParent->relationship ?: 'Other parent' }}</span>
-                            <span class="nm">{{ $coParent->name }}</span>
-                            <span class="meta">{{ ucfirst($coParent->status) }}</span>
-                        </div>
-                    @else
-                        <div class="fm-node is-placeholder">
-                            <span class="role">Other parent</span>
-                            <span class="nm">Not added yet</span>
-                        </div>
-                    @endif
-                </div>
-
-                @if ($students->isNotEmpty())
-                    <div class="fm-trunk"></div>
-                    <div class="fm-branch {{ $students->count() === 1 ? 'solo' : '' }}">
-                        @foreach ($students as $child)
-                            <div class="fm-kid">
-                                <div class="fm-node is-child">
-                                    <span class="role">Child</span>
-                                    <span class="nm">{{ $child->name }}</span>
-                                    @if ($child->birth_year)<span class="meta">Born {{ $child->birth_year }}</span>@endif
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
-        </div>
-    </div>
-
-    {{-- Children --}}
-    <div class="fm-card">
-        <h2>Children</h2>
-        <p class="fm-note">Only the name is required — birth year and school are optional and can be added anytime.</p>
-
+    {{-- Children: a visual card each — avatar, island ring, class and SEA chips; edits open a sheet. --}}
+    <h2 class="fm-sec">Children</h2>
+    <div class="fm-kids">
         @forelse ($students as $child)
-            <div class="fm-child" wire:key="child-{{ $child->id }}">
-                <div class="fm-grid">
-                    <div class="fm-field">
-                        <label for="child-{{ $child->id }}-name">Name</label>
-                        <input id="child-{{ $child->id }}-name" type="text" wire:model="children.{{ $child->id }}.name">
-                        @error("children.{$child->id}.name") <p class="fm-err">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="fm-field">
-                        <label for="child-{{ $child->id }}-birth_year">Birth year <span class="opt">(optional)</span></label>
-                        <input id="child-{{ $child->id }}-birth_year" type="number" min="2005" max="{{ now()->year }}" placeholder="e.g. 2016"
-                               wire:model="children.{{ $child->id }}.birth_year">
-                        @error("children.{$child->id}.birth_year") <p class="fm-err">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="fm-field">
-                        <label for="child-{{ $child->id }}-current_school">Current school <span class="opt">(optional)</span></label>
-                        <input id="child-{{ $child->id }}-current_school" type="text" placeholder="e.g. St. Mary&#39;s Government"
-                               wire:model="children.{{ $child->id }}.current_school">
-                        @error("children.{$child->id}.current_school") <p class="fm-err">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="fm-field">
-                        <label for="child-{{ $child->id }}-target_sea_year">SEA exam year <span class="opt">(sets the plan's deadline)</span></label>
-                        <input id="child-{{ $child->id }}-target_sea_year" type="number" min="2025" max="2035" placeholder="e.g. 2027"
-                               wire:model="children.{{ $child->id }}.target_sea_year">
-                        @error("children.{$child->id}.target_sea_year") <p class="fm-err">{{ $message }}</p> @enderror
+            @php
+                $card = $cards[$child->id];
+                $circ = 2 * M_PI * 20;
+                $pct = $card['total'] > 0 ? $card['conquered'] / $card['total'] : 0;
+            @endphp
+            <div class="fm-kid" wire:key="child-{{ $child->id }}">
+                <span class="fm-av c{{ $loop->index % 3 }}" aria-hidden="true">{{ mb_strtoupper(mb_substr($child->name, 0, 1)) }}</span>
+                <div class="fm-kid-b">
+                    <b>{{ $child->name }}</b>
+                    <div class="fm-chips">
+                        @if ($card['standard'])<span class="fm-chip"><x-guardian.icon name="school" :size="14" />Std {{ $card['standard'] }}</span>@endif
+                        <span class="fm-chip gold"><x-guardian.icon name="calendar" :size="14" />{{ $card['sea'] ? 'SEA '.$card['sea'] : 'SEA year?' }}</span>
                     </div>
                 </div>
-                <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-                    <button type="button" class="fm-btn" wire:click="saveChild({{ $child->id }})">Save {{ $child->name }}</button>
-                    <a href="{{ route('guardian.children') }}" class="fm-btn fm-btn-out" style="text-decoration:none;"><x-guardian.icon name="key" :size="18" /> Login and password</a>
+                {{-- Polish pass: the ring only once an island is conquered, captioned — never a bare "0". --}}
+                @if ($card['conquered'] > 0)
+                    <span class="fm-isles" role="img" aria-label="{{ $card['conquered'] }} of {{ $card['total'] }} islands" data-testid="isle-ring">
+                        <span class="fm-ring">
+                            <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="var(--sea-tint)" stroke-width="6"/><circle cx="24" cy="24" r="20" fill="none" stroke="var(--amber)" stroke-width="6" stroke-linecap="round" stroke-dasharray="{{ round($circ, 2) }}" stroke-dashoffset="{{ round($circ * (1 - $pct), 2) }}" transform="rotate(-90 24 24)"/></svg>
+                            <em>{{ $card['conquered'] }}</em>
+                        </span>
+                        <small>{{ $card['conquered'] === 1 ? 'Isle' : 'Isles' }}</small>
+                    </span>
+                @else
+                    <span></span>
+                @endif
+                <div class="fm-acts">
+                    <button type="button" class="g-btn g-btn-out" wire:click="edit({{ $child->id }})"><x-guardian.icon name="pen" :size="16" /> Edit</button>
+                    <a href="{{ route('guardian.children') }}" class="g-btn g-btn-out"><x-guardian.icon name="key" :size="16" /> Login and password</a>
                 </div>
             </div>
         @empty
             <p class="fm-empty">No children yet.</p>
         @endforelse
-
-        <a href="{{ route('child.setup') }}" wire:navigate class="fm-btn fm-btn-out" style="display:inline-block; text-decoration:none;"><x-guardian.icon name="plus" :size="18" /> Add another child</a>
+        <a href="{{ route('child.setup') }}" class="fm-add"><x-guardian.icon name="plus" :size="20" /> Add a child</a>
     </div>
 
-    {{-- Co-parent --}}
-    <div class="fm-card">
-        <h2>The other parent</h2>
-        <p class="fm-note">You can add one other parent or guardian. They'll get an email to join with this address.</p>
-
-        @if ($coParent)
-            <div class="fm-cp" wire:key="cp-{{ $coParent->id }}">
-                <div class="who">
-                    <b>{{ $coParent->name }}</b> <span>· {{ $coParent->email }}</span>
-                    @if ($coParent->relationship)<span>· {{ $coParent->relationship }}</span>@endif
-                    <div style="margin-top:4px;"><span class="fm-badge">{{ ucfirst($coParent->status) }}</span></div>
+    {{-- The other parent: one card with their relationship icon; the invite is a sheet. --}}
+    <h2 class="fm-sec">The other parent</h2>
+    @if ($coParent)
+        <div class="fm-kid" wire:key="cp-{{ $coParent->id }}">
+            <span class="fm-av c1" aria-hidden="true"><x-guardian.icon :name="in_array($coParent->relationship, ['grandparent', 'aunt_uncle', 'sibling'], true) ? 'users' : 'heart'" :size="20" /></span>
+            <div class="fm-kid-b">
+                <b>{{ $coParent->name }}</b>
+                <div class="fm-chips">
+                    @if ($coParent->relationship)<span class="fm-chip">{{ \App\Models\GuardianProfile::relationshipLabel($coParent->relationship) }}</span>@endif
+                    <span class="fm-chip gold">{{ ucfirst($coParent->status) }}</span>
                 </div>
-                <button type="button" class="fm-btn fm-btn-danger"
+            </div>
+            <div class="fm-acts">
+                <button type="button" class="g-btn g-btn-quiet"
                         wire:click="removeCoParent({{ $coParent->id }})"
                         wire:confirm="Remove {{ $coParent->name }} as the other parent?">Remove</button>
             </div>
-        @else
-        <form wire:submit="addCoParent">
-            <div class="fm-grid">
+        </div>
+    @else
+        <button type="button" class="fm-add" wire:click="invite"><x-guardian.icon name="mail" :size="20" /> Invite the other parent</button>
+    @endif
+
+    {{-- PU-04: the parent's own account lives under Family — icon rows. --}}
+    <h2 class="fm-sec">You</h2>
+    <nav class="fm-rows" aria-label="Your account">
+        <a href="{{ route('guardian.account') }}#profile"><span class="ic"><x-guardian.icon name="user" :size="18" /></span><span>Profile<small>{{ $guardian->name }}</small></span></a>
+        <a href="{{ route('guardian.account') }}#updates"><span class="ic"><x-guardian.icon name="bell" :size="18" /></span><span>Updates<small>{{ \App\Models\GuardianProfile::DIGEST_FREQUENCIES[$guardian->guardianProfile?->frequency() ?? \App\Models\GuardianProfile::DIGEST_DEFAULT] }}</small></span></a>
+        <a href="{{ route('guardian.account') }}#billing"><span class="ic"><x-guardian.icon name="card" :size="18" /></span><span>Billing</span></a>
+    </nav>
+
+    {{-- Sheets (server-rendered; no Alpine around the buttons). --}}
+    @if ($editing && isset($children[$editing]))
+        @php($ed = $students->firstWhere('id', $editing))
+        <div class="fm-sheet-bg" role="dialog" aria-modal="true" aria-labelledby="fm-sheet-h">
+            <form class="fm-sheet" wire:submit="saveChild({{ $editing }})">
+                <h2 id="fm-sheet-h">Edit {{ $ed->name }}</h2>
+                <div class="fm-field">
+                    <label for="child-{{ $editing }}-name">Name</label>
+                    <input id="child-{{ $editing }}-name" type="text" wire:model="children.{{ $editing }}.name">
+                    @error("children.{$editing}.name") <p class="fm-err">{{ $message }}</p> @enderror
+                </div>
+                <div class="fm-field">
+                    <label for="child-{{ $editing }}-target_sea_year">SEA year</label>
+                    <select id="child-{{ $editing }}-target_sea_year" wire:model="children.{{ $editing }}.target_sea_year" @if ($focusSeaYear) autofocus data-deep-focus @endif>
+                        <option value="">Not set</option>
+                        @php($years = \App\Services\Onboarding\SeaYears::options())
+                        @if ($ed->target_sea_year && ! isset($years[$ed->target_sea_year]))<option value="{{ $ed->target_sea_year }}">{{ $ed->target_sea_year }}</option>@endif
+                        @foreach ($years as $year => $label)<option value="{{ $year }}">{{ $label }}</option>@endforeach
+                    </select>
+                    @error("children.{$editing}.target_sea_year") <p class="fm-err">{{ $message }}</p> @enderror
+                </div>
+                <div class="fm-grid">
+                    <div class="fm-field">
+                        <label for="child-{{ $editing }}-current_school">School <span class="opt">(optional)</span></label>
+                        <input id="child-{{ $editing }}-current_school" type="text" wire:model="children.{{ $editing }}.current_school">
+                        @error("children.{$editing}.current_school") <p class="fm-err">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="fm-field">
+                        <label for="child-{{ $editing }}-birth_year">Birth year <span class="opt">(optional)</span></label>
+                        <input id="child-{{ $editing }}-birth_year" type="number" min="2005" max="{{ now()->year }}" wire:model="children.{{ $editing }}.birth_year">
+                        @error("children.{$editing}.birth_year") <p class="fm-err">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+                <button type="submit" class="g-btn">Save</button>
+                <button type="button" class="g-btn g-btn-quiet" wire:click="closeSheet">Cancel</button>
+            </form>
+        </div>
+    @elseif ($inviting && ! $coParent)
+        <div class="fm-sheet-bg" role="dialog" aria-modal="true" aria-labelledby="fm-sheet-h">
+            <form class="fm-sheet" wire:submit="addCoParent">
+                <h2 id="fm-sheet-h">Invite the other parent</h2>
                 <div class="fm-field">
                     <label for="co-name">Their name</label>
                     <input id="co-name" type="text" wire:model="coName" placeholder="e.g. Marcus Thomas">
@@ -189,19 +198,24 @@
                     @error('coEmail') <p class="fm-err">{{ $message }}</p> @enderror
                 </div>
                 <div class="fm-field">
-                    <label for="co-relationship">Relationship <span class="opt">(optional)</span></label>
-                    <input id="co-relationship" type="text" wire:model="coRelationship" placeholder="e.g. Father, Aunt">
+                    <label for="co-relationship">They are <span class="opt">(optional)</span></label>
+                    <select id="co-relationship" wire:model="coRelationship">
+                        <option value="">Choose</option>
+                        @foreach (\App\Models\GuardianProfile::RELATIONSHIPS as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach
+                    </select>
                     @error('coRelationship') <p class="fm-err">{{ $message }}</p> @enderror
                 </div>
-            </div>
-            <button type="submit" class="fm-btn">Send invitation</button>
-        </form>
-        @endif
-    </div>
+                <button type="submit" class="g-btn">Send invitation</button>
+                <button type="button" class="g-btn g-btn-quiet" wire:click="closeSheet">Cancel</button>
+            </form>
+        </div>
+    @endif
     {{-- Audit r2 N9: a link to #child-{id}-{field} (Home's "Set the SEA year") lands on that field, focused. --}}
     <script>
         (function () {
             var field = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+            // Polish pass: a bare ?edit= deep link opens the sheet on the SEA year field.
+            field = field || document.querySelector('[data-deep-focus]');
             if (field && field.matches('input, select')) {
                 field.scrollIntoView({ block: 'center' });
                 field.focus({ preventScroll: true });

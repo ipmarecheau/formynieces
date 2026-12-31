@@ -2,10 +2,13 @@
 
 namespace App\Filament\Resources\SyllabusModules;
 
+use App\Filament\NavigationGroup;
 use App\Filament\Resources\SyllabusModules\Pages\CreateSyllabusModule;
 use App\Filament\Resources\SyllabusModules\Pages\EditSyllabusModule;
 use App\Filament\Resources\SyllabusModules\Pages\ListSyllabusModules;
+use App\Filament\Support\SentenceCaseLabels;
 use App\Models\SyllabusModule;
+use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -17,18 +20,26 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class SyllabusModuleResource extends Resource
 {
+    use SentenceCaseLabels;
+
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Content;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;
+
     protected static ?string $model = SyllabusModule::class;
 
-    protected static ?string $navigationLabel = 'Syllabus Modules';
+    protected static ?string $navigationLabel = 'Syllabus';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 7;
 
     public static function form(Schema $schema): Schema
     {

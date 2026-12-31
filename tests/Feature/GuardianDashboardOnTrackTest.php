@@ -48,7 +48,7 @@ it('leads with affirmation and presents no action items on an on-track week', fu
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
         ->assertSeeText('Aaliyah is on track')   // PH-01: the affirmation leads
-        ->assertSeeText('Topics · all done')      // nothing to carry into next week
+        ->assertSeeText('On course')              // PU-03: the hero's status pill (was "Topics · all done")
         ->assertDontSeeText('Catch-up plan')
         ->assertDontSeeText('behind');
 })->group('scenario:GD-03');

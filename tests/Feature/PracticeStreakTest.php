@@ -60,22 +60,3 @@ it('advances the practice streak when a practice attempt is recorded', function 
     $streak = StudentStreak::where('student_id', $student->id)->where('type', 'practice')->first();
     expect($streak->count)->toBe(5);
 })->group('scenario:ML-01');
-
-it('shows the practice day streak on the student dashboard', function () {
-    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
-
-    $student = ml01Student();
-    StudentStreak::create([
-        'student_id' => $student->id,
-        'type' => 'practice',
-        'count' => 5,
-        'last_activity_date' => Carbon::today()->toDateString(),
-    ]);
-
-    // Students have synthetic emails and are never "verified"; their dashboard
-    // is served at /my-map (auth-only), not the verified-gated /dashboard.
-    $this->actingAs($student)
-        ->get('/my-map')
-        ->assertOk()
-        ->assertSeeText('5 day practice streak');
-})->group('scenario:ML-01');

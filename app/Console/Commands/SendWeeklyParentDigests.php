@@ -5,6 +5,9 @@ namespace App\Console\Commands;
 use App\Models\User;
 use App\Notifications\WeeklyParentDigestNotification;
 use App\Services\Guardian\ChildProgressReport;
+use App\Services\Guardian\NotificationRouting;
+use App\Services\Push\PushMessage;
+use App\Services\Push\PushSender;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -39,6 +42,17 @@ class SendWeeklyParentDigests extends Command
                     $guardian->students->map(fn (User $child): array => $reports->for($child))->values()->all(),
                 ));
                 $sent++;
+
+                // PU-10: the digest also as an app push for a parent who chose it.
+                if (NotificationRouting::chose($guardian, NotificationRouting::WEEKLY_DIGEST, 'push')) {
+                    app(PushSender::class)->send(PushMessage::standard(
+                        userId: $guardian->id,
+                        type: 'weekly.digest',
+                        title: 'Your week on SmoothSeas',
+                        body: 'Tap to see how the week went.',
+                        data: ['deep_link' => '/guardian/dashboard'],
+                    ));
+                }
             });
 
         $this->info("Sent {$sent} weekly digest(s).");

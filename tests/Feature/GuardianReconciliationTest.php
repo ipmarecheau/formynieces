@@ -68,12 +68,16 @@ it('shows the reconciliation prompt on the parent portal for a pending child', f
         ->get(route('dashboard'))
         ->assertRedirect(route('guardian.dashboard'));
 
+    // PU-02 (2026-12-30): the decision is a Needs-you row; the choice opens in a bottom sheet, reworded —
+    // no "you can't change this later" warning any more (the brief drops it).
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
+        ->assertSeeText('focus areas')
+        ->call('openSheet', 'placement')
         ->assertSee('Fractions')
         ->assertSee('Follow the placement check')
-        ->assertSee('Keep the areas')
-        ->assertSee('change this later');
+        ->assertSee('Keep my list')
+        ->assertDontSee('change this later');
 })->group('scenario:RR-04');
 
 it('proceeds with the diagnostic from the parent portal', function () {
@@ -114,9 +118,10 @@ it('shows the guardian where the diagnostic differs from her stated weak areas',
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
+        ->call('openSheet', 'placement')
         ->assertSee('Fractions')
         ->assertSee('Follow the placement check')
-        ->assertSee('Keep the areas');
+        ->assertSee('Keep my list');
 })->group('scenario:RR-04');
 
 it('proceeds with the diagnostic, completing onboarding and generating the roadmap', function () {
@@ -160,6 +165,7 @@ it('shows no reconciliation prompt when the diagnostic did not clear a flagged s
 
     Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
+        ->call('openSheet', 'placement')
         ->assertDontSee('Follow the placement check');
 })->group('scenario:RR-04');
 
@@ -168,9 +174,10 @@ it('surfaces the pending reconciliation for decision and lifts the hold when res
 
     $page = Livewire::actingAs($guardian)
         ->test(GuardianDashboard::class)
-        ->assertSee('A quick decision for')   // prominent banner (PH redesign wording)
+        ->assertSeeText('Needs you')          // PU-02: surfaced in Needs you (was a banner)
+        ->call('openSheet', 'placement')
         ->assertSee('Follow the placement check')
-        ->assertSee('Keep the areas I named');
+        ->assertSee('Keep my list');
 
     $page->call('proceedWithDiagnostic');
     expect(app(DiagnosticReconciliation::class)->isPending($student->refresh()))->toBeFalse();

@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\GuardianAccount;
+use App\Models\GuardianProfile;
 use App\Models\Invoice;
 use App\Models\User;
 use App\Notifications\VerifyEmailWithCode;
@@ -13,11 +14,15 @@ uses(RefreshDatabase::class);
 
 function guardian(array $attributes = []): User
 {
-    return User::factory()->create(array_merge([
+    $guardian = User::factory()->create(array_merge([
         'role' => 'guardian',
         'age_attested_at' => now(),
         'phone' => '+18685551234',
     ], $attributes));
+    // Polish pass: /account waits for the parent wizard, so these parents have finished it.
+    GuardianProfile::factory()->onboarded()->create(['user_id' => $guardian->id]);
+
+    return $guardian;
 }
 
 it('renders the account page with profile, billing and history', function () {

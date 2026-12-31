@@ -229,6 +229,7 @@ it('saves a Zoom meeting link with its passcode and reads the meeting number fro
     $this->actingAs(User::factory()->create(['role' => 'admin']));
 
     Livewire::test(LiveClass::class)
+        ->set('group', 'foundation') // mount() opens on whichever class runs next, which depends on the clock
         ->set('meetingUrl', 'https://us05web.zoom.us/j/'.ZM_MEETING.'?pwd=EnCrYpTeD')
         ->set('meetingPasscode', ZM_PASSCODE)
         ->call('saveMeetingUrl')

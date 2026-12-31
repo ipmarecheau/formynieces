@@ -7,6 +7,7 @@ use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Models\WritingPrompt;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Browser (Playwright) verification at phone size. The iOS and Android apps show these
@@ -18,13 +19,19 @@ beforeEach(function () {
 
 function phoneStudent(): User
 {
-    return User::factory()->create([
+    $student = User::factory()->create([
         'role' => 'student',
         'onboarding_completed_at' => now(),
         'welcomed_at' => now(),
         'tour_stage' => 'done',
-        'seen_guides' => ['tour', 'voyage', 'island', 'practice', 'lesson', 'writing'],
+        'seen_guides' => ['tour', 'voyage', 'island', 'practice', 'lesson', 'writing', 'orders'],
     ]);
+
+    // Today's briefing already seen (as SmoothBriefing::dismiss() records it), so its
+    // overlay is not sitting over the Voyage's buttons.
+    Cache::forever("smooth-briefed:{$student->id}", Carbon::today()->toDateString());
+
+    return $student;
 }
 
 function phoneModule(): SyllabusModule
@@ -166,7 +173,17 @@ it('puts progress, not set-up cards, first on the parent dashboard', function ()
 
     $page = visit('/guardian/dashboard')->resize(390, 844);
 
-    expect($page->script("() => document.querySelector('#week-h').getBoundingClientRect().top < innerHeight"))->toBeTrue();
+    // Home redesign: the hero (islands-conquered ring + status) leads, above the fold and
+    // ahead of any set-up block ("Needs you" / "Getting started").
+    expect($page->script(<<<'JS'
+        () => {
+            const hero = document.querySelector('.h-hero');
+            const setup = document.querySelector('[data-testid="needs-you"], .h-steps');
+            if (! hero || ! hero.querySelector('.h-ring')) return false;
+            const top = hero.getBoundingClientRect().top;
+            return top < innerHeight && (! setup || top < setup.getBoundingClientRect().top);
+        }
+    JS))->toBeTrue();
 });
 
 it('CO-16: the Voyage never scrolls sideways on a phone, so the orders buttons and the rolled-up tab stay on screen', function () {

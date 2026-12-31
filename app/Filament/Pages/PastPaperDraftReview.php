@@ -2,32 +2,46 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\NavigationGroup;
 use App\Models\PastPaper;
 use App\Models\PastPaperQuestion;
 use App\Models\SyllabusModule;
+use App\Services\PastPapers\PastPaperIllustrationVectorizer;
+use App\Services\PastPapers\PastPaperPageVisionExtractor;
+use App\Services\PastPapers\PastPaperTopicMapper;
+use App\Services\PastPapers\SvgSanitizer;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Storage;
-use App\Services\PastPapers\PastPaperTopicMapper;
-use App\Services\PastPapers\PastPaperIllustrationVectorizer;
-use App\Services\PastPapers\PastPaperPageVisionExtractor;
-use App\Services\PastPapers\SvgSanitizer;
+use UnitEnum;
 
 class PastPaperDraftReview extends Page
 {
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Content;
+
+    protected static ?int $navigationSort = 5;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentMagnifyingGlass;
-    protected static ?string $navigationLabel = 'Past Paper Drafts';
+
+    protected static ?string $navigationLabel = 'Past paper drafts';
+
     protected static ?string $title = 'Past Paper Draft Review';
+
     protected string $view = 'filament.pages.past-paper-draft-review';
 
     public array $draftFiles = [];
+
     public ?string $selectedDraft = null;
+
     public int $sourcePage = 1;
+
     public int $sourcePageCount = 1;
+
     public int $reviewIndex = 0;
+
     /** @var array<string, mixed> */
     public array $draft = [];
 
@@ -50,7 +64,8 @@ class PastPaperDraftReview extends Page
     {
         return [
             Action::make('refresh')->label('Refresh drafts')->icon(Heroicon::ArrowPath)->action(function (): void {
-                $this->refreshFiles(); $this->loadDraft();
+                $this->refreshFiles();
+                $this->loadDraft();
             }),
             Action::make('save')->label('Save draft')->icon(Heroicon::Check)->action(fn () => $this->saveDraft()),
             Action::make('map')->label('Map SEA metadata')->icon(Heroicon::OutlinedTag)->action(fn (PastPaperTopicMapper $mapper) => $this->mapTopics($mapper)),
@@ -68,7 +83,11 @@ class PastPaperDraftReview extends Page
 
     private function loadDraft(): void
     {
-        if (! $this->selectedDraft || ! in_array($this->selectedDraft, $this->draftFiles, true)) { $this->draft = []; return; }
+        if (! $this->selectedDraft || ! in_array($this->selectedDraft, $this->draftFiles, true)) {
+            $this->draft = [];
+
+            return;
+        }
         $path = 'past-paper-source/extractions/'.$this->selectedDraft;
         $this->draft = json_decode(Storage::disk('local')->get($path), true) ?: [];
         $manifest = 'past-paper-source/manifest.json';
@@ -81,7 +100,9 @@ class PastPaperDraftReview extends Page
 
     public function saveDraft(): void
     {
-        if (! $this->selectedDraft) return;
+        if (! $this->selectedDraft) {
+            return;
+        }
         Storage::disk('local')->put('past-paper-source/extractions/'.$this->selectedDraft, json_encode($this->draft, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
         Notification::make()->title('Draft saved')->success()->send();
     }
@@ -166,8 +187,11 @@ class PastPaperDraftReview extends Page
 
     private function moduleFor(array $row): ?SyllabusModule
     {
-        if (! empty($row['module_code'])) return SyllabusModule::where('code', $row['module_code'])->first();
+        if (! empty($row['module_code'])) {
+            return SyllabusModule::where('code', $row['module_code'])->first();
+        }
         $topic = trim((string) ($row['topic'] ?? ''));
+
         return $topic === '' ? null : SyllabusModule::where('topic', 'like', '%'.$topic.'%')->first();
     }
 

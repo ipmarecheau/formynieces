@@ -48,6 +48,8 @@ final class VoyageController extends Controller
                 ->pluck('id')
                 ->intersect($thisWeekModuleIds)
                 ->isNotEmpty();
+            // IR-01..04: the marker's earned-progress ring (null on a locked island).
+            $island['ring'] = AdventureMapBuilder::ringFor($island);
         }
         unset($island);
 

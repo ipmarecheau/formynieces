@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\GuardianProfile;
 use App\Models\User;
 use App\Services\Push\PushMessage;
 use App\Services\Push\Transports\ApnsTransport;
@@ -13,7 +14,11 @@ const OLD_APP_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Apple
 
 function nativeGuardian(): User
 {
-    return User::factory()->create(['role' => 'guardian', 'email_verified_at' => now()]);
+    $guardian = User::factory()->create(['role' => 'guardian', 'email_verified_at' => now()]);
+    // PW-02: a settled parent (wizard done), so Home renders rather than sending them to the wizard.
+    GuardianProfile::factory()->onboarded()->create(['user_id' => $guardian->id]);
+
+    return $guardian;
 }
 
 function nativeChild(?User $guardian = null): User

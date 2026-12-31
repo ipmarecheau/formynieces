@@ -2,12 +2,16 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\NavigationGroup;
+use App\Filament\Pages\Concerns\HasIconHeading;
 use App\Models\User;
 use App\Services\Admin\ActivityEvent;
 use App\Services\Admin\StudentActivityLog;
+use App\Services\Classes\TeachingToday;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Livewire\Attributes\Url;
 use UnitEnum;
 
 /**
@@ -17,17 +21,35 @@ use UnitEnum;
  */
 class StudentLogs extends Page
 {
+    use HasIconHeading;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static ?string $navigationLabel = 'Student Logs';
+    protected static ?string $navigationLabel = 'Student logs';
 
-    protected static ?string $title = 'Student Logs';
+    protected static ?string $title = 'Student logs';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Website';
+    protected ?string $subheading = 'One child\'s recent activity, newest first.';
+
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Students;
+
+    protected static ?int $navigationSort = 5;
 
     protected string $view = 'filament.pages.student-logs';
 
     public ?int $studentId = null;
+
+    /** TD-04: opened from Today's "quiet all week" tile — show those children first. */
+    #[Url]
+    public bool $quiet = false;
+
+    /**
+     * @return array<int, string> the children Today counts as quiet all week
+     */
+    public function quietStudents(): array
+    {
+        return $this->quiet ? TeachingToday::quietStudents()->orderBy('name')->pluck('name', 'id')->all() : [];
+    }
 
     /**
      * @return array<int, string>

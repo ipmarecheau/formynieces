@@ -1,7 +1,7 @@
 @mvp @guardian
 Feature: Parent app — one clear home per child
-  The parent app (redesigned 2026-12-14) has four tabs: Home, Progress, Class and
-  Settings. A parent with several children picks one from chips in the top bar,
+  The parent app (redesigned 2026-12-14; restyled 2026-12-30, see parent_home_redesign)
+  has four tabs: Home, Progress, Class and Family. A parent with several children picks one from chips in the top bar,
   and every tab follows that choice. Home answers "how is my child doing?" in one
   sentence, shows this week's effort and gives one next action. Every number on
   every tab comes from one report (ChildProgressReport), so Home and Progress
@@ -21,7 +21,7 @@ Feature: Parent app — one clear home per child
   Scenario: The chosen child is remembered on every tab
     Given a guardian with two children
     When they choose the second child from the top bar
-    Then Home, Progress, Class and Settings all show the second child
+    Then Home, Progress, Class and Family all show the second child
     And a guardian cannot choose a child who is not theirs
 
   @scenario:PH-03
@@ -29,7 +29,7 @@ Feature: Parent app — one clear home per child
     Given a guardian whose child has mastered some topics
     When they compare Home and Progress
     Then both show the same "N of M topics mastered"
-    And topics the placement check credited are shown as "being checked", never as mastered
+    And topics the placement check credited are shown as "confirming", never as mastered
 
   @scenario:PH-04
   Scenario: A new child is "getting started", never "behind"
@@ -41,9 +41,9 @@ Feature: Parent app — one clear home per child
     And the weekly note and exam projection wait until there is enough evidence
 
   @scenario:PH-05
-  Scenario: Settings holds learning controls, logins and the account with clear state
-    Given a guardian on Settings
-    Then they see whether learning is on or paused for the chosen child
+  Scenario: Learning controls sit on Progress; logins and the account sit under Family, with clear state
+    Given a guardian on the child's Progress, or on Family and its account page
+    Then Progress shows whether learning is on or paused for the chosen child
     And pausing and retaking the placement check ask first and confirm afterwards
     And the phone number is optional
     And billing shows the real plan and status, not a placeholder

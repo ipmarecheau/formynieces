@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ContactMessages\Tables;
 
+use App\Filament\Support\PersonColumn;
 use App\Models\ContactMessage;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\IconColumn;
@@ -17,13 +18,14 @@ class ContactMessagesTable
                 IconColumn::make('handled')
                     ->label('Handled')
                     ->boolean(),
-                TextColumn::make('name')
+                PersonColumn::make('name')
                     ->label('From')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('email')
                     ->searchable()
-                    ->copyable(),
+                    ->copyable()
+                    ->visibleFrom('md'),
                 TextColumn::make('topic')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -35,6 +37,8 @@ class ContactMessagesTable
                     }),
                 TextColumn::make('message')
                     ->limit(80)
+                    ->wrap()
+                    ->visibleFrom('md')
                     ->tooltip(fn (ContactMessage $record): string => $record->message),
                 TextColumn::make('created_at')
                     ->label('Received')

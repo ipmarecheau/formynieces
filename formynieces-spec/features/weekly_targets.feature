@@ -58,6 +58,10 @@ Feature: Weekly targets and pacing
     And the re-paced plan with its explanation is published to the guardian dashboard
     And the guardian is told how many weeks behind an on-track Std 5 student the child is
     And the student's map state contains no deficit language
+    # PC-15 (2026-12-30): with the pace-tailored cap switched on (off by default), the raised pace
+    # is never more than her planned study time fits. Separately, and for EVERY child whatever the
+    # switch says: a week trimmed back to her pace only gives back levels she hasn't touched —
+    # a level she has started always stays (a global fix to the pacing-audit trim).
 
   @v1.1
   Rule: A guardian can pause and resume the journey without shame
@@ -82,3 +86,6 @@ Feature: Weekly targets and pacing
       When the weekly pace is checked
       Then they are measured against that class's plan (about 2 new topics a week, at most 3)
       And they are not warned as "behind" for missing the Standard 5 accelerated pace
+      # PC-12 (2026-12-30): this class keeps its own weekly cap even with the pace-tailored cap on.
+      # The Standard 5 accelerated class (no weekly_cap) moves to the tailored cap when it is
+      # switched on, with a floor of 4 levels a week.

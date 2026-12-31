@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\GuardianProfile;
 use App\Models\User;
 
 it('lets a verified guardian with no child log in, land on the dashboard, and add a child', function () {
@@ -9,6 +10,9 @@ it('lets a verified guardian with no child log in, land on the dashboard, and ad
         'email' => 'browser-guardian@example.test',
         // UserFactory default password is "password".
     ]);
+    // PW-02: she has finished the parent wizard (e.g. her child was later removed), so Home
+    // opens with the Add child empty state rather than handing her to /parent-setup.
+    GuardianProfile::factory()->onboarded()->create(['user_id' => $guardian->id]);
 
     $page = visit('/login');
 
@@ -27,12 +31,12 @@ it('lets a verified guardian with no child log in, land on the dashboard, and ad
         ->assertPathContains('child-setup');
 
     // Create her first child, one step at a time: name (the login is previewed), then
-    // the SEA year from the chips. The password is generated (no password fields).
-    $currentYear = now()->year;
+    // her class from the chips (GO-19: the SEA year is worked out from the Standard).
+    // The password is generated (no password fields).
     $page->type('#name', 'Amara Okafor')
         ->assertSeeIn('#username-preview', 'aokaf')
         ->click('.rw-next')
-        ->click("label.year-chip:has(input[value=\"{$currentYear}\"])")
+        ->click('label.year-chip:has(input[value="5"])')
         ->click('button[type=submit]');
 
     // The student is created and linked to the guardian, with no verification step.

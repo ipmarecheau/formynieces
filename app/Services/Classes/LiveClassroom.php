@@ -43,7 +43,7 @@ class LiveClassroom
      */
     public function tiles(ClassSession $session, bool $stuckFirst = false): Collection
     {
-        $students = $this->timetable->studentsIn($session->class_group)->orderBy('name')->get(['id', 'name']);
+        $students = $this->timetable->activeStudentsIn($session->class_group)->orderBy('name')->get(['id', 'name']);
         $joined = $session->attendances()->pluck('joined_at', 'student_id');
         $sentWork = $session->messages()->where('kind', ClassMessage::KIND_PRACTICE)->pluck('student_id')->flip();
         $attempts = PracticeAttempt::query()
@@ -95,11 +95,9 @@ class LiveClassroom
             ];
         });
 
-        if ($stuckFirst) {
-            $tiles = $tiles->sortBy(fn (array $tile): string => ($tile['stuck'] ? '0' : '1').$tile['name']);
-        }
-
-        return $tiles->values();
+        // TD-18: who is here comes before who is not; with "stuck first" on, stuck children lead.
+        return $tiles->sortBy(fn (array $tile): string => ($stuckFirst && $tile['stuck'] ? '0' : '1').($tile['joined'] ? '0' : '1').$tile['name'])
+            ->values();
     }
 
     /**
@@ -110,7 +108,7 @@ class LiveClassroom
      */
     public function suggestGroups(ClassSession $session, int $maxGroups = 6): array
     {
-        $studentIds = $this->timetable->studentsIn($session->class_group)->pluck('id');
+        $studentIds = $this->timetable->activeStudentsIn($session->class_group)->pluck('id');
         $byModule = [];
 
         foreach ($studentIds as $studentId) {

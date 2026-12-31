@@ -23,7 +23,7 @@ it('allows registration without a phone number (now optional, deferred to the wi
         'age_attestation' => '1',
         'terms' => '1',
     ])->assertSessionHasNoErrors()
-        ->assertRedirect(route('child.setup'));
+        ->assertRedirect(route('parent.onboard', ['step' => 'name']));
 })->group('scenario:GO-12');
 
 it('rejects a non international phone number', function () {
@@ -131,7 +131,7 @@ it('sends the fully-verified guardian into onboarding', function () {
         ->test(VerifyAccount::class)
         ->set('phoneCode', StubPhoneVerifier::DEV_CODE)
         ->call('submitPhoneCode')
-        ->assertRedirect(route('child.setup'));
+        ->assertRedirect(route('parent.onboard'));
 })->group('scenario:GO-13');
 
 it('auto-sends a fresh email code when an unverified guardian lands on the verify screen', function () {
@@ -204,7 +204,7 @@ it('at the free launch captures the phone but does not verify it', function () {
         'password_confirmation' => 'password123!',
         'age_attestation' => '1',
         'terms' => '1',
-    ])->assertRedirect(route('child.setup'));
+    ])->assertRedirect(route('parent.onboard', ['step' => 'name']));
 
     expect(app(StubPhoneVerifier::class)->lastChannel('+18685551234'))->toBeNull();
 
@@ -216,7 +216,7 @@ it('at the free launch captures the phone but does not verify it', function () {
         ->test(VerifyAccount::class)
         ->set('emailCode', $code)
         ->call('submitEmailCode')
-        ->assertRedirect(route('child.setup'));
+        ->assertRedirect(route('parent.onboard'));
 
     expect($user->fresh()->hasVerifiedPhone())->toBeFalse();
 })->group('scenario:GO-15');

@@ -2,7 +2,7 @@
 
 # Feature Status
 
-Generated from `formynieces-spec/features/*.feature`. **747 scenarios** across 72 features (443 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
+Generated from `formynieces-spec/features/*.feature`. **855 scenarios** across 80 features (443 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
 
 | Feature | Tier | Scenarios |
 |---|---|---:|
@@ -47,15 +47,23 @@ Generated from `formynieces-spec/features/*.feature`. **747 scenarios** across 7
 | Per-student activity log — one child's journey at a glance | MVP | 3 |
 | Parent daily task notifications | MVP | 2 |
 | Past paper bank — printable weekly papers, sat at home, graded by AI | roadmap | 25 |
+| SEA past paper simulator — real papers, every version, drills, guided solutions and mastery | roadmap | 25 |
 | Live classes — joining, the live teacher view, and live quiz mode | roadmap | 20 |
+| A teacher-first admin portal in SmoothSeas colours | roadmap | 18 |
+| Pace-tailored weekly plan | roadmap | 17 |
 | Question bank — import, authoring, and export | roadmap | 16 |
+| SEA Sprint — a shorter, focused plan | roadmap | 15 |
 | Homework — set in class, uploaded from the app, marked in the portal | roadmap | 12 |
+| Parent Home and Progress in the Voyage's colours | roadmap | 12 |
 | Class inside the app — the Zoom meeting runs on a SmoothSeas page | roadmap | 11 |
 | Crews and XP — groups that persist after class, and simple weekly boards | roadmap | 10 |
 | Low-friction sign-up, return and notifications | roadmap | 10 |
 | Native app behaviour — the Kids and Parent apps behave like apps, not a browser | roadmap | 10 |
 | Guided onboarding wizard | roadmap | 10 |
+| Parent wizard — one question a screen, then the child's login | roadmap | 10 |
 | Class plans and the study loop — the app sets the plan, the class and the app follow it | roadmap | 8 |
+| Managing pace and sprints from the admin panel and the class view | roadmap | 6 |
+| Island progress ring on the Voyage overworld | roadmap | 5 |
 | The Voyage companion — a warm voice over honest data | roadmap | 5 |
 | Fortnightly exam drills and the gradebook | roadmap | 4 |
 | Writing prompt bank | roadmap | 4 |

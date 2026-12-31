@@ -28,18 +28,6 @@ beforeEach(function () {
     StudentProgress::create(['student_id' => $this->student->id, 'module_id' => $this->elaB->id, 'status' => 'not_started', 'score' => null]);
 });
 
-it('shows the four status buckets and they sum to the total', function () {
-    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
-
-    $response = $this->actingAs($this->student)->get(route('student.map'));
-
-    $response->assertOk();
-    // Each bucket label present
-    $response->assertSee('Mastered');
-    $response->assertSee('Likely Known');
-    $response->assertSee('Needs Work');
-})->group('scenario:RR-01');
-
 it('counts each engine status correctly', function () {
     $progress = StudentProgress::where('student_id', $this->student->id)->get();
 

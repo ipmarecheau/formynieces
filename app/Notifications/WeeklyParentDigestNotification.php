@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Models\User;
+use App\Services\Guardian\NotificationRouting;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -26,7 +28,8 @@ class WeeklyParentDigestNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        // PU-10: by the parent's chosen channels and cadence.
+        return $notifiable instanceof User ? NotificationRouting::via($notifiable, NotificationRouting::WEEKLY_DIGEST) : ['mail'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -35,7 +38,7 @@ class WeeklyParentDigestNotification extends Notification
 
         $mail = (new MailMessage)
             ->subject($this->subjectFor($names))
-            ->greeting('Hi there,')
+            ->greeting($notifiable instanceof User ? NotificationRouting::greeting($notifiable) : 'Hi there,')
             ->line('Here is how the week went on SmoothSeas.');
 
         foreach ($this->reports as $report) {

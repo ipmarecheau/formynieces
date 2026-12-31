@@ -2,24 +2,37 @@
 
 namespace App\Filament\Resources\PastPaperQuestions;
 
+use App\Filament\NavigationGroup;
+use App\Filament\Resources\PastPaperQuestions\Pages\CreatePastPaperQuestion;
+use App\Filament\Resources\PastPaperQuestions\Pages\EditPastPaperQuestion;
+use App\Filament\Resources\PastPaperQuestions\Pages\ListPastPaperQuestions;
+use App\Filament\Support\SentenceCaseLabels;
 use App\Models\PastPaperQuestion;
+use BackedEnum;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Filament\Actions\EditAction;
-use Filament\Support\Icons\Heroicon;
-use BackedEnum;
-use App\Filament\Resources\PastPaperQuestions\Pages\{CreatePastPaperQuestion, EditPastPaperQuestion, ListPastPaperQuestions};
+use UnitEnum;
 
 class PastPaperQuestionResource extends Resource
 {
+    use SentenceCaseLabels;
+
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Content;
+
+    protected static ?int $navigationSort = 4;
+
     protected static ?string $model = PastPaperQuestion::class;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQuestionMarkCircle;
-    protected static ?string $navigationLabel = 'Paper Questions';
+
+    protected static ?string $navigationLabel = 'Paper questions';
 
     public static function form(Schema $schema): Schema
     {
@@ -48,5 +61,7 @@ class PastPaperQuestionResource extends Resource
     }
 
     public static function getPages(): array
-    { return ['index' => ListPastPaperQuestions::route('/'), 'create' => CreatePastPaperQuestion::route('/create'), 'edit' => EditPastPaperQuestion::route('/{record}/edit')]; }
+    {
+        return ['index' => ListPastPaperQuestions::route('/'), 'create' => CreatePastPaperQuestion::route('/create'), 'edit' => EditPastPaperQuestion::route('/{record}/edit')];
+    }
 }

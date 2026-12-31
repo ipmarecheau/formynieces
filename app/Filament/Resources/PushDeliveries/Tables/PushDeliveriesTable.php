@@ -2,33 +2,42 @@
 
 namespace App\Filament\Resources\PushDeliveries\Tables;
 
+use App\Filament\Support\PersonColumn;
+use App\Filament\Support\TableEmptyState;
 use App\Models\PushDelivery;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
+/**
+ * PN-08 — every push attempt. TD-17 — on a phone each push is one dense card: who, when, chips.
+ */
 class PushDeliveriesTable
 {
     public static function configure(Table $table): Table
     {
-        return $table
+        return TableEmptyState::apply($table, 'No pushes sent yet')
+            ->extraAttributes(['class' => 'ss-chip-cards'])
             ->columns([
-                TextColumn::make('created_at')
-                    ->label('When')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('user.name')
+                PersonColumn::make('user.name')
                     ->label('To')
                     ->searchable(),
+                TextColumn::make('created_at')
+                    ->label('When')
+                    ->since()
+                    ->dateTimeTooltip()
+                    ->sortable(),
                 TextColumn::make('type')
                     ->label('Type')
                     ->badge()
                     ->searchable(),
                 TextColumn::make('criticality')
                     ->badge()
+                    ->visibleFrom('md')
                     ->color(fn (PushDelivery $record): string => $record->criticality === 'critical' ? 'warning' : 'gray'),
                 TextColumn::make('platform')
-                    ->badge(),
+                    ->badge()
+                    ->visibleFrom('md'),
                 TextColumn::make('outcome')
                     ->badge()
                     ->color(fn (PushDelivery $record): string => match ($record->outcome) {
@@ -40,6 +49,7 @@ class PushDeliveriesTable
                 TextColumn::make('reason')
                     ->label('Reason')
                     ->toggleable()
+                    ->visibleFrom('md')
                     ->placeholder('—'),
             ])
             ->filters([

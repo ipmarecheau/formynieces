@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\NavigationGroup;
 use App\Services\QuestionBank\QuestionImportCoordinator;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -11,6 +12,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Storage;
+use UnitEnum;
 
 /**
  * Admin tool to grow the practice question bank from a Moodle XML export. Upload
@@ -18,13 +20,17 @@ use Illuminate\Support\Facades\Storage;
  */
 class ImportQuestions extends Page
 {
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Content;
+
+    protected static ?int $navigationSort = 8;
+
     protected string $view = 'filament.pages.import-questions';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::ArrowUpTray;
 
-    protected static ?string $navigationLabel = 'Import Questions';
+    protected static ?string $navigationLabel = 'Import questions';
 
-    protected static ?string $title = 'Import Questions';
+    protected static ?string $title = 'Import questions';
 
     /**
      * The last run's outcome, kept for the page to render.

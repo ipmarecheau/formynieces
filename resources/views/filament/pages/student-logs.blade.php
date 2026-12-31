@@ -1,4 +1,20 @@
 <x-filament-panels::page>
+    @if ($quiet)
+        {{-- TD-04: the children Today counts as quiet all week; tap one to see her log. --}}
+        <section class="ss-card" data-testid="quiet-list">
+            <h3 class="ss-card-title">Quiet all week</h3>
+            <div class="ss-chips">
+                @forelse ($this->quietStudents() as $id => $name)
+                    <button type="button" @class(['ss-person', 'is-on' => $studentId === $id]) wire:click="$set('studentId', {{ $id }})">
+                        <span class="ss-avatar ss-avatar--sm" aria-hidden="true">{{ mb_strtoupper(mb_substr($name, 0, 1)) }}</span>{{ $name }}
+                    </button>
+                @empty
+                    <p class="ss-muted">Nobody — every child studied this week.</p>
+                @endforelse
+            </div>
+        </section>
+    @endif
+
     <div class="max-w-md">
         <label class="fi-fo-field-wrp-label text-sm font-medium text-gray-950 dark:text-white mb-1 block">
             Student

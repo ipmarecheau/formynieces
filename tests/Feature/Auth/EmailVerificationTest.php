@@ -29,7 +29,7 @@ test('email can be verified', function () {
     Event::assertDispatched(Verified::class);
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
     // No phone on file → straight into onboarding after email verification.
-    $response->assertRedirect(route('child.setup', absolute: false));
+    $response->assertRedirect(route('parent.onboard', absolute: false));
 });
 
 test('email is not verified with invalid hash', function () {

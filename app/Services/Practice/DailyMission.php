@@ -6,11 +6,14 @@ use App\Models\DailyPlan;
 use App\Models\ModuleStageCompletion;
 use App\Models\PracticeAttempt;
 use App\Models\PracticeQuestion;
+use App\Models\StudentJourney;
 use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
 use App\Models\User;
 use App\Services\Motivation\DailyPlanComposer;
 use App\Services\Motivation\TodaysOrders;
+use App\Services\Pacing\PaceCalculator;
+use App\Support\PacingConfig;
 use Illuminate\Support\Carbon;
 
 /**
@@ -263,14 +266,33 @@ class DailyMission
             ->shuffle()
             ->groupBy('module_id');
 
-        $mix = $byLevel->map(fn ($questions) => $questions->first()->id)->shuffle()->take(self::MIX_SIZE)->values();
+        $size = $this->mixSizeFor($studentId);
+        $mix = $byLevel->map(fn ($questions) => $questions->first()->id)->shuffle()->take($size)->values();
 
-        if ($mix->count() < self::MIX_SIZE) {
-            $more = $byLevel->flatten(1)->pluck('id')->diff($mix)->take(self::MIX_SIZE - $mix->count());
+        if ($mix->count() < $size) {
+            $more = $byLevel->flatten(1)->pluck('id')->diff($mix)->take($size - $mix->count());
             $mix = $mix->concat($more);
         }
 
         return $mix->map(fn ($id): int => (int) $id)->values()->all();
+    }
+
+    /**
+     * SS-07: in a sprint's final review weeks the mix leans toward exam practice — more exam-style
+     * questions than the usual two. Every other child (and every other week) gets MIX_SIZE.
+     */
+    public function mixSizeFor(int $studentId): int
+    {
+        $student = User::find($studentId);
+
+        // Decision 8 (2026-12-30): only a child on a sprint gets the bigger mix; everyone else keeps two.
+        if ($student !== null
+            && (bool) StudentJourney::where('student_id', $student->id)->first()?->isSprint()
+            && app(PaceCalculator::class)->inExamWindow($student)) {
+            return max(self::MIX_SIZE, app(PacingConfig::class)->int('exam_window_mix_size', 5));
+        }
+
+        return self::MIX_SIZE;
     }
 
     /** DM-03: a stage finished, five answers, learned today, or resting (with no other level to swap in, #6). */

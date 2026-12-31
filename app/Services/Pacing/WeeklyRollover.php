@@ -10,7 +10,10 @@ use App\Models\WeeklyTarget;
 use App\Notifications\PaceWarningNotification;
 use App\Services\Classes\ClassPlan;
 use App\Services\Classes\ClassTimetable;
+use App\Services\Guardian\NotificationRouting;
 use App\Services\Motivation\StreakService;
+use App\Services\Push\PushMessage;
+use App\Services\Push\PushSender;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -26,7 +29,11 @@ class WeeklyRollover
         private readonly StreakService $streaks,
     ) {}
 
-    public function runFor(User $student, ?Carbon $now = null): Collection
+    /**
+     * @param  bool  $replan  SS-01/M1: a mid-week re-plan (a plan change) — places targets only; the
+     *                        weekly streak and the guardian's pace email are left to the Sunday run.
+     */
+    public function runFor(User $student, ?Carbon $now = null, bool $replan = false): Collection
     {
         // WT-04: a paused student gets no new targets, and her streaks are left
         // frozen (no pace-streak reset). Nothing rolls over until she resumes.
@@ -43,17 +50,28 @@ class WeeklyRollover
         // This is a gentle, student-facing celebration — never surfaced to the
         // guardian as a judgement metric.
         $priorWeekStart = $weekStart->copy()->subWeek();
-        $priorTargets = WeeklyTarget::where('student_id', $student->id)
-            ->where('week_start_date', $priorWeekStart->toDateString())->get();
-        $onPace = $priorTargets->isNotEmpty() && $priorTargets->every(fn ($t) => (bool) $t->is_completed);
-        if ($onPace) {
-            $this->streaks->recordWeeklyActivity($student->id, 'pace_weeks', $priorWeekStart);
-        } else {
-            $this->streaks->resetStreak($student->id, 'pace_weeks');
+        if (! $replan) {
+            $priorTargets = WeeklyTarget::where('student_id', $student->id)
+                ->where('week_start_date', $priorWeekStart->toDateString())->get();
+            $onPace = $priorTargets->isNotEmpty() && $priorTargets->every(fn ($t) => (bool) $t->is_completed);
+            if ($onPace) {
+                $this->streaks->recordWeeklyActivity($student->id, 'pace_weeks', $priorWeekStart);
+            } else {
+                $this->streaks->resetStreak($student->id, 'pace_weeks');
+            }
         }
 
-        $baseCap = $this->capResolver->resolve($student);
-        $ceiling = $this->capResolver->ceiling($student);
+        // SS-08: a finished sprint falls back to the full syllabus (and tells the grown-up) before
+        // anything is placed, so she is never left with an empty week.
+        // L-2: a sprint whose exam date has passed goes back to the full syllabus.
+        app(SprintPlanner::class)->endIfExamPassed($student, $now);
+        app(SprintPlanner::class)->finishIfComplete($student);
+
+        // PC-04: the pace reading is kept on her journey for the grown-ups before the cap is read.
+        app(PaceCalculator::class)->refresh($student, $now);
+
+        $baseCap = $this->capResolver->resolve($student, $now);
+        $ceiling = $this->capResolver->ceiling($student, $now);
 
         $masteredModuleIds = StudentProgress::where('student_id', $student->id)
             ->where('status', 'mastered')
@@ -62,8 +80,16 @@ class WeeklyRollover
         // --- WT-03: honest re-pace (guardian layer only) ------------------
         // Pacing audit: the pace is worked out from every level she still has to do, before any
         // placement, so running the rollover twice in a week gives the same answer.
-        $remaining = SyllabusModule::whereNotIn('id', $masteredModuleIds)->count();
-        $effectiveCap = $this->rePace($student, $remaining, $masteredModuleIds->count(), $baseCap, $ceiling, $now);
+        // SS-04: a sprint child is only ever set her sprint's topics (null = the whole syllabus).
+        $sprintIds = StudentJourney::where('student_id', $student->id)->first()?->sprintModuleIds();
+
+        $remaining = SyllabusModule::whereNotIn('id', $masteredModuleIds)
+            ->when($sprintIds !== null, fn ($query) => $query->whereIn('id', $sprintIds))
+            ->count();
+        // M-1: a child on the pace-tailored plan or a sprint hears about pace through the one guardian
+        // pace story (PC-10), never the older WT-03 warning email as well.
+        $warn = ! $replan && ! $this->capResolver->usesTailoredPace($student, $now) && $sprintIds === null;
+        $effectiveCap = $this->rePace($student, $remaining, $masteredModuleIds->count(), $baseCap, $ceiling, $now, $warn);
 
         $group = app(ClassTimetable::class)->groupFor($student);
         $classPlan = app(ClassPlan::class);
@@ -84,6 +110,7 @@ class WeeklyRollover
         $carriedIds = WeeklyTarget::where('student_id', $student->id)
             ->where('week_start_date', '<', $weekStart->toDateString())
             ->whereNotIn('module_id', $excludeIds)
+            ->when($sprintIds !== null, fn ($query) => $query->whereIn('module_id', $sprintIds))
             ->orderBy('week_start_date')
             ->orderBy('module_id')
             ->pluck('module_id')
@@ -92,6 +119,7 @@ class WeeklyRollover
 
         $queue = $carriedIds->concat(
             SyllabusModule::whereNotIn('id', $excludeIds->merge($carriedIds))
+                ->when($sprintIds !== null, fn ($query) => $query->whereIn('id', $sprintIds))
                 ->orderBy('pacing_week')
                 ->orderBy('sequence_order')
                 ->pluck('id')
@@ -124,6 +152,7 @@ class WeeklyRollover
         int $baseCap,
         int $ceiling,
         Carbon $now,
+        bool $notify = true,
     ): int {
         $journey = StudentJourney::where('student_id', $student->id)->first();
 
@@ -170,9 +199,20 @@ class WeeklyRollover
             $journey->weeks_behind = $weeksBehind;
             $journey->save();
 
-            if ($student->parent_id !== null) {
+            if ($notify && $student->parent_id !== null) {
                 $guardian = User::find($student->parent_id);
                 $guardian?->notify(new PaceWarningNotification($student, $weeksBehind));
+
+                // PU-10: a needs-you item also reaches a parent who chose app notifications (quiet hours respected).
+                if ($guardian !== null && ! $student->is_test && NotificationRouting::chose($guardian, NotificationRouting::NEEDS_YOU, 'push')) {
+                    app(PushSender::class)->send(PushMessage::standard(
+                        userId: $guardian->id,
+                        type: 'pace.warning',
+                        title: 'A plan update for '.explode(' ', trim((string) $student->name))[0],
+                        body: 'Tap to see the new weekly plan.',
+                        data: ['deep_link' => '/guardian/progress', 'student_id' => $student->id],
+                    ));
+                }
             }
 
             return $effectiveCap;
@@ -222,7 +262,9 @@ class WeeklyRollover
 
             $excess = $targets->count() - $cap;
 
+            // H3: only levels she hasn't touched go back in the queue — never one she has started.
             $targets->where('is_completed', false)
+                ->filter(fn (WeeklyTarget $target): bool => $target->state() === 'not_started')
                 ->sortByDesc('id')
                 ->take($excess)
                 ->each(fn (WeeklyTarget $target) => $target->delete());

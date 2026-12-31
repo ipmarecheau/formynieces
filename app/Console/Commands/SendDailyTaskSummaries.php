@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\StudentGuidedTime;
 use App\Models\User;
 use App\Notifications\DailyTasksSummaryNotification;
+use App\Services\Guardian\NotificationRouting;
 use App\Services\Motivation\DailyPlanComposer;
 use App\Services\Push\PushMessage;
 use App\Services\Push\PushSender;
@@ -67,7 +68,7 @@ class SendDailyTaskSummaries extends Command
             ));
 
             // FR-10: the same news as a Parent app push, so parents needn't open their email.
-            if (! $student->is_test) {
+            if (! $student->is_test && NotificationRouting::wants($guardian, NotificationRouting::DAILY_SUMMARY, 'push')) {
                 $first = explode(' ', trim($student->name))[0];
                 $push->send(PushMessage::standard(
                     userId: $guardian->id,

@@ -73,6 +73,15 @@ class ClassTimetable
             });
     }
 
+    /**
+     * TD-12 — the children the teacher actually teaches in a class: the placement rule above,
+     * minus QA accounts, paused children and self sign-ups still awaiting their grown-up.
+     */
+    public function activeStudentsIn(string $group): Builder
+    {
+        return $this->studentsIn($group)->inClass();
+    }
+
     /** @return array<int, string> e.g. ['Monday', 'Wednesday', 'Friday'] */
     public function days(): array
     {

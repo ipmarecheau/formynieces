@@ -2,8 +2,10 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\HomeworkAssignment;
+use App\Filament\NavigationGroup;
+use App\Filament\Pages\Concerns\HasIconHeading;
 use App\Models\HomeworkSubmission;
+use App\Services\Classes\TeachingToday;
 use App\Services\Homework\HomeworkService;
 use BackedEnum;
 use Filament\Notifications\Notification;
@@ -21,15 +23,19 @@ use UnitEnum;
  */
 class MarkingInbox extends Page
 {
+    use HasIconHeading;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInboxStack;
 
     protected static ?string $navigationLabel = 'Marking inbox';
 
     protected static ?string $title = 'Marking inbox';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Classes';
+    protected ?string $subheading = 'Paper homework waiting for your mark, oldest first.';
 
-    protected static ?int $navigationSort = 3;
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Teaching;
+
+    protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.pages.marking-inbox';
 
@@ -44,6 +50,16 @@ class MarkingInbox extends Page
         $waiting = self::waiting()->count();
 
         return $waiting > 0 ? (string) $waiting : null;
+    }
+
+    public static function getNavigationBadgeColor(): string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): string
+    {
+        return 'Papers waiting for a mark';
     }
 
     public function mount(): void
@@ -82,11 +98,7 @@ class MarkingInbox extends Page
     /** @return Builder<HomeworkSubmission> */
     private static function waiting()
     {
-        return HomeworkSubmission::query()
-            ->whereNotNull('submitted_at')
-            ->whereNull('marked_at')
-            ->whereHas('assignment', fn ($q) => $q->where('kind', HomeworkAssignment::KIND_PAPER))
-            ->orderBy('submitted_at');
+        return TeachingToday::markingWaiting()->orderBy('submitted_at');
     }
 
     private function fillDrafts(): void

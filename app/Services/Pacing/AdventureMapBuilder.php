@@ -6,6 +6,7 @@ namespace App\Services\Pacing;
 
 use App\Models\Lesson;
 use App\Models\PracticeQuestion;
+use App\Models\StudentJourney;
 use App\Models\StudentProgress;
 use App\Models\SyllabusModule;
 use App\Models\User;
@@ -31,11 +32,13 @@ final class AdventureMapBuilder
      * and the trail follows the true curriculum order. Islands are gated kindly
      * and sequentially: island N unlocks once island N-1 is fully conquered.
      * A "conquered" module is one directly mastered, or mastered and now due a polish (mastered_review).
+     * SS-05: on a SEA Sprint, an island holding one of her sprint topics is open too (the sprint
+     * route); each level says whether it is a sprint topic.
      *
      * @return array<int, array{
      *     slug:string, name:string, icon:string, x:float, y:float,
      *     conquered:int, total:int, state:string, current:bool,
-     *     levels: array<int, array{id:int, topic:string, title:string, subject:string, mastered:bool, review:bool, playable:bool}>
+     *     levels: array<int, array{id:int, topic:string, title:string, subject:string, mastered:bool, review:bool, resting:bool, playable:bool, sprint:bool}>
      * }>
      */
     public function buildVoyage(User $student): array
@@ -52,12 +55,16 @@ final class AdventureMapBuilder
 
         $playableIds = array_flip($this->playableModuleIds());
 
+        // SS-05: the sprint route — an island holding one of her sprint topics is open even when an
+        // earlier island is unfinished. A standard child (null) keeps the strict island order.
+        $sprintIds = StudentJourney::where('student_id', $student->id)->first()?->sprintModuleIds();
+        $sprintSet = $sprintIds === null ? null : array_flip($sprintIds);
+
         $chunks = $this->balanceChunk($modules->all(), VoyageIslands::COUNT);
         $definitions = VoyageIslands::all();
 
         $islands = [];
         $previousFullyConquered = true; // island 0 is always reachable
-        $currentAssigned = false;
 
         foreach ($definitions as $index => $definition) {
             $chunk = $chunks[$index] ?? [];
@@ -91,6 +98,7 @@ final class AdventureMapBuilder
                     // Audit v2 #6: a level resting until tomorrow is never "the level she is on" today.
                     'resting' => $progress?->isParked() ?? false,
                     'playable' => $playable,
+                    'sprint' => $sprintSet !== null && isset($sprintSet[$module->id]),
                 ];
             }
 
@@ -98,8 +106,9 @@ final class AdventureMapBuilder
             $fullyConquered = $playableTotal > 0 && $conquered === $playableTotal;
 
             $holdsThisWeek = collect($levels)->pluck('id')->intersect($thisWeekModuleIds)->isNotEmpty();
+            $holdsSprint = collect($levels)->contains('sprint', true);
 
-            if (! $previousFullyConquered && ! $holdsThisWeek) {
+            if (! $previousFullyConquered && ! $holdsThisWeek && ! $holdsSprint) {
                 $state = 'locked';
             } elseif ($fullyConquered) {
                 $state = 'mastered';
@@ -107,32 +116,91 @@ final class AdventureMapBuilder
                 $state = 'playable';
             }
 
-            // The "current" island is the first reachable, not-yet-finished stop:
-            // where the boat sits and the bright trail ends.
-            $current = false;
-            if (! $currentAssigned && $state === 'playable') {
-                $current = true;
-                $currentAssigned = true;
-            }
-
             $islands[] = [
                 ...$definition,
                 'conquered' => $conquered,
                 'total' => $total,
+                'playable_total' => $playableTotal,
                 'state' => $state,
-                'current' => $current,
+                'current' => false,
                 'levels' => $levels,
             ];
 
             $previousFullyConquered = $fullyConquered;
         }
 
-        // Every island conquered: anchor the boat on the final island.
-        if (! $currentAssigned && $islands !== []) {
-            $islands[array_key_last($islands)]['current'] = true;
+        return $this->placeBoat($islands, $sprintSet !== null);
+    }
+
+    /**
+     * The "current" island is the first reachable, not-yet-finished stop: where the boat sits and the
+     * bright trail ends. On a sprint (SS-05) it is the first open island with a sprint topic still to
+     * conquer. Every island conquered: the boat anchors on the final island.
+     *
+     * @param  array<int, array<string, mixed>>  $islands
+     * @return array<int, array<string, mixed>>
+     */
+    private function placeBoat(array $islands, bool $onSprint): array
+    {
+        $index = null;
+
+        if ($onSprint) {
+            foreach ($islands as $i => $island) {
+                if ($island['state'] !== 'locked' && collect($island['levels'])->contains(
+                    fn (array $level): bool => $level['sprint'] && ! $level['mastered'] && $level['playable']
+                )) {
+                    $index = $i;
+                    break;
+                }
+            }
+        }
+
+        if ($index === null) {
+            foreach ($islands as $i => $island) {
+                if ($island['state'] === 'playable') {
+                    $index = $i;
+                    break;
+                }
+            }
+        }
+
+        $index ??= $islands === [] ? null : array_key_last($islands);
+
+        if ($index !== null) {
+            $islands[$index]['current'] = true;
         }
 
         return $islands;
+    }
+
+    /**
+     * IR-01..04 — the overworld marker's progress ring for one built island: how much of its ring
+     * is filled (conquered ÷ total, earned progress only), whether it flies the gold pennant (fully
+     * conquered), and whether a small wave shows a level due a polish. Null for a locked island,
+     * which wears nothing. The fraction only draws the ring — it is never printed as a number.
+     *
+     * @param  array{state:string, conquered:int, total:int, playable_total?:int, levels:array<int, array<string, mixed>>}  $island
+     * @return array{done:int, total:int, fraction:float, full:bool, wave:bool}|null
+     */
+    public static function ringFor(array $island): ?array
+    {
+        // L1: the ring counts the levels she can actually conquer, so a full ring and the pennant
+        // always agree (a bare placeholder level never holds the ring open).
+        $total = (int) ($island['playable_total'] ?? $island['total']);
+
+        if ($island['state'] === 'locked' || $total < 1) {
+            return null;
+        }
+
+        $done = min($island['conquered'], $total);
+
+        return [
+            'done' => $done,
+            'total' => $total,
+            'fraction' => $done / $total,
+            'full' => $done >= $total,
+            'wave' => collect($island['levels'])->contains(fn (array $level): bool => (bool) ($level['review'] ?? false)),
+        ];
     }
 
     /**

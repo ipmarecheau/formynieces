@@ -204,7 +204,7 @@ it('still sends a verified parent with no child on to adding one', function () {
     Livewire::actingAs($guardian)->test(VerifyAccount::class)
         ->set('emailCode', $code)
         ->call('submitEmailCode')
-        ->assertRedirect(route('child.setup'));
+        ->assertRedirect(route('parent.onboard'));
 })->group('audit-r2-funnel');
 
 it('sends the emailed verify link to the dashboard when a child exists', function () {

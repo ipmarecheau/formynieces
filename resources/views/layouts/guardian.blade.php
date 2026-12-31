@@ -13,23 +13,27 @@
         :root {
             /* Audit r2 redesign — "Harbour": cool light ground, one sea-blue action colour, sun only for
                highlights. Token names are kept (teal = sea, amber = sun) so every parent page follows. */
-            --ink:#0f1e2c; --ink-soft:#34495d; --ink-faint:#55697d;
-            --paper:#f3f6f9; --paper-2:#ffffff; --line:#dde5ed;
-            --teal:#0b5d7a; --teal-deep:#084a62; --teal-tint:#e2eff5;
-            --sea:#0b5d7a; --sea-deep:#084a62; --sea-tint:#e2eff5;
-            --amber:#f4b740; --amber-ink:#4a3300; --amber-tint:#fdf3dc;
-            --good:#137a4e; --good-tint:#e3f3eb;
-            --warn:#9a4d0d; --warn-tint:#fbecdb;
+            /* PU-11: the parent app wears the Voyage's colours — navy ink, sea blue, Smooth's gold — on a light
+               sea-tinted ground. Token names are kept so every parent page follows. */
+            --ink:#0c2440; --ink-soft:#2b4766; --ink-faint:#4d6580;
+            --paper:#eaf4fb; --paper-2:#ffffff; --line:#d3e4f0;
+            --teal:#0b6e99; --teal-deep:#06456b; --teal-tint:#dff0fa;
+            --sea:#0b6e99; --sea-deep:#06456b; --sea-tint:#dff0fa;
+            --navy:#0c2440; --navy-2:#123a63; --cyan:#22d3ee;
+            --amber:#f6b71e; --amber-ink:#4a3300; --amber-tint:#fff4d6;
+            --good:#137a4e; --good-tint:#e1f5ea;
+            --warn:#9a4d0d; --warn-tint:#fdebd6;
             --danger:#b42318;
-            --shadow-sm:0 1px 2px rgba(15,30,44,.05),0 6px 16px rgba(15,30,44,.05);
-            --radius:18px;
+            --shadow-sm:0 2px 4px rgba(12,36,64,.05),0 10px 24px rgba(12,36,64,.08);
+            --radius:22px;
         }
         *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; min-width:0; }
         body { background:var(--paper); font-family:'Nunito',system-ui,sans-serif; color:var(--ink); min-height:100vh; -webkit-font-smoothing:antialiased; overflow-x:clip; }
-        h1,h2,h3,h4 { font-family:'Nunito',system-ui,sans-serif; line-height:1.15; letter-spacing:-.015em; font-weight:800; }
+        h1,h2,h3,h4 { font-family:'Fredoka','Nunito',system-ui,sans-serif; line-height:1.15; letter-spacing:-.005em; font-weight:600; }
         a { color:inherit; }
         :focus-visible { outline:3px solid var(--teal); outline-offset:2px; border-radius:6px; }
         .g-ic { flex-shrink:0; }
+        .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 
         .gb-shell { display:flex; min-height:100vh; }
         /* The sidebar is sticky at viewport height; paint its column the full page height behind it. */
@@ -53,11 +57,16 @@
 
         /* Child chips (PH-02) */
         .gb-kids { display:flex; flex-wrap:wrap; gap:6px; }
-        .gb-kid { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px 0 6px; border-radius:999px; border:1px solid var(--line); background:var(--paper-2); color:var(--ink); text-decoration:none; font-weight:800; font-size:14px; }
+        .gb-kid { flex:none; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px 0 6px; border-radius:999px; border:1px solid var(--line); background:var(--paper-2); color:var(--ink); text-decoration:none; font-weight:800; font-size:14px; }
         .gb-kid .av { width:32px; height:32px; border-radius:50%; background:var(--teal-tint); color:var(--teal-deep); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; }
         .gb-kid[aria-current="true"] { background:var(--teal); border-color:var(--teal); color:#fff; }
         .gb-kid[aria-current="true"] .av { background:#fff; color:var(--teal-deep); }
         .gb-side .gb-kids { flex-direction:column; }
+        .gb-kid .av { position:relative; }
+        .gb-kid .dot { position:absolute; right:-2px; bottom:-2px; width:12px; height:12px; border-radius:50%; border:2px solid #fff; }
+        .gb-kid .dot.good { background:#22c55e; } .gb-kid .dot.needs { background:var(--amber); } .gb-kid .dot.rest { background:#94a3b8; }
+        .gb-kid.add { padding:0 14px; min-width:44px; justify-content:center; font-size:20px; color:var(--sea-deep); border-style:dashed; }
+        .gb-kid .av.c0 { background:#fde68a; color:#4a3300; } .gb-kid .av.c1 { background:#a5f3fc; color:#0c2440; } .gb-kid .av.c2 { background:#fbcfe8; color:#5b1238; }
 
         .gb-main { flex:1; min-width:0; padding:28px 32px 40px; max-width:1080px; }
 
@@ -74,20 +83,22 @@
             .gb-topkids .gb-kids { flex-wrap:nowrap; }
             .gb-botnav { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:200; min-height:64px; padding-bottom:env(safe-area-inset-bottom); background:var(--paper-2); border-top:1px solid var(--line); box-shadow:0 -4px 20px -12px rgba(18,34,46,.25); }
             .gb-botnav a { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; text-decoration:none; color:var(--ink-faint); min-height:64px; font-size:13px; font-weight:800; }
-            .gb-botnav a.is-active { color:var(--teal-deep); }
+            .gb-botnav a.is-active { color:var(--sea); }
+            .gb-botnav a.is-active .g-ic { background:var(--sea-tint); border-radius:999px; padding:3px 12px; width:auto; box-sizing:content-box; }
             .gb-botnav a.is-active .g-ic { stroke-width:2.4; }
         }
 
         /* ── Shared parent-app components (one look on every page) ── */
-        .g-page-h { font-size:clamp(26px,6vw,34px); color:var(--ink); margin:0 0 4px; }
+        .g-page-h { font-size:clamp(26px,6vw,34px); color:var(--ink); margin:0 0 4px; font-family:'Fredoka','Nunito',sans-serif; font-weight:600; }
         .g-page-sub { font-size:16px; color:var(--ink-faint); font-weight:600; margin:0 0 20px; }
         .g-card { background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow-sm); margin-bottom:14px; }
         .g-card h2 { font-size:19px; color:var(--ink); margin:0 0 4px; }
         .g-label { font-size:14px; font-weight:800; color:var(--ink-faint); margin:0 0 8px; }
         .g-p { font-size:16px; line-height:1.55; color:var(--ink-soft); }
         .g-muted { font-size:14px; color:var(--ink-faint); line-height:1.5; }
-        .g-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 20px; border:0; border-radius:12px; background:var(--sea); color:#fff; font-family:'Nunito',sans-serif; font-weight:800; font-size:16px; text-decoration:none; cursor:pointer; }
-        .g-btn:hover { background:var(--sea-deep); }
+        .g-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 22px; border:0; border-radius:999px; background:var(--sea); color:#fff; font-family:'Nunito',sans-serif; font-weight:800; font-size:16px; text-decoration:none; cursor:pointer; }
+        @media (hover:hover) { .g-btn:hover { background:var(--sea-deep); } }
+        .g-btn-gold { background:var(--amber); color:var(--amber-ink); }
         .g-btn-light { background:#fff; color:var(--sea-deep); }
         .g-btn-light:hover { background:var(--sea-tint); }
         .g-btn-out { background:var(--paper-2); color:var(--teal-deep); border:1px solid var(--line); }
@@ -117,8 +128,7 @@
         .g-switch > .g-btn { flex:none; }
         .g-switch-t { font-size:16px; font-weight:700; color:var(--ink); }
         .g-switch-t small { display:block; font-size:14px; font-weight:600; color:var(--ink-faint); margin-top:2px; }
-        .g-toggle { position:relative; flex:none; width:52px; height:32px; border-radius:999px; border:0; background:#93a3b3; cursor:pointer; }
-        .g-toggle::before { content:''; position:absolute; inset:-8px -4px; } /* ≥44px tap area */
+        .g-toggle { position:relative; flex:none; box-sizing:content-box; width:52px; height:32px; border-radius:999px; border:6px solid transparent; background:#93a3b3; background-clip:padding-box; cursor:pointer; } /* 64×44 tap box, 52×32 track */
         .g-toggle::after { content:''; position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:#fff; transition:left .15s; }
         .g-toggle[aria-checked="true"] { background:var(--teal); }
         .g-toggle[aria-checked="true"]::after { left:24px; }
@@ -137,22 +147,33 @@
             ['route' => 'guardian.dashboard', 'label' => 'Home', 'icon' => 'home', 'on' => ['guardian.dashboard']],
             ['route' => 'guardian.progress', 'label' => 'Progress', 'icon' => 'progress', 'on' => ['guardian.progress']],
             ['route' => 'guardian.class', 'label' => 'Class', 'icon' => 'class', 'on' => ['guardian.class', 'guardian.homework', 'guardian.past-papers*']],
-            ['route' => 'guardian.account', 'label' => 'Settings', 'icon' => 'settings', 'on' => ['guardian.account', 'guardian.family', 'guardian.children']],
+            // PU-04: Family holds the children, the other parent, and the parent's own account (profile, updates, billing).
+            ['route' => 'guardian.family', 'label' => 'Family', 'icon' => 'users', 'on' => ['guardian.family', 'guardian.account', 'guardian.children']],
         ];
     @endphp
 
     @php
-        $gbChips = function () use ($gbKids, $gbChild, $gbRoute) {
-            if ($gbKids->count() < 2) {
+        // PU-01: a chip per child — initial in a coloured circle and a status dot (green on course, amber
+        // needs you, grey paused) — and a "+" chip, shown even for one child.
+        $gbDots = app(\App\Services\Guardian\ChildStatusDot::class);
+        $gbChipsHtml = null;   // built once, shown in the side bar and the top bar
+        $gbChips = function () use ($gbKids, $gbChild, $gbRoute, $gbDots, &$gbChipsHtml) {
+            if ($gbKids->isEmpty()) {
                 return '';
             }
-            $html = '<nav class="gb-kids" aria-label="Choose a child">';
-            foreach ($gbKids as $kid) {
-                $html .= '<a class="gb-kid" href="'.e(route('guardian.child.select', ['child' => $kid->id, 'to' => $gbRoute])).'" aria-current="'.($gbChild?->id === $kid->id ? 'true' : 'false').'">'
-                    .'<span class="av" aria-hidden="true">'.e(mb_strtoupper(mb_substr($kid->name, 0, 1))).'</span>'.e(explode(' ', trim($kid->name))[0]).'</a>';
+            if ($gbChipsHtml !== null) {
+                return $gbChipsHtml;
             }
+            $html = '<nav class="gb-kids" aria-label="Choose a child">';
+            foreach ($gbKids->values() as $i => $kid) {
+                $dot = $gbDots->for($kid);
+                $html .= '<a class="gb-kid" href="'.e(route('guardian.child.select', ['child' => $kid->id, 'to' => $gbRoute])).'" aria-current="'.($gbChild?->id === $kid->id ? 'true' : 'false').'">'
+                    .'<span class="av c'.($i % 3).'" aria-hidden="true">'.e(mb_strtoupper(mb_substr($kid->name, 0, 1))).'<span class="dot '.$dot['tone'].'"></span></span>'.e(explode(' ', trim($kid->name))[0])
+                    .'<span class="sr-only"> · '.e($dot['label']).'</span></a>';
+            }
+            $html .= '<a class="gb-kid add" href="'.e(route('child.setup')).'" aria-label="Add a child">+</a>';
 
-            return $html.'</nav>';
+            return $gbChipsHtml = $html.'</nav>';
         };
     @endphp
 
@@ -162,7 +183,7 @@
                 <span class="gb-brand-mark"><x-guardian.icon name="anchor" :size="18" /></span>
                 <span><span class="gb-brand-name">SmoothSeas</span><span class="gb-brand-tag">For parents</span></span>
             </a>
-            @if ($gbKids->count() > 1)
+            @if ($gbKids->isNotEmpty())
                 <div><p class="gb-side-label">Your children</p>{!! $gbChips() !!}</div>
             @endif
             <nav class="gb-nav" aria-label="Main">
@@ -181,12 +202,8 @@
         <main class="gb-main">
             <div class="gb-topbar">
                 <a href="{{ route('guardian.dashboard') }}" class="gb-brand"><span class="gb-brand-mark"><x-guardian.icon name="anchor" :size="18" /></span><span class="gb-brand-name">SmoothSeas</span></a>
-                {{-- Audit r2 N14: Log out lives at the bottom of Settings on the phone; the top bar names the child on screen. --}}
-                @if ($gbChild && $gbKids->count() < 2)
-                    <span class="gb-topchild"><span class="av" aria-hidden="true">{{ mb_strtoupper(mb_substr($gbChild->name, 0, 1)) }}</span>{{ explode(' ', trim($gbChild->name))[0] }}</span>
-                @endif
             </div>
-            @if ($gbKids->count() > 1)
+            @if ($gbKids->isNotEmpty())
                 <div class="gb-topkids">{!! $gbChips() !!}</div>
             @endif
             {{ $slot }}

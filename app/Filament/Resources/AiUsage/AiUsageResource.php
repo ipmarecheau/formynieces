@@ -2,14 +2,17 @@
 
 namespace App\Filament\Resources\AiUsage;
 
+use App\Filament\NavigationGroup;
 use App\Filament\Resources\AiUsage\Pages\ListAiUsage;
 use App\Filament\Resources\AiUsage\Tables\AiUsageTable;
+use App\Filament\Support\SentenceCaseLabels;
 use App\Models\StudentLlmUsage;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 /**
  * AG-09 — read-only admin panel of per-student LLM usage this month: tokens and spend
@@ -17,11 +20,17 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class AiUsageResource extends Resource
 {
+    use SentenceCaseLabels;
+
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::System;
+
+    protected static ?int $navigationSort = 2;
+
     protected static ?string $model = StudentLlmUsage::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCpuChip;
 
-    protected static ?string $navigationLabel = 'AI Usage';
+    protected static ?string $navigationLabel = 'AI usage';
 
     protected static ?string $modelLabel = 'AI usage';
 

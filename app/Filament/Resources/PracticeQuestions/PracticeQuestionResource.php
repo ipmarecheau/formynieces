@@ -2,11 +2,13 @@
 
 namespace App\Filament\Resources\PracticeQuestions;
 
+use App\Filament\NavigationGroup;
 use App\Filament\Resources\PracticeQuestions\Pages\CreatePracticeQuestion;
 use App\Filament\Resources\PracticeQuestions\Pages\EditPracticeQuestion;
 use App\Filament\Resources\PracticeQuestions\Pages\ListPracticeQuestions;
 use App\Filament\Resources\PracticeQuestions\Schemas\PracticeQuestionForm;
 use App\Filament\Resources\PracticeQuestions\Tables\PracticeQuestionsTable;
+use App\Filament\Support\SentenceCaseLabels;
 use App\Models\PracticeQuestion;
 use App\Models\SyllabusModule;
 use BackedEnum;
@@ -14,16 +16,23 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class PracticeQuestionResource extends Resource
 {
+    use SentenceCaseLabels;
+
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Content;
+
+    protected static ?int $navigationSort = 2;
+
     protected static ?string $model = PracticeQuestion::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
     protected static ?string $recordTitleAttribute = 'prompt';
 
-    protected static ?string $navigationLabel = 'Question Bank';
+    protected static ?string $navigationLabel = 'Question bank';
 
     /**
      * Fold the four option fields and the chosen answer back into the stored

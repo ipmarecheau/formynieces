@@ -81,20 +81,3 @@ it('resets the on-pace streak when last week was not met', function () {
     $streak = StudentStreak::where('student_id', $student->id)->where('type', 'pace_weeks')->first();
     expect($streak->count)->toBe(0);
 })->group('scenario:ML-06');
-
-it('shows the on-pace streak in weeks on the student dashboard', function () {
-    $this->markTestSkipped('Old student dashboard (/my-map) retired for children on 2026-12-12 (child-day audit); kept until Isaac decides whether to delete it.');
-
-    $student = ml06Student();
-    StudentStreak::create([
-        'student_id' => $student->id,
-        'type' => 'pace_weeks',
-        'count' => 4,
-        'last_activity_date' => Carbon::today()->startOfWeek()->toDateString(),
-    ]);
-
-    $this->actingAs($student)
-        ->get('/my-map')
-        ->assertOk()
-        ->assertSeeText('4 week on-pace streak');
-})->group('scenario:ML-06');

@@ -2,20 +2,23 @@
 
 namespace App\Livewire;
 
+use App\Models\GuardianProfile;
 use App\Services\Guardian\ChildContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password as PasswordBroker;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
 /**
- * Settings (PH-05): the chosen child's learning controls, links to children and logins, then the
- * parent's own profile, password, an honest billing summary, and account deletion (GA-01..06).
+ * Your account, under Family (PH-05, PU-04): how the parent hears from us (PU-10), their profile,
+ * password, an honest billing summary, and account deletion (GA-01..06). Pause and retake moved to the
+ * child's Progress.
  */
 class GuardianAccount extends Component
 {
@@ -41,12 +44,62 @@ class GuardianAccount extends Component
 
     public ?string $flash = null;
 
+    /** @var array<int, string> PU-10: how the parent wants updates. */
+    public array $channels = ['email'];
+
+    public string $frequency = GuardianProfile::DIGEST_DEFAULT;
+
+    public string $quietStart = '';
+
+    public string $quietEnd = '';
+
     public function mount(): void
     {
         $user = Auth::user();
         $this->name = $user->name;
         $this->email = $user->email;
         $this->phone = $user->phone ?? '';
+        // H2: start from what the parent has now, so saving with no change changes nothing.
+        $this->channels = array_values(array_intersect(GuardianProfile::currentChannels($user), array_keys(GuardianProfile::offeredChannels())));
+        $this->frequency = $user->guardianProfile?->frequency() ?? GuardianProfile::DIGEST_DEFAULT;
+        $this->quietStart = (string) $user->quiet_hours_start;
+        $this->quietEnd = (string) $user->quiet_hours_end;
+    }
+
+    public function toggleChannel(string $channel): void
+    {
+        if (array_key_exists($channel, GuardianProfile::offeredChannels())) {
+            $this->channels = in_array($channel, $this->channels, true)
+                ? array_values(array_diff($this->channels, [$channel]))
+                : [...$this->channels, $channel];
+        }
+    }
+
+    /** PU-10: save the channels, cadence and quiet hours the guardian notifications follow. */
+    public function saveUpdates(): void
+    {
+        $this->validate([
+            'channels' => ['array', 'min:1'],
+            'channels.*' => [Rule::in(array_keys(GuardianProfile::offeredChannels()))],
+            'frequency' => ['required', Rule::in(array_keys(GuardianProfile::DIGEST_FREQUENCIES))],
+            'quietStart' => ['nullable', 'required_with:quietEnd', 'date_format:H:i'],
+            'quietEnd' => ['nullable', 'required_with:quietStart', 'date_format:H:i'],
+        ], ['channels.min' => 'Pick at least one way to hear from us.']);
+
+        $user = Auth::user();
+        $user->forceFill([
+            'quiet_hours_start' => $this->quietStart !== '' ? $this->quietStart : null,
+            'quiet_hours_end' => $this->quietEnd !== '' ? $this->quietEnd : null,
+            'push_opt_out' => ! in_array('push', $this->channels, true),
+        ])->save();
+
+        $profile = $user->guardianProfile()->firstOrCreate([], ['answered' => ['catchup'], 'onboarded_at' => now()]);
+        $profile->update_channels = array_values($this->channels);
+        $profile->digest_frequency = $this->frequency;
+        $profile->markAnswered('updates');
+        $profile->save();
+
+        $this->flash = 'Updates saved.';
     }
 
     /**

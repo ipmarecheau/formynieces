@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\OnboardingCalls;
 
+use App\Filament\NavigationGroup;
 use App\Filament\Resources\OnboardingCalls\Pages\ListOnboardingCalls;
 use App\Filament\Resources\OnboardingCalls\Tables\OnboardingCallsTable;
+use App\Filament\Support\SentenceCaseLabels;
 use App\Models\OnboardingCall;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -18,13 +20,17 @@ use UnitEnum;
  */
 class OnboardingCallsResource extends Resource
 {
+    use SentenceCaseLabels;
+
     protected static ?string $model = OnboardingCall::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhone;
 
-    protected static ?string $navigationLabel = 'Onboarding Calls';
+    protected static ?string $navigationLabel = 'Onboarding calls';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Website';
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Families;
+
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $modelLabel = 'onboarding call';
 

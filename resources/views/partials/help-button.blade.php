@@ -11,7 +11,7 @@
 <style>
     .ssh-fab {
         position: fixed; left: 18px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 2147483000;
-        display: inline-flex; align-items: center; gap: 8px;
+        display: inline-flex; align-items: center; gap: 8px; min-height: 44px; /* polish pass: was 43px at desktop */
         padding: 11px 16px; border-radius: 999px; border: none; cursor: pointer;
         background: #0d7d8c; color: #fff; font-family: 'Nunito', system-ui, sans-serif;
         font-size: 14px; font-weight: 800; box-shadow: 0 8px 22px rgba(0,0,0,.28);

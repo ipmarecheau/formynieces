@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\ContactMessages;
 
+use App\Filament\NavigationGroup;
 use App\Filament\Resources\ContactMessages\Pages\ListContactMessages;
 use App\Filament\Resources\ContactMessages\Tables\ContactMessagesTable;
+use App\Filament\Support\SentenceCaseLabels;
 use App\Models\ContactMessage;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -17,13 +19,17 @@ use UnitEnum;
  */
 class ContactMessagesResource extends Resource
 {
+    use SentenceCaseLabels;
+
     protected static ?string $model = ContactMessage::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInbox;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;
 
-    protected static ?string $navigationLabel = 'Contact Messages';
+    protected static ?string $navigationLabel = 'Contact messages';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Website';
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Families;
+
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $modelLabel = 'contact message';
 

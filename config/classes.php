@@ -65,6 +65,8 @@ return [
             'topics_per_week' => 3,
             /* Pacing audit: the weekly pace rises as the exam nears, but never past this many levels a week. */
             'weekly_max' => 8,
+            /* PC: with the pace-tailored cap on, this class is never set fewer than this many levels a week. */
+            'tailored_floor' => 4,
             /* CL-01: children sitting SEA in this year or earlier are placed here; later years go to foundation. */
             'sea_year' => 2027,
         ],

@@ -114,11 +114,11 @@ it('invites the other parent and sends an email', function () {
         ->test(GuardianFamily::class)
         ->set('coName', 'Marcus Thomas')
         ->set('coEmail', 'marcus@example.com')
-        ->set('coRelationship', 'Father')
+        ->set('coRelationship', 'father')   // PW-01: the shared relationship vocabulary (was free text)
         ->call('addCoParent')
         ->assertHasNoErrors();
 
-    expect($guardian->coParents()->where('email', 'marcus@example.com')->exists())->toBeTrue();
+    expect($guardian->coParents()->where('email', 'marcus@example.com')->value('relationship'))->toBe('father');
 
     Notification::assertSentOnDemand(CoParentInvitation::class);
 })->group('scenario:GF-04');
@@ -138,18 +138,28 @@ it('allows only one other parent', function () {
     expect($guardian->coParents()->count())->toBe(1);
 })->group('scenario:GF-05');
 
-it('shows a family tree with the guardian, other parent, and children', function () {
+it('shows the guardian, other parent, and children on Family', function () {
+    // PU-04 (2026-12-30): the decorative tree is gone (it took a whole phone screen); the same people
+    // show as the child cards, the other parent, and "You". Birth year now folds under each child.
     $guardian = familyGuardian(['name' => 'Renee Thomas']);
-    childOf($guardian, ['name' => 'Amara', 'birth_year' => 2016]);
-    CoParent::factory()->for($guardian, 'guardian')->create(['name' => 'Marcus Thomas']);
+    $amara = childOf($guardian, ['name' => 'Amara', 'birth_year' => 2016]);
+    CoParent::factory()->for($guardian, 'guardian')->create(['name' => 'Marcus Thomas', 'relationship' => 'Stepdad']);
 
     $this->actingAs($guardian)
         ->get(route('guardian.family'))
         ->assertOk()
-        ->assertSee('Renee Thomas')   // the guardian node
-        ->assertSee('Marcus Thomas')  // the other-parent node
-        ->assertSee('Amara')          // the child node
-        ->assertSee('Born 2016');
+        ->assertSee('Renee Thomas')   // you
+        ->assertSee('Marcus Thomas')  // the other parent
+        ->assertSee('Stepdad')        // older free-text relationship still readable
+        ->assertSee('Amara')          // the child card
+        ->assertDontSee('fm-tree', false);
+
+    // Fix pass: details open in an edit sheet — no raw form on first view.
+    Livewire::actingAs($guardian)->test(GuardianFamily::class)
+        ->assertDontSeeHtml('id="child-'.$amara->id.'-birth_year"')
+        ->call('edit', $amara->id)
+        ->assertSeeHtml('id="child-'.$amara->id.'-birth_year"')
+        ->assertSet("children.{$amara->id}.birth_year", '2016');
 })->group('scenario:GF-07');
 
 it('removes a co-parent', function () {

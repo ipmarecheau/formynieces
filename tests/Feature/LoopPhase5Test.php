@@ -2,6 +2,7 @@
 
 use App\Filament\Pages\LoopResults;
 use App\Livewire\GuardianDashboard;
+use App\Livewire\GuardianProgress;
 use App\Models\DailyPlan;
 use App\Models\StudentJourney;
 use App\Models\User;
@@ -49,7 +50,9 @@ it('shows her grown-up exam-style accuracy against her own start', function () {
     expect(app(HonestProgress::class)->forStudent($student))
         ->toMatchArray(['answers' => 60, 'baseline' => 50, 'recent' => 100, 'trend' => 'up']);
 
-    Livewire::actingAs($guardian)->test(GuardianDashboard::class)
+    // PU-03: the card moved from Home (no exam % on Home) to Progress.
+    Livewire::actingAs($guardian)->test(GuardianDashboard::class)->assertDontSeeText('Exam-style practice questions');
+    Livewire::actingAs($guardian)->test(GuardianProgress::class)
         ->assertSeeText('Exam-style practice questions')
         ->assertSeeText('50%')
         ->assertSeeText('100%')
@@ -61,7 +64,7 @@ it('says plainly when she is not progressing', function () {
     [$guardian, $student] = p5Family('Leah');
     p5Missions($student, array_fill(0, 30, 1));
 
-    Livewire::actingAs($guardian)->test(GuardianDashboard::class)
+    Livewire::actingAs($guardian)->test(GuardianProgress::class)
         ->assertSeeText('no clear change yet on exam-style questions');
 })->group('scenario:HM-01');
 
@@ -71,7 +74,7 @@ it('shows no trend until there are enough answers', function () {
 
     expect(app(HonestProgress::class)->forStudent($student)['trend'])->toBe('not_enough');
 
-    Livewire::actingAs($guardian)->test(GuardianDashboard::class)
+    Livewire::actingAs($guardian)->test(GuardianProgress::class)
         ->assertSeeText('6 of 60 answers so far')
         ->assertSeeText('about a month of missions')
         ->assertDontSeeText('First 30:');

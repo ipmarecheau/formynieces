@@ -22,7 +22,7 @@ class NativeAppScreens
     private const WEBSITE_PAGES = ['about', 'faq', 'blog', 'blog/*', 'book-a-call', 'brand', 'contact', 'sitemap.xml', 'syllabus'];
 
     /** Parent-only pages a child is sent home from. */
-    private const PARENT_PAGES = ['guardian/*', 'family', 'account', 'child-setup', 'go/handoff/*'];
+    private const PARENT_PAGES = ['guardian/*', 'family', 'account', 'child-setup', 'parent-setup', 'go/handoff/*'];
 
     /**
      * Pages a signed-in child is sent home from: sign-in forms and the parent email check.

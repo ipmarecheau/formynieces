@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\GuardianProfile;
 use App\Models\User;
 
 it('routes a verified guardian with no student to her dashboard', function () {
@@ -14,7 +15,8 @@ it('routes a verified guardian with no student to her dashboard', function () {
         'password' => 'password',
     ])->assertRedirect(route('dashboard'));
 
-    $this->actingAs($guardian)->get(route('guardian.dashboard'))->assertOk();
+    // PW-02 (2026-12-30): with no child and no finished parent wizard, Home hands her to the wizard.
+    $this->actingAs($guardian)->get(route('guardian.dashboard'))->assertRedirect(route('parent.onboard'));
 })->group('scenario:GO-03');
 
 it('sends an existing guardian with an UNVERIFIED email to verify-email on login', function () {
@@ -53,6 +55,8 @@ it('shows an Add child empty state on the dashboard for a guardian with no child
         'role' => 'guardian',
         'age_attested_at' => now(),
     ]);
+    // PW-02: a parent who finished the wizard but has no child now (e.g. removed) sees the empty state.
+    GuardianProfile::factory()->onboarded()->create(['user_id' => $guardian->id]);
 
     // No email re-verification: her verified email opens the dashboard directly.
     $this->actingAs($guardian)
@@ -67,6 +71,7 @@ it('shows the Add child empty state on every guardian page while she has no chil
         'role' => 'guardian',
         'age_attested_at' => now(),
     ]);
+    GuardianProfile::factory()->onboarded()->create(['user_id' => $guardian->id]);
 
     // Progress is a separate page from the dashboard sections — it must also
     // show the empty state, not a blank/broken drill-down.

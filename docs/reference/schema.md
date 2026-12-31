@@ -82,6 +82,10 @@
 
 `id`, `class_group`, `held_on`, `question_ids`, `minutes`, `created_at`, `updated_at`
 
+### `guardian_profiles`
+
+`id`, `user_id`, `relationship`, `relationship_other`, `salutation`, `update_channels`, `digest_frequency`, `children_planned`, `onboarding_step`, `onboarding_furthest`, `answered`, `onboarded_at`, `reminded_at`, `created_at`, `updated_at`
+
 ### `homework_assignments`
 
 `id`, `class_group`, `title`, `instructions`, `due_on`, `worksheet_path`, `reminder_sent_at`, `created_at`, `updated_at`, `syllabus_module_id`, `kind`, `questions`
@@ -138,13 +142,29 @@
 
 `id`, `paper_sitting_id`, `image_paths`, `digitisation_status`, `created_at`, `updated_at`
 
+### `past_paper_attempt_items`
+
+`id`, `past_paper_attempt_id`, `past_paper_question_version_id`, `position`, `response`, `is_correct`, `marks_awarded`, `max_marks`, `seconds_spent`, `answered_at`, `checked_at`, `created_at`, `updated_at`
+
+### `past_paper_attempts`
+
+`id`, `student_id`, `mode`, `past_paper_id`, `syllabus_module_id`, `sea_objective_id`, `version_strategy`, `time_limit_seconds`, `started_at`, `submitted_at`, `seconds_used`, `score`, `auto_marks`, `open_marks`, `strand_breakdown`, `passed`, `created_at`, `updated_at`
+
+### `past_paper_question_objective`
+
+`past_paper_question_id`, `sea_objective_id`, `position`
+
+### `past_paper_question_versions`
+
+`id`, `past_paper_question_id`, `version`, `params`, `prompt_html`, `diagram_html`, `answer`, `sample_text`, `solution_html`, `solution_steps`, `steps_status`, `created_at`, `updated_at`
+
 ### `past_paper_questions`
 
-`id`, `past_paper_id`, `syllabus_module_id`, `seed_question_id`, `number`, `item_type`, `prompt`, `options`, `correct_answer`, `mark_scheme`, `marks`, `objective`, `difficulty`, `provenance`, `qc_status`, `is_withdrawn`, `created_at`, `updated_at`, `qc_reason`, `illustration_svg`
+`id`, `past_paper_id`, `syllabus_module_id`, `seed_question_id`, `number`, `item_type`, `prompt`, `options`, `correct_answer`, `mark_scheme`, `marks`, `objective`, `difficulty`, `provenance`, `qc_status`, `is_withdrawn`, `created_at`, `updated_at`, `qc_reason`, `illustration_svg`, `spec_key`, `section`, `answer_type`, `answer_meta`, `render_source`
 
 ### `past_papers`
 
-`id`, `title`, `subject`, `provenance`, `source_ref`, `is_published`, `created_at`, `updated_at`
+`id`, `title`, `subject`, `provenance`, `source_ref`, `is_published`, `created_at`, `updated_at`, `year`, `exam_code`, `duration_minutes`, `total_marks`, `start_page`
 
 ### `practice_attempts`
 
@@ -178,6 +198,14 @@
 
 `id`, `student_id`, `category`, `excerpt`, `resolved_at`, `created_at`, `updated_at`
 
+### `sea_objective_module`
+
+`sea_objective_id`, `syllabus_module_id`, `is_primary`
+
+### `sea_objectives`
+
+`id`, `subject`, `strand`, `subtopic`, `process`, `text`, `created_at`, `updated_at`
+
 ### `settings`
 
 `id`, `key`, `value`, `created_at`, `updated_at`
@@ -200,7 +228,7 @@
 
 ### `student_journeys`
 
-`id`, `student_id`, `journey_start`, `exam_date`, `created_at`, `updated_at`, `pace_status`, `weeks_behind`, `cap_review_required`, `required_pace`, `pace_recalculated_at`
+`id`, `student_id`, `journey_start`, `exam_date`, `created_at`, `updated_at`, `pace_status`, `weeks_behind`, `cap_review_required`, `required_pace`, `pace_recalculated_at`, `plan_mode`, `sprint_module_ids`, `sprint_started_at`, `sprint_completed_at`, `plan_changed_by`, `plan_changed_at`, `daily_minutes`, `needed_weekly_pace`, `actual_weekly_pace`, `tailored_weekly_cap`, `pace_gap_flagged`, `pace_gap_choice`, `pace_gap_choice_at`
 
 ### `student_llm_usage`
 
@@ -212,7 +240,7 @@
 
 ### `student_progress`
 
-`id`, `student_id`, `module_id`, `status`, `score`, `created_at`, `updated_at`, `previous_score`, `current_rung`, `current_streak`, `streak_question_ids`, `mastered_at`, `help_rounds`, `parked_until`, `reopen_step`, `stuck_noted_at`, `last_help_at`, `confirmed_at`, `topped_up_at`
+`id`, `student_id`, `module_id`, `status`, `score`, `created_at`, `updated_at`, `previous_score`, `current_rung`, `current_streak`, `streak_question_ids`, `mastered_at`, `help_rounds`, `parked_until`, `reopen_step`, `stuck_noted_at`, `last_help_at`, `confirmed_at`, `topped_up_at`, `exam_ready_at`, `exam_check_missed_at`
 
 ### `student_question_exposures`
 
@@ -236,7 +264,7 @@
 
 ### `users`
 
-`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `role`, `parent_id`, `age_attested_at`, `onboarding_completed_at`, `target_sea_year`, `known_weak_areas`, `weekly_module_cap_override`, `guardian_reconciled_at`, `paused_at`, `seen_guides`, `learning_profile`, `reading_level`, `welcomed_at`, `tour_stage`, `phone`, `phone_verified_at`, `email_verification_code`, `email_verification_code_expires_at`, `terms_accepted_at`, `terms_version`, `plan`, `first_bill_at`, `child_password_enc`, `birth_year`, `current_school`, `social_provider`, `social_id`, `is_test`, `push_opt_out`, `quiet_hours_start`, `quiet_hours_end`, `class_group`, `class_push_opt_out`, `nickname`, `leaderboard_opt_out`, `crew_chat_opt_out`, `preferred_name`, `boat_name`, `boat_colour`, `reminder_time`, `world_revealed_at`, `guardian_email`, `pending_since`
+`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `role`, `parent_id`, `age_attested_at`, `onboarding_completed_at`, `target_sea_year`, `known_weak_areas`, `weekly_module_cap_override`, `guardian_reconciled_at`, `paused_at`, `seen_guides`, `learning_profile`, `reading_level`, `welcomed_at`, `tour_stage`, `phone`, `phone_verified_at`, `email_verification_code`, `email_verification_code_expires_at`, `terms_accepted_at`, `terms_version`, `plan`, `first_bill_at`, `child_password_enc`, `birth_year`, `current_school`, `social_provider`, `social_id`, `is_test`, `push_opt_out`, `quiet_hours_start`, `quiet_hours_end`, `class_group`, `class_push_opt_out`, `nickname`, `leaderboard_opt_out`, `crew_chat_opt_out`, `preferred_name`, `boat_name`, `boat_colour`, `reminder_time`, `world_revealed_at`, `guardian_email`, `pending_since`, `guardian_intake`
 
 ### `vocabulary_reviews`
 

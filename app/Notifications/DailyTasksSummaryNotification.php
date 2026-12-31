@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use App\Services\Guardian\NotificationRouting;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -31,7 +32,8 @@ class DailyTasksSummaryNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        // PU-10: by the parent's chosen channels and cadence.
+        return $notifiable instanceof User ? NotificationRouting::via($notifiable, NotificationRouting::DAILY_SUMMARY) : ['mail'];
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -43,7 +45,7 @@ class DailyTasksSummaryNotification extends Notification
             ->subject($allDone
                 ? "🎉 {$name} finished today's plan"
                 : "{$name}'s study day — a quick summary")
-            ->greeting('Hi there,');
+            ->greeting($notifiable instanceof User ? NotificationRouting::greeting($notifiable) : 'Hi there,');
 
         if ($this->reason === 'inactive') {
             $mail->line("{$name} has stepped away from SmoothSeas for a little while, so here's where today stands.");

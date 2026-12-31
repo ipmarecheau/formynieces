@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\NavigationGroup;
+use App\Filament\Pages\Concerns\HasIconHeading;
 use App\Models\Crew;
 use App\Models\CrewMessage;
 use App\Models\User;
@@ -21,13 +23,17 @@ use UnitEnum;
  */
 class Crews extends Page
 {
+    use HasIconHeading;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
     protected static ?string $navigationLabel = 'Crews';
 
     protected static ?string $title = 'Crews';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Classes';
+    protected ?string $subheading = 'Crews, their XP and every crew chat.';
+
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Teaching;
 
     protected static ?int $navigationSort = 5;
 

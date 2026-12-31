@@ -67,6 +67,9 @@ class ExamAgentService
                 ."Student is in week {$week} of 30. SEA is in {$weeks} weeks. "
                 ."Overall status: {$status}. {$subjects}. "
                 ."Total weeks behind: {$behind}. "
+                // PU-09: what the family told the parent wizard — lead with what they care about; be gentle
+                // where they worry. Subject-level only.
+                .(! empty($analysis['parent_tags']) ? 'About this family: '.implode('; ', (array) $analysis['parent_tags']).'. Open with what matters to them; be gentle about anything they worry about. ' : '')
                 .'Write the weekly guardian briefing.';
         } else {
             $system = <<<'PROMPT'

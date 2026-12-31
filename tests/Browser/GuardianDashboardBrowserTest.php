@@ -46,7 +46,7 @@ it('GD-07: the dashboard is headed by the child it is about', function () {
     $page = visit('/guardian/dashboard');
 
     $page->assertNoJavascriptErrors()
-        ->assertSee('Amara Okafor')  // headed by the student's name
+        ->assertSee("Amara's")       // the hero is headed by the child's name
         ->assertSee('This week');    // and the week it covers
 });
 
@@ -54,12 +54,11 @@ it('GD-09: the guardian has journey controls in Settings, and no reward grants',
     ['guardian' => $guardian] = gdBrowserGuardianWithStudent();
     $this->actingAs($guardian);
 
-    // PH-05: the learning controls live in Settings (the old ?section=rewards redirects there).
-    $page = visit('/account');
+    // PU redesign: the learning controls live on Progress under "Pause or retake".
+    $page = visit('/guardian/progress');
 
     $page->assertNoJavascriptErrors()
-        ->assertSee('Learning is on')     // an honest-layer control lives here, with its state
-        ->assertSee('Placement check')
+        ->assertSee('Pause or retake')    // an honest-layer control lives here, with its state
         ->assertDontSee('Grant a reward') // the streak-reward economy is gone
         ->assertDontSee('Perks in the Locker');
 });
@@ -70,10 +69,10 @@ it('GD-11: every pace figure is labelled so it cannot be misread', function () {
 
     // Numbers state what they count, never bare (PH redesign wording).
     visit('/guardian/dashboard')->assertNoJavascriptErrors()
-        ->assertSee('Topics mastered')
-        ->assertSee('days active');
+        ->assertSee('topics')
+        ->assertSee('days');
 
     // The per-subject counts live on the Progress tab.
     visit('/guardian/progress')->assertNoJavascriptErrors()
-        ->assertSee('of 1 mastered');
+        ->assertSee('0/1');
 });

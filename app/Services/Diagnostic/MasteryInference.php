@@ -37,7 +37,7 @@ use Illuminate\Support\Collection;
  */
 class MasteryInference
 {
-    private const WRITING_NODES = [69, 70, 71, 72];
+    public const WRITING_NODES = [69, 70, 71, 72];
 
     private const DIFFICULTY_MEDIUM = 2;
 
@@ -51,7 +51,7 @@ class MasteryInference
 
     /**
      * @param  array<int, array<int>>  $prerequisites  module_id => [prerequisite_module_id, ...]
-     *         The directed graph "B requires A". Build once from module_prerequisites.
+     *                                                 The directed graph "B requires A". Build once from module_prerequisites.
      */
     public function __construct(
         private array $prerequisites,
@@ -61,13 +61,13 @@ class MasteryInference
      * Derive the full mastery map from a set of responses.
      *
      * @param  Collection<int, object>  $responses  Each item must expose:
-     *         ->module_id (int, the anchor's target module),
-     *         ->difficulty (int 1-3),
-     *         ->is_correct (bool).
-     *         (The session layer joins anchor_questions + pivot to produce these.)
-     * @return array<int, string>  module_id => status, only for modules the
-     *         diagnostic touched. Untouched modules are absent (caller treats as
-     *         not_started).
+     *                                              ->module_id (int, the anchor's target module),
+     *                                              ->difficulty (int 1-3),
+     *                                              ->is_correct (bool).
+     *                                              (The session layer joins anchor_questions + pivot to produce these.)
+     * @return array<int, string> module_id => status, only for modules the
+     *                            diagnostic touched. Untouched modules are absent (caller treats as
+     *                            not_started).
      */
     public function deriveMap(Collection $responses): array
     {
@@ -144,7 +144,7 @@ class MasteryInference
      * masters only its own module (handled by the caller) and infers nothing,
      * and inference from a poetry module above never reaches a writing node.
      *
-     * @return array<int>  prerequisite module ids (the start module not included)
+     * @return array<int> prerequisite module ids (the start module not included)
      */
     private function closure(int $start): array
     {

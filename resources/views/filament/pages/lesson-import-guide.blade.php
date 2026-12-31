@@ -1,4 +1,9 @@
 <x-filament-panels::page>
+    {{-- TD-02: the two guides share one "Guides" item in the sidebar. --}}
+    <nav class="ss-chips ss-guides" aria-label="Guides">
+        <a href="{{ \App\Filament\Pages\LessonCreationGuide::getUrl() }}" @class(['ss-tab', 'is-on' => $this instanceof \App\Filament\Pages\LessonCreationGuide])>Create lessons with Claude</a>
+        <a href="{{ \App\Filament\Pages\LessonImportGuide::getUrl() }}" @class(['ss-tab', 'is-on' => $this instanceof \App\Filament\Pages\LessonImportGuide])>Lesson import guide</a>
+    </nav>
     <style>
         .lig-toc { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 0; }
         .lig-toc a { font-size: .8rem; font-weight: 600; padding: .3rem .7rem; border-radius: 999px; text-decoration: none;

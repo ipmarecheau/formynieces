@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\NavigationGroup;
+use App\Filament\Pages\Concerns\HasIconHeading;
 use App\Models\ClassAttendance;
 use App\Models\ClassSession;
 use App\Models\Crew;
@@ -34,13 +36,17 @@ use UnitEnum;
  */
 class LiveClass extends Page
 {
+    use HasIconHeading;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedVideoCamera;
 
     protected static ?string $navigationLabel = 'Live class';
 
     protected static ?string $title = 'Live class';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Classes';
+    protected ?string $subheading = 'Who\'s in, who\'s stuck, and quick questions — live.';
+
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Teaching;
 
     protected static ?int $navigationSort = 1;
 
@@ -155,7 +161,7 @@ class LiveClass extends Page
     /** @return array<int, string> */
     public function studentNames(): array
     {
-        return app(ClassTimetable::class)->studentsIn($this->group)->orderBy('name')->pluck('name', 'id')->all();
+        return app(ClassTimetable::class)->activeStudentsIn($this->group)->orderBy('name')->pluck('name', 'id')->all();
     }
 
     public function saveMeetingUrl(): void
@@ -193,7 +199,7 @@ class LiveClass extends Page
         $when = $date->isSameDay(now($timetable->timezone())) ? 'tonight' : 'on '.$date->format('l j F');
         $notifier = app(ClassNotifier::class);
 
-        foreach ($timetable->studentsIn($this->group)->get() as $student) {
+        foreach ($timetable->activeStudentsIn($this->group)->get() as $student) {
             $notifier->cancelled($student, $when, $session->cancel_reason);
         }
 
@@ -282,7 +288,7 @@ class LiveClass extends Page
 
         if ($session && $student && array_key_exists($student->id, $this->studentNames())) {
             app(LiveClassroom::class)->nudge($session, $student, $this->nudgeBody);
-            $this->reset('nudgeBody');
+            $this->reset('nudgeBody', 'nudgeStudentId');
             Notification::make()->title("Sent to {$student->name} only")->success()->send();
         }
     }

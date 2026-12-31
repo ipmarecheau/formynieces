@@ -18,6 +18,7 @@ use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\QaController;
 use App\Http\Controllers\SupportTicketController;
 use App\Http\Controllers\VoyageController;
+use App\Http\Middleware\EnsureParentOnboarded;
 use App\Livewire\CrewRoom;
 use App\Livewire\DiagnosticWalk;
 use App\Livewire\ExamDrillPanel;
@@ -31,6 +32,7 @@ use App\Livewire\LessonWalk;
 use App\Livewire\MissionPage;
 use App\Livewire\ModuleEntry;
 use App\Livewire\MorningTide;
+use App\Livewire\ParentOnboarding;
 use App\Livewire\PracticeWalk;
 use App\Livewire\ReteachWalk;
 use App\Livewire\SyllabusMap;
@@ -122,23 +124,34 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Guardian-only — the Parent Portal.
     Route::middleware('role:guardian')->group(function () {
         Route::get('/guardian/dashboard', GuardianDashboard::class)
-            ->name('guardian.dashboard');
+            ->name('guardian.dashboard')
+            ->middleware(EnsureParentOnboarded::class);
         Route::get('/guardian/progress', GuardianProgress::class)
-            ->name('guardian.progress');
+            ->name('guardian.progress')
+            ->middleware(EnsureParentOnboarded::class);
         // PH-01: the Class tab — live class, homework, marks and past papers in one place.
         Route::get('/guardian/class', GuardianClass::class)
-            ->name('guardian.class');
+            ->name('guardian.class')
+            ->middleware(EnsureParentOnboarded::class);
         // PH-02: a child chip in the top bar — remember the chosen child across every parent page.
         Route::get('/guardian/child/{child}', GuardianChildSelectController::class)
             ->name('guardian.child.select');
+        // Polish pass: like every parent tab, the account waits for the wizard's required screens.
         Route::get('/account', GuardianAccount::class)
-            ->name('guardian.account');
+            ->name('guardian.account')
+            ->middleware(EnsureParentOnboarded::class);
         Route::get('/family', GuardianFamily::class)
-            ->name('guardian.family');
+            ->name('guardian.family')
+            ->middleware(EnsureParentOnboarded::class);
         // The old three-subject exam-agent page is superseded by Progress; keep the
         // address working for bookmarks and old emails.
         Route::redirect('/exam-agent', '/guardian/progress')
             ->name('exam-agent');
+        // PW-02: the parent onboarding wizard — straight after sign-up (email or Google), before the
+        // child's login. Open before the email is verified, like the child setup it replaces (FR-08).
+        Route::get('/parent-setup', ParentOnboarding::class)
+            ->withoutMiddleware(EnsureEmailIsVerified::class)
+            ->name('parent.onboard');
         // FR-08: a new parent may add their first child before verifying their email —
         // the controller sends them to verify once a child exists.
         Route::get('/child-setup', [ChildSetupController::class, 'create'])
