@@ -18,6 +18,7 @@ use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\QaController;
 use App\Http\Controllers\SeaPastPaperController;
 use App\Http\Controllers\SupportTicketController;
+use App\Http\Controllers\UserTestingController;
 use App\Http\Controllers\VoyageController;
 use App\Http\Middleware\EnsureParentOnboarded;
 use App\Livewire\CrewRoom;
@@ -38,6 +39,7 @@ use App\Livewire\PracticeWalk;
 use App\Livewire\ReteachWalk;
 use App\Livewire\SyllabusMap;
 use App\Livewire\TutorialWalk;
+use App\Livewire\UserTesting;
 use App\Livewire\VoyageOnboarding;
 use App\Livewire\WarmupWalk;
 use App\Livewire\WorldReveal;
@@ -372,5 +374,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         ->defaults('mode', 'reteach')
         ->name('admin.lessons.preview-reteach');
 });
+
+// Guided test-drive (/user-testing): every live BDD scenario, walked in plain steps beside the
+// real screen, signed in as that scenario's own demo family. Verdicts are evidence Isaac
+// reviews, never a direct specs:verify. Behind the dev site's basic-auth.
+Route::get('/user-testing', UserTesting::class)->name('user-testing');
+Route::get('/user-testing/enter/{scenario}', [UserTestingController::class, 'enter'])->name('user-testing.enter');
+Route::get('/user-testing/{feature}', UserTesting::class)->name('user-testing.feature');
 
 require __DIR__.'/auth.php';

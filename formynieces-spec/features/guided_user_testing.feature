@@ -1,5 +1,7 @@
-# RETIRED (2026-12-10): feature cleanup phase 3 — guided user testing (/user-testing, tester reminders and change-tracking emails) was removed; verification_runs archived to storage/app/private/archive/feature-cleanup-2026-12-10. Kept for history.
-@retired @tooling @qa
+# Retired 2026-12-10 (feature cleanup phase 3); REVIVED 2027-01-01 at Isaac's request: every
+# live scenario in the specs is loaded into the tool, each with its own demo family and a simple
+# login, and the tool keeps up with spec and code drift by itself (UT-11..UT-16).
+@tooling @qa
 Feature: Guided user testing — gather verdicts from non-technical testers
   In order to learn whether a feature really works for the people it is for,
   As the maintainer,
@@ -95,3 +97,57 @@ Feature: Guided user testing — gather verdicts from non-technical testers
       When she opens the catalog
       Then features are grouped by area, each group collapsible
       And each feature shows done, waiting, or re-test with a clear colour and icon
+
+  Rule: Every live scenario in the specs can be tested, and the list keeps up by itself
+
+    @scenario:UT-11
+    Scenario: The tool offers every live scenario, straight from the specs
+      Given the .feature files hold live and @retired scenarios
+      When a tester opens the test-drive
+      Then every live scenario is offered, grouped by feature, and no retired one is
+      And each shows its spec's own steps as setup, what to do and what should happen
+      And a scenario added to a .feature file appears without anything else being edited
+      And each shows where it stands in the verification ledger: needs a first check, verified, or changed since verified
+
+    @scenario:UT-12
+    Scenario: Spec drift is recorded and shown
+      Given the tool recorded the scenarios it saw yesterday
+      When a scenario is added, its Gherkin edited, or it is retired today
+      Then the daily drift record marks it new, changed or removed
+      And the chooser tells the tester what changed recently
+      And a feature with no screen mapping, or hand-written steps that no longer match their spec, is reported
+      And the implementation files behind each scenario are found from the commits that name it, so a code change asks for a re-test
+
+  Rule: Each scenario is tested in isolation, signed in as its own demo family
+
+    @scenario:UT-13
+    Scenario: A scenario opens signed in as its own demo family, past the gates it is not about
+      Given a scenario needs a child who has conquered every Maths level
+      When the tester opens it
+      Then a demo family is built for that scenario alone, in exactly that state
+      And the preview opens on the scenario's screen, already signed in as the right person
+      And the family is past every gate the scenario is not about: email verification, parent setup, the child's onboarding and the placement quiz
+      And a scenario about a gate stops just before it
+      And "Start fresh" deletes the family and builds it again from nothing
+
+    @scenario:UT-14
+    Scenario: Demo logins are simple
+      Given the scenario PB-05
+      Then its child signs in as "PB-05-usr" with the password "PB-05-pwd"
+      And its linked parent as "PB-05-par-usr" with "PB-05-par-pwd"
+      And the same logins work on the normal sign-in, the child sign-in and the admin sign-in
+
+    @scenario:UT-15
+    Scenario: Demo accounts are fenced off from real families
+      Given demo accounts exist
+      Then every one is flagged is_test and uses the reserved qa.test domain, so no real person is ever emailed
+      And the simple logins and the auto sign-in only work where demo accounts are switched on, which is off in production by default
+      And a demo family nobody has opened for 30 days is deleted by the weekly purge
+
+    @scenario:UT-16
+    Scenario: A tester can find any scenario
+      Given hundreds of scenarios
+      When the tester searches by ID or words, or filters to "needs a first check", "re-check", "verified" or "new"
+      Then only the matching scenarios are listed, across every feature
+      And inside a feature a "jump to" menu opens any of its scenarios directly
+

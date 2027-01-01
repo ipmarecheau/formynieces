@@ -43,6 +43,18 @@ Schedule::command('pace:weekly-recalculation')->weeklyOn(0, '01:00');
 // (no practice for 3+ days), once, subject to the notifier's cooldown and quiet hours.
 Schedule::command('push:re-engage')->dailyAt('14:30');
 
+// /user-testing: send the before/after reminder emails for deferred (waiting) checks on
+// delayed-feedback scenarios, so testers are nudged around the expected notification time.
+Schedule::command('verification:send-reminders')->everyFiveMinutes();
+
+// /user-testing: once a day, record spec drift (new / changed / removed scenarios) and email
+// testers to re-test anything whose spec or implementation changed since their verdict.
+Schedule::command('user-testing:drift --record')->dailyAt('08:55');
+Schedule::command('verification:flag-changes')->dailyAt('09:00');
+
+// /user-testing: delete demo families nobody has opened for a month.
+Schedule::command('user-testing:demo-accounts --purge')->weeklyOn(0, '03:30');
+
 // CL-03/04/11: live classes — reminder 15 min before, "hasn't joined" 10 min in, summary after.
 Schedule::command('classes:tick')->everyMinute()->withoutOverlapping();
 

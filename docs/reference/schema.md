@@ -202,6 +202,10 @@
 
 `id`, `student_id`, `category`, `excerpt`, `resolved_at`, `created_at`, `updated_at`
 
+### `scenario_snapshots`
+
+`id`, `scenario_id`, `feature`, `title`, `spec_hash`, `first_seen_at`, `spec_changed_at`, `removed_at`, `created_at`, `updated_at`
+
 ### `sea_objective_module`
 
 `sea_objective_id`, `syllabus_module_id`, `is_primary`
@@ -269,6 +273,10 @@
 ### `users`
 
 `id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `role`, `parent_id`, `age_attested_at`, `onboarding_completed_at`, `target_sea_year`, `known_weak_areas`, `weekly_module_cap_override`, `guardian_reconciled_at`, `paused_at`, `seen_guides`, `learning_profile`, `reading_level`, `welcomed_at`, `tour_stage`, `phone`, `phone_verified_at`, `email_verification_code`, `email_verification_code_expires_at`, `terms_accepted_at`, `terms_version`, `plan`, `first_bill_at`, `child_password_enc`, `birth_year`, `current_school`, `social_provider`, `social_id`, `is_test`, `push_opt_out`, `quiet_hours_start`, `quiet_hours_end`, `class_group`, `class_push_opt_out`, `nickname`, `leaderboard_opt_out`, `crew_chat_opt_out`, `preferred_name`, `boat_name`, `boat_colour`, `reminder_time`, `world_revealed_at`, `guardian_email`, `pending_since`, `guardian_intake`
+
+### `verification_runs`
+
+`id`, `tester_email`, `tester_timezone`, `tester_name`, `feature`, `scenario_id`, `result`, `spec_hash`, `impl_hash`, `verified_commit`, `change_notified_hash`, `expected_at`, `first_reminder_sent_at`, `second_reminder_sent_at`, `notes`, `screenshot_path`, `created_at`, `updated_at`
 
 ### `vocabulary_reviews`
 

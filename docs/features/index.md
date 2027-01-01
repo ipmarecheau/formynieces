@@ -2,7 +2,7 @@
 
 # Feature Status
 
-Generated from `formynieces-spec/features/*.feature`. **872 scenarios** across 81 features (443 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
+Generated from `formynieces-spec/features/*.feature`. **878 scenarios** across 81 features (443 in MVP features). For built/tested/verified detail run `php artisan specs:trace`.
 
 | Feature | Tier | Scenarios |
 |---|---|---:|
@@ -52,6 +52,7 @@ Generated from `formynieces-spec/features/*.feature`. **872 scenarios** across 8
 | A teacher-first admin portal in SmoothSeas colours | roadmap | 18 |
 | Pace-tailored weekly plan | roadmap | 17 |
 | Real-question review — readiness, an adaptive objective schedule and interleaved mixes | roadmap | 17 |
+| Guided user testing — gather verdicts from non-technical testers | roadmap | 16 |
 | Question bank — import, authoring, and export | roadmap | 16 |
 | SEA Sprint — a shorter, focused plan | roadmap | 15 |
 | Homework — set in class, uploaded from the app, marked in the portal | roadmap | 12 |
@@ -73,7 +74,6 @@ Generated from `formynieces-spec/features/*.feature`. **872 scenarios** across 8
 | School journal — assessments from the classroom | retired | 13 |
 | Application tour and welcome | retired | 10 |
 | Smooth's Chest — the cosmetic marketplace | retired | 10 |
-| Guided user testing — gather verdicts from non-technical testers | retired | 10 |
 | XP, multipliers and weekly leagues | retired | 9 |
 | Quality control & observability | retired | 9 |
 | Local reminders — the day's voyage, nudged from the child's own device | retired | 8 |
