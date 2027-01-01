@@ -193,9 +193,6 @@
 | PUT | `/storage/{path}` | storage.local.upload |
 | GET | `/syllabus` | syllabus |
 | GET | `/terms` | terms |
-| GET | `/user-testing` | user-testing |
-| GET | `/user-testing/enter/{scenario}` | user-testing.enter |
-| GET | `/user-testing/{feature}` | user-testing.feature |
 | GET | `/verify-email` | verification.notice |
 | GET | `/verify-email/{id}/{hash}` | verification.verify |
 | GET | `/version` | version |

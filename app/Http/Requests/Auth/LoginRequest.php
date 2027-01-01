@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\User;
-use App\Services\UserTesting\ScenarioFixtures;
 use App\Support\NativeApp;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -30,18 +29,9 @@ class LoginRequest extends FormRequest
     {
         $login = trim((string) $this->input('email'));
 
-        if ($login === '' || str_contains($login, '@')) {
-            return;
+        if ($login !== '' && ! str_contains($login, '@')) {
+            $this->merge(['email' => mb_strtolower($login).self::STUDENT_DOMAIN]);
         }
-
-        // UT: a test-drive demo login (PB-05-usr) — only where demo accounts are switched on.
-        if (config('user_testing.demo_accounts') && ScenarioFixtures::isDemoUsername($login)) {
-            $this->merge(['email' => ScenarioFixtures::emailFor($login)]);
-
-            return;
-        }
-
-        $this->merge(['email' => mb_strtolower($login).self::STUDENT_DOMAIN]);
     }
 
     /**

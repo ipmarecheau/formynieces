@@ -2,7 +2,6 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Support\TableEmptyState;
 use Filament\Http\Middleware\Authenticate;
@@ -53,7 +52,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login(Login::class)
+            ->login()
             ->brandName('SmoothSeas')
             ->brandLogo(fn (): View => view('filament.admin.logo'))
             ->brandLogoHeight('2.25rem')

@@ -76,8 +76,6 @@ function auditUrl(Route $route, User $child): ?string
         'ticket' => $firstId(SupportTicket::class),
         'draft' => null,
         'token' => 'audit-token',
-        'scenario' => 'SH-01', // UT: the test-drive's demo sign-in, crawled like any page
-        'feature' => 'sh',
     ];
 
     preg_match_all('/\{(\w+)\??\}/', $uri, $matches);
@@ -229,4 +227,4 @@ it('loads the public site for a visitor', function (string $path) {
 
 it('no longer serves the retired features', function (string $path) {
     $this->get($path)->assertNotFound();
-})->with(['/placement-report', '/reminders/feed', '/journal', '/admin/leads', '/admin/persona-runs', '/admin/chat-conversations']);
+})->with(['/placement-report', '/user-testing', '/reminders/feed', '/journal', '/admin/leads', '/admin/persona-runs', '/admin/chat-conversations']);
