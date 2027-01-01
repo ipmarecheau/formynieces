@@ -248,3 +248,11 @@ it('does not try to auto-login for device scenarios (no enter route needed)', fu
     expect(TestingCatalog::isDevice(TestingCatalog::feature('NA')))->toBeTrue();
     expect(TestingCatalog::isDevice(TestingCatalog::feature('HC')))->toBeFalse();
 });
+
+it('previews Mobile at the smallest phone we support, 320 × 453', function () {
+    Livewire::test(UserTesting::class, ['feature' => 'hc'])
+        ->set('testerEmail', 'maria@example.com')
+        ->set('testerName', 'Maria')
+        ->assertSeeHtml("device==='mobile' ? 'width:320px;height:453px'")
+        ->assertSee('320×453');
+})->group('scenario:UT-03');

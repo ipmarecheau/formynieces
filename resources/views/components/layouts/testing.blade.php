@@ -247,6 +247,7 @@
             .ut-pane-preview { position: static; order: -1; }
             .ut-stage { height: 60vh; min-height: 340px; }
             .ut-device.is-tablet { width: 100% !important; }
+            .ut-device.is-mobile { flex-shrink: 0; max-width: none; }
         }
 
         /* UT-11..15: every scenario from the specs, demo logins, status and drift. */

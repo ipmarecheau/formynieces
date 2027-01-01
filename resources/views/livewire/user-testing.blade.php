@@ -397,14 +397,14 @@
             <div class="ut-pane ut-pane-preview">
                 <div class="ut-devbar">
                     <span class="ut-devlabel">Viewing as:</span>
-                    <button class="ut-dev" :class="{ 'on': device==='mobile' }" @click="device='mobile'">📱 Mobile</button>
+                    <button class="ut-dev" :class="{ 'on': device==='mobile' }" @click="device='mobile'" title="The smallest phone we support: 320 × 453 with the browser bars showing">📱 Mobile <small style="margin-left:5px;opacity:.85">320×453</small></button>
                     <button class="ut-dev" :class="{ 'on': device==='tablet' }" @click="device='tablet'">📲 Tablet</button>
                     <button class="ut-dev" :class="{ 'on': device==='web' }" @click="device='web'">💻 Web</button>
                     <a class="ut-dev ghost" href="{{ $enterUrl }}" target="_blank" rel="noopener" title="Open in a real new tab">↗</a>
                 </div>
                 <div class="ut-stage">
                     <div class="ut-device" :class="'is-'+device"
-                         :style="device==='mobile' ? 'width:390px' : (device==='tablet' ? 'width:834px' : 'width:100%')">
+                         :style="device==='mobile' ? 'width:320px;height:453px' : (device==='tablet' ? 'width:834px' : 'width:100%')">
                         <iframe class="ut-frame" src="{{ $enterUrl }}"
                                 wire:key="frame-{{ $current['id'] }}-{{ $fresh }}"
                                 {{-- Scenarios like HC-03 record a voice note; getUserMedia is blocked
