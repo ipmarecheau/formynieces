@@ -13,10 +13,21 @@ use Illuminate\Support\Facades\Process;
  */
 class ScenarioChangeLog
 {
+    /**
+     * The git command, trusting the app folder. In the prod container the checkout is owned by
+     * another user, and git refuses to read a repository it considers "dubious" without this.
+     *
+     * @return list<string>
+     */
+    public static function git(): array
+    {
+        return ['git', '-c', 'safe.directory='.base_path()];
+    }
+
     /** The current HEAD commit, or null outside a git checkout. */
     public function currentCommit(): ?string
     {
-        $result = Process::path(base_path())->run('git rev-parse HEAD');
+        $result = Process::path(base_path())->run(array_merge(self::git(), ['rev-parse', 'HEAD']));
 
         return $result->successful() ? trim($result->output()) : null;
     }
@@ -36,7 +47,7 @@ class ScenarioChangeLog
 
             if ($sources !== []) {
                 $result = Process::path(base_path())->run(array_merge(
-                    ['git', 'log', '--no-merges', '--pretty=%s', $run->verified_commit.'..HEAD', '--'],
+                    [...self::git(), 'log', '--no-merges', '--pretty=%s', $run->verified_commit.'..HEAD', '--'],
                     $sources,
                 ));
 

@@ -193,7 +193,7 @@ class ScenarioSources
      */
     private static function git(array $args): ?string
     {
-        $result = Process::path(base_path())->run(array_merge(['git'], $args));
+        $result = Process::path(base_path())->run(array_merge(ScenarioChangeLog::git(), $args));
 
         return $result->successful() ? trim($result->output()) : null;
     }
