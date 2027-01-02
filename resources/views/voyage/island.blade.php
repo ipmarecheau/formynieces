@@ -293,6 +293,14 @@
         @media (max-height: 480px) and (max-width: 899px) {
             .vy-map-col { aspect-ratio: auto; height: 72vh; height: 72dvh; }
         }
+        /* Smallest phone (320×453): slimmer bars, headings and padding; reading text, 44px taps and map markers keep their size. */
+        @media (max-width: 360px) {
+            .vy-nav { padding: 4px 8px; gap: 6px; }
+            .vy-brand { font-size: 0.95rem; }
+            .vy-back { padding: 0 10px; font-size: 0.8rem; }
+            .vy-wrap { padding-left: 8px; padding-right: 8px; padding-top: 6px; }
+            .vy-sub { font-size: 0.85rem; margin-bottom: 6px; line-height: 1.35; }
+        }
     </style>
     <x-mobile-base />
 </head>

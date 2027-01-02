@@ -24,6 +24,12 @@
         text-decoration: none; color: #e6f2fb; font-weight: 800; font-size: 0.95rem; background: #12335a; border: none; cursor: pointer;
         font-family: inherit; margin-bottom: 8px; text-align: left; }
     .spm-out { background: transparent; border: 1px solid rgba(255,255,255,0.18); color: #bcd3e6; margin-bottom: 0; }
+    /* Smallest phone (320×453): slimmer bars, headings and padding; reading text, 44px taps and map markers keep their size. */
+    @media (max-width: 360px) {
+        .spm > summary { font-size: 0.76rem; gap: 4px; padding: 0 4px 0 3px; }
+        .spm-avatar { width: 30px; height: 30px; font-size: 0.95rem; }
+        .spm-xp { padding-right: 4px; }
+    }
 </style>
 <details class="spm" data-testid="profile-menu">
     <summary aria-label="My profile">

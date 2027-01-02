@@ -324,6 +324,21 @@
         @media (max-height: 480px) and (max-width: 899px) {
             .vy-map-col { aspect-ratio: auto; height: 72vh; height: 72dvh; }
         }
+        /* Smallest phone (320×453): slimmer bars, headings and padding; reading text, 44px taps and map markers keep their size. */
+        @media (max-width: 360px) {
+            .vy-nav { padding: 4px 8px; gap: 6px; }
+            .vy-brand { font-size: 0.95rem; }
+            .vy-orders-chip { padding: 6px 10px; font-size: 0.8rem; }
+            .vy-wrap { padding-left: 8px; padding-right: 8px; padding-top: 6px; }
+            .vy-continue { padding: 8px 14px; margin-bottom: 8px; }
+            .vy-continue-kicker { font-size: 0.78rem; }
+            .vy-continue-topic { font-size: 1rem; }
+            .vy-continue-go { font-size: 1.25rem; }
+            .vy-sub { font-size: 0.85rem; margin-bottom: 6px; line-height: 1.35; }
+            .vy-companion-avatar { width: 56px; height: 56px; }
+            .vy-companion-greeting { font-size: 1.05rem; }
+            .vy-companion-line { font-size: 0.85rem; }
+        }
     </style>
     <x-mobile-base />
 </head>

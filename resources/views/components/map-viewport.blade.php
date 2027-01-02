@@ -215,5 +215,11 @@
             .mv-btn { font-size: 1rem; background: rgba(12,20,50,0.86); }
             .mv-nav-hint { top: 8px; left: 8px; }
         }
+        /* Smallest phone (320×453): slimmer bars, headings and padding; reading text, 44px taps and map markers keep their size. */
+        @media (max-width: 360px) {
+            .mv-nav-hint { font-size: 0.7rem; padding: 4px 9px; top: 6px; left: 6px; }
+            .mv-btn { font-size: 0.95rem; }
+            .mv-findme { padding: 0 12px; font-size: 0.78rem; }
+        }
     </style>
 </div>
