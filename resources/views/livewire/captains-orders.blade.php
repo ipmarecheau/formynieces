@@ -229,6 +229,18 @@
         }
         /* Room under the last line so the floating Help button never sits on it (child-day audit). */
         @media (max-width: 760px) { .co-body { padding-bottom: 64px; } }
+        /* Smallest phone (320×453): slimmer bars, headings and padding; reading text, 44px taps and map markers keep their size. */
+        @media (max-width: 360px) {
+            .co-head { padding-top: 6px; padding-bottom: 4px; gap: 8px; }
+            .co-title-main { font-size: 1rem; }
+            .co-title-sub { font-size: 0.78rem; }
+            .co-ring { width: 38px; height: 38px; }
+            .co-tabs { min-height: 50px; padding-top: 4px; padding-bottom: 6px; }
+            .co-tab { font-size: 0.85rem; }
+            .co-lead { font-size: 0.85rem; margin-bottom: 6px; }
+            .co-duty { padding: 6px 8px; }
+            .co-rail-label { font-size: 0.82rem; }
+        }
     </style>
 
     @if ($collapsed)

@@ -61,6 +61,16 @@
     }
     @media (prefers-reduced-motion: reduce) { .me-smooth { animation: none; } }
     @media (prefers-reduced-motion: reduce) { .me-card { animation: none; } }
+    /* Smallest phone (320×453): slimmer bars, headings and padding; reading text, 44px taps and map markers keep their size. */
+    @media (max-width: 360px) {
+        .me-topic { font-size: 18px; margin-bottom: 10px; }
+        .me-card { padding: 16px 14px; border-radius: 18px; }
+        .me-head { font-size: 17px; margin-bottom: 10px; }
+        .me-steps { gap: 8px; margin-bottom: 18px; }
+        .me-dot { width: 22px; height: 22px; font-size: 13px; }
+        .me-start, .me-card > .me-start { font-size: 16px; padding: 13px 22px; }
+        .me-smooth { width: 72px; height: 72px; }
+    }
 </style>
 
 @php

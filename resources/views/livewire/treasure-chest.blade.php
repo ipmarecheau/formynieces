@@ -17,6 +17,12 @@
         @keyframes tcPop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
         @keyframes tcWiggle { 0%, 100% { transform: rotate(0); } 10% { transform: rotate(-8deg); } 20% { transform: rotate(8deg); } 30% { transform: rotate(0); } }
         @media (prefers-reduced-motion: reduce) { .tc-overlay, .tc-card, .tc-chest, .tc-xp { animation: none; } }
+        /* Smallest phone (320×453): slimmer bars, headings and padding; reading text, 44px taps and map markers keep their size. */
+        @media (max-width: 360px) {
+            .tc-card { padding: 14px; border-radius: 18px; }
+            .tc-title { font-size: 1.1rem; }
+            .tc-chest { font-size: 68px; }
+        }
     </style>
     {{-- Week-sim audit W9: focus moves onto the chest's button; ✕ or Escape closes it (unopened
          rewards wait for the next chest). An isolated, empty Alpine element does this, so no x-data
